@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quiz-sessions/containers/participate-session.con
 target: "features/quiz-sessions (host, join, participate, session report) on one realtime client"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Owns
@@ -28,7 +28,7 @@ Live hosted quizzes: creating a session and running the host screen, joining by 
 - Participant list updates (join, leave, score) go through `frontend/src/features/quiz-sessions/utils/live-participants.utility.ts`.
 - Realtime: host and participate call `realtimeClient.connect(token)` (user or guest token) and listen with `useRealtime(WebSocketAction.QuizSession, …)` for codes 100–107 (`ParticipantJoined`, `ParticipantLeft`, `Started`, `QuestionStarted`, `QuestionCompleted`, `ScoreUpdated`, `Completed`, `Ended`). Commands go over REST with the `Ws-Connection-Id` header; the hub only pushes.
 - Participate re-joins in `onReconnected` and applies the join response, so a question opened while the connection was down shows up. `QuizSessionCompleted` carries the standings in `results`; after `QuizSessionEnded` (no standings) or a missed end push it loads `GET quiz-sessions/{id}/results`.
-- The host reads the question count from `QuizSessionDetailsResponse.questionCount` (the publication), never from the quiz draft.
+- The host reads the question count from `QuizSessionDetailsResponse.questionCount` (the publication), never from the quiz draft. `useHostSession` guards duplicate `QuizSessionQuestionStarted` pushes by `questionId` so `answeredIds` is not reset.
 - Guests: `frontend/src/shared/auth/guest-token-storage.ts` keeps the guest token per session.
 
 ## Routes and access

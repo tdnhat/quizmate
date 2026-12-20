@@ -36,7 +36,7 @@
     "shared": {
       "metrics": {
         "files": 133,
-        "lines": 6793,
+        "lines": 6830,
         "components": 144,
         "hooks": 12,
         "providers": 1,
@@ -184,7 +184,7 @@
     "assignments": {
       "metrics": {
         "files": 20,
-        "lines": 1686,
+        "lines": 1704,
         "filesOver300": 1,
         "components": 9,
         "hooks": 9,
@@ -362,7 +362,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2985,
+        "lines": 2991,
         "filesOver300": 1,
         "components": 17,
         "hooks": 8,
@@ -387,7 +387,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 44,
-        "lines": 5862,
+        "lines": 5882,
         "filesOver300": 4,
         "components": 21,
         "hooks": 10,

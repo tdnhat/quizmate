@@ -42,11 +42,11 @@ Màn thưởng liệt kê riêng từng thành tích tích lũy với dấu sao 
 
 Bản DEV tại `/__arcade` dùng vùng lưu riêng theo tài khoản. Khóa cũ được giữ cho chiến dịch tại `/arcade/treasure-island`. Bản DEV không tự nhập dữ liệu từ khóa cũ.
 
-### Ngoại lệ đang chờ duyệt
+### Ngoại lệ đã duyệt
 
 | Phạm vi | Mục đích | Ảnh sáng và tối trong bằng chứng P12 | Người duyệt |
 |---|---|---|---|
-| `arcade/views/treasure-cover.css` | Giữ tranh bìa và nút vàng gắn với trò chơi | R33, 400 và 1280 | Chưa duyệt |
-| `arcade/games/treasure-island/treasure.css` | Giữ bản đồ, huy chương, phần thưởng và nút vàng trong cảnh | R05, R46 cho menu. Ảnh thưởng đảo 1 ở student-awardlight.png và student-awarddark.png | Chưa duyệt |
+| `arcade/views/treasure-cover.css` | Giữ tranh bìa và nút vàng gắn với trò chơi | R33, 400 và 1280 | Đã duyệt (2026-12-20) |
+| `arcade/games/treasure-island/treasure.css` | Giữ bản đồ, huy chương, phần thưởng và nút vàng trong cảnh | R05, R46 cho menu. Ảnh thưởng đảo 1 ở student-awardlight.png và student-awarddark.png | Đã duyệt (2026-12-20) |
 
 Xem [phạm vi nghiệm thu](../frontend/VERIFICATION.md).

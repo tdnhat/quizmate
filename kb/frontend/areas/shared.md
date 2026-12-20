@@ -7,7 +7,7 @@ exemplar: frontend/src/shared/api/http-client.ts
 target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui}"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Owns
@@ -18,7 +18,7 @@ Code with no business meaning that two or more features use: configuration, pure
 
 - `frontend/src/config/`: `env.ts` (`API_BASE_URL`, `HUB_URL`), `api-endpoints.ts` (endpoint dictionaries per backend area; the only place URLs live), `app-routes.ts` (`APP_ROUTES`).
 - `frontend/src/lib/`: `cn.ts`, `entity-id.ts`, `format.ts`, `query-string.ts`, `server-date.ts` (`parseServerDate` treats offset-less timestamps as UTC).
-- `frontend/src/shared/api/`: `http-client.ts` (`httpClient`, the only axios instance; bearer token by `authMode` `user` | `guest` | `none`, `Ws-Connection-Id` header, 15 s timeout, 401 handler), `problem-details.ts` (every failure becomes `ApiError`), `api-error.ts` (`ApiError`, `getApiErrorMessage`), `paging.ts`.
+- `frontend/src/shared/api/`: `http-client.ts` (`httpClient`, the only axios instance; bearer token by `authMode` `user` | `guest` | `none`, `Ws-Connection-Id` header, 15 s timeout, 401 handler), `problem-details.ts` (every failure becomes `ApiError`, and known 400/409 assignment and exam business-rule details are localized), `api-error.ts` (`ApiError`, `getApiErrorMessage`), `paging.ts`.
 - `frontend/src/shared/api/realtime/`: `realtime-client.ts` (`realtimeClient`, one SignalR connection per tab), `realtime-codes.ts` (`WebSocketAction`, `MessageContentType`), `use-realtime.ts`.
 - `frontend/src/shared/auth/`: `token-storage.ts`, `guest-token-storage.ts`, `session.queries.ts` (`sessionKeys`, `GET auth/me`), `use-session.ts`, `permissions.ts` (`hasRole`, `isAdmin`), guards `require-auth.tsx`, `require-guest.tsx`, `require-role.tsx`.
 - `frontend/src/shared/notify/`: `notify` and `AppToaster`, the only users of `react-hot-toast`.
