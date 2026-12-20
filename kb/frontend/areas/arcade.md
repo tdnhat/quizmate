@@ -20,7 +20,7 @@ Student routes use `RequireRole` and `RequireDevelopmentMode`. Settings, navigat
 
 ## Game library and checkpoint recovery
 
-`views/treasure-cover.view.tsx` reads the Student cloud save with `useTreasureProgress`. Topic failures leave the game link available. The cover shows only server progress. The game reads the latest version on entry and asks the player which save to keep if the browser and server disagree. The writer in `games/treasure-island/cloud.ts` serializes writes and stops on conflict. Keep account saves separate from guest saves.
+`views/treasure-cover.view.tsx` reads the Student cloud save with `useTreasureProgress`. Topic failures leave the game link available. The cover shows only server progress. Conflicting saves show island, solved count and rewards before selection. The writer in `games/treasure-island/cloud.ts` serializes writes and stops on conflict. Keep account saves separate from guest saves.
 
 The first two campaign maps use `beach.json` and `forest.json`. Level 1 tracks solved sites in any order. Level 2 opens gates in order. The numeric practice board still uses `level-0.json`.
 

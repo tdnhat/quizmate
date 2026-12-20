@@ -10,6 +10,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES } from '@/config/app-routes';
 import {
 	levels,
+	checkpointLabel,
 	islandSaveKey,
 	read,
 	fresh,
@@ -95,10 +96,12 @@ function Campaign({ storageKey }: { storageKey: string }) {
 						<button onClick={() => setChoice('remote')}>
 							Máy chủ · {remote.stars.filter(Boolean).length}/5 đảo ·{' '}
 							{remote.coins.flat().length} xu
+							<span className="block">{checkpointLabel(remote.run)}</span>
 						</button>
 						<button onClick={() => setChoice('local')}>
 							Máy này · {local.stars.filter(Boolean).length}/5 đảo ·{' '}
 							{local.coins.flat().length} xu
+							<span className="block">{checkpointLabel(local.run)}</span>
 						</button>
 					</>
 				) : (

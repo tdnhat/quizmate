@@ -132,6 +132,11 @@ export interface Run {
 	coins: number[];
 }
 export const start = (level: number): Run => ({ level, stage: 0, misses: [0, 0, 0], coins: [] });
+export function checkpointLabel(run?: Pick<Run, 'level' | 'stage' | 'solved'> | null) {
+	if (!run) return 'Không có lượt đang chơi';
+	const solved = run.solved?.length ?? run.stage;
+	return `Đảo ${run.level + 1} · Đã giải ${solved}/3 thử thách`;
+}
 export interface Save {
 	options: Options;
 	stars: number[];

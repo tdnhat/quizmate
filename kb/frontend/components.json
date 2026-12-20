@@ -847,7 +847,7 @@
       "name": "TreasurePage",
       "kind": "component",
       "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
-      "line": 38,
+      "line": 39,
       "default": true,
       "area": "arcade",
       "layer": "pages",

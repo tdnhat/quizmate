@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { complete, fresh, islandSaveKey, levels, read, solution, start } from './island';
+import { checkpointLabel, complete, fresh, islandSaveKey, levels, read, solution, start } from './island';
 
 describe('Treasure Island', () => {
+	it('distinguishes replay checkpoints even when rewards match', () => {
+		expect(checkpointLabel(start(0))).toBe('Đảo 1 · Đã giải 0/3 thử thách');
+		expect(checkpointLabel({ ...start(1), solved: [2] })).toBe('Đảo 2 · Đã giải 1/3 thử thách');
+		expect(checkpointLabel({ ...start(1), stage: 2 })).toContain('2/3');
+		expect(checkpointLabel(null)).toBe(checkpointLabel(undefined));
+	});
 	it('preserves existing campaigns and isolates DEV progress by account', () => {
 		const campaign = islandSaveKey(42, 'campaign');
 		expect(campaign).toBe('quizmate.arcade.treasure-island.v1.42');
