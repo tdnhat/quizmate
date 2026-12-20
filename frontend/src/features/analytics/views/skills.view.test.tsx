@@ -67,6 +67,8 @@ describe('Learning feedback', () => {
 			/>,
 		);
 		expect(screen.getByText(M.noData)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Max.*Geometry.*0%.*2/ })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: /Ada/ })).toBeNull();
 		expect(screen.getByText('0%', { selector: 'strong' })).toBeInTheDocument();
 	});
 });

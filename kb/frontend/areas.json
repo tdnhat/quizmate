@@ -131,7 +131,7 @@
     "analytics": {
       "metrics": {
         "files": 22,
-        "lines": 1087,
+        "lines": 1107,
         "components": 7,
         "hooks": 5,
         "useQuery": 3,
@@ -209,7 +209,7 @@
     "classrooms": {
       "metrics": {
         "files": 18,
-        "lines": 1552,
+        "lines": 1582,
         "filesOver300": 1,
         "components": 11,
         "hooks": 11,
@@ -362,13 +362,13 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2908,
+        "lines": 2985,
         "filesOver300": 1,
         "components": 17,
         "hooks": 8,
         "useQuery": 4,
         "useMutation": 1,
-        "useState": 28,
+        "useState": 29,
         "httpCallSites": 15,
         "filesWithVietnamese": 1,
         "testFiles": 6
@@ -387,7 +387,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 44,
-        "lines": 5839,
+        "lines": 5855,
         "filesOver300": 4,
         "components": 21,
         "hooks": 10,

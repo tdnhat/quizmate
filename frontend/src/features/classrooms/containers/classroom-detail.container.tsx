@@ -7,7 +7,9 @@ import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import { Archive, ArchiveRestore, Trash2, Pencil } from '@/shared/icons';
+import { notify } from '@/shared/notify';
+import { IconButton } from '@/shared/ui/icon-button';
+import { Copy, Archive, ArchiveRestore, Trash2, Pencil } from '@/shared/icons';
 import { RowActions } from '@/shared/ui/row-actions';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Button } from '@/shared/ui/button';
@@ -151,6 +153,19 @@ function RoomDetail({ id }: { id: number }) {
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>
 					<strong className="font-mono text-lg tracking-widest">{room.joinCode}</strong>
+					<IconButton
+						label={M.copyCode}
+						onClick={async () => {
+							try {
+								await navigator.clipboard.writeText(room.joinCode);
+								notify.success(M.copied);
+							} catch {
+								notify.error(M.copyFailed);
+							}
+						}}
+					>
+						<Copy aria-hidden="true" className="size-4" />
+					</IconButton>
 				</div>
 			)}
 			<section className="space-y-3">

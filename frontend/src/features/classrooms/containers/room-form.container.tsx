@@ -210,11 +210,21 @@ export function JoinForm({ close, done, pending }: Props & { pending: () => void
 			</FormField>
 			{join.error && (
 				<p role="alert">
-					{isApiError(join.error) && join.error.status === 404
-						? M.joinNotFound
-						: getApiErrorMessage(join.error)}
+					{joinErrorMessage(join.error)}
 				</p>
 			)}
 		</FormDialog>
 	);
+}
+
+function joinErrorMessage(error: unknown) {
+	const message = getApiErrorMessage(error);
+	if (isApiError(error)) {
+		if (error.status === 404) return M.joinNotFound;
+		if (error.status === 409) {
+			if (message === 'You are already a member of this classroom.') return M.alreadyJoined;
+			if (message === 'Your request to join this classroom is already pending approval.') return M.pendingJoin;
+		}
+	}
+	return message;
 }

@@ -521,7 +521,7 @@
       "name": "HeatmapView",
       "kind": "component",
       "file": "frontend/src/features/analytics/views/heatmap.view.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "analytics",
       "layer": "views",
@@ -1314,7 +1314,7 @@
       "name": "ClassroomDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
-      "line": 39,
+      "line": 41,
       "default": true,
       "area": "classrooms",
       "layer": "containers",
@@ -3120,7 +3120,7 @@
       "name": "useParticipateSession",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts",
-      "line": 119,
+      "line": 123,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -3603,7 +3603,7 @@
       "name": "OrderingAnswersView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/ordering-answers.view.tsx",
-      "line": 17,
+      "line": 18,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -5735,9 +5735,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 13,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum-management",
         "library",
         "quiz-studio",
@@ -6828,8 +6829,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]
@@ -6842,8 +6844,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]
@@ -6856,8 +6859,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]

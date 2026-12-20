@@ -1,5 +1,13 @@
 # Frontend verification
 
+## Aqua Pop P07–P09
+
+Local acceptance used agent-browser with Vite on port 3000 and the API on port 5118. The route sweep covered light and dark at 390 and 1280 px. None of 280 captured states exceeded the viewport at document level. This measurement does not rule out clipping inside scroll containers.
+
+- P07 · Quiz 114 retained answer IDs across six editors, preview and reload. Keyboard and pointer reordering kept focus on the moved handle. Two competing tabs preserved the server winner. The student saw the publication without the newer draft. Restored private visibility. Checked blank validation, type change, deletion, bank search and selection, drawer reload, discard and overlapping matrix rules. A stale warning appeared after publishing in the conflicted tab and cleared on refresh. Offline saving resumed on reconnect. Explicit failure/retry, cover upload, touch drag, duplication and successful bulk import remain unverified.
+- P08 · Classroom 4 covered edit, group, copy, invalid and duplicate join, leave and denied access. Assignment 13 covered no submission, 0/10, 10/10, close and reopen. Checked family linking, managed child creation, child switching and read state. Checked heatmap hover, focus and emulated touch. Missing and zero values also have a component test. Upgrade completion, expired invites, attempt switching, date boundaries and timed exam release remain unverified.
+- P09 · Room 13 included a signed-in player and two same-name guests. Checked copy actions, re-entry, answer locking, scoring, ties, reconnect and report. The signed-in result remained 42 after reload. In room 14 a guest went offline across a question change. All three screens showed question 2, two participants and 41–42 seconds across sequential captures. Early stop produced matching standings. Physical QR scanning and deterministic duplicate-event delivery remain unverified. No synthetic events or response overrides were used.
+
 ## Aqua Pop P04–P06
 
 Used agent-browser against Vite on localhost port 3000 and the local API on port 5118. No mocked API responses in browser acceptance. The initial 202 captures included light and dark at 400 and 1280 px. Follow-up sessions used real local accounts, a throttled static image, a browser limited to local domains for avatar failure, and offline mode for connectivity checks.

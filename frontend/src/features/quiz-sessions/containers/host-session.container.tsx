@@ -61,8 +61,8 @@ export function HostSessionContainer() {
 		try {
 			await navigator.clipboard.writeText(text);
 			setCopied(message);
-		} catch (error) {
-			notify.error(error);
+		} catch {
+			notify.error(M.copyFailed);
 		}
 	};
 

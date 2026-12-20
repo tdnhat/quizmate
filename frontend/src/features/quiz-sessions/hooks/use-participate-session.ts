@@ -19,6 +19,7 @@ import type {
 import {
 	applyScoreUpdate,
 	type LiveParticipant,
+	toLiveParticipants,
 	removeParticipant,
 	upsertParticipant,
 } from '../utils/live-participants.utility';
@@ -38,7 +39,10 @@ function draftStorageKey(sessionId: number, questionId: number): string {
 	return `quizmate:live-draft:${sessionId}:${questionId}`;
 }
 
-function readDraftAnswer(sessionId: number | undefined, questionId: number): AnswerValue | undefined {
+function readDraftAnswer(
+	sessionId: number | undefined,
+	questionId: number,
+): AnswerValue | undefined {
 	if (!sessionId) return undefined;
 	try {
 		const raw = window.sessionStorage.getItem(draftStorageKey(sessionId, questionId));
@@ -126,13 +130,15 @@ export function useParticipateSession({
 	const [phase, setPhase] = useState<LivePhase>('waiting');
 	const [isJoining, setIsJoining] = useState(true);
 	const [joinError, setJoinError] = useState<string | null>(null);
+	const rosterChanges = useRef<Map<number, LiveParticipant | null> | null>(null);
 	const [participants, setParticipants] = useState<LiveParticipant[]>([]);
 	const [currentQuestion, setCurrentQuestion] = useState<LiveQuestionResponse | null>(null);
 	const [answer, setAnswer] = useState<AnswerValue | undefined>(undefined);
 	const [hasSubmitted, setHasSubmitted] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
-	const [score, setScore] = useState(0);
+	const [score, setScore] = useState<number>();
+	const [offline, setOffline] = useState(!navigator.onLine);
 	const [pushedResults, setPushedResults] = useState<
 		QuizSessionParticipantResultResponse[] | null
 	>(null);
@@ -142,10 +148,7 @@ export function useParticipateSession({
 	const isTimeUp = remainingSeconds === 0;
 
 	const openQuestion = useCallback(
-		(
-			question: LiveQuestionResponse,
-			submission?: CurrentQuestionSubmissionResponse | null,
-		) => {
+		(question: LiveQuestionResponse, submission?: CurrentQuestionSubmissionResponse | null) => {
 			if (submission) {
 				setHasSubmitted(true);
 				setFeedback({
@@ -190,13 +193,51 @@ export function useParticipateSession({
 		[openQuestion],
 	);
 
+	// Join returns only the current player. Earlier arrivals never replay their join event.
+	const joinAndSync = useCallback(async () => {
+		if (!sessionId) return;
+		try {
+			applyJoin(await quizSessionsApi.join(sessionId, { joinCode }, guestSessionId));
+		} catch (error) {
+			if (!isApiError(error) || error.status !== 409) throw error;
+			const details = await quizSessionsApi.getById(sessionId, guestSessionId);
+			if (details.status !== 'Completed') throw error;
+			clearDraftAnswer(sessionId, currentQuestionIdRef.current);
+			setParticipants(toLiveParticipants(details));
+			setPhase('ended');
+			return;
+		}
+		// Reapply arrivals and departures that raced the snapshot, even on simultaneous reloads.
+		const changes = new Map<number, LiveParticipant | null>();
+		rosterChanges.current = changes;
+		void quizSessionsApi
+			.getById(sessionId, guestSessionId)
+			.then((details) => {
+				if (changes !== rosterChanges.current) return;
+				const roster = new Map(
+					toLiveParticipants(details).map((p) => [p.participantId, p]),
+				);
+				for (const [id, player] of changes) {
+					if (player) roster.set(id, player);
+					else roster.delete(id);
+				}
+				setParticipants([...roster.values()]);
+			})
+			.catch(() => {
+				// A roster refresh failure must not block a player who already joined.
+			})
+			.finally(() => {
+				if (rosterChanges.current === changes) rosterChanges.current = null;
+			});
+	}, [applyJoin, guestSessionId, joinCode, sessionId]);
+
 	const connectAndJoin = useCallback(async () => {
 		if (!sessionId || !token) return;
 		setIsJoining(true);
 		setJoinError(null);
 		try {
 			await realtimeClient.connect(token);
-			applyJoin(await quizSessionsApi.join(sessionId, { joinCode }, guestSessionId));
+			await joinAndSync();
 		} catch (error) {
 			setJoinError(
 				isApiError(error)
@@ -206,30 +247,48 @@ export function useParticipateSession({
 		} finally {
 			setIsJoining(false);
 		}
-	}, [applyJoin, guestSessionId, joinCode, sessionId, token]);
+	}, [joinAndSync, sessionId, token]);
 
 	useEffect(() => {
 		if (enabled && sessionId && token) void connectAndJoin();
 	}, [connectAndJoin, enabled, sessionId, token]);
+
+	// A short outage can queue a question push without reconnecting the socket.
+	// Re-read the server countdown in that case, too.
+	useEffect(() => {
+		if (!enabled || !token || !sessionId || phase === 'ended') return;
+		const lost = () => setOffline(true);
+		const restored = () => {
+			setOffline(false);
+			if (realtimeClient.connectionId) {
+				void joinAndSync().catch((error: unknown) => notify.error(error));
+			}
+		};
+		window.addEventListener('offline', lost);
+		window.addEventListener('online', restored);
+		return () => {
+			window.removeEventListener('offline', lost);
+			window.removeEventListener('online', restored);
+		};
+	}, [enabled, token, sessionId, phase, joinAndSync]);
 
 	useRealtime<unknown>(
 		WebSocketAction.QuizSession,
 		PARTICIPANT_MESSAGE_CODES,
 		(payload, envelope) => {
 			switch (envelope.data.messageContentType) {
-				case MessageContentType.QuizSessionParticipantJoined:
-					setParticipants((prev) =>
-						upsertParticipant(prev, payload as QuizSessionParticipantJoinedMessage),
-					);
+				case MessageContentType.QuizSessionParticipantJoined: {
+					const joined = payload as QuizSessionParticipantJoinedMessage;
+					rosterChanges.current?.set(joined.participantId, joined);
+					setParticipants((prev) => upsertParticipant(prev, joined));
 					break;
-				case MessageContentType.QuizSessionParticipantLeft:
-					setParticipants((prev) =>
-						removeParticipant(
-							prev,
-							(payload as { participantId: number }).participantId,
-						),
-					);
+				}
+				case MessageContentType.QuizSessionParticipantLeft: {
+					const { participantId } = payload as { participantId: number };
+					rosterChanges.current?.set(participantId, null);
+					setParticipants((prev) => removeParticipant(prev, participantId));
 					break;
+				}
 				case MessageContentType.QuizSessionStarted:
 				case MessageContentType.QuizSessionQuestionCompleted:
 					setPhase('between');
@@ -259,10 +318,7 @@ export function useParticipateSession({
 			onReconnected: () => {
 				if (!sessionId || !token) return;
 				// A failed re-join means this participant no longer gets session pushes.
-				quizSessionsApi
-					.join(sessionId, { joinCode }, guestSessionId)
-					.then(applyJoin)
-					.catch((error: unknown) => notify.error(error));
+				joinAndSync().catch((error: unknown) => notify.error(error));
 			},
 		},
 	);
@@ -331,7 +387,8 @@ export function useParticipateSession({
 		phase,
 		isJoining,
 		joinError,
-		participantCount: participants.length,
+		offline,
+		participantCount: finalResults?.length ?? participants.length,
 		currentQuestion,
 		remainingSeconds,
 		isTimeUp,

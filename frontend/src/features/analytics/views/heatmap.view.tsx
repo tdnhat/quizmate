@@ -1,3 +1,4 @@
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { formatPoints } from '@/lib/format';
 import { Button } from '@/shared/ui/button';
@@ -99,20 +100,39 @@ export function HeatmapView({
 												{M.noData}
 											</td>
 										) : (
-											<td
-												key={t.topicId}
-												className={tone(cell.masteryScore)}
-												title={[
-													s.displayName || s.userName,
-													t.topicName,
-													formatPoints(cell.masteryScore) + '%',
-													M.attempts + ' ' + cell.totalAttempted,
-												].join(' / ')}
-											>
-												<strong>{formatPoints(cell.masteryScore)}%</strong>
-												<div>
-													{M.attempts} {cell.totalAttempted}
-												</div>
+											<td key={t.topicId} className={tone(cell.masteryScore)}>
+												<Tooltip toggleable delay={250}>
+													<TooltipTrigger>
+														<button
+															type="button"
+															className="min-h-11 w-full cursor-pointer rounded-control px-2 py-1 tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-current"
+															aria-label={[
+																s.displayName || s.userName,
+																t.topicName,
+																formatPoints(cell.masteryScore) +
+																	'%',
+																M.attempts +
+																	' ' +
+																	cell.totalAttempted,
+															].join(' · ')}
+														>
+															<strong>
+																{formatPoints(cell.masteryScore)}%
+															</strong>
+															<span className="block">
+																{M.attempts} {cell.totalAttempted}
+															</span>
+														</button>
+													</TooltipTrigger>
+													<TooltipContent className="max-w-64 wrap-anywhere">
+														{s.displayName || s.userName} ·{' '}
+														{t.topicName}
+														<span className="block">
+															{formatPoints(cell.masteryScore)}% ·{' '}
+															{M.attempts} {cell.totalAttempted}
+														</span>
+													</TooltipContent>
+												</Tooltip>
 											</td>
 										);
 									})}
