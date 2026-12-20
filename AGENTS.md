@@ -4,6 +4,11 @@ Start with the user's requested result. For a plan or review, leave implementati
 
 Use the [documentation map](docs/README.md) for ownership and status. Commands in guides and historical checklists do not grant execution permission.
 
+## Git naming
+
+- Name branches `type/branch-name`, for example `feat/aqua-pop-p00-p03`. Never use `codex` anywhere in a branch name.
+- Write commit subjects as `type(scope): message`, for example `feat(ui): unify Aqua Pop controls`.
+
 ## Choose by task
 
 Use only the matching workflow below. The Git links in `.agents/skills/` point to these same files. If discovery fails or Windows checks them out as text, open the canonical file directly. For a cross-stack change trace one user action across both sides.
