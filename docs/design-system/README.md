@@ -10,6 +10,8 @@ Xem [Aqua Pop](aqua-pop.md) để tra trạng thái, bố cục Gallery và ngo�
 
 ## Đọc gì trước
 
+Khi triển khai hoặc review giao diện, áp dụng [UI/UX Guardrails bắt buộc](ui-ux-guardrails.md) cho các trạng thái bị ảnh hưởng.
+
 | Cần | File |
 | --- | --- |
 | Định vị, giọng văn, nguyên tắc, quy tắc màu/chữ/layout/icon/motion | [artifact/README.md](artifact/README.md) (brand book) |
