@@ -62,6 +62,7 @@ export function FormField<
 					<div className={cn('space-y-1.5', className)}>
 						<Label
 							htmlFor={controlId}
+							data-field-error-label={showError || undefined}
 							className={cn(showError && 'text-danger')}
 						>
 							{label}
@@ -79,7 +80,7 @@ export function FormField<
 						})}
 
 						{showError ? (
-							<p id={errorId} className="text-xs font-medium text-danger">
+							<p data-field-error="" id={errorId} className="text-xs font-medium text-danger">
 								{message}
 							</p>
 						) : (

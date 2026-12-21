@@ -15,5 +15,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         QuizDifficulty Difficulty,
         int PassingScore,
         bool IsPublic,
-        List<string> Tags);
+        List<string> Tags,
+        ExamSettings? ExamSettings = null);
 }

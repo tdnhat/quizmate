@@ -1,3 +1,4 @@
+import { localize as examText } from '@/lib/language';
 import { useSession } from '@/shared/auth/use-session';
 import { missedQuestions } from '../utils/retry.utility';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -183,7 +184,11 @@ export function QuizResultsContainer({ admin = false, embedded = false }: { admi
 						<Alert>
 							<AlertTitle>{QUIZ_RESULTS_MESSAGES.answersHiddenTitle}</AlertTitle>
 							<AlertDescription>
-								{QUIZ_RESULTS_MESSAGES.answersHiddenMessage}
+								{result.quiz.examSettings && !result.assignmentId
+									? result.quiz.examSettings.answerRelease === 'never'
+										? examText('Answers are private.', 'Đề này không công bố đáp án.')
+										: examText('Review opens after the exam closes.', 'Đáp án sẽ hiển thị sau khi đóng đề.')
+									: QUIZ_RESULTS_MESSAGES.answersHiddenMessage}
 							</AlertDescription>
 						</Alert>
 					) : (

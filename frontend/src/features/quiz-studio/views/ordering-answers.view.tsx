@@ -71,11 +71,12 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 
 	return (
 		<>
+			<p className="text-[13px] text-[var(--studio-ink-muted)]">{copy.hint}</p>
 			<ol ref={list} className="min-w-0 space-y-2" aria-label={copy.title}>
 				{rows.map((row, i) => (
 					<li key={row.id} data-order-row={row.id}
-						className={`flex min-w-0 flex-wrap items-center gap-1 rounded-container border p-2 ${drag?.over === row.id
-							? 'border-brand-default bg-brand-subtle' : 'border-border-default bg-surface-subtle'}`}>
+						className={`flex min-w-0 flex-wrap items-center gap-1.5 rounded-[var(--studio-radius-md)] py-1 transition-colors ${drag?.over === row.id
+							? 'bg-[var(--studio-accent-soft)] ring-1 ring-[var(--studio-accent)]' : 'hover:bg-[var(--studio-hover)]'}`}>
 						<div className="flex min-w-0 flex-1 items-center gap-1">
 							<Tooltip delay={300} disabled={disabled || rows.length < 2 || !!drag}>
 								<TooltipTrigger>
@@ -85,7 +86,7 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 										onClick={(event) => {
 											if (event.detail === 0) event.currentTarget.parentElement?.querySelector('input')?.focus();
 										}}
-										className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-control bg-brand-subtle font-semibold text-brand-on-subtle focus-visible:outline-2 enabled:cursor-grab enabled:hover:bg-brand-subtle enabled:hover:text-brand-on-subtle enabled:active:cursor-grabbing enabled:active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+										className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] font-mono text-xs font-semibold tabular-nums text-[var(--studio-ink)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)] enabled:cursor-grab enabled:hover:border-[var(--studio-accent-border)] enabled:hover:bg-[var(--studio-accent-soft)] enabled:hover:text-[var(--studio-accent)] enabled:active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
 										onPointerDown={(event) => {
 											if (disabled || drag || !event.isPrimary || event.button !== 0) return;
 											event.currentTarget.focus({ preventScroll: true });
@@ -118,7 +119,7 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 							</Tooltip>
 							<div className="min-w-0 flex-1">{row.input}</div>
 						</div>
-						<RowActions
+						<RowActions variant="secondary"
 							ariaLabel={copy.actions(i + 1)}
 							className="size-11 md:size-11"
 							disabled={disabled}

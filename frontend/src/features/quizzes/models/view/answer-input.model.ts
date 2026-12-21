@@ -2,6 +2,7 @@ import type { QuestionType } from '@/shared/types/enums';
 
 /** A question as the take and live screens show it: no correct answers, match options shuffled. */
 export interface AnswerableQuestion {
+ codeInput?:boolean;
 	id: number;
 	questionType: QuestionType | string;
 	answers: { id: number; text: string }[];

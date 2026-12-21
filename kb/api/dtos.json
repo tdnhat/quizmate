@@ -1092,6 +1092,14 @@
           "type": "string?"
         },
         {
+          "name": "OutlineTitle",
+          "type": "string?"
+        },
+        {
+          "name": "SectionName",
+          "type": "string?"
+        },
+        {
           "name": "Answers",
           "type": "List<CreateAnswerRequest>"
         }
@@ -1144,6 +1152,10 @@
         {
           "name": "PassingScore",
           "type": "int"
+        },
+        {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
         },
         {
           "name": "IsPublic",
@@ -1414,6 +1426,14 @@
         },
         {
           "name": "GradingConfig",
+          "type": "string?"
+        },
+        {
+          "name": "OutlineTitle",
+          "type": "string?"
+        },
+        {
+          "name": "SectionName",
           "type": "string?"
         },
         {
@@ -2895,6 +2915,14 @@
           "type": "string?"
         },
         {
+          "name": "OutlineTitle",
+          "type": "string?"
+        },
+        {
+          "name": "SectionName",
+          "type": "string?"
+        },
+        {
           "name": "Answers",
           "type": "List<AnswerResponse>"
         }
@@ -3085,6 +3113,10 @@
     "QuizResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/QuizResponse.cs",
       "fields": [
+        {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
+        },
         {
           "name": "Id",
           "type": "int"
@@ -3929,6 +3961,10 @@
           "type": "int"
         },
         {
+          "name": "ScoreOnly",
+          "type": "bool"
+        },
+        {
           "name": "AnswersRevealed",
           "type": "bool"
         },
@@ -4023,6 +4059,14 @@
           "type": "int"
         },
         {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
+        },
+        {
+          "name": "ScoreOnly",
+          "type": "bool"
+        },
+        {
           "name": "AnswersRevealed",
           "type": "bool"
         }
@@ -4078,6 +4122,10 @@
         {
           "name": "PassingScore",
           "type": "int"
+        },
+        {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
         },
         {
           "name": "IsPublic",
@@ -4137,6 +4185,14 @@
         },
         {
           "name": "GradingConfig",
+          "type": "string?"
+        },
+        {
+          "name": "OutlineTitle",
+          "type": "string?"
+        },
+        {
+          "name": "SectionName",
           "type": "string?"
         },
         {
@@ -4638,12 +4694,24 @@
         {
           "name": "MatchOptions",
           "type": "List<string>"
+        },
+        {
+          "name": "CodeInput",
+          "type": "bool"
         }
       ]
     },
     "TakeQuizResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/TakeQuizResponse.cs",
       "fields": [
+        {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
+        },
+        {
+          "name": "AccessBlock",
+          "type": "string?"
+        },
         {
           "name": "Questions",
           "type": "List<TakeQuizQuestionResponse>"
@@ -5267,6 +5335,14 @@
           "type": "string?"
         },
         {
+          "name": "OutlineTitle",
+          "type": "string?"
+        },
+        {
+          "name": "SectionName",
+          "type": "string?"
+        },
+        {
           "name": "Answers",
           "type": "List<UpdateAnswerRequest>"
         }
@@ -5319,6 +5395,10 @@
         {
           "name": "PassingScore",
           "type": "int"
+        },
+        {
+          "name": "ExamSettings",
+          "type": "QuizMate.Domain.Quizzes.Entities.ExamSettings?"
         },
         {
           "name": "IsPublic",

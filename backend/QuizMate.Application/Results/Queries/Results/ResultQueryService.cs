@@ -90,6 +90,19 @@ namespace QuizMate.Application.Results.Queries.Results
             {
                 result.HideTotals();
             }
+            var now = _timeProvider.GetUtcNow();
+            foreach (var item in page.Items)
+            {
+                if (item.UserId != _currentUser.Id || item.AssignmentId != null || item.ExamSettings is not { } policy
+                    || policy.RevealAnswers(now)) continue;
+                var score = item.Score;
+                item.HideTotals();
+                if (policy.RevealScore(now))
+                {
+                    item.ScoreOnly = true;
+                    item.Score = score;
+                }
+            }
             return page;
         }
 
@@ -162,6 +175,21 @@ namespace QuizMate.Application.Results.Queries.Results
             foreach (var result in results.Where(result => IsHidden(result.UserId, result.AssignmentId, hiddenAssignmentIds)))
             {
                 HideAnswers(result);
+            }
+            var now = _timeProvider.GetUtcNow();
+            foreach (var item in results)
+            {
+                if (item.UserId != _currentUser.Id || item.AssignmentId != null || item.Quiz.ExamSettings is not { } policy
+                    || policy.RevealAnswers(now)) continue;
+                var score = item.Score;
+                HideAnswers(item);
+                item.Quiz.Questions.Clear();
+                item.ResultAnswers.Clear();
+                if (policy.RevealScore(now))
+                {
+                    item.ScoreOnly = true;
+                    item.Score = score;
+                }
             }
         }
 

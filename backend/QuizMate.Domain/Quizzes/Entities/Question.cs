@@ -26,6 +26,8 @@ namespace QuizMate.Domain.Quizzes.Entities
         public CognitiveLevel CognitiveLevel { get; private set; } = CognitiveLevel.Understand;
         public ContentFormat ContentFormat { get; private set; } = ContentFormat.MarkdownLatex;
         public string? GradingConfig { get; private set; }
+        public string? OutlineTitle { get; private set; }
+        public string? SectionName { get; private set; }
         public int QuizId { get; private set; }
         public int Index { get; private set; }
 

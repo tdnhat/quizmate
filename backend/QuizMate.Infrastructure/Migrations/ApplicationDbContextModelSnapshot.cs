@@ -2238,6 +2238,11 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("Index")
                         .HasColumnType("integer");
 
+                    b.Property<string>("OutlineTitle")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("outline_title");
+
                     b.Property<int>("Points")
                         .HasColumnType("integer");
 
@@ -2247,6 +2252,11 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SectionName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("section_name");
 
                     b.Property<string>("Text")
                         .IsRequired()
@@ -2319,6 +2329,10 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("education_stage");
+
+                    b.Property<string>("ExamSettings")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("exam_settings");
 
                     b.Property<int?>("GradeId")
                         .HasColumnType("integer")

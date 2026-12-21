@@ -1,3 +1,6 @@
+import { StudioFormatBar } from '../views/studio-format-bar.view';
+import { StudioContent } from '../views/studio-content.view';
+import { studioFieldStyles } from '../configurations/studio-field-styles';
 import { publishErrorLabel } from '../configurations/publish-error-label';
 import type { answerFieldIssues } from '../utils/validate-for-publish.utility';
 import { MatchingAnswersView } from '../views/matching-answers.view';
@@ -13,8 +16,8 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { hasOrphanExplanation } from '../configurations/quiz-studio.schema';
 import { convertedAnswers, planTypeChange } from '../utils/question-type-transition.utility';
 import { OrderingAnswersView } from '../views/ordering-answers.view';
-import { IconButton } from '@/shared/ui/icon-button';
 import { memo, useEffect, useId, useRef, useState } from 'react';
+import { localize } from '@/lib/language';
 import {
 	Controller,
 	type UseFormReturn,
@@ -26,14 +29,11 @@ import type { TopicResponse } from '@/features/curriculum';
 import { FormField } from '@/shared/forms/form-field';
 import { RowActions } from '@/shared/ui/row-actions';
 import { ArrowDown, ArrowUp, Copy, ChevronDown, Plus, Trash2 } from '@/shared/icons';
-import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
-import { Checkbox } from '@/shared/ui/checkbox';
-import { Textarea } from '@/shared/ui/textarea';
-import { Input } from '@/shared/ui/input';
-import { Label } from '@/shared/ui/label';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
-import type { QuizStudioFormValues, StudioQuestionValues } from '../configurations/quiz-studio.schema';
+import type {
+	QuizStudioFormValues,
+	StudioQuestionValues,
+} from '../configurations/quiz-studio.schema';
 import {
 	createEmptyAnswer,
 	toGradingConfig,
@@ -61,11 +61,14 @@ export interface QuestionEditorContainerProps {
 	choiceError?: string;
 	invalidKey?: boolean;
 	onChoiceChange?: () => void;
+	onValidateKey?: () => void;
 	initiallyExpanded?: boolean;
 	advancedErrors?: Record<string, string>;
 	form: UseFormReturn<QuizStudioFormValues>;
 	topics: TopicResponse[];
 	disabled: boolean;
+	subjectName?: string | null;
+	difficultyLabel?: string;
 	studioActions?: {
 		count: number;
 		move: (from: number, to: number) => void;
@@ -86,11 +89,14 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	choiceError,
 	invalidKey,
 	onChoiceChange,
+	onValidateKey,
 	initiallyExpanded = false,
 	advancedErrors,
 	form,
 	topics,
 	disabled,
+	subjectName,
+	difficultyLabel,
 	studioActions,
 	canRemove,
 	onRemove,
@@ -100,7 +106,10 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const answersArray = useFieldArray({ control, name: `${base}.answers` });
 	const questionType = useWatch({ control, name: `${base}.questionType` });
 	const contentFormat = useWatch({ control, name: `${base}.contentFormat` });
+	const points = useWatch({ control, name: `${base}.points` });
 	const isFill = questionType === 'FillInTheBlank';
+	const codeInput = useWatch({ control, name: `${base}.codeInput` });
+	const AnswerField = isFill && codeInput ? 'textarea' : 'input';
 	const isMatching = questionType === 'Matching';
 	const matching = QUIZ_STUDIO_MESSAGES.matching;
 	const idPrefix = `studio-q${questionIndex}`;
@@ -121,7 +130,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const { submitCount } = useFormState({ control });
 	useEffect(() => {
 		if (!choiceError) return;
-		const first = choiceGroup.current?.querySelector<HTMLElement>('[data-answer-key], [data-replace-pair]');
+		const first = choiceGroup.current?.querySelector<HTMLElement>(
+			'[data-answer-key], [data-replace-pair]',
+		);
 		first?.focus({ preventScroll: true });
 		first?.scrollIntoView?.({ block: 'center' });
 	}, [choiceError, submitCount]);
@@ -170,6 +181,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const markCorrect = (answerIndex: number, checked: boolean) => {
 		if (disabled) return;
 		if (checked) onChoiceChange?.();
+		else onValidateKey?.();
 		if (!isExclusive) {
 			form.setValue(`${base}.answers.${answerIndex}.isCorrect`, checked, {
 				shouldDirty: true,
@@ -201,20 +213,38 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 					? QUIZ_STUDIO_MESSAGES.fields.orderItem(answerIndex + 1)
 					: QUIZ_STUDIO_MESSAGES.fields.answerText;
 
-	const groupDescription = choiceError ? choiceErrorId : answerErrors.some(({ targets }) => !(isMatching || isChoice) || !targets.length) ? `${idPrefix}-errors` : undefined;
+	const groupDescription = choiceError
+		? choiceErrorId
+		: answerErrors.some(({ targets }) => !(isMatching || isChoice) || !targets.length)
+			? `${idPrefix}-errors`
+			: undefined;
 	const perRow = isChoice || isMatching;
 	const issueId = (index: number, row?: number) =>
 		`${idPrefix}-answer-error-${index}${perRow && row !== undefined ? '-' + row : ''}`;
-	const rowError = (row: number) => answerErrors.map(({ targets, message }, index) =>
-		targets.some((path) => path.startsWith(`answers.${row}.`)) && (
-			<p key={issueId(index, row)} id={issueId(index, row)} className="col-span-full px-2 text-sm text-danger wrap-anywhere">
-				{publishErrorLabel(message)}
-			</p>
-		));
+	const rowError = (row: number) =>
+		answerErrors.map(
+			({ targets, message }, index) =>
+				targets.some((path) => path.startsWith(`answers.${row}.`)) && (
+					<p
+						data-field-error=""
+						key={issueId(index, row)}
+						id={issueId(index, row)}
+						className={
+							isChoice
+								? 'col-start-3 -col-end-1 px-2 pb-2 text-sm text-danger wrap-anywhere'
+								: 'col-span-full text-sm text-danger wrap-anywhere'
+						}
+					>
+						{publishErrorLabel(message)}
+					</p>
+				),
+		);
 	const answerDescription = (index: number, field: 'text' | 'matchText') =>
-		answerErrors.flatMap(({ targets }, i) =>
-			targets.includes(`answers.${index}.${field}`) ? [issueId(i, index)] : [],
-		).join(' ') || undefined;
+		answerErrors
+			.flatMap(({ targets }, i) =>
+				targets.includes(`answers.${index}.${field}`) ? [issueId(i, index)] : [],
+			)
+			.join(' ') || undefined;
 
 	// Each field needs its own focus ref, while native radios share a name for arrow-key navigation.
 	const renderKey = (index: number, label: string) => (
@@ -235,7 +265,11 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 					aria-label={label}
 					aria-describedby={groupDescription}
 					aria-invalid={choiceError || invalidKey ? true : undefined}
-					className="size-5 shrink-0 cursor-pointer accent-brand-default disabled:cursor-default"
+					className={
+						isChoice
+							? 'studio-option-key shrink-0'
+							: 'size-5 shrink-0 cursor-pointer accent-[var(--studio-accent)] disabled:cursor-default'
+					}
 				/>
 			)}
 		/>
@@ -250,20 +284,35 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 				const description = answerDescription(answerIndex, 'text');
 				return (
 					<>
-						<Input
+						<AnswerField
+							type={isFill && codeInput ? undefined : 'text'}
 							{...field}
-							className={isChoice
-								? 'min-h-11 min-w-0 border-0 bg-transparent px-1 shadow-none enabled:cursor-text [@media(hover:none)]:bg-surface [@media(hover:none)]:px-2 enabled:hover:bg-surface/70 focus-visible:outline-none'
-								: 'min-h-11 min-w-0 px-2'}
+							rows={isFill && codeInput ? 5 : undefined}
+							style={isFill && codeInput ? { fontFamily: 'monospace' } : undefined}
+							autoComplete="off"
+							className={
+								isChoice
+									? 'w-full min-h-9 min-w-0 border-0 bg-transparent px-1 text-[13px] text-inherit shadow-none focus-visible:-outline-offset-2 group-has-checked/option:placeholder:text-[var(--studio-accent-bright)]'
+									: 'w-full min-h-11 min-w-0 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 text-sm shadow-none'
+							}
 							aria-invalid={orphan || !!description || undefined}
-							aria-describedby={orphan ? `${idPrefix}-explanation-${answerIndex}` : description}
+							aria-describedby={
+								orphan ? `${idPrefix}-explanation-${answerIndex}` : description
+							}
 							id={`${idPrefix}-a${answerIndex}`}
-							aria-label={isChoice
-								? QUIZ_STUDIO_MESSAGES.choice.text(optionLetter(answerIndex))
-								: answerLabel(answerIndex)}
+							aria-label={
+								isChoice
+									? QUIZ_STUDIO_MESSAGES.choice.text(optionLetter(answerIndex))
+									: answerLabel(answerIndex)
+							}
 							placeholder={answerPlaceholder}
 							onKeyDown={(event) => {
-								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+								if (
+									(isFill && codeInput) ||
+									event.key !== 'Enter' ||
+									event.nativeEvent.isComposing
+								)
+									return;
 								event.preventDefault();
 								if (isMatching) {
 									form.setFocus(`${base}.answers.${answerIndex}.matchText`);
@@ -272,14 +321,21 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 								if (!canAddRows) return;
 								answersArray.insert(
 									answerIndex + 1,
-									createEmptyAnswer({ isCorrect: questionType === 'FillInTheBlank' }),
+									createEmptyAnswer({
+										isCorrect: questionType === 'FillInTheBlank',
+									}),
 									{ focusName: `${base}.answers.${answerIndex + 1}.text` },
 								);
 							}}
 							disabled={disabled}
 						/>
 						{orphan && (
-							<span id={`${idPrefix}-explanation-${answerIndex}`} role="alert" className="text-sm text-danger">
+							<span
+								data-field-error=""
+								id={`${idPrefix}-explanation-${answerIndex}`}
+								role="alert"
+								className="text-sm text-danger"
+							>
 								{QUIZ_STUDIO_MESSAGES.blankExplanation}
 							</span>
 						)}
@@ -294,14 +350,20 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 		window.requestAnimationFrame(() => {
 			if (!group?.isConnected) return;
 			form.setFocus(`${base}.answers.${index}.text`);
-			if (group.contains(document.activeElement)) document.activeElement?.scrollIntoView?.({ block: 'nearest' });
+			if (group.contains(document.activeElement))
+				document.activeElement?.scrollIntoView?.({ block: 'nearest' });
 		});
 	};
 	const moveAnswer = (from: number, to: number) => {
-		if (disabled || from === to || !answersArray.fields[from] || !answersArray.fields[to]) return;
-		const handle = isOrdering && document.activeElement instanceof HTMLButtonElement &&
-			document.activeElement.hasAttribute('data-order-handle') && choiceGroup.current?.contains(document.activeElement)
-			? document.activeElement : null;
+		if (disabled || from === to || !answersArray.fields[from] || !answersArray.fields[to])
+			return;
+		const handle =
+			isOrdering &&
+			document.activeElement instanceof HTMLButtonElement &&
+			document.activeElement.hasAttribute('data-order-handle') &&
+			choiceGroup.current?.contains(document.activeElement)
+				? document.activeElement
+				: null;
 		answersArray.move(from, to);
 		if (isOrdering) setMoveNotice(QUIZ_STUDIO_MESSAGES.ordering.moved(from + 1, to + 1));
 		else if (isMatching) setMoveNotice(matching.moved(to + 1));
@@ -317,7 +379,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	};
 	const removeAnswer = (index: number) => {
 		if (disabled || !canRemoveRow) return;
+		const removedKey = isChoice && form.getValues(`${base}.answers.${index}.isCorrect`);
 		answersArray.remove(index);
+		if (removedKey) onValidateKey?.();
 		setMoveNotice('');
 		focusAnswer(Math.min(index, answersArray.fields.length - 2));
 	};
@@ -325,7 +389,13 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const requestChoiceRemoval = (index: number) => {
 		const row = form.getValues(`${base}.answers.${index}`);
 		if (!row || disabled || !canRemoveRow) return;
-		if (row.id != null || row.text.trim() || row.explanation.trim() || row.isCorrect || row.matchText.trim()) {
+		if (
+			row.id != null ||
+			row.text.trim() ||
+			row.explanation.trim() ||
+			row.isCorrect ||
+			row.matchText.trim()
+		) {
 			setRemovingKey(row.clientKey);
 		} else removeAnswer(index);
 	};
@@ -341,26 +411,58 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 		form.setValue(`${base}.text`, edit.text, { shouldDirty: true, shouldValidate: true });
 		if (edit.moving) return;
 		if (target.kind === 'append' && edit.variant) {
-			answersArray.append(createEmptyAnswer({ text: edit.variant, isCorrect: true }), { shouldFocus: false });
+			answersArray.append(createEmptyAnswer({ text: edit.variant, isCorrect: true }), {
+				shouldFocus: false,
+			});
 		} else if (target.kind === 'fill' && edit.variant) {
-			form.setValue(`${base}.answers.${target.index}.text`, edit.variant, { shouldDirty: true });
+			form.setValue(`${base}.answers.${target.index}.text`, edit.variant, {
+				shouldDirty: true,
+			});
 		}
 		focusAnswer(!edit.variant && target.kind === 'append' ? 0 : target.index);
+	};
+
+	const [mediaField, setMediaField] = useState<'imageUrl' | 'audioUrl'>();
+	const promptRef = useRef<HTMLTextAreaElement | null>(null);
+	const insertFormat = (prefix: string, suffix: string, sample: string) => {
+		const input = promptRef.current;
+		if (disabled || !input) return;
+		const { selectionStart: start, selectionEnd: end, value } = input;
+		const content = value.slice(start, end) || sample;
+		form.setValue(
+			`${base}.text`,
+			value.slice(0, start) + prefix + content + suffix + value.slice(end),
+			{ shouldDirty: true },
+		);
+		input.focus();
+		requestAnimationFrame(() =>
+			input.setSelectionRange(start + prefix.length, start + prefix.length + content.length),
+		);
 	};
 
 	return (
 		<div
 			id={`studio-question-${questionIndex}`}
-			className="min-w-0"
+			className={
+				studioActions
+					? 'flex min-h-0 min-w-0 flex-1 flex-col lg:h-full ' + studioFieldStyles
+					: 'min-w-0'
+			}
 		>
 			{isChoice && removalIndex >= 0 && (
-				<ConfirmDialog open tone="danger"
+				<ConfirmDialog
+					open
+					tone="danger"
 					title={QUIZ_STUDIO_MESSAGES.choice.remove(optionLetter(removalIndex))}
 					message={QUIZ_STUDIO_MESSAGES.choice.removeNote}
 					confirmText={QUIZ_STUDIO_MESSAGES.choice.remove(optionLetter(removalIndex))}
-					onOpenChange={(open) => { if (!open) setRemovingKey(undefined); }}
+					onOpenChange={(open) => {
+						if (!open) setRemovingKey(undefined);
+					}}
 					onConfirm={() => {
-						const index = form.getValues(`${base}.answers`).findIndex((row) => row.clientKey === removingKey);
+						const index = form
+							.getValues(`${base}.answers`)
+							.findIndex((row) => row.clientKey === removingKey);
 						if (index >= 0) removeAnswer(index);
 						setRemovingKey(undefined);
 					}}
@@ -370,16 +472,28 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 				<ConfirmDialog
 					open
 					tone="danger"
-					title={pending.plan.next === questionType
-						? QUIZ_STUDIO_MESSAGES.choice.resetTitle
-						: changeMessages.title(QUIZ_STUDIO_MESSAGES.questionTypeLabels[pending.plan.next])}
+					title={
+						pending.plan.next === questionType
+							? QUIZ_STUDIO_MESSAGES.choice.resetTitle
+							: changeMessages.title(
+									QUIZ_STUDIO_MESSAGES.questionTypeLabels[pending.plan.next],
+								)
+					}
 					message={pending.plan.losses.map((key) => changeMessages.losses[key]).join(' ')}
-					confirmText={pending.plan.next === questionType ? QUIZ_STUDIO_MESSAGES.choice.reset : changeMessages.confirm}
-					replacement={pending.plan.choices.length ? {
-						label: changeMessages.keep,
-						options: pending.plan.choices,
-						required: true,
-					} : undefined}
+					confirmText={
+						pending.plan.next === questionType
+							? QUIZ_STUDIO_MESSAGES.choice.reset
+							: changeMessages.confirm
+					}
+					replacement={
+						pending.plan.choices.length
+							? {
+									label: changeMessages.keep,
+									options: pending.plan.choices,
+									required: true,
+								}
+							: undefined
+					}
 					onConfirm={({ replacementId }) => {
 						if (disabled || JSON.stringify(form.getValues(base)) !== pending.snapshot) {
 							notify.info(changeMessages.changed);
@@ -392,314 +506,635 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 						setPending(undefined);
 						window.requestAnimationFrame(() => {
 							typePicker.current
-								?.querySelector<HTMLElement>('[role="combobox"],select')?.focus();
+								?.querySelector<HTMLElement>('[role="combobox"],select')
+								?.focus();
 						});
 					}}
 				/>
 			)}
-			<Card className="min-w-0 overflow-clip border-border-default bg-surface pt-0">
-				<CardHeader className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 space-y-0 border-b border-border-default bg-surface-subtle px-3 py-3 @sm:px-6">
-					<CardTitle className="text-base text-text-primary">
-						{QUIZ_STUDIO_MESSAGES.fields.questionText} {questionIndex + 1}
-					</CardTitle>
-					<div ref={typePicker} data-question-type="" className="order-last min-w-0 basis-full @lg:order-none @lg:flex-1 @lg:max-w-xs">
-						<FormField control={control} name={`${base}.questionType`}
-							label={QUIZ_STUDIO_MESSAGES.fields.questionType}>
-							{(field, fieldProps) => (
-								<QuestionTypePicker {...fieldProps} value={field.value}
-									onChange={changeType} disabled={disabled} />
-							)}
-						</FormField>
+			<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+				<div className="studio-question-scroll min-h-0 flex-1 space-y-5 px-4 py-4 md:px-[22px] lg:overflow-y-auto scroll-py-6">
+					<div className="mx-auto w-full max-w-[680px] space-y-5">
+						<header className="studio-question-head">
+							<div className="flex flex-wrap items-center gap-2.5">
+								<span
+									aria-hidden="true"
+									data-qtype={questionType}
+									className="studio-type-dot shrink-0"
+								/>
+								<h2 className="font-mono text-xs uppercase tracking-wide text-[var(--studio-ink-muted)]">
+									{localize(
+										`Question ${questionIndex + 1}`,
+										`Câu ${questionIndex + 1}`,
+									)}{' '}
+									· {QUIZ_STUDIO_MESSAGES.questionTypeLabels[questionType]}
+								</h2>
+							</div>
+							<div className="flex flex-wrap items-center gap-2">
+								<div ref={typePicker} data-question-type="" className="mr-auto">
+									<FormField
+										control={control}
+										name={`${base}.questionType`}
+										className="space-y-0 [&>label]:sr-only"
+										label={QUIZ_STUDIO_MESSAGES.fields.questionType}
+									>
+										{(field, fieldProps) => (
+											<QuestionTypePicker
+												{...fieldProps}
+												value={field.value}
+												onChange={changeType}
+												disabled={disabled}
+											/>
+										)}
+									</FormField>
+								</div>
+								<div className="studio-metadata">
+									<span>Q-{questionIndex + 1}</span>
+									<span>
+										{points ?? 0} {localize('pts', 'điểm')}
+									</span>
+									{difficultyLabel && <span>{difficultyLabel}</span>}
+									{subjectName && <span className="sr-only">{subjectName}</span>}
+								</div>
+							</div>
+						</header>
+
+						<div className="@container min-w-0 space-y-5">
+							<section className="space-y-2">
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<p className="text-[13px] font-semibold text-[var(--studio-ink)]">
+										1. {QUIZ_STUDIO_MESSAGES.fields.questionText}
+									</p>
+									{!isFill && (
+										<StudioFormatBar
+											disabled={disabled}
+											insert={insertFormat}
+											media={mediaField}
+											onMedia={setMediaField}
+										/>
+									)}
+								</div>
+								{mediaField && !isFill && (
+									<label className="grid gap-2 text-sm">
+										{mediaField === 'imageUrl'
+											? localize('Image URL', 'Đường dẫn ảnh')
+											: localize('Audio URL', 'Liên kết âm thanh')}
+										<input
+											key={mediaField}
+											disabled={disabled}
+											className="studio-select w-full"
+											type="url"
+											placeholder="https://"
+											{...form.register(`${base}.${mediaField}`, {
+												setValueAs: (value) => value?.trim() || null,
+											})}
+										/>
+									</label>
+								)}
+								<div className="min-w-0">
+									<FormField
+										control={control}
+										name={`${base}.text`}
+										className="space-y-1.5 [&>label]:sr-only"
+										label={QUIZ_STUDIO_MESSAGES.fields.questionText}
+										validationMessage={promptError}
+									>
+										{(field, fieldProps) =>
+											isFill ? (
+												<FillBlankPromptView
+													{...fieldProps}
+													inputRef={field.ref}
+													value={field.value}
+													format={contentFormat}
+													onChange={field.onChange}
+													onBlur={field.onBlur}
+													onApply={applyBlank}
+													disabled={disabled}
+												/>
+											) : (
+												<div className="studio-composer">
+													<textarea
+														rows={6}
+														className="studio-prompt"
+														{...field}
+														{...fieldProps}
+														ref={(element) => {
+															promptRef.current = element;
+															field.ref(element);
+														}}
+														placeholder={
+															QUIZ_STUDIO_MESSAGES.fields
+																.questionTextPlaceholder
+														}
+														disabled={disabled}
+													/>
+													{field.value &&
+														contentFormat === 'MarkdownLatex' && (
+															<div
+																aria-hidden="true"
+																className="studio-rendered studio-stem"
+															>
+																<StudioContent
+																	question={{
+																		text: field.value,
+																		contentFormat,
+																	}}
+																/>
+															</div>
+														)}
+												</div>
+											)
+										}
+									</FormField>
+								</div>
+							</section>
+
+							<section className="space-y-2">
+								<p className="text-[13px] font-semibold text-[var(--studio-ink)]">
+									2. {localize('Answer options', 'Các phương án trả lời')}
+								</p>
+								<fieldset
+									ref={choiceGroup}
+									aria-describedby={groupDescription}
+									className={
+										studioActions &&
+										groupDescription &&
+										!answerErrors.some(({ targets }) => targets.length)
+											? 'min-w-0 space-y-2.5 rounded-[var(--studio-radius-md)] ring-1 ring-[var(--studio-error)] ring-offset-4 ring-offset-[var(--studio-surface)]'
+											: 'min-w-0 space-y-2.5'
+									}
+								>
+									<legend
+										className={
+											isChoice || isMatching
+												? 'sr-only'
+												: 'mb-2 text-sm font-semibold text-[var(--studio-ink)]'
+										}
+									>
+										{QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
+									</legend>
+
+									{choiceError && (
+										<p
+											data-field-error=""
+											id={choiceErrorId}
+											role="alert"
+											className="text-sm font-semibold text-danger"
+										>
+											{choiceError}
+										</p>
+									)}
+									{isChoice ? (
+										<>
+											<ChoiceAnswersView
+												rows={answersArray.fields.map((row, index) => ({
+													id: row.id,
+													error: rowError(index),
+													text: renderAnswerText(index, row.explanation),
+													control: renderKey(
+														index,
+														QUIZ_STUDIO_MESSAGES.choice.correct(
+															optionLetter(index),
+														),
+													),
+												}))}
+												disabled={disabled}
+												onMove={moveAnswer}
+												onRemove={
+													canRemoveRow ? requestChoiceRemoval : undefined
+												}
+											/>
+											<span className="sr-only" role="status">
+												{moveNotice}
+											</span>
+										</>
+									) : questionType === 'TrueFalse' ? (
+										<TrueFalseAnswersView
+											rows={answersArray.fields}
+											disabled={disabled}
+											renderRadio={renderKey}
+											onReplace={() =>
+												setPending({
+													plan: {
+														next: 'TrueFalse',
+														losses: ['replace'],
+														choices: [],
+													},
+													snapshot: JSON.stringify(form.getValues(base)),
+												})
+											}
+										/>
+									) : isFill ? (
+										<>
+											<label className="flex items-center gap-2 text-sm">
+												<input
+													type="checkbox"
+													disabled={disabled}
+													checked={!!codeInput}
+													onChange={(e) => {
+														form.setValue(
+															`${base}.codeInput`,
+															e.target.checked,
+															{ shouldDirty: true },
+														);
+														if (e.target.checked)
+															form.setValue(
+																`${base}.caseSensitive`,
+																true,
+																{ shouldDirty: true },
+															);
+													}}
+												/>
+												{localize(
+													'Code input (compare text without execution)',
+													'Code (so khớp văn bản, không chạy mã)',
+												)}
+											</label>
+											<FillBlankAnswersView
+												disabled={disabled}
+												onMove={moveAnswer}
+												onRemove={removeAnswer}
+												rows={answersArray.fields.map((row, index) => ({
+													id: row.id,
+													input: renderAnswerText(index, row.explanation),
+													hasExplanation: !!row.explanation.trim(),
+													acceptance: (
+														<Controller
+															control={control}
+															name={`${base}.answers.${index}.isCorrect`}
+															render={({ field }) =>
+																field.value ? (
+																	<></>
+																) : (
+																	<div className="text-sm text-text-secondary">
+																		<p>
+																			{
+																				QUIZ_STUDIO_MESSAGES
+																					.blank.inactive
+																			}
+																		</p>
+																		<button
+																			type="button"
+																			disabled={disabled}
+																			className="studio-btn min-h-11"
+																			onClick={() =>
+																				field.onChange(true)
+																			}
+																		>
+																			{
+																				QUIZ_STUDIO_MESSAGES
+																					.blank.accept
+																			}
+																		</button>
+																	</div>
+																)
+															}
+														/>
+													),
+												}))}
+											/>
+											<span className="sr-only" role="status">
+												{moveNotice}
+											</span>
+										</>
+									) : isMatching ? (
+										<>
+											<MatchingAnswersView
+												onSwap={(from, to) => {
+													const left =
+														`${base}.answers.${from}.matchText` as const;
+													const right =
+														`${base}.answers.${to}.matchText` as const;
+													const previous = form.getValues(left);
+													form.setValue(left, form.getValues(right), {
+														shouldDirty: true,
+													});
+													form.setValue(right, previous, {
+														shouldDirty: true,
+													});
+													setMoveNotice(
+														QUIZ_STUDIO_MESSAGES.swapNotice(
+															from + 1,
+															to + 1,
+														),
+													);
+												}}
+												disabled={disabled}
+												onMove={moveAnswer}
+												onRemove={canRemoveRow ? removeAnswer : undefined}
+												rows={answersArray.fields.map((row, index) => ({
+													id: row.id,
+													error: rowError(index),
+													left: renderAnswerText(index, row.explanation),
+													right: (
+														<Controller
+															control={control}
+															name={`${base}.answers.${index}.matchText`}
+															render={({ field }) => (
+																<input
+																	{...field}
+																	disabled={disabled}
+																	maxLength={500}
+																	className="studio-select min-h-11 min-w-0 w-full"
+																	aria-label={matching.right(
+																		index + 1,
+																	)}
+																	aria-invalid={
+																		!!answerDescription(
+																			index,
+																			'matchText',
+																		) || undefined
+																	}
+																	aria-describedby={answerDescription(
+																		index,
+																		'matchText',
+																	)}
+																	placeholder={
+																		QUIZ_STUDIO_MESSAGES.fields
+																			.matchRightPlaceholder
+																	}
+																	onKeyDown={(event) => {
+																		if (
+																			(isFill && codeInput) ||
+																			event.key !== 'Enter' ||
+																			event.nativeEvent
+																				.isComposing
+																		)
+																			return;
+																		event.preventDefault();
+																		if (
+																			index + 1 ===
+																			answersArray.fields
+																				.length
+																		) {
+																			answersArray.append(
+																				createEmptyAnswer(),
+																				{
+																					shouldFocus:
+																						false,
+																				},
+																			);
+																		}
+																		focusAnswer(index + 1);
+																	}}
+																/>
+															)}
+														/>
+													),
+												}))}
+											/>
+											<span className="sr-only" role="status">
+												{moveNotice}
+											</span>
+										</>
+									) : isOrdering ? (
+										<>
+											<OrderingAnswersView
+												rows={answersArray.fields.map((row, index) => ({
+													id: row.id,
+													input: renderAnswerText(index, row.explanation),
+												}))}
+												disabled={disabled}
+												onMove={moveAnswer}
+												onRemove={canRemoveRow ? removeAnswer : undefined}
+											/>
+											<span role="status" className="sr-only">
+												{moveNotice}
+											</span>
+										</>
+									) : null}
+									{answerErrors.length > 0 && (
+										<div
+											data-field-error=""
+											id={`${idPrefix}-errors`}
+											aria-live="polite"
+										>
+											{answerErrors.map(
+												({ message, targets }, index) =>
+													(!perRow || !targets.length) &&
+													message !==
+														QUIZ_STUDIO_MESSAGES.blankExplanation && (
+														<p
+															key={issueId(index)}
+															id={issueId(index)}
+															className="wrap-anywhere text-sm text-danger"
+														>
+															{publishErrorLabel(message)}
+														</p>
+													),
+											)}
+										</div>
+									)}
+									<div className="flex flex-wrap items-center gap-3">
+										{canAddRows && (
+											<button
+												type="button"
+												className="studio-btn min-h-11 gap-1.5 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-3 text-xs font-medium text-[var(--studio-ink)] shadow-none hover:border-[var(--studio-accent-bright)] hover:bg-[var(--studio-hover)] lg:pointer-fine:min-h-7"
+												aria-label={
+													isChoice
+														? QUIZ_STUDIO_MESSAGES.choice.add
+														: QUIZ_STUDIO_MESSAGES.addAnswerByType[
+																questionType
+															]
+												}
+												disabled={disabled}
+												onClick={() =>
+													answersArray.append(
+														createEmptyAnswer({
+															isCorrect:
+																questionType === 'FillInTheBlank',
+														}),
+														{
+															focusName: `${base}.answers.${answersArray.fields.length}.text`,
+														},
+													)
+												}
+											>
+												<Plus className="size-3.5" aria-hidden="true" />
+												<span>
+													{isChoice
+														? QUIZ_STUDIO_MESSAGES.choice.add
+														: QUIZ_STUDIO_MESSAGES.addAnswerByType[
+																questionType
+															]}
+												</span>
+											</button>
+										)}
+										{questionType === 'FillInTheBlank' && (
+											<Controller
+												control={control}
+												name={`${base}.caseSensitive`}
+												render={({ field }) => (
+													<div className="flex min-h-11 w-full items-center gap-3 border-t border-[var(--studio-border)] pt-3">
+														<input
+															type="checkbox"
+															className="size-4 accent-[var(--studio-accent)]"
+															id={`${idPrefix}-case-sensitive`}
+															checked={field.value}
+															onChange={field.onChange}
+															disabled={disabled}
+														/>
+														<label
+															className="min-h-11 cursor-pointer text-sm text-[var(--studio-ink)]"
+															htmlFor={`${idPrefix}-case-sensitive`}
+														>
+															{
+																QUIZ_STUDIO_MESSAGES.fields
+																	.caseSensitive
+															}
+														</label>
+													</div>
+												)}
+											/>
+										)}
+										{PARTIAL_CREDIT_TYPES.includes(questionType) && (
+											<Controller
+												control={control}
+												name={`${base}.allowPartialCredit`}
+												render={({ field }) => (
+													<div className="flex min-h-11 w-full flex-wrap items-center gap-x-3 border-t border-[var(--studio-border)] pt-3 pb-1">
+														<input
+															type="checkbox"
+															className="size-4 accent-[var(--studio-accent)]"
+															id={`${idPrefix}-partial-credit`}
+															aria-describedby={`${idPrefix}-partial-hint`}
+															checked={field.value}
+															onChange={field.onChange}
+															disabled={disabled}
+														/>
+														<label
+															className="min-h-11 cursor-pointer text-sm text-[var(--studio-ink)]"
+															htmlFor={`${idPrefix}-partial-credit`}
+														>
+															{
+																QUIZ_STUDIO_MESSAGES.fields
+																	.allowPartialCredit
+															}
+														</label>
+														<p
+															id={`${idPrefix}-partial-hint`}
+															className="basis-full text-[13px] leading-relaxed text-[var(--studio-ink-muted)]"
+														>
+															{isMatching
+																? matching.partialHint
+																: isOrdering
+																	? QUIZ_STUDIO_MESSAGES.ordering
+																			.partialHint
+																	: QUIZ_STUDIO_MESSAGES.choice
+																			.partialHint}
+														</p>
+													</div>
+												)}
+											/>
+										)}
+									</div>
+								</fieldset>
+							</section>
+							<section className="studio-disclosure">
+								<button
+									type="button"
+									className="studio-btn min-h-9 gap-1 px-0 text-[13px] shadow-none"
+									aria-label={QUIZ_STUDIO_MESSAGES.questionSettings}
+									aria-expanded={showAdvanced}
+									aria-controls={advancedRegionId}
+									aria-disabled={hasAdvancedError}
+									onClick={() => {
+										if (!hasAdvancedError) setIsAdvancedOpen((open) => !open);
+									}}
+								>
+									<ChevronDown
+										aria-hidden="true"
+										className={
+											showAdvanced
+												? 'transition-transform duration-150'
+												: '-rotate-90 transition-transform duration-150'
+										}
+									/>
+									<span>3. {QUIZ_STUDIO_MESSAGES.questionSettings}</span>
+								</button>
+								<div
+									id={advancedRegionId}
+									hidden={!showAdvanced}
+									onFocusCapture={() => setIsAdvancedOpen(true)}
+									className="pt-2"
+								>
+									<QuestionAdvancedOptionsContainer
+										issues={advancedErrors}
+										id={`${advancedRegionId}-fields`}
+										form={form}
+										questionIndex={questionIndex}
+										topics={topics}
+										disabled={disabled}
+									/>
+								</div>
+							</section>
+						</div>
 					</div>
-					{studioActions && (
-						<div className="ml-auto flex items-center">
-							<IconButton type="button" disabled={disabled} onClick={studioActions.duplicate}
-								label={QUIZ_STUDIO_MESSAGES.duplicateQuestion} className="size-11 md:size-11">
-								<Copy className="size-4" aria-hidden="true" />
-							</IconButton>
-							{canRemove && (
-								<IconButton type="button" disabled={disabled} onClick={onRemove}
-									label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
-									className="size-11 text-danger hover:text-danger-hover md:size-11">
-									<Trash2 className="size-4" aria-hidden="true" />
-								</IconButton>
-							)}
+				</div>
+				{studioActions && (
+					<footer className="studio-question-foot flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--studio-border)] bg-[var(--studio-bg)] px-4 py-2.5 md:px-6">
+						<div className="flex items-center gap-2">
 							{studioActions.count > 1 && (
-								<div className="lg:hidden lg:[@media(any-pointer:coarse)]:block">
-									<RowActions ariaLabel={QUIZ_STUDIO_MESSAGES.questionActions} disabled={disabled}
+								<div className="lg:hidden lg:pointer-coarse:block">
+									<RowActions
+										variant="secondary"
+										ariaLabel={QUIZ_STUDIO_MESSAGES.questionActions}
+										disabled={disabled}
 										className="size-11 md:size-11"
 										items={[
-											{ key: 'up', label: QUIZ_STUDIO_MESSAGES.fields.moveUp, icon: ArrowUp,
-												disabled: questionIndex === 0, onSelect: () => studioActions.move(questionIndex, questionIndex - 1) },
-											{ key: 'down', label: QUIZ_STUDIO_MESSAGES.fields.moveDown, icon: ArrowDown,
-												disabled: questionIndex === studioActions.count - 1, onSelect: () => studioActions.move(questionIndex, questionIndex + 1) },
+											{
+												key: 'up',
+												label: QUIZ_STUDIO_MESSAGES.fields.moveUp,
+												icon: ArrowUp,
+												disabled: questionIndex === 0,
+												onSelect: () =>
+													studioActions.move(
+														questionIndex,
+														questionIndex - 1,
+													),
+											},
+											{
+												key: 'down',
+												label: QUIZ_STUDIO_MESSAGES.fields.moveDown,
+												icon: ArrowDown,
+												disabled: questionIndex === studioActions.count - 1,
+												onSelect: () =>
+													studioActions.move(
+														questionIndex,
+														questionIndex + 1,
+													),
+											},
 										]}
 									/>
 								</div>
 							)}
 						</div>
-					)}
-				</CardHeader>
-
-				<CardContent className="@container min-w-0 space-y-6 px-3 pt-4 @sm:px-6">
-					<div className="min-w-0">
-						<FormField
-							control={control}
-							name={`${base}.text`}
-							label={QUIZ_STUDIO_MESSAGES.fields.questionText}
-							description={QUIZ_STUDIO_MESSAGES.publishPrompt}
-							validationMessage={promptError}
-						>
-							{(field, fieldProps) => isFill ? (
-								<FillBlankPromptView
-									{...fieldProps}
-									inputRef={field.ref}
-									value={field.value}
-									format={contentFormat}
-									onChange={field.onChange}
-									onBlur={field.onBlur}
-									onApply={applyBlank}
-									disabled={disabled}
-								/>
-							) : (
-								<Textarea rows={3} className="min-h-28 resize-y bg-surface-subtle px-4 py-3 text-base leading-relaxed md:text-lg"
-									{...field}
-									{...fieldProps}
-									placeholder={QUIZ_STUDIO_MESSAGES.fields.questionTextPlaceholder}
-									disabled={disabled}
-								/>
-							)}
-						</FormField>
-
-					</div>
-
-					<fieldset
-						ref={choiceGroup}
-						aria-describedby={groupDescription}
-						className="min-w-0 space-y-2"
-					>
-						<legend className="mb-2 text-base font-semibold text-text-primary">
-							{QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
-						</legend>
-
-						{choiceError && (
-							<p id={choiceErrorId} role="alert" className="text-sm font-semibold text-danger">
-								{choiceError}
-							</p>
-						)}
-						{isChoice ? (
-							<>
-								<ChoiceAnswersView
-									rows={answersArray.fields.map((row, index) => ({
-										id: row.id,
-										error: rowError(index),
-										text: renderAnswerText(index, row.explanation),
-										control: renderKey(index, QUIZ_STUDIO_MESSAGES.choice.correct(optionLetter(index))),
-									}))}
-									disabled={disabled}
-									onMove={moveAnswer}
-									onRemove={canRemoveRow ? requestChoiceRemoval : undefined}
-								/>
-								<span className="sr-only" role="status">{moveNotice}</span>
-							</>
-						) : questionType === 'TrueFalse' ? (
-							<TrueFalseAnswersView
-								rows={answersArray.fields}
+						<div className="flex flex-wrap items-center gap-2">
+							<button
+								type="button"
 								disabled={disabled}
-								renderRadio={renderKey}
-								onReplace={() => setPending({
-									plan: { next: 'TrueFalse', losses: ['replace'], choices: [] },
-									snapshot: JSON.stringify(form.getValues(base)),
-								})}
-							/>
-						) : isFill ? (
-							<>
-								<FillBlankAnswersView
-									disabled={disabled}
-									onMove={moveAnswer}
-									onRemove={removeAnswer}
-									rows={answersArray.fields.map((row, index) => ({
-										id: row.id,
-										input: renderAnswerText(index, row.explanation),
-										hasExplanation: !!row.explanation.trim(),
-										acceptance: (
-											<Controller
-												control={control}
-												name={`${base}.answers.${index}.isCorrect`}
-												render={({ field }) => field.value ? <></> : (
-													<div className="text-sm text-text-secondary">
-														<p>{QUIZ_STUDIO_MESSAGES.blank.inactive}</p>
-														<Button type="button" variant="outline" disabled={disabled}
-															className="min-h-11" onClick={() => field.onChange(true)}>
-															{QUIZ_STUDIO_MESSAGES.blank.accept}
-														</Button>
-													</div>
-												)}
-											/>
-										),
-									}))}
-								/>
-								<span className="sr-only" role="status">{moveNotice}</span>
-							</>
-						) : isMatching ? (
-							<>
-								<MatchingAnswersView
-									disabled={disabled}
-									onMove={moveAnswer}
-									onRemove={canRemoveRow ? removeAnswer : undefined}
-									rows={answersArray.fields.map((row, index) => ({
-										id: row.id,
-										error: rowError(index),
-										left: renderAnswerText(index, row.explanation),
-										right: (
-											<Controller
-												control={control}
-												name={`${base}.answers.${index}.matchText`}
-												render={({ field }) => (
-													<Input {...field} disabled={disabled} maxLength={500}
-														className="min-h-11 min-w-0 px-2"
-														aria-label={matching.right(index + 1)}
-														aria-invalid={!!answerDescription(index, 'matchText') || undefined}
-														aria-describedby={answerDescription(index, 'matchText')}
-														placeholder={QUIZ_STUDIO_MESSAGES.fields.matchRightPlaceholder}
-														onKeyDown={(event) => {
-															if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-															event.preventDefault();
-															if (index + 1 === answersArray.fields.length) {
-																answersArray.append(createEmptyAnswer(), { shouldFocus: false });
-															}
-															focusAnswer(index + 1);
-														}}
-													/>
-												)}
-											/>
-										),
-									}))}
-								/>
-								<span className="sr-only" role="status">{moveNotice}</span>
-							</>
-						) : isOrdering ? (
-							<>
-								<OrderingAnswersView
-									rows={answersArray.fields.map((row, index) => ({
-										id: row.id,
-										input: renderAnswerText(index, row.explanation),
-									}))}
-									disabled={disabled}
-									onMove={moveAnswer}
-									onRemove={canRemoveRow ? removeAnswer : undefined}
-								/>
-								<span role="status" className="sr-only">{moveNotice}</span>
-							</>
-						) : null}
-						{answerErrors.length > 0 && (
-							<div id={`${idPrefix}-errors`} aria-live="polite">
-								{answerErrors.map(({ message, targets }, index) => (!perRow || !targets.length) && message !== QUIZ_STUDIO_MESSAGES.blankExplanation && (
-									<p key={issueId(index)} id={issueId(index)} className="wrap-anywhere text-sm text-danger">
-										{publishErrorLabel(message)}
-									</p>
-								))}
-							</div>
-						)}
-						<div className="flex flex-wrap items-center gap-4 pt-1">
-							{canAddRows && (
-								<Button
+								onClick={studioActions.duplicate}
+								className="studio-btn min-h-11 gap-1.5 rounded-[var(--studio-radius-sm)] px-3 text-xs font-medium text-[var(--studio-ink-muted)] shadow-none hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] lg:pointer-fine:min-h-7"
+							>
+								<Copy className="size-3.5" aria-hidden="true" />
+								{QUIZ_STUDIO_MESSAGES.duplicateQuestion}
+							</button>
+							{canRemove && (
+								<button
 									type="button"
-									variant="outline"
-									size="sm"
-									className="min-h-11"
-									aria-label={isChoice ? QUIZ_STUDIO_MESSAGES.choice.add : undefined}
 									disabled={disabled}
-									onClick={() =>
-										answersArray.append(
-											createEmptyAnswer({
-												isCorrect: questionType === 'FillInTheBlank',
-											}),
-											{ focusName: `${base}.answers.${answersArray.fields.length}.text` },
-										)
-									}
+									aria-label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
+									onClick={onRemove}
+									className="studio-btn min-h-11 gap-1.5 rounded-[var(--studio-radius-sm)] px-3 text-xs font-medium text-[var(--studio-error)] shadow-none hover:bg-[var(--studio-error-soft)] lg:pointer-fine:min-h-7"
 								>
-									<Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-									{QUIZ_STUDIO_MESSAGES.addAnswerByType[questionType]}
-								</Button>
-							)}
-							{questionType === 'FillInTheBlank' && (
-								<Controller
-									control={control}
-									name={`${base}.caseSensitive`}
-									render={({ field }) => (
-										<div className="flex min-h-11 w-full items-center gap-3 rounded-container bg-surface-subtle px-4">
-											<Checkbox
-												className="relative rounded! after:absolute after:-inset-3 after:content-['']"
-												id={`${idPrefix}-case-sensitive`}
-												checked={field.value}
-												onCheckedChange={(checked) =>
-													field.onChange(Boolean(checked))
-												}
-												disabled={disabled}
-											/>
-											<Label className="min-h-11 cursor-pointer" htmlFor={`${idPrefix}-case-sensitive`}>
-												{QUIZ_STUDIO_MESSAGES.fields.caseSensitive}
-											</Label>
-										</div>
-									)}
-								/>
-							)}
-							{PARTIAL_CREDIT_TYPES.includes(questionType) && (
-								<Controller
-									control={control}
-									name={`${base}.allowPartialCredit`}
-									render={({ field }) => (
-										<div className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded-container bg-surface-subtle px-4 pb-3">
-											<Checkbox
-												className="relative rounded! after:absolute after:-inset-3 after:content-['']"
-												id={`${idPrefix}-partial-credit`}
-												aria-describedby={`${idPrefix}-partial-hint`}
-												checked={field.value}
-												onCheckedChange={(checked) =>
-													field.onChange(Boolean(checked))
-												}
-												disabled={disabled}
-											/>
-											<Label className="min-h-11 cursor-pointer" htmlFor={`${idPrefix}-partial-credit`}>
-												{QUIZ_STUDIO_MESSAGES.fields.allowPartialCredit}
-											</Label>
-											<p id={`${idPrefix}-partial-hint`} className="basis-full text-sm leading-relaxed text-text-secondary">
-												{isMatching ? matching.partialHint : isOrdering
-													? QUIZ_STUDIO_MESSAGES.ordering.partialHint
-													: QUIZ_STUDIO_MESSAGES.choice.partialHint}
-											</p>
-										</div>
-									)}
-								/>
+									<Trash2 className="size-3.5" aria-hidden="true" />
+									{localize('Delete', 'Xóa')}
+								</button>
 							)}
 						</div>
-					</fieldset>
-					<div className="border-t border-border-default pt-2">
-						<Button type="button" variant="ghost" size="sm" className="min-h-11"
-							aria-expanded={showAdvanced}
-							aria-controls={advancedRegionId}
-							aria-disabled={hasAdvancedError}
-							onClick={() => {
-								if (!hasAdvancedError) setIsAdvancedOpen((open) => !open);
-							}}
-						>
-							<ChevronDown aria-hidden="true" className={showAdvanced ? '' : '-rotate-90'} />
-							{QUIZ_STUDIO_MESSAGES.questionSettings}
-						</Button>
-						<div id={advancedRegionId} hidden={!showAdvanced} onFocusCapture={() => setIsAdvancedOpen(true)} className="pt-2">
-							<QuestionAdvancedOptionsContainer
-								issues={advancedErrors}
-								id={`${advancedRegionId}-fields`}
-								form={form}
-								questionIndex={questionIndex}
-								topics={topics}
-								disabled={disabled}
-							/>
-						</div>
-					</div>
-				</CardContent>
-			</Card>
+					</footer>
+				)}
+			</div>
 		</div>
 	);
 });

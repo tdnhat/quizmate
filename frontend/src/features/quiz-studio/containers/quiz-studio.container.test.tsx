@@ -169,8 +169,9 @@ describe('QuizStudioContainer', () => {
 		fireEvent.change(prompt, { target: { value: '' } });
 		fireEvent.change(title, { target: { value: 'a'.repeat(201) } });
 		expect(screen.queryByText(m.ready)).toBeNull();
-		expect(title).toHaveAccessibleDescription(m.validation.titleLength);
+		expect(title).not.toHaveAccessibleDescription(m.validation.titleLength);
 		fireEvent.click(screen.getByRole('button', { name: m.publishButton }));
+		expect(title).toHaveAccessibleDescription(m.validation.titleLength);
 		await waitFor(() => expect(title).toHaveFocus());
 		fireEvent.change(title, { target: { value: 'a'.repeat(200) } });
 		expect(screen.queryByText(m.ready)).toBeNull();
@@ -179,7 +180,7 @@ describe('QuizStudioContainer', () => {
 		expect(prompt).toHaveAttribute('aria-invalid', 'true');
 		expect(prompt).toHaveAccessibleDescription(/question must have text/i);
 		fireEvent.change(prompt, { target: { value: 'Q1' } });
-		expect(screen.getByRole('button', { name: m.ready })).toBeVisible();
+		expect(screen.getByRole('button', { name: m.checkBeforePublish })).toBeVisible();
 	});
 
 	it('cancels a deletion and undoes two confirmed removals in reverse order', async () => {
@@ -237,7 +238,7 @@ describe('QuizStudioContainer', () => {
 		expect(toggle()).toHaveAttribute('aria-expanded', 'false');
 		await user.click(outline.getByRole('button', { name: m.addQuestionButton }));
 		expect(outline.getByRole('button', { current: 'step' })).toHaveTextContent('2');
-		await user.click(outline.getByRole('button', { name: /1\s*Q1/ }));
+		await user.click(outline.getByRole('button', { name: /1.*Q1/ }));
 		expect(toggle()).toHaveAttribute('aria-expanded', 'false');
 		await user.click(toggle());
 		expect(screen.getByRole('spinbutton', { name: m.fields.timeLimitSeconds })).toHaveValue(35);
@@ -289,6 +290,8 @@ describe('QuizStudioContainer', () => {
 		const first = await screen.findByDisplayValue('A');
 		const second = screen.getByDisplayValue('B');
 		await user.clear(second);
+		expect(second).not.toHaveAttribute('aria-invalid');
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
 		expect(second).toHaveAccessibleDescription('An answer must have text.');
 		expect(first).not.toHaveAttribute('aria-invalid');
 		await user.type(second, 'a');
@@ -321,7 +324,7 @@ describe('QuizStudioContainer', () => {
 		await user.click(second);
 		expect(second).toBeChecked();
 		await user.click(screen.getByRole('button', { name: m.choice.actions('B') }));
-		await user.click(await screen.findByRole('menuitem', { name: m.fields.moveUp }));
+		await user.click(await screen.findByRole('button', { name: m.fields.moveUp }));
 		const moved = screen.getByRole('textbox', { name: m.choice.text('A') });
 		await waitFor(() => expect(moved).toHaveFocus());
 		expect(moved).toHaveValue('B');
@@ -340,7 +343,7 @@ describe('QuizStudioContainer', () => {
 			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [11, 12] }],
 		});
 		renderEditStudio();
-		await user.click(await screen.findByRole('option', { name: m.questionTypeLabels.MultipleChoice }));
+		{const item=await screen.findByRole('option', { name: m.questionTypeLabels.MultipleChoice });await user.click(item);}
 		const first = screen.getByRole('checkbox', { name: m.choice.correct('A') });
 		const second = screen.getByRole('checkbox', { name: m.choice.correct('B') });
 		second.focus();
@@ -371,23 +374,25 @@ describe('QuizStudioContainer', () => {
 		await waitFor(() => expect(screen.getByRole('textbox', { name: m.choice.text('C') })).toHaveFocus());
 		await user.type(screen.getByRole('textbox', { name: m.choice.text('C') }), 'C');
 		await user.click(screen.getByRole('button', { name: m.choice.actions('A') }));
-		await user.click(await screen.findByRole('menuitem', { name: m.choice.remove('A') }));
+		await user.click(await screen.findByRole('button', { name: m.choice.remove('A') }));
 		expect(await screen.findByRole('alertdialog')).toHaveTextContent(m.choice.removeNote);
 		await user.keyboard('{Escape}');
 		await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 		expect(screen.getByRole('radio', { name: m.choice.correct('A') })).toBeChecked();
 		await user.click(screen.getByRole('button', { name: m.choice.actions('A') }));
-		await user.click(await screen.findByRole('menuitem', { name: m.choice.remove('A') }));
+		await user.click(await screen.findByRole('button', { name: m.choice.remove('A') }));
 		const dialog = await screen.findByRole('alertdialog');
 		await user.click(within(dialog).getByRole('button', { name: m.choice.remove('A') }));
 		await waitFor(() => expect(screen.getByDisplayValue('B')).toHaveFocus());
 		const options = within(screen.getByRole('group', { name: m.answerHints.SingleChoice }));
 		expect(options.getAllByRole('radio')).toHaveLength(2);
 		expect(options.queryByRole('radio', { checked: true })).toBeNull();
-		expect(screen.getByText(/exactly one correct answer/)).toBeVisible();
+		expect(screen.queryByText(/exactly one correct answer/)).toBeNull();
+		await user.click(screen.getByRole('button', { name: m.publishButton }));
+		expect(await screen.findByText(/exactly one correct answer/)).toBeVisible();
 		await user.click(screen.getByRole('button', { name: m.choice.actions('A') }));
-		await screen.findByRole('menuitem', { name: m.fields.moveDown });
-		expect(screen.queryByRole('menuitem', { name: m.choice.remove('A') })).toBeNull();
+		await screen.findByRole('button', { name: m.fields.moveDown });
+		expect(screen.queryByRole('button', { name: m.choice.remove('A') })).toBeNull();
 	});
 
 	it('keeps the stored order, IDs and explanations of reversed True/False options', async () => {
@@ -587,6 +592,26 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByRole('textbox', { name: m.right(2) })).toHaveValue('Beta');
 	});
 
+	it('swaps only the matching targets when connecting two rows', async () => {
+		const m = QUIZ_STUDIO_MESSAGES;
+		const user = userEvent.setup();
+		const draft = await quizStudioApi.getDraft(15);
+		const q = draft.questions[0];
+		q.questionType = 'Matching';
+		q.answers[0].matchText = 'Alpha';
+		q.answers[1].matchText = 'Beta';
+		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
+		renderEditStudio();
+		await user.click(await screen.findByRole('button', { name: m.linkFrom(1) }));
+		await user.keyboard('{Escape}');
+		await user.click(screen.getByRole('button', { name: m.linkTo(2) }));
+		expect(screen.getByRole('textbox', { name: m.matching.right(1) })).toHaveValue('Alpha');
+		await user.click(screen.getByRole('button', { name: m.linkFrom(1) }));
+		expect(screen.getByRole('textbox', { name: m.matching.left(1) })).toHaveValue('A');
+		expect(screen.getByRole('textbox', { name: m.matching.right(1) })).toHaveValue('Beta');
+		expect(screen.getByRole('textbox', { name: m.matching.right(2) })).toHaveValue('Alpha');
+	});
+
 	it('keeps both sides together when moving a pair', async () => {
 		const m = QUIZ_STUDIO_MESSAGES.matching;
 		const user = userEvent.setup();
@@ -613,8 +638,8 @@ describe('QuizStudioContainer', () => {
 		fireEvent.change(screen.getByDisplayValue('Q1'), { target: { value: 'Copy' } });
 		await user.click(screen.getByRole('button', { name: m.questionActions }));
 		await user.click(await screen.findByRole('menuitem', { name: m.fields.moveUp }));
-		expect(screen.getByRole('button', { current: 'step' })).toHaveTextContent('1Copy');
-		await user.click(screen.getByRole('button', { name: /2\s*Q1/ }));
+		expect(screen.getByRole('button', { current: 'step' })).toHaveTextContent(/1.*Copy/);
+		await user.click(screen.getByRole('button', { name: /2.*Q1/ }));
 		expect(screen.getByDisplayValue('Q1')).toBeVisible();
 	});
 
@@ -733,7 +758,7 @@ describe('QuizStudioContainer', () => {
 		await user.type(screen.getByRole('textbox', { name: m.choice.text('C') }), 'new');
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
 		await user.click(screen.getByRole('button', { name: m.choice.actions('C') }));
-		await user.click(await screen.findByRole('menuitem', { name: m.fields.moveUp }));
+		await user.click(await screen.findByRole('button', { name: m.fields.moveUp }));
 		await user.type(screen.getByDisplayValue('new'), ' edit');
 		await user.click(add);
 		await user.type(screen.getByRole('textbox', { name: m.choice.text('D') }), 'new');
@@ -845,25 +870,56 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByDisplayValue('B')).toBeInTheDocument();
 	});
 
-	it('opens quiz settings on demand and returns to the same question', async () => {
+	it('cancels exam changes without rolling back the question or header',async()=>{
+ const user=userEvent.setup();
+ renderEditStudio();
+ const m=QUIZ_STUDIO_MESSAGES;
+ fireEvent.change(await screen.findByDisplayValue('Q1'),{target:{value:'Keep this question'}});
+ const open=()=>user.click(screen.getByRole('radio',{name:m.settings}));
+ await open();
+ await user.click(screen.getByRole('checkbox',{name:'Attempt limit'}));
+ expect(screen.getByRole('checkbox',{name:'Students must sign in'})).toBeChecked();
+ fireEvent.change(screen.getByDisplayValue('Draft Quiz'),{target:{value:'Updated title'}});
+ await user.click(screen.getByRole('button',{name:'Cancel'}));
+ expect(screen.getByDisplayValue('Keep this question')).toBeVisible();
+ expect(screen.getByDisplayValue('Updated title')).toBeVisible();
+ await open();
+ expect(screen.getByRole('checkbox',{name:'Attempt limit'})).not.toBeChecked();
+ expect(screen.getByRole('checkbox',{name:'Students must sign in'})).not.toBeChecked();
+ });
+ it('saves attempt and authentication rules together with Ctrl+S',async()=>{
+ const save=vi.spyOn(quizStudioApi,'saveDraft').mockResolvedValue({
+ id:15,draftVersion:42,status:'Draft',publishedId:null,hasUnpublishedChanges:true,questions:[{id:1,answerIds:[11,12]}]
+ });
+ const user=userEvent.setup();
+ renderEditStudio();
+ await user.click(await screen.findByRole('radio',{name:QUIZ_STUDIO_MESSAGES.settings}));
+ await user.click(screen.getByRole('checkbox',{name:'Attempt limit'}));
+ await user.keyboard('{Control>}s{/Control}');
+ await waitFor(()=>expect(save).toHaveBeenCalledWith(15,expect.objectContaining({examSettings:expect.objectContaining({maxAttempts:1,requireLogin:true})})));
+ });
+ it('opens quiz settings on demand and returns to the same question', async () => {
 		const user = userEvent.setup();
 		renderEditStudio();
 		const question = await screen.findByDisplayValue('Q1');
 		const name = QUIZ_STUDIO_MESSAGES.settings;
-		expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument();
+		expect(screen.queryByRole('navigation', { name })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.actions })).toBeNull();
-		expect(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.aiGenerateButton })).toBeVisible();
+		await user.click(screen.getByRole('button',{name:QUIZ_STUDIO_MESSAGES.checkBeforePublish}));
+ expect(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.aiGenerateButton })).toBeVisible();
+ await user.keyboard('{Escape}');
+ await waitFor(()=>expect(screen.queryByRole('button',{name:QUIZ_STUDIO_MESSAGES.aiGenerateButton})).toBeNull());
 		const visibility = screen.getByRole('checkbox', { name: QUIZ_STUDIO_MESSAGES.fields.visibility });
 		expect(visibility).toBeChecked();
 		await user.click(visibility);
 		expect(visibility).not.toBeChecked();
-		await user.click(screen.getByRole('button', { name }));
-		const settings = within(await screen.findByRole('dialog', { name }));
-		expect(settings.getByText(QUIZ_STUDIO_MESSAGES.requiredNote)).toBeVisible();
+		await user.click(screen.getByRole('radio', { name }));
+		const settings = within(await screen.findByRole('navigation', { name }));
+		expect(settings.getByRole('button',{current:'location'})).toBeVisible();
 		expect(settings.queryByRole('checkbox', { name: QUIZ_STUDIO_MESSAGES.fields.visibility })).toBeNull();
-		await user.keyboard('{Escape}');
-		await waitFor(() => expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument());
-		expect(screen.getByDisplayValue('Q1')).toBe(question);
+		await user.click(screen.getByRole('radio',{name: QUIZ_STUDIO_MESSAGES.studioEditor}));
+		await waitFor(() => expect(screen.queryByRole('navigation', { name })).not.toBeInTheDocument());
+		expect(screen.getByDisplayValue('Q1')).toHaveValue((question as HTMLTextAreaElement).value);
 	});
 
 	it('restores a removed question with its answers before autosave', async () => {
@@ -871,7 +927,7 @@ describe('QuizStudioContainer', () => {
 		renderEditStudio();
 		await screen.findByDisplayValue('Q1');
 		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.addQuestionButton }));
-		await user.click(screen.getByRole('button', { name: /1\s*Q1/ }));
+		await user.click(screen.getByRole('button', { name: /1.*Q1/ }));
 		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }));
 		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }));
 		await waitFor(() => expect(screen.getByRole('textbox', { name: 'Question' })).toHaveFocus());
@@ -891,7 +947,7 @@ describe('QuizStudioContainer', () => {
 		screen.getByRole('button', { current: 'step' }).focus();
 		await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
 		await waitFor(() => expect(screen.getByRole('button', { current: 'step' })).toHaveFocus());
-		await user.click(screen.getByRole('button', { name: /2\s*Q1/ }));
+		await user.click(screen.getByRole('button', { name: /2.*Q1/ }));
 		expect(screen.getByDisplayValue('Q1')).toBeInTheDocument();
 	});
 	it('autosaves an edit to a zero-minute quiz without changing its untimed value', async () => {
@@ -1065,6 +1121,21 @@ describe('QuizStudioContainer', () => {
 		await user.click(confirm);
 		await waitFor(() => expect(publish).toHaveBeenCalledWith(15, 42));
 	});
+	it('hides draft guidance when the published version is current', async () => {
+		const m = QUIZ_STUDIO_MESSAGES;
+		const draft = await quizStudioApi.getDraft(15);
+		vi.mocked(quizStudioApi.getDraft).mockResolvedValue({
+			...draft, status: 'Published', publishedId: 23, hasUnpublishedChanges: false,
+			publishedAt: '2026-12-13T00:00:01Z',
+		});
+		renderEditStudio();
+		await screen.findByDisplayValue('Draft Quiz');
+		expect(screen.getByRole('button', { name: m.publishButton })).toBeDisabled();
+		expect(screen.queryByText(m.ready)).not.toBeInTheDocument();
+		expect(screen.queryByText(m.pending)).not.toBeInTheDocument();
+		expect(screen.getByText(new RegExp(m.lastPublished))).toBeVisible();
+	});
+
 	it('shows backend publish-validation errors before publishing', async () => {
 		const user = userEvent.setup();
 		const publish = vi.spyOn(quizStudioApi, 'publish');
@@ -1095,7 +1166,7 @@ describe('QuizStudioContainer', () => {
 		});
 		await user.click(publishButton);
 
-		expect(await screen.findByRole('dialog', { name: QUIZ_STUDIO_MESSAGES.settings })).toBeVisible();
+		expect(await screen.findByRole('navigation', { name: QUIZ_STUDIO_MESSAGES.settings })).toBeVisible();
 		expect(screen.getByText(/The quiz subject is inactive\./)).toBeInTheDocument();
 		expect(publish).not.toHaveBeenCalled();
 	});
@@ -1119,6 +1190,22 @@ describe('QuizStudioContainer', () => {
 		).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) })).not.toBeInTheDocument();
 		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+
+		const user = userEvent.setup();
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
+		const title = screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.fields.title });
+		await waitFor(() => expect(title).toHaveFocus());
+		expect(title).toHaveAttribute('aria-invalid', 'true');
+		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) }));
+		await user.click(screen.getByRole('button', { name: 'An answer must have text.' }));
+		const first = screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.choice.text('A') });
+		await waitFor(() => expect(first).toHaveFocus());
+		expect(first).toHaveAccessibleDescription('An answer must have text.');
+		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+		await user.type(first, 'Paris');
+		expect(first).not.toHaveAttribute('aria-invalid');
 	});
 
 	it.each(['checklist', 'group', 'shortcut', 'tab away'])('handles delayed grade focus via %s', async (scenario) => {
@@ -1172,11 +1259,13 @@ describe('QuizStudioContainer', () => {
 		);
 
 		if (scenario === 'checklist' || scenario === 'group') {
-			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }));
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) }));
 			const name = scenario === 'group' ? QUIZ_STUDIO_MESSAGES.publishErrorGroup(null) : /Select a subject|Chọn môn học/i;
 			await user.click(await screen.findByRole('button', { name }));
 		} else {
-			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.settings }));
+			await user.keyboard('{Control>}k{/Control}');
+			await user.click(within(await screen.findByRole('listbox')).getByText(QUIZ_STUDIO_MESSAGES.settings));
 		}
 		await waitFor(() => expect(document.getElementById('studio-settings-heading')).toHaveFocus());
 		await waitFor(() => expect(gradesSpy).toHaveBeenCalled());
@@ -1228,9 +1317,7 @@ describe('QuizStudioContainer', () => {
 		});
 
 		await waitFor(() => expect(titleInput).toHaveValue('Draft Quiz AB'));
-		expect(
-			screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.actionBarUnsaved)),
-		).toBeInTheDocument();
+		expect(screen.queryByText(/Unsaved changes|Chưa lưu$/)).toBeNull();
 		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
 
 		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(2), { timeout: 2500 });
@@ -1338,7 +1425,7 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
 	});
 
-	it('keeps checklist issue count visible after autosave resets dirty in create mode', async () => {
+	it('keeps the badge hidden before publish even after autosave resets dirty in create mode', async () => {
 		const user = userEvent.setup();
 		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
 			{
@@ -1414,20 +1501,16 @@ describe('QuizStudioContainer', () => {
 		).toBeInTheDocument();
 
 		await user.type(screen.getByLabelText(QUIZ_STUDIO_MESSAGES.fields.title), 'New Quiz');
-		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.settings }));
-		await user.click(await screen.findByRole('option', { name: /Grade 1|Lớp 1/i }));
-		await user.click(await screen.findByRole('option', { name: /Mathematics|Toán/i }));
+		await user.click(screen.getByRole('radio', { name: QUIZ_STUDIO_MESSAGES.settings }));
+		{const item=await screen.findByRole('option', { name: /Grade 1|Lớp 1/i });await user.click(item);}
+		{const item=await screen.findByRole('option', { name: /Mathematics|Toán/i });await user.click(item);}
 
 		// Autosave completes and resets form.isDirty to false, but Question 1 still has 3 issues.
 		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
 		await waitFor(() => {
 			expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).toBeInTheDocument();
 		});
-		expect(
-			screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
-		).not.toBeInTheDocument();
-		expect(
-			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(3) }),
-		).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish })).toBeVisible();
+		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(3) })).toBeNull();
 	});
 });

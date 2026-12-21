@@ -15,5 +15,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         CognitiveLevel CognitiveLevel = CognitiveLevel.Understand,
         ContentFormat ContentFormat = ContentFormat.MarkdownLatex,
         string? AudioUrl = null,
-        string? GradingConfig = null);
+        string? GradingConfig = null,
+        string? OutlineTitle = null,
+        string? SectionName = null);
 }

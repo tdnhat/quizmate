@@ -24,7 +24,7 @@ export function toStudioPreview(values: QuizStudioFormValues) {
 				: [];
 			return {
 				id: index + 1,
-				questionType,
+				codeInput:question.codeInput,questionType,
 				text,
 				contentFormat,
 				imageUrl: imageUrl ?? null,

@@ -7,6 +7,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
 {
     public class QuizResponse
     {
+        public QuizMate.Domain.Quizzes.Entities.ExamSettings? ExamSettings { get; set; }
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
 
@@ -60,6 +61,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 QuestionCount = content.Questions.Count,
                 Difficulty = content.Difficulty.ToString(),
                 PassingScore = content.PassingScore,
+                ExamSettings = content.ExamSettings,
                 IsPublic = quiz.IsPublic,
                 Status = quiz.Status.ToString(),
                 DraftVersion = draftVersion,
@@ -103,6 +105,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
                         AudioUrl = question.AudioUrl,
                         Explanation = question.Explanation,
                         GradingConfig = question.GradingConfig,
+                        OutlineTitle = question.OutlineTitle,
+                        SectionName = question.SectionName,
                         Answers = question.Answers.OrderBy(answer => answer.Index).Select(answer => new AnswerResponse
                         {
                             Id = answer.Id,

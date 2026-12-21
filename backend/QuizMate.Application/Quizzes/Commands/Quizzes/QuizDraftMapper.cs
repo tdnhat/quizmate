@@ -20,7 +20,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             , EnumValues.Parse<QuizDifficulty>(request.Difficulty, "A quiz difficulty")
             , request.PassingScore
             , request.IsPublic
-            , request.Tags);
+            , request.Tags
+            , request.ExamSettings);
 
         public static List<QuestionDraft> ToDrafts(IQuizContentRequest request) =>
             request.QuestionContents.Select(ToDraft).ToList();
@@ -45,7 +46,9 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             ParseCognitiveLevel(question.CognitiveLevel),
             ParseContentFormat(question.ContentFormat),
             question.AudioUrl,
-            question.GradingConfig);
+            question.GradingConfig,
+            question.OutlineTitle,
+            question.SectionName);
 
         private static CognitiveLevel ParseCognitiveLevel(string cognitiveLevel) =>
             string.IsNullOrWhiteSpace(cognitiveLevel)

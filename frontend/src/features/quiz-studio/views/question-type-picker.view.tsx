@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { StudioSelect } from './studio-select.view';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 import type { StudioQuestionValues } from '../configurations/quiz-studio.schema';
 
@@ -16,15 +16,14 @@ interface Props {
 
 export function QuestionTypePicker({ value, disabled, onChange, ...fieldProps }: Props) {
 	return (
-		<Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as QuestionType)}>
-			<SelectTrigger {...fieldProps} aria-label={M.fields.questionType} className="min-h-11 min-w-0 md:min-h-11">
-				<SelectValue />
-			</SelectTrigger>
-			<SelectContent>
-				{options.map((type) => (
-					<SelectItem key={type} value={type}>{M.questionTypeLabels[type]}</SelectItem>
-				))}
-			</SelectContent>
-		</Select>
+		<StudioSelect
+			{...fieldProps}
+			aria-label={M.fields.questionType}
+			className="studio-type-picker"
+			value={value}
+			disabled={disabled}
+			onValueChange={(next) => onChange(next as QuestionType)}
+			options={options.map((type) => ({ value: type, label: M.questionTypeLabels[type] }))}
+		/>
 	);
 }

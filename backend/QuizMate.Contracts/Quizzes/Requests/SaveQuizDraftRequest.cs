@@ -38,6 +38,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
 
         [Range(Quiz.MinPassingScore, Quiz.MaxPassingScore)]
         public int PassingScore { get; set; }
+        public QuizMate.Domain.Quizzes.Entities.ExamSettings? ExamSettings { get; set; }
         public bool IsPublic { get; set; }
         public List<string> Tags { get; set; } = [];
         public List<DraftQuestionRequest> Questions { get; set; } = [];
@@ -73,6 +74,8 @@ namespace QuizMate.Contracts.Quizzes.Requests
             public string? AudioUrl { get; set; }
             public string? Explanation { get; set; } = string.Empty;
             public string? GradingConfig { get; set; }
+            public string? OutlineTitle { get; set; }
+            public string? SectionName { get; set; }
             public List<DraftAnswerRequest> Answers { get; set; } = [];
 
             IEnumerable<IAnswerContentRequest> IQuestionContentRequest.AnswerContents => Answers;

@@ -63,6 +63,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasColumnName("audio_url")
                 .HasMaxLength(Question.AudioUrlMaxLength);
 
+            entity.Property(question => question.OutlineTitle).HasColumnName("outline_title").HasMaxLength(160);
+            entity.Property(question => question.SectionName).HasColumnName("section_name").HasMaxLength(160);
             entity.Property(question => question.GradingConfig)
                 .HasColumnName("grading_config")
                 .HasColumnType("jsonb");

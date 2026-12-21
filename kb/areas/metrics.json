@@ -151,19 +151,19 @@
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 156,
+      "cs_files": 157,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 151,
-      "migrations": 15,
+      "cs_files": 155,
+      "migrations": 17,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 31,
       "migrations": 0,
-      "tests": 621
+      "tests": 624
     }
   }
 }

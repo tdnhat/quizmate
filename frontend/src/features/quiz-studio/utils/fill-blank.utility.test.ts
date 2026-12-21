@@ -71,7 +71,7 @@ describe('one blank in the question text', () => {
 
 	it.each(['Capital?', 'Capital: ____', 'Capital: ⟦①⟧'])('round trips %s with saved IDs and grading', (text) => {
 		const original = {
-			id: 9, questionType: 'FillInTheBlank', text, topicId: 2, points: 4,
+			id: 9, sectionName:'Geography', outlineTitle:'Capital city', questionType: 'FillInTheBlank', text, topicId: 2, points: 4,
 			timeLimitSeconds: 15, cognitiveLevel: 'Understand', contentFormat: 'MarkdownLatex',
 			imageUrl: null, audioUrl: null, explanation: 'Note',
 			gradingConfig: '{"caseSensitive":true,"trimWhitespace":false}',

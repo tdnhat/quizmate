@@ -56,6 +56,7 @@ export function toResultRow(
 		| 'maxScore'
 		| 'source'
 		| 'answersRevealed'
+		| 'scoreOnly'
 	>,
 ) {
 	return {
@@ -65,6 +66,9 @@ export function toResultRow(
 		title: result.quizTitle,
 		source: result.source,
 		attemptedAt: result.attemptedAt,
-		grade: result.answersRevealed === true ? { score: result.score, maxScore: result.maxScore } : null,
+		grade:
+			result.answersRevealed === true || result.scoreOnly === true
+				? { score: result.score, maxScore: result.maxScore }
+				: null,
 	};
 }

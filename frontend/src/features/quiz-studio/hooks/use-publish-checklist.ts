@@ -46,15 +46,15 @@ export function getLocalPublishErrors(values: QuizStudioFormValues): PublishVali
 export function usePublishChecklist(
 	form: UseFormReturn<QuizStudioFormValues>,
 	serverCheck: ServerPublishCheck | undefined,
+	enabled = true,
 ) {
-	useWatch({ control: form.control });
-	const signature = formSignature(form.getValues());
+	useWatch({ control: form.control, disabled: !enabled });
+	const signature = enabled ? formSignature(form.getValues()) : undefined;
 	return useMemo(
-		() =>
-			mergePublishErrors(
-				getLocalPublishErrors(form.getValues()),
-				serverCheck?.signature === signature ? serverCheck.errors : [],
-			),
+		() => signature === undefined ? [] : mergePublishErrors(
+			getLocalPublishErrors(form.getValues()),
+			serverCheck?.signature === signature ? serverCheck.errors : [],
+		),
 		[form, signature, serverCheck],
 	);
 }

@@ -28,6 +28,7 @@ namespace QuizMate.Contracts.Results.Responses
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
+        public bool ScoreOnly { get; set; }
         public bool AnswersRevealed { get; set; } = true;
         public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 

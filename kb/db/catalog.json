@@ -2558,6 +2558,18 @@
           "column_type": "jsonb"
         },
         {
+          "name": "OutlineTitle",
+          "type": "string?",
+          "column": "outline_title",
+          "max_length": 160
+        },
+        {
+          "name": "SectionName",
+          "type": "string?",
+          "column": "section_name",
+          "max_length": 160
+        },
+        {
           "name": "QuizId",
           "type": "int"
         },
@@ -3061,6 +3073,12 @@
           "name": "Difficulty",
           "type": "QuizDifficulty",
           "stored_as": "string"
+        },
+        {
+          "name": "ExamSettings",
+          "type": "ExamSettings?",
+          "column": "exam_settings",
+          "column_type": "jsonb"
         },
         {
           "name": "PassingScore",

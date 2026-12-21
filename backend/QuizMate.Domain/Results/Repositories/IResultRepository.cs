@@ -21,6 +21,8 @@ namespace QuizMate.Domain.Results.Repositories
 
         IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds);
 
+        Task<int> LockAndCountSoloAsync(int publishedId, int userId, CancellationToken cancellationToken);
+
         Task<int> LockAndCountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken);
     }
 }

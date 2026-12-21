@@ -12,6 +12,7 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 			{M.timeTakenLabel(formatDuration(result.timeTaken))}
 		</span>
 	);
+	if (result.scoreOnly) return <div className="grid gap-2"><strong>{M.scoreSummary(result.score, result.maxScore)}</strong>{time}</div>;
 	if (result.answersRevealed !== true) return time;
 	const threshold = result.quiz.passingScore;
 	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;

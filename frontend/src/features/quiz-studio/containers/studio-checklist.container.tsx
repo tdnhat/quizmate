@@ -1,7 +1,6 @@
-import { AlertTriangle, Check } from '@/shared/icons';
+import { Settings, Sparkles } from '@/shared/icons';
 import type { UseFormReturn } from 'react-hook-form';
 import type { PublishValidationError } from '@/shared/api/api-error';
-import { Button } from '@/shared/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import type { QuizStudioFormValues } from '../configurations/quiz-studio.schema';
@@ -9,6 +8,9 @@ import { type ServerPublishCheck, usePublishChecklist } from '../hooks/use-publi
 import { PublishChecklistView } from '../views/publish-checklist.view';
 
 interface Props {
+	onSettings: () => void;
+	onGenerate: () => void;
+	generateDisabled: boolean;
 	blocked: boolean;
 	form: UseFormReturn<QuizStudioFormValues>;
 	serverCheck: ServerPublishCheck | undefined;
@@ -18,8 +20,10 @@ interface Props {
 	onSelect: (error: PublishValidationError) => void;
 }
 
-/** The "Ready" or "N issues" button and its list. It re-renders as the author types; the studio does not. */
 export function StudioChecklistContainer({
+	onSettings,
+	onGenerate,
+	generateDisabled,
 	form,
 	serverCheck,
 	blocked,
@@ -28,26 +32,59 @@ export function StudioChecklistContainer({
 	onOpenChange,
 	onSelect,
 }: Props) {
-	const checklist = usePublishChecklist(form, serverCheck);
-	if (blocked && !checklist.length) return null;
-	const showWarning = !suppressErrors && checklist.length > 0;
+	const checklist = usePublishChecklist(form, serverCheck, !suppressErrors);
+	const count = suppressErrors ? 0 : checklist.length;
+	const label = count
+		? QUIZ_STUDIO_MESSAGES.issues(count)
+		: QUIZ_STUDIO_MESSAGES.checkBeforePublish;
 	return (
 		<Popover open={open} onOpenChange={onOpenChange}>
 			<PopoverTrigger>
-				<Button variant="ghost" size="sm"
-					className={showWarning ? 'min-h-11 bg-warning-subtle text-warning-foreground'
-						: checklist.length ? 'min-h-11' : 'min-h-11 text-success-foreground'}>
-					{showWarning && <AlertTriangle aria-hidden="true" />}
-					{!checklist.length && <Check aria-hidden="true" />}
-					{suppressErrors && checklist.length
-						? QUIZ_STUDIO_MESSAGES.checkBeforePublish
-						: checklist.length
-							? QUIZ_STUDIO_MESSAGES.issues(checklist.length)
-							: QUIZ_STUDIO_MESSAGES.ready}
-				</Button>
+				<button
+					type="button"
+					disabled={blocked && !count}
+					aria-label={label}
+					title={label}
+					className="studio-btn relative size-11 md:size-11 lg:pointer-fine:size-9"
+				>
+					<Settings aria-hidden="true" />
+					{count > 0 && (
+						<span
+							aria-hidden="true"
+							className="absolute top-0 right-0 min-w-4 rounded-full border border-[var(--studio-error-border)] bg-[var(--studio-error-soft)] px-1 font-mono text-[11px] font-semibold tabular-nums text-[var(--studio-error)]"
+						>
+							{count}
+						</span>
+					)}
+				</button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[380px] max-w-[90vw] max-h-[min(65dvh,var(--available-height))] overscroll-contain">
-				{checklist.length ? (
+			<PopoverContent className="studio-workbench-overlay w-[380px] max-w-[90vw] max-h-[min(65dvh,var(--available-height))] overscroll-contain border border-[var(--studio-border-strong)] bg-[var(--studio-overlay)] shadow-[var(--studio-shadow-popover)]">
+				<div className="studio-tool-menu">
+					<button
+						type="button"
+						onClick={() => {
+							onOpenChange(false);
+							onSettings();
+						}}
+					>
+						<Settings />
+						{QUIZ_STUDIO_MESSAGES.settings}
+					</button>
+					<button
+						type="button"
+						disabled={generateDisabled}
+						onClick={() => {
+							onOpenChange(false);
+							onGenerate();
+						}}
+					>
+						<Sparkles />
+						{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
+					</button>
+				</div>
+				{suppressErrors ? (
+					<p>{QUIZ_STUDIO_MESSAGES.checklistHint}</p>
+				) : checklist.length ? (
 					<PublishChecklistView
 						errors={checklist}
 						onSelect={(error) => {

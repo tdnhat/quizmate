@@ -67,6 +67,10 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 - Deleting questions/answers already referenced by `ResultAnswer` or `QuizSessionAnswer` hits `NoAction` FK guards (`UnitOfWorkBase` translates to `409 Conflict`).
 - `PublishQuizJob` consumes the public `IQuizPublishExecutor : IBackgroundJobService` through [scoped registration](../architecture/cqrs.md#feature-services-and-registration).
 
+## Studio exam settings
+
+Solo publications snapshot `examSettings`. Take blocks return empty questions and `accessBlock` (login, schedule, attempts). Submissions enforce [open, close) and serialize capped attempts per student and revision. Hidden reviews redact answers. `scoreOnly` permits totals. Assignments retain separate rules. Fill-in grading accepts a codeInput flag for multiline text. Take returns the flag without accepted answers.
+
 ## Read next
 
 - [Draft/Publish pattern](../patterns/draft-publish.md)

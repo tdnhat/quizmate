@@ -36,7 +36,7 @@
     "shared": {
       "metrics": {
         "files": 133,
-        "lines": 6836,
+        "lines": 6853,
         "components": 144,
         "hooks": 12,
         "providers": 1,
@@ -46,7 +46,7 @@
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "filesWithVietnamese": 9,
+        "filesWithVietnamese": 10,
         "testFiles": 25,
         "unusedExports": 19,
         "unreferencedFiles": 3
@@ -233,7 +233,8 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1480,
+        "lines": 1523,
+        "filesOver300": 1,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -386,17 +387,17 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 44,
-        "lines": 6037,
-        "filesOver300": 5,
-        "components": 21,
+        "files": 58,
+        "lines": 10026,
+        "filesOver300": 6,
+        "components": 34,
         "hooks": 10,
         "useQuery": 1,
         "useMutation": 4,
-        "useState": 45,
+        "useState": 64,
         "httpCallSites": 17,
-        "filesWithVietnamese": 5,
-        "testFiles": 13
+        "filesWithVietnamese": 20,
+        "testFiles": 14
       },
       "folders": [
         "features/quiz-studio",
@@ -437,16 +438,17 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 46,
-        "lines": 5228,
+        "files": 47,
+        "lines": 5358,
         "filesOver300": 3,
-        "components": 23,
+        "components": 24,
         "hooks": 11,
         "useQuery": 5,
         "useMutation": 2,
-        "useState": 19,
+        "useState": 22,
         "httpCallSites": 9,
-        "filesWithVietnamese": 9,
+        "filesWithVietnamese": 12,
+        "silentCatches": 1,
         "testFiles": 10
       },
       "folders": [

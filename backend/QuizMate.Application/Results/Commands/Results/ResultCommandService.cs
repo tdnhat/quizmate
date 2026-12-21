@@ -268,6 +268,18 @@ namespace QuizMate.Application.Results.Commands.Results
             var publication = await _quizRepo.FindPublishedCopyAsync(request.QuizId, publishedId.Value, cancellationToken)
                 ?? throw new BadRequestException("The quiz version was not found.");
 
+            if (request.AssignmentId == null && publication.ExamSettings is { } policy)
+            {
+                if (policy.MaxAttempts is int limit &&
+                    await _resultRepo.LockAndCountSoloAsync(publication.Id, userId, cancellationToken) >= limit)
+                    throw new ConflictException("The maximum number of attempts has been reached.");
+                var submittedAt = _timeProvider.GetUtcNow();
+                if (!policy.IsOpen(submittedAt))
+                    throw new ConflictException("The exam is not open.");
+                if (retryOfResult != null && !policy.RevealAnswers(submittedAt))
+                    throw new ConflictException("Answers have not been released.");
+            }
+
             var answers = (request.ResultAnswers ?? [])
                 .Select(answer => new SubmittedAnswerInput(
                     answer.QuestionId,

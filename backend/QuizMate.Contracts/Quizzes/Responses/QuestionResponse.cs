@@ -14,6 +14,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string? AudioUrl { get; set; }
         public string? Explanation { get; set; }
         public string? GradingConfig { get; set; }
+        public string? OutlineTitle { get; set; }
+        public string? SectionName { get; set; }
         public List<AnswerResponse> Answers { get; set; } = [];
     }
 }

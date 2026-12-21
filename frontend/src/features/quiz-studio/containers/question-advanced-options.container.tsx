@@ -1,9 +1,8 @@
+import { StudioSelect } from '../views/studio-select.view';
+import { localize } from '@/lib/language';
 import type { UseFormReturn } from 'react-hook-form';
 import type { TopicResponse } from '@/features/curriculum';
 import { FormField } from '@/shared/forms/form-field';
-import { Input } from '@/shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
-import { Textarea } from '@/shared/ui/textarea';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import {
 	COGNITIVE_LEVEL_VALUES,
@@ -30,23 +29,50 @@ export function QuestionAdvancedOptionsContainer({
 	disabled,
 }: QuestionAdvancedOptionsContainerProps) {
 	const { control } = form;
-	const issueProps = (name: string, describedBy?: string) => issues?.[name]
-		? {
-			'aria-invalid': true,
-			'aria-describedby': [describedBy, `${id}-${name}-issue`].filter(Boolean).join(' '),
-		}
-		: {};
+	const issueProps = (name: string, describedBy?: string) =>
+		issues?.[name]
+			? {
+					'aria-invalid': true,
+					'aria-describedby': [describedBy, `${id}-${name}-issue`]
+						.filter(Boolean)
+						.join(' '),
+				}
+			: {};
 	const base = `questions.${questionIndex}` as const;
 	return (
 		<aside
 			id={id}
 			aria-label={QUIZ_STUDIO_MESSAGES.questionSettings}
-			className="grid min-w-0 grid-cols-1 gap-4 @lg:grid-cols-2"
+			className="studio-advanced grid min-w-0 grid-cols-1 gap-4 pt-3 @sm:grid-cols-2"
 		>
+			<label>
+				{localize('Outline title', 'Tiêu đề rút gọn')}
+				<input
+					className="studio-select w-full"
+					disabled={disabled}
+					maxLength={160}
+					{...form.register(`${base}.outlineTitle`)}
+				/>
+			</label>
+			<label>
+				{localize('Section', 'Tên phần')}
+				<input
+					className="studio-select w-full"
+					disabled={disabled}
+					maxLength={160}
+					{...form.register(`${base}.sectionName`)}
+				/>
+			</label>
 			{issues && (
-				<div className="text-sm text-danger @lg:col-span-2" role="alert">
+				<div
+					data-field-error=""
+					className="text-sm text-danger @sm:col-span-2"
+					role="alert"
+				>
 					{Object.entries(issues).map(([name, message]) => (
-						<p key={name} id={`${id}-${name}-issue`}>{message}</p>
+						<p key={name} id={`${id}-${name}-issue`}>
+							{message}
+						</p>
 					))}
 				</div>
 			)}
@@ -56,12 +82,13 @@ export function QuestionAdvancedOptionsContainer({
 				label={QUIZ_STUDIO_MESSAGES.fields.points}
 			>
 				{(field, fieldProps) => (
-					<Input
+					<input
 						{...field}
 						{...fieldProps}
 						{...issueProps('points', fieldProps['aria-describedby'])}
 						type="number"
 						min={1}
+						className="font-mono tabular-nums"
 						disabled={disabled}
 					/>
 				)}
@@ -72,32 +99,28 @@ export function QuestionAdvancedOptionsContainer({
 				label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
 			>
 				{(field, fieldProps) => (
-					<Select
+					<StudioSelect
 						value={field.value ? String(field.value) : NO_TOPIC}
 						onValueChange={(value) =>
 							field.onChange(value === NO_TOPIC ? null : Number(value))
 						}
 						disabled={disabled || (topics.length === 0 && field.value == null)}
-					>
-						<SelectTrigger
-							ref={field.ref}
-							{...fieldProps}
-							{...issueProps('topicId', fieldProps['aria-describedby'])}
-							aria-label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value={NO_TOPIC}>
-								{QUIZ_STUDIO_MESSAGES.fields.questionTopicNone}
-							</SelectItem>
-							{topics.map((topic) => (
-								<SelectItem key={topic.id} value={String(topic.id)}>
-									{topic.name}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+						ref={field.ref}
+						{...fieldProps}
+						onBlur={field.onBlur}
+						{...issueProps('topicId', fieldProps['aria-describedby'])}
+						aria-label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
+						options={[
+							{
+								value: NO_TOPIC,
+								label: QUIZ_STUDIO_MESSAGES.fields.questionTopicNone,
+							},
+							...topics.map((topic) => ({
+								value: String(topic.id),
+								label: topic.name,
+							})),
+						]}
+					/>
 				)}
 			</FormField>
 
@@ -107,23 +130,20 @@ export function QuestionAdvancedOptionsContainer({
 				label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
 			>
 				{(field, fieldProps) => (
-					<Select value={field.value} onValueChange={field.onChange} disabled={disabled}>
-						<SelectTrigger
-							ref={field.ref}
-							{...fieldProps}
-							{...issueProps('cognitiveLevel', fieldProps['aria-describedby'])}
-							aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							{COGNITIVE_LEVEL_VALUES.map((level) => (
-								<SelectItem key={level} value={level}>
-									{QUIZ_STUDIO_MESSAGES.cognitiveLevelLabels[level]}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+					<StudioSelect
+						value={field.value}
+						onValueChange={field.onChange}
+						disabled={disabled}
+						ref={field.ref}
+						{...fieldProps}
+						onBlur={field.onBlur}
+						{...issueProps('cognitiveLevel', fieldProps['aria-describedby'])}
+						aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
+						options={COGNITIVE_LEVEL_VALUES.map((level) => ({
+							value: level,
+							label: QUIZ_STUDIO_MESSAGES.cognitiveLevelLabels[level],
+						}))}
+					/>
 				)}
 			</FormField>
 
@@ -133,7 +153,7 @@ export function QuestionAdvancedOptionsContainer({
 				label={QUIZ_STUDIO_MESSAGES.fields.timeLimitSeconds}
 			>
 				{(field, fieldProps) => (
-					<Input
+					<input
 						{...field}
 						{...fieldProps}
 						{...issueProps('timeLimitSeconds', fieldProps['aria-describedby'])}
@@ -144,18 +164,19 @@ export function QuestionAdvancedOptionsContainer({
 						type="number"
 						min={5}
 						max={600}
+						className="font-mono tabular-nums"
 						disabled={disabled}
 					/>
 				)}
 			</FormField>
 			<FormField
 				control={control}
-				className="@lg:col-span-2"
+				className="@sm:col-span-2"
 				name={`${base}.audioUrl`}
 				label={QUIZ_STUDIO_MESSAGES.fields.audioUrl}
 			>
 				{(field, fieldProps) => (
-					<Input
+					<input
 						{...field}
 						{...fieldProps}
 						{...issueProps('audioUrl', fieldProps['aria-describedby'])}
@@ -168,12 +189,12 @@ export function QuestionAdvancedOptionsContainer({
 			</FormField>
 			<FormField
 				control={control}
-				className="@lg:col-span-2"
+				className="@sm:col-span-2"
 				name={`${base}.explanation`}
 				label={QUIZ_STUDIO_MESSAGES.fields.explanation}
 			>
 				{(field, fieldProps) => (
-					<Textarea
+					<textarea
 						{...field}
 						{...fieldProps}
 						{...issueProps('explanation', fieldProps['aria-describedby'])}

@@ -8,6 +8,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
 {
     public sealed class TakeQuizResponse : QuizSummaryResponse
     {
+        public QuizMate.Domain.Quizzes.Entities.ExamSettings? ExamSettings { get; set; }
+        public string? AccessBlock { get; set; }
         public List<TakeQuizQuestionResponse> Questions { get; init; } = [];
 
         private static readonly Expression<Func<QuizEntity, QuizEntity, TakeQuizResponse>> TakeContentSelection =
@@ -25,6 +27,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 QuestionCount = content.Questions.Count,
                 Difficulty = content.Difficulty.ToString(),
                 PassingScore = content.PassingScore,
+                ExamSettings = content.ExamSettings,
                 IsPublic = quiz.IsPublic,
                 Status = quiz.Status.ToString(),
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
@@ -73,7 +76,9 @@ namespace QuizMate.Contracts.Quizzes.Responses
                                 .OrderBy(answer => answer.MatchText)
                                 .Select(answer => answer.MatchText!)
                                 .ToList()
-                            : new List<string>()))
+                            : new List<string>(),
+                        question.QuestionType == QuestionType.FillInTheBlank &&
+                            QuizMate.Domain.Quizzes.Entities.Question.UsesCodeInput(question.GradingConfig)))
                     .ToList(),
             };
 
@@ -111,7 +116,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         string? ImageUrl,
         string? AudioUrl,
         List<TakeQuizAnswerResponse> Answers,
-        List<string> MatchOptions);
+        List<string> MatchOptions,
+        bool CodeInput = false);
 
     public sealed record TakeQuizAnswerResponse(int Id, string Text);
 }

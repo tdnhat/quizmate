@@ -36,6 +36,7 @@ namespace QuizMate.Domain.Quizzes.Entities
             TimeMinutes = details.TimeMinutes;
             Difficulty = details.Difficulty;
             PassingScore = details.PassingScore;
+            ExamSettings = details.ExamSettings;
             IsPublic = details.IsPublic;
             Tags = details.Tags;
         }
@@ -57,6 +58,7 @@ namespace QuizMate.Domain.Quizzes.Entities
                 throw new BadRequestException("A valid subject is required.");
             }
 
+            details.ExamSettings?.Validate();
             if (details.PassingScore is < MinPassingScore or > MaxPassingScore)
             {
                 throw new BadRequestException($"A passing score must be between {MinPassingScore} and {MaxPassingScore}.");
@@ -223,7 +225,8 @@ namespace QuizMate.Domain.Quizzes.Entities
                 , Difficulty
                 , PassingScore
                 , IsPublic
-                , Tags);
+                , Tags
+                , ExamSettings);
 
         public void Archive()
         {

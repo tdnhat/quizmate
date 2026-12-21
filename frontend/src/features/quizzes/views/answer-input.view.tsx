@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -87,7 +88,24 @@ function AnswerInputBody({
 		}
 
 		case 'FillInTheBlank': {
-			const id = `answer-text-${question.id}`;
+			const id = 'answer-text-' + question.id;
+			if (question.codeInput)
+				return (
+					<label className="grid gap-2">
+						{localize('Code (text comparison only)', 'Mã nguồn (chấm theo văn bản)')}
+						<textarea
+							className="min-h-32 rounded-lg border bg-transparent p-3 font-mono"
+							spellCheck={false}
+							autoCapitalize="off"
+							autoComplete="off"
+							disabled={disabled}
+							value={value?.kind === 'text' ? value.text : ''}
+							onChange={(event) =>
+								onChange({ kind: 'text', text: event.target.value })
+							}
+						/>
+					</label>
+				);
 			return (
 				<div className="space-y-1.5">
 					<Label htmlFor={id}>{ANSWER_INPUT_MESSAGES.textAnswerLabel}</Label>
@@ -174,8 +192,15 @@ function AnswerInputBody({
 										))}
 									</SelectContent>
 								</Select>
-								<div inert={hideEmptyMatchClear && !matches[answer.id]} aria-hidden={hideEmptyMatchClear && !matches[answer.id]}
-									className={hideEmptyMatchClear && !matches[answer.id] ? 'invisible' : undefined}>
+								<div
+									inert={hideEmptyMatchClear && !matches[answer.id]}
+									aria-hidden={hideEmptyMatchClear && !matches[answer.id]}
+									className={
+										hideEmptyMatchClear && !matches[answer.id]
+											? 'invisible'
+											: undefined
+									}
+								>
 									<IconButton
 										label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
 										disabled={disabled || !matches[answer.id]}

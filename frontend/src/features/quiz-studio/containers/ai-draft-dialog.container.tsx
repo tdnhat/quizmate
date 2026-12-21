@@ -179,7 +179,7 @@ export function AiDraftDialogContainer({
 							<SelectTrigger id={fieldProps.id}>
 								<SelectValue />
 							</SelectTrigger>
-							<SelectContent>
+							<SelectContent className="studio-workbench-overlay">
 								{DIFFICULTY_VALUES.map((difficulty) => (
 									<SelectItem key={difficulty} value={difficulty}>
 										{QUIZ_STUDIO_MESSAGES.difficultyLabels[difficulty]}
@@ -202,6 +202,7 @@ export function AiDraftDialogContainer({
 							type="number"
 							min={1}
 							max={20}
+							className="font-mono tabular-nums"
 							disabled={generateMutation.isPending}
 						/>
 					)}

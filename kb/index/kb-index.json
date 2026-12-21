@@ -381,6 +381,7 @@
         "Permissions",
         "Run and test",
         "Hazards",
+        "Studio exam settings",
         "Read next"
       ],
       "area": "quizzes",
@@ -926,6 +927,7 @@
           "Owns",
           "Layout",
           "Data and state",
+          "Exam authoring",
           "Routes and access",
           "Hazards",
           "Grade shortcut",

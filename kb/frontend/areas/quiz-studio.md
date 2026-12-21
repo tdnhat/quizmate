@@ -12,7 +12,7 @@ updated: 2026-12-20
 
 ## Owns
 
-Studio uses SegmentedControl, touch reorder menus and a public checkbox in the header. Ordering supports drag, keyboard and row menus. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
+Native radios switch between authoring, matrix and settings. At 1280px the editor shows an outline, composer and live preview with local responses keyed by client IDs. Markdown switches to source on focus. Both panes highlight fenced JS/TS. Studio and curriculum dropdowns share the SDK select. Exam dates use a local-time calendar. Matrix CSV aggregates topic and cognitive level. Read [draft and publish](../../patterns/draft-publish.md) before changing versioning.
 
 ## Layout
 
@@ -29,8 +29,12 @@ Authenticated focus layout with legacy aliases. Confirm deletion in either view.
 
 ## Data and state
 
-Choice and true/false start unmarked and require keys to publish. Partial-credit examples remain visible before enabling scoring.
+Only summaries truncate prompts. Invalid fields retain accessible descriptions and checklist details.
 
+The gear opens settings, AI generation and checklist actions. Only publish attempts enable error counts.
+
+- Choice, fill-in and matching rows use dnd-kit. Tap a choice grip for move/delete or use arrow keys. Matching uses XYFlow paths and swaps the two right-hand values when ports connect by dragging or tapping. Moving an entire pair preserves both sides.
+- Choice and true/false start unmarked and require keys to publish. Partial-credit examples remain visible before enabling scoring.
 - Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save marks the draft stale without a background refetch. Final publish success refreshes the draft version, library, quiz lists and detail. A queued publish still needs tracking confirmation.
 - Autosave waits 900 ms. Preserve edits during pending saves and resend with the returned version. Refresh Library and quiz lists on studio unmount.
 - Only checklist and question list watch all fields; autosave uses `form.watch(callback)`. Draft re-reads go through `fetchFreshDraft`. Preview clears local responses on close.
@@ -38,8 +42,15 @@ Choice and true/false start unmarked and require keys to publish. Partial-credit
 - react-hook-form + zod; `useUnsavedChanges` guards a dirty form. Saves send `expectedDraftVersion`; 409 prompts confirmation before reload replaces local edits.
 - Publish: a final status (`Succeeded` or `Failed`) ends at once; otherwise `usePublishFlow` waits for `QuizPublishSucceeded`/`QuizPublishFailed` and polls the tracking every 3 s up to 120 s.
 - Publish: after the client checks pass and the draft is saved, `GET quizzes/{id}/publish-validation` runs as a dry run; it adds the reference checks (inactive subject, grade, curriculum or topic, marked `isBroken`) the client cannot see.
-- Checklist combines schema, publishing and server errors. Publish focuses the first error. A failed save replaces readiness with retry. Matching groups missing sides.
+- Checklist combines schema, publishing and server errors. Publish focuses the first error. The checklist retains all issues. After the first publish attempt the editor shows the targeted issue as the author edits or follows a checklist link. Draft save failures remain independent. Missing answers highlight one field at a time, while duplicate answers stay linked. Background save errors leave focus in place. A failed save replaces readiness with retry. Matching groups missing sides.
 - Empty `FillInTheBlank` questions emit one accepted-answer error (`answers.0.text`) on client and server. Leaving `FillInTheBlank` with data emits `toMatching`/`toOrdering`/`toChoice` instead of `flags`.
+
+## Exam authoring
+
+- The Settings tab edits timing, attempts, visibility of results, sign-in, focus warnings and shuffling on the draft. Dates are entered in the local time zone and sent as timestamps. Cancel restores the settings captured on entry or explicit save through normal draft updates.
+- Focus monitoring uses browser full screen and visibility events. It does not prevent leaving the browser.
+- Authors enter optional difficulty and completion estimates. Code uses a multiline fill-in response and text comparison without execution. Section labels group the outline separately from the topic matrix. The matrix can reorder questions randomly or alternate cognitive levels. These operations change draft order. Shuffle on delivery is a separate publication rule.
+- Moodle XML export includes answer keys. Ordering is exported as essay text for manual grading. Media, schedules and partial-credit settings require review after import.
 
 ## Routes and access
 

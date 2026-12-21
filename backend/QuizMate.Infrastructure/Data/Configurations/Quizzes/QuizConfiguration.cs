@@ -41,6 +41,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.Property(quiz => quiz.SubjectId).HasColumnName("subject_id");
             entity.Property(quiz => quiz.PrimaryTopicId).HasColumnName("primary_topic_id");
 
+            entity.Property(quiz => quiz.ExamSettings)
+                .HasColumnName("exam_settings")
+                .HasColumnType("jsonb")
+                .HasConversion(
+                    value => System.Text.Json.JsonSerializer.Serialize(value, System.Text.Json.JsonSerializerOptions.Default),
+                    json => System.Text.Json.JsonSerializer.Deserialize<ExamSettings>(json, System.Text.Json.JsonSerializerOptions.Default));
+
             entity.Property(quiz => quiz.Difficulty)
                 .HasConversion<string>();
 

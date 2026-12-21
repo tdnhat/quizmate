@@ -22,12 +22,13 @@ export interface RowActionItem {
 
 export interface RowActionsProps {
 	items: RowActionItem[];
+	variant?: 'ghost' | 'secondary';
 	ariaLabel: string;
 	disabled?: boolean;
 	className?: string;
 }
 
-export function RowActions({ items, ariaLabel, disabled = false, className }: RowActionsProps) {
+export function RowActions({ items, ariaLabel, disabled = false, className, variant = 'ghost' }: RowActionsProps) {
 	if (items.length === 0) return null;
 
 	const standardItems = items.filter((item) => item.tone !== 'danger');
@@ -38,7 +39,7 @@ export function RowActions({ items, ariaLabel, disabled = false, className }: Ro
 			<DropdownMenuTrigger asChild>
 				<Button
 					type="button"
-					variant="ghost"
+					variant={variant}
 					size="icon"
 					className={cn('md:size-8', className)}
 					aria-label={ariaLabel}

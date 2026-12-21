@@ -74,6 +74,87 @@ public sealed class QuizTests(QuizMateApiFactory api)
         }).ToList(),
     };
 
+    [Fact]
+    public async Task StudioExam_RestrictsAccessAndConcurrentAttemptsAndRedactsAnswers()
+    {
+        var owner = await api.CreateUserAsync();
+        var student = api.Client(await api.CreateUserAsync());
+        var quiz = await api.CreateQuizAsync(owner);
+        var update = AsUpdateRequest(quiz, "Studio exam");
+        var author = api.Client(owner);
+        update.ExamSettings = new(MaxAttempts: 1);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        update.ExamSettings = new(MaxAttempts: 1, RequireLogin: true, ShuffleQuestions: true, AnswerRelease: "never", EstimatedDifficulty: 6.5m, ExpectedCompletion: 82);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var draft = await author.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
+        Assert.Equal(update.ExamSettings, draft.ExamSettings);
+        var anonymous = await GetQuizAsync(api.Client(), quiz.Id);
+        Assert.Equal("login", anonymous.AccessBlock);
+        Assert.Empty(anonymous.Questions);
+        Assert.NotEmpty((await GetQuizAsync(student, quiz.Id)).Questions);
+        var request = await CorrectResultRequestAsync(draft);
+        var pair = await Task.WhenAll(student.PostAsJsonAsync("/api/results", request), student.PostAsJsonAsync("/api/results", request));
+        var id = await pair.Single(r => r.StatusCode == HttpStatusCode.Created).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        Assert.Contains(pair, r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("attempts", (await GetQuizAsync(student, quiz.Id)).AccessBlock);
+        var result = await student.GetAsync<ResultResponse>($"/api/results/{id}");
+        Assert.True(result.ScoreOnly);
+        Assert.True(result.Score > 0);
+        Assert.False(result.AnswersRevealed);
+        Assert.Empty(result.Quiz.Questions);
+        Assert.Empty(result.ResultAnswers);
+    }
+
+    [Fact]
+    public async Task StudioExam_SavesOutlineAndBlocksEarlyReadsAndSubmissions()
+    {
+        var owner = await api.CreateUserAsync();
+        var author = api.Client(owner);
+        var student = api.Client(await api.CreateUserAsync());
+        var quiz = await api.CreateQuizAsync(owner);
+        var update = AsUpdateRequest(quiz, "Scheduled exam");
+        update.Questions[0].SectionName = "Generics";
+        update.Questions[0].OutlineTitle = "Generic map";
+        var start = DateTimeOffset.UtcNow.AddYears(5);
+        update.ExamSettings = new(OpensAt: start, ClosesAt: start.AddHours(-1));
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        update.ExamSettings = new(OpensAt: start, ClosesAt: start.AddHours(1), AnswerRelease: "afterClose", ShowScore: false);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var draft = await author.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
+        Assert.Equal("Generics", draft.Questions.First().SectionName);
+        Assert.Equal("Generic map", draft.Questions.First().OutlineTitle);
+        var take = await GetQuizAsync(student, quiz.Id);
+        Assert.Equal("schedule", take.AccessBlock);
+        Assert.Empty(take.Questions);
+        var submission = await CorrectResultRequestAsync(draft);
+        await (await student.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task StudioExam_CodeInputExposesOnlyModeAndUsesTextGrading()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
+        var update = AsUpdateRequest(quiz, "Code input");
+        var question = update.Questions.Single();
+        question.QuestionType = "FillInTheBlank";
+        question.GradingConfig = """{"codeInput":true,"caseSensitive":true}""";
+        question.Answers = [new UpdateAnswerRequest { Text = "return x;", IsCorrect = true }];
+        await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var student = api.Client(await api.CreateUserAsync());
+        var take = await GetQuizAsync(student, quiz.Id);
+        Assert.True(take.Questions.Single().CodeInput);
+        Assert.Empty(take.Questions.Single().Answers);
+        var submission = new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            TimeTaken = 10,
+            ResultAnswers = [new SubmitResultAnswerRequest { QuestionId = take.Questions.Single().Id, TextAnswer = "return x;" }],
+        };
+        var id = await (await student.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        Assert.True((await student.GetAsync<ResultResponse>($"/api/results/{id}")).Score > 0);
+    }
+
     #region Happy cases
 
     [Fact]

@@ -146,7 +146,10 @@ export function toGradingConfig(question: StudioQuestionValues): string | null {
 		for (const key of keys) delete config[key];
 		config[name] = value;
 	};
-	if (question.questionType === 'FillInTheBlank') setFlag('caseSensitive', question.caseSensitive);
+	if (question.questionType === 'FillInTheBlank')
+		setFlag('caseSensitive', question.caseSensitive);
+	if (question.codeInput || gradingKeys(config, 'codeInput').length)
+		setFlag('codeInput', question.questionType === 'FillInTheBlank' && !!question.codeInput);
 	if (PARTIAL_CREDIT_TYPES.includes(question.questionType))
 		setFlag('allowPartialCredit', question.allowPartialCredit);
 	return Object.keys(config).length > 0 ? JSON.stringify(config) : null;
@@ -173,16 +176,22 @@ export function toStudioQuestion(q: QuestionResponse): StudioQuestionValues {
 		audioUrl: q.audioUrl,
 		explanation: q.explanation ?? '',
 		caseSensitive: gradingFlag(grading, 'caseSensitive'),
+		codeInput: gradingFlag(grading, 'codeInput') || undefined,
 		allowPartialCredit: gradingFlag(grading, 'allowPartialCredit'),
+		sectionName: q.sectionName?.trim() || null,
+		outlineTitle: q.outlineTitle?.trim() || null,
 		gradingConfig: q.gradingConfig,
-		answers: type === 'FillInTheBlank' && !answers.length ? defaultAnswersFor(type) : answers.map((a) => ({
-			clientKey: nextClientKey++,
-			id: a.id,
-			text: a.text,
-			matchText: a.matchText ?? '',
-			isCorrect: a.isCorrect,
-			explanation: a.explanation ?? '',
-		})),
+		answers:
+			type === 'FillInTheBlank' && !answers.length
+				? defaultAnswersFor(type)
+				: answers.map((a) => ({
+						clientKey: nextClientKey++,
+						id: a.id,
+						text: a.text,
+						matchText: a.matchText ?? '',
+						isCorrect: a.isCorrect,
+						explanation: a.explanation ?? '',
+					})),
 	};
 }
 
@@ -219,6 +228,7 @@ export function toFormValues(quiz?: QuizResponse): QuizStudioFormValues {
 		difficulty: toDifficulty(quiz.difficulty),
 		passingScore: quiz.passingScore,
 		isPublic: quiz.isPublic,
+		examSettings: quiz.examSettings,
 		tags: quiz.tags ?? [],
 		questions:
 			quiz.questions.length > 0
@@ -246,6 +256,7 @@ export function prepareDraftSave(values: QuizStudioFormValues) {
 		difficulty: values.difficulty,
 		passingScore: values.passingScore,
 		isPublic: values.isPublic,
+		examSettings: values.examSettings,
 		tags: values.tags,
 		questions: values.questions.map((q, i) => ({
 			id: q.id ?? null,
@@ -259,6 +270,8 @@ export function prepareDraftSave(values: QuizStudioFormValues) {
 			imageUrl: q.imageUrl ?? null,
 			audioUrl: q.audioUrl?.trim() || null,
 			explanation: q.explanation.trim() || null,
+			sectionName: q.sectionName?.trim() || null,
+			outlineTitle: q.outlineTitle?.trim() || null,
 			gradingConfig: toGradingConfig(q),
 			answers: rows[i].map(({ answer: a }, index) => ({
 				id: a.id ?? null,
