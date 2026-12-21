@@ -116,6 +116,10 @@ export const router = createBrowserRouter([
 					{
 						element: <FocusLayout />,
 						children: [
+							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
+							{ path: '/studio/quizzes/:id', element: <EditQuizPage /> },
+							{ path: '/quizzes/create', element: <CreateQuizPage /> },
+							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
 							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
 							{
 								path: '/assignments/:assignmentId/take',
@@ -196,8 +200,6 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							...arcadeAppRoutes,
-							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
-							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
 							{
 								path: '/quizzes/:quizId/results/:resultId',
 								element: <QuizResultsPage />,

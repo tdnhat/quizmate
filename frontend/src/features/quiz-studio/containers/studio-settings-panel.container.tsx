@@ -1,8 +1,9 @@
 import { Controller, type UseFormReturn, useFormState, useWatch } from 'react-hook-form';
+import { publishErrorLabel } from '../configurations/publish-error-label';
+import { type ServerPublishCheck, usePublishChecklist } from '../hooks/use-publish-checklist';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import type { QuizResponse } from '@/features/quizzes';
 import { FormField } from '@/shared/forms/form-field';
-import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -13,6 +14,8 @@ import { DIFFICULTY_VALUES, type QuizStudioFormValues } from '../configurations/
 import { toEducationStageName } from '../mappers/quiz-studio-form.mapper';
 
 export interface StudioSettingsPanelContainerProps {
+	showErrors: boolean;
+	serverCheck?: ServerPublishCheck;
 	form: UseFormReturn<QuizStudioFormValues>;
 	/** The saved draft, so the picker can name a subject or topic before its lists load. */
 	savedDraft: QuizResponse | undefined;
@@ -21,13 +24,20 @@ export interface StudioSettingsPanelContainerProps {
 	disabled: boolean;
 }
 
-/** Quiz-level settings: subject and topic, difficulty, limits, description, tags and visibility. */
+/** Quiz-level settings: subject and topic, difficulty, limits, description, and tags. */
 export function StudioSettingsPanelContainer({
 	form,
 	savedDraft,
 	pickerKey,
 	disabled: busy,
+	showErrors,
+	serverCheck,
 }: StudioSettingsPanelContainerProps) {
+	const checklist = usePublishChecklist(form, serverCheck);
+	const messageFor = (field: string) => {
+		const issue = showErrors && checklist.find((error) => error.questionIndex === null && error.field === field);
+		return issue ? publishErrorLabel(issue.message) : undefined;
+	};
 	const [subjectId, primaryTopicId] = useWatch({
 		control: form.control,
 		name: ['subjectId', 'primaryTopicId'],
@@ -35,7 +45,9 @@ export function StudioSettingsPanelContainer({
 	const { errors } = useFormState({ control: form.control, name: 'subjectId' });
 	return (
 		<div className="@container min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
+			<p className="text-sm text-text-secondary">{QUIZ_STUDIO_MESSAGES.requiredNote}</p>
 			<SubjectPickerContainer
+				requireGrade
 				key={pickerKey}
 				idPrefix="studio"
 				savedSubjectName={
@@ -51,7 +63,7 @@ export function StudioSettingsPanelContainer({
 				initialCurriculumId={form.getValues('curriculumId')}
 				initialGradeId={form.getValues('gradeId')}
 				disabled={busy}
-				subjectError={errors.subjectId?.message}
+				subjectError={errors.subjectId?.message ?? messageFor('subjectId')}
 				onSubjectChange={(subject) => {
 					const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
 					if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
@@ -106,6 +118,7 @@ export function StudioSettingsPanelContainer({
 				<FormField
 					control={form.control}
 					name="timeMinutes"
+					validationMessage={messageFor('timeMinutes')}
 					label={QUIZ_STUDIO_MESSAGES.fields.timeMinutes}
 				>
 					{(field, fieldProps) => (
@@ -126,6 +139,7 @@ export function StudioSettingsPanelContainer({
 				<FormField
 					control={form.control}
 					name="passingScore"
+					validationMessage={messageFor('passingScore')}
 					label={QUIZ_STUDIO_MESSAGES.fields.passingScore}
 				>
 					{(field, fieldProps) => (
@@ -144,6 +158,7 @@ export function StudioSettingsPanelContainer({
 			<FormField
 				control={form.control}
 				name="description"
+				validationMessage={messageFor('description')}
 				label={QUIZ_STUDIO_MESSAGES.fields.description}
 			>
 				{(field, fieldProps) => (
@@ -174,30 +189,6 @@ export function StudioSettingsPanelContainer({
 					)}
 				/>
 			</div>
-
-			<Controller
-				control={form.control}
-				name="isPublic"
-				render={({ field }) => (
-					<div className="space-y-1">
-						<div className="flex items-center gap-2">
-							<Checkbox
-								id="studio-is-public"
-								aria-describedby="studio-is-public-hint"
-								checked={field.value}
-								onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-								disabled={busy}
-							/>
-							<Label htmlFor="studio-is-public">
-								{QUIZ_STUDIO_MESSAGES.fields.visibility}
-							</Label>
-						</div>
-						<p id="studio-is-public-hint" className="text-xs text-text-secondary">
-							{QUIZ_STUDIO_MESSAGES.fields.visibilityHint}
-						</p>
-					</div>
-				)}
-			/>
 		</div>
 	);
 }

@@ -18,6 +18,7 @@ export interface SubjectPickerContainerProps {
 	/** Prefix for the control ids, unique on the page. */
 	idPrefix: string;
 	optional?: boolean;
+	requireGrade?: boolean;
 	/** Resolve the parent levels when browser navigation replaces the selected subject. */
 	followSubject?: boolean;
 	subjectId: number | null | undefined;
@@ -38,6 +39,7 @@ export interface SubjectPickerContainerProps {
 export function SubjectPickerContainer({
 	idPrefix,
 	optional = false,
+	requireGrade = false,
 	followSubject = false,
 	subjectId,
 	topicId,
@@ -85,6 +87,7 @@ export function SubjectPickerContainer({
 				<div className="space-y-1.5">
 					<Label htmlFor={`${idPrefix}-grade`}>
 						{SUBJECT_PICKER_MESSAGES.gradeLabel}
+						{requireGrade && <span className="ml-1 text-danger" aria-hidden="true">*</span>}
 					</Label>
 					<Select
 						value={gradeId ? String(gradeId) : undefined}
@@ -101,7 +104,7 @@ export function SubjectPickerContainer({
 							noGrades
 						}
 					>
-						<SelectTrigger id={`${idPrefix}-grade`}>
+						<SelectTrigger id={`${idPrefix}-grade`} aria-required={requireGrade || undefined}>
 							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder} />
 						</SelectTrigger>
 						<SelectContent>
@@ -145,6 +148,7 @@ export function SubjectPickerContainer({
 					>
 						<SelectTrigger
 							id={`${idPrefix}-subject`}
+							aria-required={!optional || undefined}
 							aria-invalid={Boolean(subjectError)}
 							aria-describedby={subjectDescribedBy}
 						>

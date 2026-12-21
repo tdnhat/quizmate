@@ -34,7 +34,7 @@ export function TrueFalseAnswersView({ rows, disabled, renderRadio, onReplace }:
 					const label = standard ? labels[index]! : row.text.trim() || M.choice.text(optionLetter(index));
 					return (
 						<label key={row.id}
-							className="flex min-h-16 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-container border border-border-control p-2 font-semibold hover:bg-surface-muted focus-within:outline-2 focus-within:outline-focus-ring has-checked:border-success has-checked:bg-success-subtle has-checked:text-success-foreground has-disabled:cursor-default">
+							className="flex min-h-24 min-w-0 flex-col bg-surface-subtle text-lg @md:min-h-32 @md:flex-row cursor-pointer items-center justify-center gap-2 rounded-container border border-border-control p-2 font-semibold hover:bg-surface-muted focus-within:outline-2 focus-within:outline-focus-ring has-checked:border-success has-checked:bg-success-subtle has-checked:text-success-foreground has-disabled:cursor-default">
 							{renderRadio(index, label)}
 							<span className="min-w-0 wrap-anywhere">{label}</span>
 						</label>

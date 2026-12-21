@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 21,
-        "lines": 2273,
+        "lines": 2270,
         "filesOver300": 1,
         "components": 20,
         "hooks": 1,
@@ -36,7 +36,7 @@
     "shared": {
       "metrics": {
         "files": 133,
-        "lines": 6830,
+        "lines": 6836,
         "components": 144,
         "hooks": 12,
         "providers": 1,
@@ -233,7 +233,7 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1476,
+        "lines": 1480,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -387,8 +387,8 @@
     "quiz-studio": {
       "metrics": {
         "files": 44,
-        "lines": 5882,
-        "filesOver300": 4,
+        "lines": 6037,
+        "filesOver300": 5,
         "components": 21,
         "hooks": 10,
         "useQuery": 1,
@@ -438,7 +438,7 @@
     "quizzes": {
       "metrics": {
         "files": 46,
-        "lines": 5221,
+        "lines": 5228,
         "filesOver300": 3,
         "components": 23,
         "hooks": 11,

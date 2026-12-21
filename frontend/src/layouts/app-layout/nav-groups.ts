@@ -141,9 +141,9 @@ export function buildNavGroups(
 	return groups;
 }
 
-// Prefer /quizzes/create over /quizzes and match only whole path segments.
+// Prefer the most specific route and match only whole path segments.
 export function activeNavPath(groups: NavGroup[], pathname: string, state?: unknown) {
-	if (/^\/quizzes\/\d+\/edit\/?$/.test(pathname)) {
+	if (/^\/(?:studio\/quizzes\/\d+|quizzes\/\d+\/edit)\/?$/.test(pathname)) {
 		const source = studioSource(
 			state,
 			groups.some((group) => group.key === 'admin'),

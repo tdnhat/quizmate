@@ -1,8 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import { IconButton } from '@/shared/ui/icon-button';
+import { useEffect, useRef, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
-import { AlertCircle, ArrowUp, ArrowDown, Plus } from '@/shared/icons';
+import { AlertCircle, GripVertical, Plus } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
@@ -18,6 +16,7 @@ interface Props {
 export function QuestionOutline({ items, active, disabled, add, select, move }: Props) {
 	const current = useRef<HTMLLIElement>(null);
 	const focusMoved = useRef(false);
+	const [dropTarget, setDropTarget] = useState<string>();
 	const activeId = items[active]?.id;
 	useEffect(() => {
 		if (focusMoved.current) {
@@ -27,30 +26,10 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 		current.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 	}, [active, activeId]);
 
-	const controls = (index: number) => (
-		<div className="flex shrink-0">
-			{[-1, 1].map((delta) => (
-				<IconButton
-					key={delta}
-					type="button"
-					className="size-11 md:size-11"
-					label={delta < 0 ? M.moveUp(index + 1) : M.moveDown(index + 1)}
-					disabled={disabled || !items[index + delta]}
-					disabledReason={disabled ? undefined : delta < 0 ? UI_MESSAGES.firstItem : UI_MESSAGES.lastItem}
-					onClick={() => {
-						focusMoved.current = true;
-						move(index, index + delta);
-					}}
-				>
-					{delta < 0 ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
-				</IconButton>
-			))}
-		</div>
-	);
 	return (
 		<nav
 			aria-label={M.questionsSectionTitle}
-			className="min-w-0 rounded-lg border border-border-default bg-surface p-2 lg:sticky lg:top-1 lg:flex lg:max-h-[calc(100dvh-11rem)] lg:flex-col"
+			className="min-w-0 rounded-lg border border-border-default bg-surface p-2 lg:sticky lg:top-1 lg:flex lg:max-h-[calc(100dvh-15rem)] lg:min-h-48 lg:flex-col"
 		>
 			<h2 className="sr-only text-sm font-semibold text-text-primary lg:not-sr-only lg:px-2 lg:py-1">
 				{M.questionsSectionTitle}
@@ -60,13 +39,17 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 					<li
 						key={item.id}
 						ref={active === i ? current : undefined}
-						draggable={!disabled}
-						onDragStart={(e) =>
-							e.dataTransfer.setData('application/x-quizmate-question', item.id)
-						}
-						onDragOver={(e) => e.preventDefault()}
+						onDragOver={(e) => {
+							if (disabled || !e.dataTransfer.types.includes('application/x-quizmate-question')) return;
+							e.preventDefault();
+							setDropTarget(item.id);
+						}}
+						onDragLeave={(e) => {
+							if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(undefined);
+						}}
 						onDrop={(e) => {
 							e.preventDefault();
+							setDropTarget(undefined);
 							const from = items.findIndex(
 								(q) =>
 									q.id ===
@@ -74,19 +57,40 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 							);
 							if (!disabled && from >= 0 && from !== i) move(from, i);
 						}}
-						className="flex shrink-0 items-center rounded-md lg:min-w-0"
+						data-drop={dropTarget === item.id || undefined}
+						className="flex shrink-0 items-center rounded-md data-[drop]:bg-brand-subtle data-[drop]:ring-2 data-[drop]:ring-inset data-[drop]:ring-brand-default lg:min-w-0 lg:py-1"
 					>
+						<span aria-hidden="true" title={M.reorderHint}
+							draggable={!disabled && items.length > 1}
+							onDragStart={(e) => {
+								e.dataTransfer.effectAllowed = 'move';
+								e.dataTransfer.setData('application/x-quizmate-question', item.id);
+							}}
+							onDragEnd={() => setDropTarget(undefined)}
+							className="hidden min-h-11 w-8 shrink-0 items-center justify-center text-text-secondary lg:pointer-fine:flex [&[draggable=true]]:cursor-grab active:cursor-grabbing">
+							<GripVertical className="pointer-events-none size-4" />
+						</span>
 						<Button variant="ghost"
 							type="button"
 							disabled={disabled}
 							aria-current={active === i ? 'step' : undefined}
 							onClick={() => select(i)}
+							aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+							onKeyDown={(event) => {
+								if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+								event.preventDefault();
+								const to = i + (event.key === 'ArrowUp' ? -1 : 1);
+								if (!disabled && items[to]) {
+									focusMoved.current = true;
+									move(i, to);
+								}
+							}}
 							className="flex min-h-11 min-w-11 flex-1 items-center gap-1.5 lg:min-w-0 lg:justify-start rounded-md px-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring aria-[current=step]:ring-2 aria-[current=step]:ring-inset aria-[current=step]:ring-brand-default aria-[current=step]:bg-brand-subtle aria-[current=step]:font-semibold aria-[current=step]:text-brand-on-subtle"
 						>
 							<span className={active === i ? 'font-mono underline underline-offset-4' : 'font-mono'}>
 								{i + 1}
 							</span>
-							<span className="sr-only lg:not-sr-only lg:min-w-0 lg:truncate">
+							<span className="sr-only lg:not-sr-only lg:min-w-0 lg:line-clamp-2 lg:whitespace-normal lg:wrap-anywhere">
 								{item.text.trim() || M.untitled}
 							</span>
 							{item.issues ? (
@@ -100,7 +104,6 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 								</Tooltip>
 							) : null}
 						</Button>
-						<div className="hidden lg:block">{controls(i)}</div>
 					</li>
 				))}
 			</ol>
@@ -110,7 +113,6 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 					<Plus className="size-4" aria-hidden="true" />
 					{M.addQuestionButton}
 				</Button>
-				{items[active] && <div className="lg:hidden">{controls(active)}</div>}
 			</div>
 			{items[active] && (
 				<span role="status" className="sr-only">{M.position(active + 1, items.length)}</span>

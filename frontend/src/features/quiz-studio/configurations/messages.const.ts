@@ -10,6 +10,8 @@ export const QUIZ_STUDIO_MESSAGES = {
 		'ID trả về không khớp với các hàng đã gửi. Hãy kiểm tra bản nháp trước khi lưu lại.',
 	),
 	ordering: {
+		actions: (n: number) => localize(`Actions for item ${n}`, `Thao tác mục ${n}`),
+		partialHint: localize('Points follow the share of items in the right position. Swapping 2 of 4 items earns 5/10.', 'Điểm tính theo tỉ lệ mục đúng vị trí. Đổi chỗ 2 trong 4 mục được 5/10 điểm.'),
 		title: localize('Correct order', 'Thứ tự đúng'),
 		handle: (n: number) => localize(`Move item ${n} with arrow keys or drag`, `Di chuyển mục ${n} bằng phím mũi tên hoặc kéo`),
 		up: (n: number) => localize(`Move item ${n} up`, `Đưa mục ${n} lên`),
@@ -19,19 +21,13 @@ export const QUIZ_STUDIO_MESSAGES = {
 		removeNote: localize('This deletes the item and its explanation.', 'Thao tác này xóa mục cùng phần giải thích của mục.'),
 	},
 	matching: {
+		partialHint: localize('Points follow the share of correct pairs. Matching 2 of 4 pairs correctly earns 5/10.', 'Điểm tính theo tỉ lệ cặp ghép đúng. Ghép đúng 2 cặp và sai 2 cặp được 5/10 điểm.'),
 		left: (n: number) => localize(`Left item ${n}`, `Vế trái ${n}`),
 		right: (n: number) => localize(`Right item ${n}`, `Vế phải ${n}`),
-		select: (n: number) => localize(`Select left item ${n}`, `Chọn vế trái ${n}`),
-		connect: (n: number) => localize(`Connect to right item ${n}`, `Nối với vế phải ${n}`),
-		pick: (n: number) => localize(`Item ${n} selected. Choose a right item to swap.`, `Đã chọn mục ${n}. Chọn vế phải để đổi chéo.`),
-		swapped: (a: number, b: number) => localize(`Swapped right items ${a} and ${b}.`, `Đã đổi chéo vế phải ${a} và ${b}.`),
 		moved: (n: number) => localize(`Pair moved to position ${n}.`, `Đã chuyển cặp đến vị trí ${n}.`),
-		cancel: localize('Cancel selection', 'Hủy chọn'),
 		actions: (n: number) => localize(`Pair ${n} actions`, `Thao tác cặp ${n}`),
 		remove: (n: number) => localize(`Remove pair ${n}`, `Xóa cặp ${n}`),
 		removeNote: localize('Both items and the pair explanation will be deleted.', 'Cả hai vế và giải thích của cặp sẽ bị xóa.'),
-		clearRight: (n: number) => localize(`Clear right item ${n}`, `Xóa vế phải ${n}`),
-		disconnectNote: localize('This clears the right item. Enter a new match before publishing.', 'Thao tác này xóa nội dung vế phải. Hãy ghép lại trước khi xuất bản.'),
 	},
 	blank: {
 		hint: localize(
@@ -139,7 +135,6 @@ export const QUIZ_STUDIO_MESSAGES = {
 	},
 	publicBadge: localize('Public', 'Công khai'),
 	privateBadge: localize('Private', 'Riêng tư'),
-	chooseGradeSubject: localize('Grade & subject', 'Khối & môn học'),
 	checkBeforePublish: localize('Publish checklist', 'Kiểm tra xuất bản'),
 	viewQuizButton: localize('View quiz', 'Xem bài'),
 	manageQuizzes: localize('Manage quizzes', 'Quản lý bài'),
@@ -176,30 +171,36 @@ export const QUIZ_STUDIO_MESSAGES = {
 		),
 		archived: localize('Quiz archived.', 'Đã lưu trữ bài.'),
 	},
+	studioOverview: localize('Overview', 'Tổng quan'),
+	requiredNote: localize('Fields marked * are required.', 'Các trường có dấu * là bắt buộc.'),
+	draftTitle: localize('Required to save', 'Bắt buộc để lưu nháp'),
+	publishPrompt: localize('Required to publish', 'Bắt buộc để xuất bản'),
+	studioMode: localize('Studio view', 'Chế độ hiển thị'),
+	studioEditor: localize('Editor', 'Soạn câu hỏi'),
+	editCard: (n: number) => localize(`Edit question ${n}`, `Sửa câu ${n}`),
+	cardActions: (n: number) => localize(`Question ${n} actions`, `Thao tác câu ${n}`),
+	cardSeconds: (n: number) => localize(`${n} seconds`, `${n} giây`),
+	questionActions: localize('Question actions', 'Thao tác câu hỏi'),
+	reorderHint: localize('Drag to reorder or press Alt + ↑ / ↓ on the question.', 'Kéo để sắp xếp hoặc nhấn Alt + ↑ / ↓ khi chọn câu.'),
+	duplicateQuestion: localize('Duplicate question', 'Nhân bản câu'),
+	totalPoints: localize('Total points', 'Tổng điểm'),
 	questionsSectionTitle: localize('Questions', 'Câu hỏi'),
 	addQuestionButton: localize('Add Question', 'Thêm câu hỏi'),
 	removeQuestionButton: localize('Remove question', 'Xóa câu hỏi'),
 	addAnswerButton: localize('Add Answer', 'Thêm đáp án'),
 	removeAnswerButton: localize('Remove answer', 'Xóa đáp án'),
-	moveUp: (n: number) => (isVietnamese ? `Di chuyển câu ${n} lên` : `Move question ${n} up`),
-	moveDown: (n: number) =>
-		isVietnamese ? `Di chuyển câu ${n} xuống` : `Move question ${n} down`,
 	position: (n: number, total: number) => `${n}/${total}`,
 	untitled: localize('Untitled question', 'Câu hỏi chưa có tiêu đề'),
-	ready: localize('Ready', 'Sẵn sàng'),
+	ready: localize('Ready to publish', 'Đủ điều kiện xuất bản'),
 	issues: (count: number) =>
 		count === 1 ? localize('1 issue', '1 lỗi') : count + localize(' issues', ' lỗi'),
-	paused: localize(
-		'Publishing is paused until these are fixed.',
-		'Cần sửa các lỗi này trước khi xuất bản.',
-	),
 	noChanges: localize('Nothing new to publish', 'Không có thay đổi để xuất bản'),
 	waitForSave: localize('Wait for the draft to save', 'Chờ lưu bản nháp'),
 	saved: localize('Draft saved', 'Đã lưu bản nháp'),
 	saving: localize('Saving draft...', 'Đang lưu bản nháp...'),
 	saveFailed: localize(
-		'Draft not saved. Check your connection.',
-		'Chưa lưu được bản nháp. Kiểm tra kết nối.',
+		'Draft not saved. Your edits are still here.',
+		'Chưa lưu được bản nháp. Nội dung bạn vừa sửa vẫn còn trên trang.',
 	),
 	retrySave: localize('Retry save', 'Thử lưu lại'),
 	actions: localize('Quiz actions menu', 'Trình đơn thao tác với bài'),
@@ -287,8 +288,8 @@ export const QUIZ_STUDIO_MESSAGES = {
 			? `Đã chuyển phương án ${from} đến vị trí ${to}.`
 			: `Moved option ${from} to position ${to}.`,
 		partialHint: localize(
-			'Each wrong selection cancels one correct selection. The score cannot go below zero.',
-			'Mỗi lựa chọn sai trừ đi một lựa chọn đúng. Điểm thấp nhất là 0.',
+			'Each wrong pick cancels one correct pick, down to zero. With 2 correct options, picking both and 1 wrong earns 5/10.',
+			'Mỗi lựa chọn sai trừ một lựa chọn đúng, tối thiểu 0 điểm. Nếu có 2 đáp án đúng, chọn cả 2 và thêm 1 đáp án sai được 5/10 điểm.',
 		),
 		trueLabel: localize('True', 'Đúng'),
 		falseLabel: localize('False', 'Sai'),
@@ -308,12 +309,12 @@ export const QUIZ_STUDIO_MESSAGES = {
 			'Các đáp án được chấp nhận cho một ô trống',
 		),
 		Matching: localize(
-			'Enter at least two pairs. Drag a left number to the right or select both numbers to swap right items.',
-			'Nhập ít nhất hai cặp. Kéo số bên trái sang phải hoặc chọn lần lượt hai số để đổi chéo vế phải.',
+			'Enter at least two pairs. Enter the matching items on the same row.',
+			'Nhập ít nhất hai cặp. Mỗi cặp gồm hai vế tương ứng.',
 		),
 		Ordering: localize(
-			'Enter the correct order. Drag the handles or use ↑ and ↓ to move items. Preview shuffles a copy.',
-			'Nhập các mục theo thứ tự đúng. Kéo tay nắm hoặc dùng ↑ và ↓ để đổi vị trí. Xem trước sẽ xáo trộn bản sao.',
+			'Enter the correct order. Drag an item, use its menu, or focus its handle and press ↑ or ↓. The order is automatically shuffled when taking or previewing the quiz.',
+			'Nhập các mục theo thứ tự đúng. Kéo để đổi vị trí, dùng menu từng mục hoặc nhấn phím ↑ ↓ khi chọn tay nắm. Thứ tự sẽ được tự động xáo trộn khi làm bài hoặc xem trước.',
 		),
 	},
 	addAnswerByType: {
@@ -337,8 +338,8 @@ export const QUIZ_STUDIO_MESSAGES = {
 	retryPublishButton: localize('Try again', 'Thử lại'),
 	publishErrorsTitle: (count: number) =>
 		isVietnamese
-			? `${count} lỗi cần sửa trước khi xuất bản:`
-			: `${count} ${count === 1 ? 'issue' : 'issues'} must be fixed before publishing:`,
+			? `${count} lỗi cần sửa`
+			: `${count} ${count === 1 ? 'issue' : 'issues'} to fix`,
 	publishErrorGroup: (questionIndex: number | null) =>
 		questionIndex === null
 			? localize('Quiz details', 'Thông tin bài')
@@ -380,7 +381,16 @@ export const QUIZ_STUDIO_MESSAGES = {
 						'Đã đạt giới hạn tạo bài bằng AI. Vui lòng thử lại sau.',
 					),
 	},
+	deleteTitle: (n: number) => localize(`Delete question ${n}?`, `Xóa câu ${n}?`),
+	deleteNote: localize('This removes the question and its answers from this draft. You can undo for 5 seconds.', 'Câu hỏi và các đáp án sẽ bị xóa khỏi bản nháp. Bạn có thể hoàn tác trong 5 giây.'),
+	undoCount: (n: number) => localize(`${n} deletions to undo`, `Có thể hoàn tác ${n} lần xóa`),
 	validation: {
+		titleLength: localize('Use up to 200 characters for the title.', 'Tiêu đề không được vượt quá 200 ký tự.'),
+		descriptionLength: localize('Use up to 2,000 characters for the description.', 'Mô tả không được vượt quá 2.000 ký tự.'),
+		minutesRange: localize('Enter a whole number of minutes, 0 or more.', 'Nhập số phút nguyên từ 0 trở lên.'),
+		scoreRange: localize('Enter a whole percentage from 0 to 100.', 'Nhập điểm đạt là số nguyên từ 0 đến 100.'),
+		integer: localize('Enter a whole number.', 'Vui lòng nhập số nguyên.'),
+		invalidField: localize('Check this value before publishing.', 'Kiểm tra lại giá trị này trước khi xuất bản.'),
 		titleRequired: localize('Quiz title is required.', 'Vui lòng nhập tiêu đề bài.'),
 		subjectRequired: localize('Select a subject.', 'Chọn môn học.'),
 		aiTitleLength: localize('Use at least 3 characters.', 'Dùng ít nhất 3 ký tự.'),

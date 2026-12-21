@@ -82,6 +82,15 @@ export function defaultAnswersFor(type: StudioQuestionType): StudioAnswerValues[
 	}
 }
 
+export function duplicateQuestion(question: StudioQuestionValues): StudioQuestionValues {
+	return {
+		...question,
+		id: null,
+		clientKey: nextClientKey++,
+		answers: question.answers.map((answer) => emptyAnswer({ ...answer, id: null })),
+	};
+}
+
 export function createEmptyQuestion(
 	type: StudioQuestionType = 'SingleChoice',
 ): StudioQuestionValues {

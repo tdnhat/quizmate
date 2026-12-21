@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
+import { Outlet } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { useIsMobile, useMediaQuery } from '@/shared/hooks/use-media-query';
@@ -17,10 +16,7 @@ const SIDEBAR_STATE_KEY = 'quizmate-sidebar-state';
 export function AppLayout() {
 	const { isLoading, isSessionPaused, user } = useSession();
 	const mobile = useIsMobile();
-	const { pathname } = useLocation();
-	const compact =
-		pathname === APP_ROUTES.quizCreate || /^\/quizzes\/[^/]+\/edit\/?$/.test(pathname);
-	const bottom = mobile && !!user && !compact;
+	const bottom = mobile && !!user;
 	const tablet = useMediaQuery('(min-width: 768px) and (max-width: 1279px)');
 	const [tabletOpen, setTabletOpen] = useState(false);
 	const [desktopOpen, setDesktopOpen] = useState(() => {
@@ -70,7 +66,6 @@ export function AppLayout() {
 							tabIndex={-1}
 							className={cn(
 								'w-full min-w-0 max-w-full flex-1 overflow-y-auto scroll-py-4 bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
-								compact && 'px-3 py-0 md:px-4 lg:px-5',
 								bottom &&
 									'scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] pb-[calc(6rem+env(safe-area-inset-bottom))]',
 							)}

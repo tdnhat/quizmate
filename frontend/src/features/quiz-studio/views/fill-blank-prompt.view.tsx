@@ -61,7 +61,7 @@ export function FillBlankPromptView({
 			<Textarea
 				id={id}
 				ref={(node) => { prompt.current = node; inputRef(node); }}
-				rows={2}
+				rows={3} className="min-h-28 resize-y bg-surface-subtle px-4 py-3 text-base leading-relaxed md:text-lg"
 				disabled={disabled}
 				placeholder={M.fields.questionTextPlaceholder}
 				value={value}

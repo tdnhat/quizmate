@@ -1,3 +1,4 @@
+import { AlertTriangle, Check } from '@/shared/icons';
 import type { UseFormReturn } from 'react-hook-form';
 import type { PublishValidationError } from '@/shared/api/api-error';
 import { Button } from '@/shared/ui/button';
@@ -8,6 +9,7 @@ import { type ServerPublishCheck, usePublishChecklist } from '../hooks/use-publi
 import { PublishChecklistView } from '../views/publish-checklist.view';
 
 interface Props {
+	blocked: boolean;
 	form: UseFormReturn<QuizStudioFormValues>;
 	serverCheck: ServerPublishCheck | undefined;
 	suppressErrors?: boolean;
@@ -20,16 +22,23 @@ interface Props {
 export function StudioChecklistContainer({
 	form,
 	serverCheck,
+	blocked,
 	suppressErrors = false,
 	open,
 	onOpenChange,
 	onSelect,
 }: Props) {
 	const checklist = usePublishChecklist(form, serverCheck);
+	if (blocked && !checklist.length) return null;
+	const showWarning = !suppressErrors && checklist.length > 0;
 	return (
 		<Popover open={open} onOpenChange={onOpenChange}>
 			<PopoverTrigger>
-				<Button variant="outline" size="sm" className="min-h-11">
+				<Button variant="ghost" size="sm"
+					className={showWarning ? 'min-h-11 bg-warning-subtle text-warning-foreground'
+						: checklist.length ? 'min-h-11' : 'min-h-11 text-success-foreground'}>
+					{showWarning && <AlertTriangle aria-hidden="true" />}
+					{!checklist.length && <Check aria-hidden="true" />}
 					{suppressErrors && checklist.length
 						? QUIZ_STUDIO_MESSAGES.checkBeforePublish
 						: checklist.length
@@ -37,18 +46,15 @@ export function StudioChecklistContainer({
 							: QUIZ_STUDIO_MESSAGES.ready}
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[380px] max-w-[86vw] space-y-2">
+			<PopoverContent className="w-[380px] max-w-[90vw] max-h-[min(65dvh,var(--available-height))] overscroll-contain">
 				{checklist.length ? (
-					<>
-						<p>{QUIZ_STUDIO_MESSAGES.paused}</p>
-						<PublishChecklistView
-							errors={checklist}
-							onSelect={(error) => {
-								onOpenChange(false);
-								onSelect(error);
-							}}
-						/>
-					</>
+					<PublishChecklistView
+						errors={checklist}
+						onSelect={(error) => {
+							onOpenChange(false);
+							onSelect(error);
+						}}
+					/>
 				) : (
 					<p>{QUIZ_STUDIO_MESSAGES.ready}</p>
 				)}

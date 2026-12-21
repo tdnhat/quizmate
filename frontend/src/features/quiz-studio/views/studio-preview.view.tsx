@@ -45,6 +45,7 @@ export function StudioPreviewView({
 							<QuestionContent question={question} />
 							<QuestionMedia question={question} />
 							<AnswerInputView
+								hideEmptyMatchClear
 								question={question}
 								value={responses[index]}
 								onChange={(value) =>
@@ -52,7 +53,7 @@ export function StudioPreviewView({
 								}
 							/>
 						</div>
-						<div className="flex flex-wrap justify-between gap-2 [&_button]:min-h-11">
+						<div className="flex flex-wrap justify-between gap-2 border-t border-border-default pt-4 [&_button]:min-h-11">
 							<Button
 								variant="outline"
 								disabled={!index}

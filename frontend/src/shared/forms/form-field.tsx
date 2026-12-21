@@ -18,6 +18,7 @@ export interface FormFieldProps<
 	label: string;
 	required?: boolean;
 	description?: string;
+	validationMessage?: string;
 	className?: string;
 	children: (
 		field: ControllerRenderProps<TFieldValues, TName>,
@@ -38,6 +39,7 @@ export function FormField<
 	label,
 	required = false,
 	description,
+	validationMessage,
 	className,
 	children,
 }: FormFieldProps<TFieldValues, TName>) {
@@ -51,9 +53,9 @@ export function FormField<
 			control={control}
 			name={name}
 			render={({ field, fieldState, formState }) => {
-				const showError =
-					Boolean(fieldState.error?.message) &&
-					(fieldState.isTouched || formState.isSubmitted);
+				const message = validationMessage ?? (fieldState.isTouched || formState.isSubmitted
+					? fieldState.error?.message : undefined);
+				const showError = Boolean(message);
 				const describedBy = showError ? errorId : description ? descriptionId : undefined;
 
 				return (
@@ -78,7 +80,7 @@ export function FormField<
 
 						{showError ? (
 							<p id={errorId} className="text-xs font-medium text-danger">
-								{fieldState.error?.message}
+								{message}
 							</p>
 						) : (
 							description && (

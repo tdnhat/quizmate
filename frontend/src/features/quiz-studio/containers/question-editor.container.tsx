@@ -24,10 +24,12 @@ import {
 } from 'react-hook-form';
 import type { TopicResponse } from '@/features/curriculum';
 import { FormField } from '@/shared/forms/form-field';
-import { ChevronDown, Plus, Trash2 } from '@/shared/icons';
+import { RowActions } from '@/shared/ui/row-actions';
+import { ArrowDown, ArrowUp, Copy, ChevronDown, Plus, Trash2 } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
+import { Textarea } from '@/shared/ui/textarea';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
@@ -55,6 +57,7 @@ const MIN_ROWS: Record<StudioQuestionType, number> = {
 export interface QuestionEditorContainerProps {
 	questionIndex: number;
 	answerErrors?: ReturnType<typeof answerFieldIssues>;
+	promptError?: string;
 	choiceError?: string;
 	invalidKey?: boolean;
 	onChoiceChange?: () => void;
@@ -63,6 +66,11 @@ export interface QuestionEditorContainerProps {
 	form: UseFormReturn<QuizStudioFormValues>;
 	topics: TopicResponse[];
 	disabled: boolean;
+	studioActions?: {
+		count: number;
+		move: (from: number, to: number) => void;
+		duplicate: () => void;
+	};
 	canRemove: boolean;
 	onRemove: () => void;
 }
@@ -74,6 +82,7 @@ export interface QuestionEditorContainerProps {
 export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	questionIndex,
 	answerErrors = [],
+	promptError,
 	choiceError,
 	invalidKey,
 	onChoiceChange,
@@ -82,6 +91,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	form,
 	topics,
 	disabled,
+	studioActions,
 	canRemove,
 	onRemove,
 }: QuestionEditorContainerProps) {
@@ -92,7 +102,6 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const contentFormat = useWatch({ control, name: `${base}.contentFormat` });
 	const isFill = questionType === 'FillInTheBlank';
 	const isMatching = questionType === 'Matching';
-	const pairs = useWatch({ control, name: `${base}.answers`, disabled: !isMatching });
 	const matching = QUIZ_STUDIO_MESSAGES.matching;
 	const idPrefix = `studio-q${questionIndex}`;
 	const { errors } = useFormState({ control, name: `${base}` });
@@ -192,11 +201,19 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 					? QUIZ_STUDIO_MESSAGES.fields.orderItem(answerIndex + 1)
 					: QUIZ_STUDIO_MESSAGES.fields.answerText;
 
-	const groupDescription = choiceError ? choiceErrorId : answerErrors.length ? `${idPrefix}-errors` : undefined;
-	const issueId = (index: number) => `${idPrefix}-answer-error-${index}`;
+	const groupDescription = choiceError ? choiceErrorId : answerErrors.some(({ targets }) => !(isMatching || isChoice) || !targets.length) ? `${idPrefix}-errors` : undefined;
+	const perRow = isChoice || isMatching;
+	const issueId = (index: number, row?: number) =>
+		`${idPrefix}-answer-error-${index}${perRow && row !== undefined ? '-' + row : ''}`;
+	const rowError = (row: number) => answerErrors.map(({ targets, message }, index) =>
+		targets.some((path) => path.startsWith(`answers.${row}.`)) && (
+			<p key={issueId(index, row)} id={issueId(index, row)} className="col-span-full px-2 text-sm text-danger wrap-anywhere">
+				{publishErrorLabel(message)}
+			</p>
+		));
 	const answerDescription = (index: number, field: 'text' | 'matchText') =>
 		answerErrors.flatMap(({ targets }, i) =>
-			targets.includes(`answers.${index}.${field}`) ? [issueId(i)] : [],
+			targets.includes(`answers.${index}.${field}`) ? [issueId(i, index)] : [],
 		).join(' ') || undefined;
 
 	// Each field needs its own focus ref, while native radios share a name for arrow-key navigation.
@@ -235,7 +252,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 					<>
 						<Input
 							{...field}
-							className="min-h-11 min-w-0 px-2"
+							className={isChoice
+								? 'min-h-11 min-w-0 border-0 bg-transparent px-1 shadow-none enabled:cursor-text [@media(hover:none)]:bg-surface [@media(hover:none)]:px-2 enabled:hover:bg-surface/70 focus-visible:outline-none'
+								: 'min-h-11 min-w-0 px-2'}
 							aria-invalid={orphan || !!description || undefined}
 							aria-describedby={orphan ? `${idPrefix}-explanation-${answerIndex}` : description}
 							id={`${idPrefix}-a${answerIndex}`}
@@ -378,26 +397,12 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 					}}
 				/>
 			)}
-			<Card className="min-w-0 border-border-default bg-surface">
-				<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-1 space-y-0 px-3 pb-3 @sm:px-6">
+			<Card className="min-w-0 overflow-clip border-border-default bg-surface pt-0">
+				<CardHeader className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 space-y-0 border-b border-border-default bg-surface-subtle px-3 py-3 @sm:px-6">
 					<CardTitle className="text-base text-text-primary">
 						{QUIZ_STUDIO_MESSAGES.fields.questionText} {questionIndex + 1}
 					</CardTitle>
-					{canRemove && (
-						<IconButton
-							type="button"
-							disabled={disabled}
-							label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
-							onClick={onRemove}
-							className="size-11 text-danger hover:text-danger-hover md:size-11"
-						>
-							<Trash2 className="h-4 w-4" aria-hidden="true" />
-						</IconButton>
-					)}
-				</CardHeader>
-
-				<CardContent className="@container min-w-0 space-y-4 px-3 @sm:px-6">
-					<div ref={typePicker} data-question-type="" className="min-w-0 @lg:max-w-xs">
+					<div ref={typePicker} data-question-type="" className="order-last min-w-0 basis-full @lg:order-none @lg:flex-1 @lg:max-w-xs">
 						<FormField control={control} name={`${base}.questionType`}
 							label={QUIZ_STUDIO_MESSAGES.fields.questionType}>
 							{(field, fieldProps) => (
@@ -406,11 +411,44 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 							)}
 						</FormField>
 					</div>
+					{studioActions && (
+						<div className="ml-auto flex items-center">
+							<IconButton type="button" disabled={disabled} onClick={studioActions.duplicate}
+								label={QUIZ_STUDIO_MESSAGES.duplicateQuestion} className="size-11 md:size-11">
+								<Copy className="size-4" aria-hidden="true" />
+							</IconButton>
+							{canRemove && (
+								<IconButton type="button" disabled={disabled} onClick={onRemove}
+									label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
+									className="size-11 text-danger hover:text-danger-hover md:size-11">
+									<Trash2 className="size-4" aria-hidden="true" />
+								</IconButton>
+							)}
+							{studioActions.count > 1 && (
+								<div className="lg:hidden lg:[@media(any-pointer:coarse)]:block">
+									<RowActions ariaLabel={QUIZ_STUDIO_MESSAGES.questionActions} disabled={disabled}
+										className="size-11 md:size-11"
+										items={[
+											{ key: 'up', label: QUIZ_STUDIO_MESSAGES.fields.moveUp, icon: ArrowUp,
+												disabled: questionIndex === 0, onSelect: () => studioActions.move(questionIndex, questionIndex - 1) },
+											{ key: 'down', label: QUIZ_STUDIO_MESSAGES.fields.moveDown, icon: ArrowDown,
+												disabled: questionIndex === studioActions.count - 1, onSelect: () => studioActions.move(questionIndex, questionIndex + 1) },
+										]}
+									/>
+								</div>
+							)}
+						</div>
+					)}
+				</CardHeader>
+
+				<CardContent className="@container min-w-0 space-y-6 px-3 pt-4 @sm:px-6">
 					<div className="min-w-0">
 						<FormField
 							control={control}
 							name={`${base}.text`}
 							label={QUIZ_STUDIO_MESSAGES.fields.questionText}
+							description={QUIZ_STUDIO_MESSAGES.publishPrompt}
+							validationMessage={promptError}
 						>
 							{(field, fieldProps) => isFill ? (
 								<FillBlankPromptView
@@ -424,7 +462,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									disabled={disabled}
 								/>
 							) : (
-								<Input
+								<Textarea rows={3} className="min-h-28 resize-y bg-surface-subtle px-4 py-3 text-base leading-relaxed md:text-lg"
 									{...field}
 									{...fieldProps}
 									placeholder={QUIZ_STUDIO_MESSAGES.fields.questionTextPlaceholder}
@@ -440,7 +478,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 						aria-describedby={groupDescription}
 						className="min-w-0 space-y-2"
 					>
-						<legend className="text-sm text-text-secondary">
+						<legend className="mb-2 text-base font-semibold text-text-primary">
 							{QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
 						</legend>
 
@@ -454,6 +492,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 								<ChoiceAnswersView
 									rows={answersArray.fields.map((row, index) => ({
 										id: row.id,
+										error: rowError(index),
 										text: renderAnswerText(index, row.explanation),
 										control: renderKey(index, QUIZ_STUDIO_MESSAGES.choice.correct(optionLetter(index))),
 									}))}
@@ -508,26 +547,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									disabled={disabled}
 									onMove={moveAnswer}
 									onRemove={canRemoveRow ? removeAnswer : undefined}
-									onDisconnect={(index) => {
-										const path = `${base}.answers.${index}.matchText` as const;
-										form.setValue(path, '', { shouldDirty: true });
-										window.requestAnimationFrame(() => form.setFocus(path));
-									}}
-									onConnect={(from, to) => {
-										// RHF keys identify rows even before autosave assigns database IDs.
-										const a = answersArray.fields.findIndex((row) => row.id === from);
-										const b = answersArray.fields.findIndex((row) => row.id === to);
-										if (disabled || a < 0 || b < 0 || a === b) return;
-										const first = `${base}.answers.${a}.matchText` as const;
-										const second = `${base}.answers.${b}.matchText` as const;
-										const previous = form.getValues(first);
-										form.setValue(first, form.getValues(second), { shouldDirty: true });
-										form.setValue(second, previous, { shouldDirty: true });
-										form.setFocus(first);
-									}}
 									rows={answersArray.fields.map((row, index) => ({
 										id: row.id,
-										linked: !!pairs?.[index]?.matchText?.trim(),
+										error: rowError(index),
 										left: renderAnswerText(index, row.explanation),
 										right: (
 											<Controller
@@ -572,7 +594,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 						) : null}
 						{answerErrors.length > 0 && (
 							<div id={`${idPrefix}-errors`} aria-live="polite">
-								{answerErrors.map(({ message }, index) => message !== QUIZ_STUDIO_MESSAGES.blankExplanation && (
+								{answerErrors.map(({ message, targets }, index) => (!perRow || !targets.length) && message !== QUIZ_STUDIO_MESSAGES.blankExplanation && (
 									<p key={issueId(index)} id={issueId(index)} className="wrap-anywhere text-sm text-danger">
 										{publishErrorLabel(message)}
 									</p>
@@ -606,9 +628,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									control={control}
 									name={`${base}.caseSensitive`}
 									render={({ field }) => (
-										<div className="flex min-h-11 items-center gap-2">
+										<div className="flex min-h-11 w-full items-center gap-3 rounded-container bg-surface-subtle px-4">
 											<Checkbox
-												className="relative after:absolute after:-inset-3 after:content-['']"
+												className="relative rounded! after:absolute after:-inset-3 after:content-['']"
 												id={`${idPrefix}-case-sensitive`}
 												checked={field.value}
 												onCheckedChange={(checked) =>
@@ -628,12 +650,11 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									control={control}
 									name={`${base}.allowPartialCredit`}
 									render={({ field }) => (
-										<div className="flex min-h-11 flex-wrap items-center gap-2">
+										<div className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded-container bg-surface-subtle px-4 pb-3">
 											<Checkbox
-												className="relative after:absolute after:-inset-3 after:content-['']"
+												className="relative rounded! after:absolute after:-inset-3 after:content-['']"
 												id={`${idPrefix}-partial-credit`}
-												aria-describedby={questionType === 'MultipleChoice' && field.value
-													? `${idPrefix}-partial-hint` : undefined}
+												aria-describedby={`${idPrefix}-partial-hint`}
 												checked={field.value}
 												onCheckedChange={(checked) =>
 													field.onChange(Boolean(checked))
@@ -643,11 +664,11 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 											<Label className="min-h-11 cursor-pointer" htmlFor={`${idPrefix}-partial-credit`}>
 												{QUIZ_STUDIO_MESSAGES.fields.allowPartialCredit}
 											</Label>
-											{questionType === 'MultipleChoice' && field.value && (
-												<p id={`${idPrefix}-partial-hint`} className="basis-full text-sm text-text-secondary">
-													{QUIZ_STUDIO_MESSAGES.choice.partialHint}
-												</p>
-											)}
+											<p id={`${idPrefix}-partial-hint`} className="basis-full text-sm leading-relaxed text-text-secondary">
+												{isMatching ? matching.partialHint : isOrdering
+													? QUIZ_STUDIO_MESSAGES.ordering.partialHint
+													: QUIZ_STUDIO_MESSAGES.choice.partialHint}
+											</p>
 										</div>
 									)}
 								/>

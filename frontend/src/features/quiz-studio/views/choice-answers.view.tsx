@@ -7,7 +7,7 @@ import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 const dragType = 'application/x-quizmate-choice';
 
 interface Props {
-	rows: { id: string; text: ReactNode; control: ReactNode }[];
+	rows: { id: string; error?: ReactNode; text: ReactNode; control: ReactNode }[];
 	disabled: boolean;
 	onMove: (from: number, to: number) => void;
 	onRemove?: (index: number) => void;
@@ -21,7 +21,7 @@ export function ChoiceAnswersView({ rows, disabled, onMove, onRemove }: Props) {
 			{rows.map((row, index) => {
 				const letter = optionLetter(index);
 				return (
-					<div key={row.id} className="col-span-full grid grid-cols-subgrid items-center"
+					<div key={row.id} className="col-span-full grid grid-cols-subgrid items-center rounded-container border border-border-default bg-surface-subtle py-2 focus-within:ring-2 focus-within:ring-focus-ring has-[input[aria-invalid=true]]:border-danger-default has-checked:border-success has-checked:bg-success-subtle @sm:px-2"
 						onDragOver={(event) => {
 							if (!disabled && event.dataTransfer.types.includes(dragType)) event.preventDefault();
 						}}
@@ -35,7 +35,7 @@ export function ChoiceAnswersView({ rows, disabled, onMove, onRemove }: Props) {
 					>
 						<span aria-hidden="true" draggable={!disabled}
 							onDragStart={(event) => event.dataTransfer.setData(dragType, row.id)}
-							className="flex min-h-11 cursor-grab items-center gap-1 font-semibold text-text-secondary">
+							className="flex min-h-11 min-w-7 cursor-grab items-center justify-center gap-1 font-semibold text-brand-on-subtle">
 							<GripVertical className="hidden size-4 @sm:block" />
 							{letter}
 						</span>
@@ -58,6 +58,7 @@ export function ChoiceAnswersView({ rows, disabled, onMove, onRemove }: Props) {
 						<label className="flex size-11 cursor-pointer items-center justify-center justify-self-center rounded-control hover:bg-surface-muted focus-within:outline-2 focus-within:outline-focus-ring has-checked:bg-success-subtle">
 							{row.control}
 						</label>
+						{row.error}
 					</div>
 				);
 			})}

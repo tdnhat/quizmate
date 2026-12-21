@@ -933,6 +933,8 @@
         ],
         "area": "quiz-studio",
         "routes": [
+          "/studio",
+          "/studio/quizzes/:id",
           "/quizzes/create",
           "/quizzes/:id/edit"
         ]

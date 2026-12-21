@@ -9,6 +9,7 @@ interface SegmentedControlProps<T extends string> {
 	value: T;
 	onValueChange: (value: T) => void;
 	className?: string;
+	itemClassName?: string;
 	isCompact?: boolean;
 	size?: 'sm' | 'md';
 }
@@ -19,6 +20,7 @@ export function SegmentedControl<T extends string>({
 	value,
 	onValueChange,
 	className,
+	itemClassName,
 	isCompact,
 	size = 'md',
 }: SegmentedControlProps<T>) {
@@ -45,6 +47,7 @@ export function SegmentedControl<T extends string>({
 						'inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-medium text-text-subtle [overflow-wrap:anywhere] hover:text-text-default data-checked:bg-surface-default data-checked:text-text-default data-checked:ring-1 data-checked:ring-border-control data-disabled:cursor-not-allowed data-disabled:opacity-50',
 						isCompact && 'flex-1',
 						size === 'sm' ? 'min-h-8 px-2' : 'min-h-10 px-3',
+						itemClassName,
 					)}
 				>
 					{item.icon}

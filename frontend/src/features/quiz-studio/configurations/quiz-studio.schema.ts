@@ -36,6 +36,8 @@ export function hasOrphanExplanation(type: string, text: string, explanation: st
 	return type === 'FillInTheBlank' && !text.trim() && !!explanation.trim();
 }
 
+const validation = QUIZ_STUDIO_MESSAGES.validation;
+
 export const studioQuestionSchema = z.object({
 	clientKey: z.number().int().positive(),
 	id: z.number().nullable().optional(),
@@ -44,8 +46,8 @@ export const studioQuestionSchema = z.object({
 	topicId: z.number().int().positive().nullable().default(null),
 	cognitiveLevel: z.enum(COGNITIVE_LEVEL_VALUES).default('Understand'),
 	contentFormat: z.string().default('MarkdownLatex'),
-	points: z.coerce.number().int().min(1).default(10),
-	timeLimitSeconds: z.coerce.number().int().min(5).max(600).nullable().optional(),
+	points: z.coerce.number().int(validation.integer).min(1).default(10),
+	timeLimitSeconds: z.coerce.number().int(validation.integer).min(5).max(600).nullable().optional(),
 	imageUrl: z.string().nullable().optional(),
 	audioUrl: z.string().nullable().optional(),
 	explanation: z.string().default(''),
@@ -68,9 +70,12 @@ export const studioQuestionSchema = z.object({
 	});
 });
 
+export const titleLimit = 200;
+export const quizTitleSchema = z.string().trim().min(1, validation.titleRequired).max(titleLimit, validation.titleLength);
+
 export const quizStudioSchema = z.object({
-	title: z.string().trim().min(1, QUIZ_STUDIO_MESSAGES.validation.titleRequired).max(200),
-	description: z.string().max(2000).default(''),
+	title: quizTitleSchema,
+	description: z.string().max(2000, validation.descriptionLength).default(''),
 	educationStage: z.enum(EDUCATION_STAGE_NAMES).default('UpperSecondary'),
 	curriculumId: z.number().int().positive().nullable().default(null),
 	gradeId: z.number().int().positive().nullable().default(null),
@@ -78,9 +83,9 @@ export const quizStudioSchema = z.object({
 	primaryTopicId: z.number().int().positive().nullable().default(null),
 	thumbnailUrl: z.string().nullable().optional(),
 	// Drafts can represent an untimed quiz with either zero or null.
-	timeMinutes: z.coerce.number().int().min(0).nullable().optional(),
+	timeMinutes: z.coerce.number().int(validation.minutesRange).min(0, validation.minutesRange).nullable().optional(),
 	difficulty: z.enum(DIFFICULTY_VALUES).default('Beginner'),
-	passingScore: z.coerce.number().int().min(0).max(100).default(70),
+	passingScore: z.coerce.number().int(validation.scoreRange).min(0, validation.scoreRange).max(100, validation.scoreRange).default(70),
 	isPublic: z.boolean().default(true),
 	tags: z.array(z.string()).default([]),
 	questions: z

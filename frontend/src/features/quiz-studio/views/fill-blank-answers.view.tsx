@@ -19,7 +19,7 @@ export function FillBlankAnswersView({ rows, disabled, onRemove, onMove }: Props
 		<div className="grid min-w-0 grid-cols-1 gap-2 @2xl:grid-cols-2">
 			{rows.map((row, i) => (
 				<div key={row.id}
-					className="flex min-w-0 items-start gap-1 rounded-container border border-border-default p-1"
+					className="flex min-w-0 items-start gap-1 rounded-container border border-border-default bg-surface-subtle p-2"
 					onDragOver={(event) => {
 						if (dragging && !disabled) event.preventDefault();
 					}}
@@ -31,7 +31,7 @@ export function FillBlankAnswersView({ rows, disabled, onRemove, onMove }: Props
 						onMove(from, i);
 					}}
 				>
-					<span aria-hidden="true" className="flex min-h-11 cursor-grab items-center px-1 text-sm text-text-secondary"
+					<span aria-hidden="true" className="flex min-h-11 cursor-grab items-center px-2 font-mono text-sm font-semibold text-brand-on-subtle"
 						draggable={!disabled && rows.length > 1}
 						onDragStart={(event) => {
 							event.dataTransfer.setData('application/x-quizmate-variant', row.id);

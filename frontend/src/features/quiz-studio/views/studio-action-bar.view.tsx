@@ -7,14 +7,12 @@ interface Props {
 	checklist: ReactNode;
 	actions: ReactNode;
 	publishDisabledReason?: string;
-	saveFailed: boolean;
 	isPublishing: boolean;
-	onRetry: () => void;
 	onPublish: () => void;
 }
 
 export function StudioActionBarView({
-	checklist, actions, publishDisabledReason, saveFailed, isPublishing, onRetry, onPublish,
+	checklist, actions, publishDisabledReason, isPublishing, onPublish,
 }: Props) {
 	const publish = (
 		<Button
@@ -29,7 +27,6 @@ export function StudioActionBarView({
 	);
 	return (
 		<div role="region" aria-label={M.actionBarLabel} className="flex flex-wrap items-center gap-2">
-			{saveFailed && <Button variant="outline" onClick={onRetry}>{M.retrySave}</Button>}
 			{checklist}
 			{actions}
 			{publishDisabledReason ? (

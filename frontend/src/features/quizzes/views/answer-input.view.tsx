@@ -18,6 +18,7 @@ export interface AnswerInputViewProps {
 	onChange: (value: AnswerValue) => void;
 	disabled?: boolean;
 	liveTiles?: boolean;
+	hideEmptyMatchClear?: boolean;
 	/** Called when Enter is pressed in a text answer; leave out where Enter should do nothing. */
 	onSubmit?: () => void;
 }
@@ -29,6 +30,7 @@ export function AnswerInputView({
 	onChange,
 	disabled = false,
 	liveTiles = false,
+	hideEmptyMatchClear = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	const typeLabel = ANSWER_INPUT_MESSAGES.questionTypeLabel[question.questionType];
@@ -37,6 +39,7 @@ export function AnswerInputView({
 			{typeLabel && <p className="text-xs font-medium text-text-muted">{typeLabel}</p>}
 			<AnswerInputBody
 				liveTiles={liveTiles}
+				hideEmptyMatchClear={hideEmptyMatchClear}
 				question={question}
 				value={value}
 				onChange={onChange}
@@ -53,6 +56,7 @@ function AnswerInputBody({
 	onChange,
 	disabled = false,
 	liveTiles = false,
+	hideEmptyMatchClear = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	switch (question.questionType) {
@@ -170,18 +174,21 @@ function AnswerInputBody({
 										))}
 									</SelectContent>
 								</Select>
-								<IconButton
-									label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
-									disabled={disabled || !matches[answer.id]}
-									onClick={() => {
-										const next = { ...matches };
-										delete next[answer.id];
-										onChange({ kind: 'matching', matches: next });
-										document.getElementById(id)?.focus();
-									}}
-								>
-									<X aria-hidden="true" />
-								</IconButton>
+								<div inert={hideEmptyMatchClear && !matches[answer.id]} aria-hidden={hideEmptyMatchClear && !matches[answer.id]}
+									className={hideEmptyMatchClear && !matches[answer.id] ? 'invisible' : undefined}>
+									<IconButton
+										label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
+										disabled={disabled || !matches[answer.id]}
+										onClick={() => {
+											const next = { ...matches };
+											delete next[answer.id];
+											onChange({ kind: 'matching', matches: next });
+											document.getElementById(id)?.focus();
+										}}
+									>
+										<X aria-hidden="true" />
+									</IconButton>
+								</div>
 							</div>
 						);
 					})}

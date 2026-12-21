@@ -71,6 +71,7 @@ export {
 	SquarePen,
 	Sun,
 	Tags,
+	Sparkles,
 	Star,
 	Trash2,
 	TrendingUp,
