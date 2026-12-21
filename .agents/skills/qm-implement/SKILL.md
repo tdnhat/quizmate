@@ -20,6 +20,8 @@ Follow [shared rules](../../../AGENTS.md).
 
 ## Locate the change
 
+Before editing, [track the work in Linear](../../../docs/workflow.md#implementation-tracking). Confirm the QUI ID even for a one-line fix.
+
 1. Map the requested result or reproduction to its owner and consumers. Inspect the nearest maintained example and its checks.
 2. Trace only affected boundaries. For HTTP use `resolve` and `fe-api` in the KB tool to compare the operation and callers. For tooling or docs locate discovery paths, scripts and references.
 3. Before introducing an approach with no compatible example, follow qm-pattern. Resume with its decision.
@@ -42,4 +44,4 @@ Follow [shared rules](../../../AGENTS.md).
 
 ## Output
 
-Summarize observable changes, affected contracts, coverage added, evidence available and outstanding checks.
+Update the issue with progress and handoff evidence. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.
