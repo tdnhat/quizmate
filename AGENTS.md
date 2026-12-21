@@ -13,12 +13,14 @@ Open one skill per step by deliverable. Reuse findings. For diagnosis plus repai
 
 | Current objective | Skill |
 | --- | --- |
-| Clarify behavior, scope or plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
+| Brainstorm, challenge an idea, define scope or prepare a reviewed plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
 | Research GitHub or adopt an approach without a local precedent | [qm-pattern](.agents/skills/qm-pattern/SKILL.md) |
 | Deliver defined behavior, a confirmed fix, tooling or docs | [qm-implement](.agents/skills/qm-implement/SKILL.md) |
 | Isolate a fault or slowdown | [qm-debug](.agents/skills/qm-debug/SKILL.md) |
 | Restructure or optimize with unchanged behavior | [qm-refactor](.agents/skills/qm-refactor/SKILL.md) |
 | Review, audit, write tests or verify acceptance | [qm-verify](.agents/skills/qm-verify/SKILL.md) |
+
+Use only the requested planning stages. Reuse settled decisions and follow the [short bug path](docs/workflow.md#bug-report) for local fixes.
 
 ## Pattern discovery
 

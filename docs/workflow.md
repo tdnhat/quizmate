@@ -22,9 +22,12 @@ Keep stable IDs (`AC-01`, `AC-02`) in the issue. Each describes a precondition, 
 
 ## Feature / Improvement
 
-1. **Spec.** Name the actor, outcome, exclusions and business rules. Cover a failure or permission boundary and relevant UI states.
-2. **Plan.** Use the [planning skill](../.agents/skills/qm-spec/SKILL.md). Trace the caller, operation, persisted effect and read-back. Identify reusable code, affected contracts, compatibility, rollout and a check for each criterion. Skip unaffected layers.
-3. **Review.** Confirm scope and risks with the decision owner. Existing explicit approval covers unchanged scope. Split independently deliverable outcomes into linked issues when necessary.
+Use [qm-spec](../.agents/skills/qm-spec/SKILL.md) for the requested stages. Keep drafts in chat until a Linear update is authorized.
+
+1. **Brainstorm** when exploring ideas or resolving a product choice. Check existing behavior, challenge assumptions and compare viable options. Ask dependent questions only after their prerequisites are settled.
+2. **Spec.** Name the actor, outcome, exclusions and business rules. Cover a failure or permission boundary and relevant UI states.
+3. **Plan.** Trace the caller, operation, persisted effect and read-back. Order independently verifiable outcomes by dependency. Map each to AC, affected files, reuse, contract changes, risks and checks. Skip unaffected layers.
+4. **Review.** Before handoff, check coverage, dependencies, recovery and whether another engineer could execute the plan. Flag blocked work. Confirm material scope changes and risks with the decision owner. Existing explicit approval covers unchanged scope. Split independently deliverable outcomes into linked issues when necessary.
 
 ## Bug Report
 
