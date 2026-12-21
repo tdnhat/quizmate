@@ -207,7 +207,7 @@ function SettingsContent() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<ThemeModeControl />
+						<ThemeModeControl className="gap-2 rounded-none bg-transparent p-0" />
 					</CardContent>
 				</Card>
 				{hasRole(user, 'Student') && (

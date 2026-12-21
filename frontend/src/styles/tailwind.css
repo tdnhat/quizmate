@@ -14,6 +14,41 @@
 @import 'tw-animate-css';
 @import './theme.css';
 
+/* Cards and overlays supply the frame for their content. */
+@layer utilities {
+	:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
+		& :is([data-slot="card"], .embedded-panel) {
+			border-width: 0;
+			border-radius: 0;
+			background-color: transparent;
+			box-shadow: none;
+		}
+
+		& [data-slot="card"] {
+			padding-block: 0;
+			background-image: none;
+		}
+
+		& [data-slot="card"] > :is([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) {
+			padding-inline: 0;
+			background-image: none;
+		}
+
+		& .embedded-alert {
+			border-width: 0;
+			border-inline-start-width: 4px;
+			border-radius: 0;
+		}
+
+		& [data-answer-option] {
+			border-radius: 0;
+			border-width: 0;
+			border-bottom-width: 1px;
+			box-shadow: none;
+		}
+	}
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;

@@ -26,7 +26,7 @@ export function ResultQuestionReviewView({
 	const isPartial = Boolean(resultAnswer) && !resultAnswer?.isCorrect && earned > 0;
 
 	return (
-		<div className="space-y-2 rounded-lg border border-border-subtle p-4">
+		<div className="space-y-2 border-t border-border-default pt-4 first:border-0 first:pt-0">
 			<div className="flex flex-wrap items-start justify-between gap-2">
 				<div className="min-w-0 max-w-full space-y-2 font-medium">
 					<QuestionContent question={question} number={index + 1} />
@@ -109,7 +109,7 @@ function QuestionReviewBody({
 							<li
 								key={answer.id}
 								className={cn(
-									'rounded-md border px-3 py-2 text-sm',
+									'border-s-2 px-3 py-2 text-sm',
 									correct
 										? 'border-success bg-success-subtle text-success-foreground'
 										: 'border-danger bg-danger-subtle text-danger-foreground',

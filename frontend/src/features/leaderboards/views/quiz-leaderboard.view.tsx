@@ -37,7 +37,7 @@ function LeaderboardRow({
 		<div
 			className={cn(
 				'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2 py-3',
-				isCurrentUser && 'rounded-control bg-brand-subtle',
+				isCurrentUser && 'border-s-2 border-s-brand-default bg-brand-subtle',
 			)}
 		>
 			<div className="flex min-w-0 items-center gap-3">

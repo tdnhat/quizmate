@@ -43,7 +43,7 @@ export function ChallengeBoard({ item, order, answer, busy = false, onCheck }: P
 			<p className="text-text-subtle">{instructions[item.game]}</p>
 			<section
 				aria-label="Challenge"
-				className="space-y-5 rounded-container border border-border-default bg-surface-default p-4 md:p-6"
+				className="space-y-5"
 			>
 				{item.steps && (
 					<div className="grid gap-2">

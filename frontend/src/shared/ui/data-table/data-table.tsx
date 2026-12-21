@@ -72,7 +72,7 @@ export function DataTable<T>({
 			<ul
 				aria-busy={isLoading || undefined}
 				className={cn(
-					'divide-y divide-border-default rounded-lg border border-border-default bg-surface',
+					'divide-y divide-border-default embedded-panel rounded-lg border border-border-default bg-surface',
 					className,
 				)}
 			>
@@ -149,7 +149,7 @@ export function DataTable<T>({
 	return (
 		<div
 			className={cn(
-				'min-w-0 max-w-full rounded-lg border border-border-default bg-surface',
+				'min-w-0 max-w-full embedded-panel rounded-lg border border-border-default bg-surface',
 				className,
 			)}
 		>

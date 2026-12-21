@@ -79,7 +79,7 @@ export function EmptyState({
 			}
 			focusHeading={variant === 'not-found'}
 			className={cn(
-				layout === 'panel' && 'rounded-lg border border-border-default bg-surface',
+				layout === 'panel' && 'embedded-panel rounded-lg border border-border-default bg-surface',
 				className,
 			)}
 		>

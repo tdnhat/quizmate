@@ -124,7 +124,7 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							<div className="px-2 py-1.5">
-								<ThemeModeControl isCompact size="sm" />
+								<ThemeModeControl isCompact size="sm" className="rounded-none bg-transparent p-0" />
 								<LanguageControl />
 							</div>
 							<DropdownMenuSeparator />

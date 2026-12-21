@@ -19,11 +19,11 @@ export function LiveFinalStandingsView({ results }: LiveFinalStandingsViewProps)
 					{QUIZ_SESSIONS_MESSAGES.participate.endedTitle}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className="space-y-3">
+			<CardContent className="divide-y divide-border-default">
 				{(results ?? []).map((entry) => (
 					<div
 						key={entry.participantId}
-						className="flex items-center justify-between rounded-lg border border-border-subtle px-3 py-2 text-sm"
+						className="flex items-center justify-between py-3 text-sm"
 					>
 						<span className="font-medium text-text-primary">
 							#{entry.rank} {entry.username}

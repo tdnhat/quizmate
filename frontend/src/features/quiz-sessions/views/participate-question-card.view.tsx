@@ -45,8 +45,8 @@ export function ParticipateQuestionCardView({
 	const canSubmit = isAnswered(inputQuestion, answer);
 
 	return (
-		<Card className="border-border-default bg-surface">
-			<CardHeader>
+		<Card className="rounded-none border-0 bg-transparent py-0">
+			<CardHeader className="px-0">
 				<Badge variant="outline" className="w-fit">
 					{M.questionNumber(question.questionIndex)}
 				</Badge>
@@ -66,7 +66,7 @@ export function ParticipateQuestionCardView({
 				)}
 			</CardHeader>
 
-			<CardContent className="space-y-4">
+			<CardContent className="space-y-4 px-0">
 				<QuestionMedia question={question} />
 
 				<AnswerInputView
@@ -86,7 +86,7 @@ export function ParticipateQuestionCardView({
 				) : isTimeUp ? (
 					<div
 						role="status"
-						className="flex items-center gap-2 rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary"
+						className="flex items-center gap-2 border-t border-border-default pt-3 text-sm text-text-secondary"
 					>
 						<Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
 						<span>
@@ -97,7 +97,7 @@ export function ParticipateQuestionCardView({
 				) : hasSubmitted ? (
 					<div
 						role="status"
-						className="rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary"
+						className="border-t border-border-default pt-3 text-sm text-text-secondary"
 					>
 						{M.answerSubmitted}
 					</div>

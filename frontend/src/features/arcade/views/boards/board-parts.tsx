@@ -194,7 +194,7 @@ export function BoardFrame({
 			)}
 			<section
 				aria-label={M.label}
-				className="space-y-5 sm:rounded-container sm:border sm:border-border-default sm:bg-surface-default sm:p-6"
+				className="space-y-5"
 			>
 				<fieldset disabled={busy} className="min-w-0 space-y-4">
 					{children}

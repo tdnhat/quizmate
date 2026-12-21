@@ -29,7 +29,7 @@ export function QuestionOutline({ items, active, disabled, add, select, move }: 
 	return (
 		<nav
 			aria-label={M.questionsSectionTitle}
-			className="min-w-0 rounded-lg border border-border-default bg-surface p-2 lg:sticky lg:top-1 lg:flex lg:max-h-[calc(100dvh-15rem)] lg:min-h-48 lg:flex-col"
+			className="min-w-0 border-b border-border-default py-2 lg:sticky lg:top-1 lg:flex lg:max-h-[calc(100dvh-15rem)] lg:flex-col lg:border-b-0 lg:border-e lg:pe-3"
 		>
 			<h2 className="sr-only text-sm font-semibold text-text-primary lg:not-sr-only lg:px-2 lg:py-1">
 				{M.questionsSectionTitle}

@@ -93,7 +93,7 @@ function Practice({ sample }: { sample: (typeof samples)[number] }) {
 	};
 
 	return (
-		<section className="min-w-0 space-y-5 rounded-container border border-border-default bg-surface p-4 shadow-raised sm:p-6">
+		<section className="min-w-0 space-y-5 border-t border-border-default pt-6">
 			<div className="flex items-center justify-between gap-2">
 				<div className="space-y-3">
 					<h1 className="type-h1">{copy.title}</h1>

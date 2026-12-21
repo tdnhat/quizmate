@@ -125,12 +125,12 @@ export function SubjectsOverviewContainer() {
 						<details
 							key={grade}
 							open={index === 0 || isNarrowing}
-							className="rounded-lg border border-border-default bg-surface"
+							className="border-t border-border-default"
 						>
-							<summary className="min-h-12 cursor-pointer rounded-lg px-4 py-3 font-semibold focus-visible:ring-2 focus-visible:ring-focus-ring">
+							<summary className="min-h-12 cursor-pointer py-3 font-semibold focus-visible:ring-2 focus-visible:ring-focus-ring">
 								{gradeLabel(items[0].gradeName)} ({items.length})
 							</summary>
-							<div className="p-4 pt-0">
+							<div className="pb-4">
 								<SubjectGridView subjects={items} hideGrade />
 							</div>
 						</details>

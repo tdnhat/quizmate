@@ -47,7 +47,7 @@ function ContentItem({
 	return (
 		<article
 			className={cn(
-				'@container/item flex h-full min-w-0 flex-wrap rounded-container border border-border-default bg-surface-default transition-colors hover:border-brand-default hover:bg-surface-muted active:bg-brand-subtle',
+				'embedded-panel @container/item flex h-full min-w-0 flex-wrap rounded-container border border-border-default bg-surface-default transition-colors hover:border-brand-default hover:bg-surface-muted active:bg-brand-subtle',
 				!row && 'shadow-raised',
 				selected && 'border-brand-default bg-brand-subtle',
 			)}

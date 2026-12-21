@@ -30,11 +30,11 @@ export function HostParticipantsView({ participants, isEnded = false }: HostPart
 						{isEnded ? M.noParticipantsEnded : M.noParticipantsYet}
 					</p>
 				) : (
-					<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+					<div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
 						{participants.map((participant) => (
 							<div
 								key={participant.participantId}
-								className="flex items-center justify-between rounded-md border border-border-subtle px-3 py-2 text-sm"
+								className="flex items-center justify-between border-b border-border-default py-3 text-sm"
 							>
 								<span className="truncate font-medium text-text-primary">
 									{participant.username}

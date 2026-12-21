@@ -25,11 +25,11 @@ export function FinalStandingsView({ participants }: FinalStandingsViewProps) {
 						{QUIZ_SESSIONS_MESSAGES.report.noStandings}
 					</p>
 				) : (
-					<ol className="space-y-2">
+					<ol className="divide-y divide-border-default">
 						{ranked.map((entry) => (
 							<li
 								key={entry.participantId}
-								className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle px-3 py-2 text-sm"
+								className="flex items-center justify-between gap-3 py-3 text-sm"
 							>
 								<span className="flex min-w-0 items-center gap-2">
 									<span className="w-8 shrink-0 font-semibold tabular-nums text-text-secondary">

@@ -15,6 +15,7 @@ interface AnswerOptionProps {
 export function AnswerOption({ text, selected, multiple, compact, disabled, onSelect }: AnswerOptionProps) {
 	return (
 		<ActionButton
+			data-answer-option=""
 			aria-pressed={selected}
 			disabled={disabled}
 			onClick={onSelect}
@@ -53,8 +54,8 @@ export function ReviewedOption({
 	const verdict = correct ? 'correct' : selected ? 'wrong' : null;
 	return (
 		<div className={cn(
-			'flex flex-wrap items-center justify-between gap-2 rounded-control border px-4 py-3 text-sm',
-			verdict ? verdictStyles[verdict] : 'border-border-subtle bg-surface text-text-secondary',
+			'flex flex-wrap items-center justify-between gap-2 border-s-2 px-4 py-3 text-sm',
+			verdict ? verdictStyles[verdict] : 'border-transparent text-text-secondary',
 		)}>
 			<span className="flex min-w-0 items-center gap-2 wrap-anywhere">
 				{verdict && <StudyMark kind={verdict} />}

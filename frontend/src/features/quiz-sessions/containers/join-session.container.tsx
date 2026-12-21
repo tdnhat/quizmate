@@ -151,7 +151,7 @@ export function JoinSessionContainer() {
 				</CardHeader>
 
 				<CardContent className="space-y-5">
-					<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-3 text-xs">
+					<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3 text-xs">
 						{session.hostName && (
 							<span className="text-text-secondary">
 								{QUIZ_SESSIONS_MESSAGES.join.hostLabel(session.hostName)}

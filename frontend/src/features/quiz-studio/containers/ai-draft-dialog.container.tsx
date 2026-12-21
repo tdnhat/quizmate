@@ -228,7 +228,7 @@ export function AiDraftDialogContainer({
 
 			<div
 				role="note"
-				className="space-y-2 rounded-md border border-warning bg-warning-subtle p-3 text-sm text-text-primary"
+				className="space-y-2 border-s-4 border-warning bg-warning-subtle p-3 text-sm text-text-primary"
 			>
 				<p>
 					{localize(

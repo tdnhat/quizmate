@@ -63,7 +63,7 @@ export function QuizCardView({
 				? 'bg-danger'
 				: 'bg-warning';
 	return (
-		<article className="group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default focus-within:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
+		<article className="embedded-panel group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default focus-within:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
 			<div className="relative aspect-video overflow-hidden rounded-t-container">
 				<QuizCoverView quiz={quiz} />
 				{subject && (

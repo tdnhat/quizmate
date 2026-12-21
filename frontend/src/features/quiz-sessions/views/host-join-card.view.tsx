@@ -35,7 +35,7 @@ export function HostJoinCardView({
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-col items-center gap-4">
-				<div className="max-w-full rounded-lg border border-border-subtle bg-qr-paper p-3">
+				<div className="max-w-full bg-qr-paper p-3">
 					<QRCodeSVG
 						value={joinUrl}
 						size={180}

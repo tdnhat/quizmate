@@ -70,7 +70,7 @@ function PublishedPicker({
 						))}
 					</SelectField>
 					{!q.isFetching && !items.length && (
-						<div className="space-y-2 rounded-md border border-border-subtle bg-surface-subtle p-3 text-sm">
+						<div className="space-y-2 border-t border-border-default pt-3 text-sm">
 							<p className="font-medium text-text-primary">{M.emptyQuiz}</p>
 							<p className="text-text-secondary">{M.emptyQuizHint}</p>
 							<Button asChild variant="outline" size="sm">
