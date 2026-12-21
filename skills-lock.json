@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "getdesign": {
+      "commit": "a3ff0940e841d8eb70dc1aeef21585c6a72c1640",
+      "computedHash": "6ed6ef93ff2c7560b6190e73c790065224feeecc146a1040ce08e4c1d8540daa",
+      "installMode": "copy",
+      "skillPath": "skills/getdesign/SKILL.md",
+      "source": "MohtashamMurshid/getdesign",
+      "sourceType": "github"
+    },
+    "taste-copywriting": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "a28154560b68fb4e0c659df38eee0569394133d0bb15ab16b6d527a295ed11b0",
+      "installMode": "copy",
+      "skillPath": "skills/taste-copywriting/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
