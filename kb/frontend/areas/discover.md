@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The Studio panel opens a new quiz, resumes the first draft or unpublished revision among the 20 newest projects, and links to the question bank for teachers and admins or Studio templates for other users. Public recommendations support saving, practice and duplication into Studio.
+
 The signed-in home page: up to six subjects from the first nonempty group (grade, featured, active) and up to six public quiz suggestions.
 
 ## Layout

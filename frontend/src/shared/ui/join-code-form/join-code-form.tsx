@@ -81,6 +81,7 @@ export function JoinCodeForm({
 				<Button
 					type="submit"
 					size="sm"
+					variant={compact || ticket ? 'outline' : 'default'}
 					disabled={!joinCode.trim()}
 					className={cn('shrink-0', compact ? 'h-9' : 'min-h-11')}
 				>

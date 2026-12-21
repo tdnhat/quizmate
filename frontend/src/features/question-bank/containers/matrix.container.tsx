@@ -32,7 +32,15 @@ function RulePreview({ rule, scope, subjectId }: { rule: Rule; scope: Scope; sub
 		</p>
 	);
 }
-export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; close: () => void }) {
+export function MatrixDialog({
+	close,
+	initial,
+	onGenerated,
+}: {
+	initial?: SubjectResponse;
+	close: () => void;
+	onGenerated?: (id: number) => void;
+}) {
 	const navigate = useNavigate();
 	const [title, setTitle] = useState('');
 	const [scope, setScope] = useState<Scope>('all');
@@ -62,7 +70,7 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 		<FormDialog
 			open
 			title={M.matrix}
-			className="inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-none p-4 sm:max-w-3xl sm:p-6"
+			className={`${onGenerated ? 'studio-workbench-overlay' : ''} inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-none p-4 sm:max-w-3xl sm:p-6`}
 			submitText={M.generate}
 			submitDisabled={!valid}
 			isDirty={
@@ -89,7 +97,10 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 							EDUCATION_STAGE_VALUES[toEducationStageName(subject.educationStage)],
 						rules,
 					},
-					{ onSuccess: (id) => navigate(APP_ROUTES.quizEdit(id)) },
+					{
+						onSuccess: (id) =>
+							onGenerated ? onGenerated(id) : navigate(APP_ROUTES.quizEdit(id)),
+					},
 				);
 			}}
 		>

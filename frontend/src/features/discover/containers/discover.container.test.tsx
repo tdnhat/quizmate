@@ -4,6 +4,8 @@ import { expect, it, vi } from 'vitest';
 import { formatDuration } from '@/lib/format';
 import { DiscoverContainer } from './discover.container';
 
+vi.mock('@/features/library/containers/studio-projects', () => ({ StudioOverview: () => null }));
+
 const profile = vi.hoisted(() => ({ gradeId: null as number | null }));
 vi.mock('@/shared/auth/use-session', () => ({
 	useSession: () => ({ user: { id: 1, role: 'Student', studentProfile: profile } }),

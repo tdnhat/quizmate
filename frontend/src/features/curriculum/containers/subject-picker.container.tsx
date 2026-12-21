@@ -21,6 +21,7 @@ export interface SubjectPickerContainerProps {
 	requireGrade?: boolean;
 	menuClassName?: string;
 	/** Resolve the parent levels when browser navigation replaces the selected subject. */
+	inlineTopic?: boolean;
 	followSubject?: boolean;
 	subjectId: number | null | undefined;
 	topicId?: number | null;
@@ -42,6 +43,7 @@ export function SubjectPickerContainer({
 	optional = false,
 	requireGrade = false,
 	menuClassName,
+	inlineTopic = false,
 	followSubject = false,
 	subjectId,
 	topicId,
@@ -145,112 +147,121 @@ export function SubjectPickerContainer({
 		</>
 	);
 	return (
-		<div className="@container space-y-3">
-			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-				<div className="space-y-1.5">
-					<Label htmlFor={`${idPrefix}-grade`}>
-						{SUBJECT_PICKER_MESSAGES.gradeLabel}
-						{requireGrade && (
-							<span className="ml-1 text-danger" aria-hidden="true">
-								*
-							</span>
-						)}
-					</Label>
-					<CurriculumSelect
-						menuClassName={menuClassName}
-						id={`${idPrefix}-grade`}
-						aria-required={requireGrade || undefined}
-						value={gradeId ? String(gradeId) : undefined}
-						onValueChange={(value) => {
-							setCurriculumChoice(curriculumId);
-							setGradeChoice(Number(value));
-							onSubjectChange(null);
-						}}
-						disabled={
-							disabled ||
-							!curriculumId ||
-							missingCurriculum ||
-							grades.isLoading ||
-							noGrades
-						}
-						placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder}
-					>
-						{gradeOptions}
-					</CurriculumSelect>
-				</div>
-
-				<div className="space-y-1.5">
-					<Label
-						htmlFor={`${idPrefix}-subject`}
-						data-field-error-label={subjectError ? true : undefined}
-						className={subjectError ? 'text-danger' : undefined}
-					>
-						{SUBJECT_PICKER_MESSAGES.subjectLabel}
-						{!optional && (
-							<span className="ml-1 text-danger" aria-hidden="true">
-								*
-							</span>
-						)}
-					</Label>
-					<CurriculumSelect
-						menuClassName={menuClassName}
-						id={`${idPrefix}-subject`}
-						aria-required={!optional || undefined}
-						aria-invalid={Boolean(subjectError)}
-						aria-describedby={subjectDescribedBy}
-						value={subjectId ? String(subjectId) : undefined}
-						onValueChange={(value) => {
-							const subject =
-								(subjects.data ?? []).find((item) => item.id === Number(value)) ??
-								null;
-							setCurriculumChoice(curriculumId);
-							setGradeChoice(gradeId);
-							onSubjectChange(subject);
-						}}
-						disabled={disabled || !validGrade || subjects.isLoading || noSubjects}
-						placeholder={
-							validGrade
-								? SUBJECT_PICKER_MESSAGES.subjectPlaceholder
-								: SUBJECT_PICKER_MESSAGES.selectGradeFirst
-						}
-					>
-						{subjectOptions}
-					</CurriculumSelect>
-					{!validGrade && (
-						<p id={subjectHintId} className="text-xs text-text-secondary">
-							{SUBJECT_PICKER_MESSAGES.selectGradeFirstHint}
-						</p>
-					)}
-					{subjectError && (
-						<p
-							data-field-error=""
-							id={errorId}
-							className="text-xs font-medium text-danger"
+		<div className={inlineTopic ? '@container max-w-4xl' : '@container space-y-3'}>
+			<div className={inlineTopic ? 'grid gap-4 @3xl:grid-cols-3' : 'contents'}>
+				<div
+					className={inlineTopic ? 'contents' : 'grid grid-cols-1 gap-4 @2xl:grid-cols-2'}
+				>
+					<div className="space-y-1.5">
+						<Label htmlFor={`${idPrefix}-grade`}>
+							{SUBJECT_PICKER_MESSAGES.gradeLabel}
+							{requireGrade && (
+								<span className="ml-1 text-danger" aria-hidden="true">
+									*
+								</span>
+							)}
+						</Label>
+						<CurriculumSelect
+							menuClassName={menuClassName}
+							id={`${idPrefix}-grade`}
+							aria-required={requireGrade || undefined}
+							value={gradeId ? String(gradeId) : undefined}
+							onValueChange={(value) => {
+								setCurriculumChoice(curriculumId);
+								setGradeChoice(Number(value));
+								onSubjectChange(null);
+							}}
+							disabled={
+								disabled ||
+								!curriculumId ||
+								missingCurriculum ||
+								grades.isLoading ||
+								noGrades
+							}
+							placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder}
 						>
-							{subjectError}
-						</p>
-					)}
-				</div>
-			</div>
+							{gradeOptions}
+						</CurriculumSelect>
+					</div>
 
-			{onTopicChange && (
-				<div className="space-y-1.5 @2xl:max-w-sm">
-					<Label htmlFor={`${idPrefix}-topic`}>
-						{SUBJECT_PICKER_MESSAGES.topicLabel}
-					</Label>
-					<CurriculumSelect
-						menuClassName={menuClassName}
-						id={`${idPrefix}-topic`}
-						value={topicId ? String(topicId) : NO_TOPIC}
-						onValueChange={(value) =>
-							onTopicChange(value === NO_TOPIC ? null : Number(value))
-						}
-						disabled={disabled || !validSubject}
-					>
-						{topicOptions}
-					</CurriculumSelect>
+					<div className="space-y-1.5">
+						<Label
+							htmlFor={`${idPrefix}-subject`}
+							data-field-error-label={subjectError ? true : undefined}
+							className={subjectError ? 'text-danger' : undefined}
+						>
+							{SUBJECT_PICKER_MESSAGES.subjectLabel}
+							{!optional && (
+								<span className="ml-1 text-danger" aria-hidden="true">
+									*
+								</span>
+							)}
+						</Label>
+						<CurriculumSelect
+							menuClassName={menuClassName}
+							id={`${idPrefix}-subject`}
+							aria-required={!optional || undefined}
+							aria-invalid={Boolean(subjectError)}
+							aria-describedby={subjectDescribedBy}
+							value={subjectId ? String(subjectId) : undefined}
+							onValueChange={(value) => {
+								const subject =
+									(subjects.data ?? []).find(
+										(item) => item.id === Number(value),
+									) ?? null;
+								setCurriculumChoice(curriculumId);
+								setGradeChoice(gradeId);
+								onSubjectChange(subject);
+							}}
+							disabled={disabled || !validGrade || subjects.isLoading || noSubjects}
+							placeholder={
+								validGrade
+									? SUBJECT_PICKER_MESSAGES.subjectPlaceholder
+									: SUBJECT_PICKER_MESSAGES.selectGradeFirst
+							}
+						>
+							{subjectOptions}
+						</CurriculumSelect>
+						{!validGrade && (
+							<p id={subjectHintId} className="text-xs text-text-secondary">
+								{SUBJECT_PICKER_MESSAGES.selectGradeFirstHint}
+							</p>
+						)}
+						{subjectError && (
+							<p
+								data-field-error=""
+								id={errorId}
+								className="text-xs font-medium text-danger"
+							>
+								{subjectError}
+							</p>
+						)}
+					</div>
 				</div>
-			)}
+
+				{onTopicChange && (
+					<div
+						className={
+							inlineTopic ? 'min-w-0 space-y-1.5' : 'space-y-1.5 @2xl:max-w-sm'
+						}
+					>
+						<Label htmlFor={`${idPrefix}-topic`}>
+							{SUBJECT_PICKER_MESSAGES.topicLabel}
+						</Label>
+						<CurriculumSelect
+							menuClassName={menuClassName}
+							id={`${idPrefix}-topic`}
+							value={topicId ? String(topicId) : NO_TOPIC}
+							onValueChange={(value) =>
+								onTopicChange(value === NO_TOPIC ? null : Number(value))
+							}
+							disabled={disabled || !validSubject}
+						>
+							{topicOptions}
+						</CurriculumSelect>
+					</div>
+				)}
+			</div>
 
 			{!isError && (noGrades || noSubjects) && (
 				<p role="status" className="text-sm text-text-secondary">

@@ -28,7 +28,7 @@ export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boo
 					'flex min-h-14 scroll-my-2 items-center gap-3 rounded-control border-2 px-4 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring motion-safe:transition',
 					disabled
 						? 'cursor-not-allowed'
-						: 'tactile cursor-pointer hover:border-brand-default hover:bg-brand-subtle',
+						: 'cursor-pointer hover:border-brand-default hover:bg-brand-subtle',
 					checked
 						? 'border-brand-default bg-brand-subtle font-semibold text-brand-on-subtle'
 						: 'border-border-default bg-surface text-text-primary',

@@ -18,20 +18,22 @@ import {
 import { activeNavPath, buildNavGroups, NAV_MESSAGES, navLinkStyles } from './nav-groups';
 
 const railButton =
-	'h-10 gap-3 px-3 [&>svg]:size-5 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center';
+	'h-9 gap-2 px-2 [&>svg]:size-4 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center';
 export interface NavigationRailProps {
 	className?: string;
 }
 
 export function NavigationRail({ className }: NavigationRailProps) {
 	const { user } = useSession();
-	const { pathname, state: routeState } = useLocation();
+	const { pathname, hash, state: routeState } = useLocation();
 	const { state, toggleSidebar, isMobile } = useSidebar();
 
 	const collapsed = state === 'collapsed';
 	const [development] = useDevelopmentMode(user?.id);
 	const groups = buildNavGroups(user, development);
-	const active = activeNavPath(groups, pathname, routeState);
+	const active =
+		activeNavPath(groups, pathname + hash, routeState) ??
+		activeNavPath(groups, pathname, routeState);
 	const activeLink = useRef<HTMLAnchorElement>(null);
 	useEffect(() => {
 		activeLink.current?.scrollIntoView?.({ block: 'nearest' });
@@ -43,7 +45,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 		<div className="hidden shrink-0 md:block">
 			<Sidebar
 				collapsible="icon"
-				className={cn('top-14 h-[calc(100dvh-3.5rem)] border-border-subtle', className)}
+				className={cn('top-14 h-[calc(100dvh-3.5rem)] border-border-default', className)}
 			>
 				<nav aria-label={NAV_MESSAGES.main} className="flex h-full flex-col bg-surface">
 					<div className="min-h-0 flex-1 overflow-y-auto py-2">
@@ -52,13 +54,21 @@ export function NavigationRail({ className }: NavigationRailProps) {
 								key={group.key}
 								role="group"
 								aria-label={group.label}
-								className="py-1"
+								className={cn(
+									'py-1',
+									!collapsed &&
+										group.key === 'create' &&
+										'mx-2 mt-3 w-auto rounded-container border border-border-default bg-surface-muted/50 p-1',
+								)}
 							>
 								{collapsed ? (
 									index > 0 && <SidebarSeparator className="mb-2" />
 								) : (
-									<SidebarGroupLabel className="px-3 text-xs font-semibold text-text-muted">
+									<SidebarGroupLabel className="px-3 font-mono text-xs font-medium tracking-wide text-text-muted uppercase">
 										{group.label}
+										{group.key === 'create' && (
+											<span className="ml-auto size-2 rounded-full bg-brand" />
+										)}
 									</SidebarGroupLabel>
 								)}
 								<SidebarGroupContent>
@@ -95,7 +105,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 							</SidebarGroup>
 						))}
 					</div>
-					<div className="border-t border-border-subtle p-2">
+					<div className="border-t border-border-default p-2">
 						<SidebarMenuButton
 							onClick={toggleSidebar}
 							aria-label={toggleLabel}

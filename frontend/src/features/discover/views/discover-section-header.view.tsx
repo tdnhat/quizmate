@@ -16,7 +16,9 @@ export function DiscoverSectionHeaderView({
 	return (
 		<div className="flex items-center justify-between gap-2 sm:gap-4">
 			<div className="min-w-0">
-				<h2 className="text-balance text-lg font-bold text-text-primary sm:text-xl">{title}</h2>
+				<h2 className="text-balance text-lg font-semibold text-text-primary sm:text-xl">
+					{title}
+				</h2>
 				{subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}
 			</div>
 

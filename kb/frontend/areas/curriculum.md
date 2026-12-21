@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The overview previews six subjects with an expand action when the unfiltered list fits a single page. Grade counts appear only for a complete result set. Grade and search filters show all matching cards on the requested page. Each card can pass its curriculum, grade, stage and subject to a new Studio quiz.
+
 Public curriculum browsing: the subjects overview (featured subjects, then every active subject filtered by search, curriculum and grade) and a subject's detail page with its paged quizzes, filtered by topic, difficulty and sort. It also owns `SubjectPickerContainer`, the curriculum → grade → subject (→ topic) cascade that quiz studio and the AI draft dialog use. Admin maintenance is the separate [curriculum-management](curriculum-management.md) feature. Phase 12 replaced the V1 `categories` feature with this one.
 
 ## Layout

@@ -15,7 +15,7 @@ function JoinTicket({ onJoin }: Pick<HeroSectionProps, 'onJoin'>) {
 	return (
 		<section
 			aria-labelledby="landing-join-title"
-			className="bg-surface-default bg-notebook-grid min-w-0 rounded-xl [--ticket-padding:1rem] min-[375px]:[--ticket-padding:1.5rem] sm:[--ticket-padding:2rem] p-(--ticket-padding) text-text-default"
+			className="bg-surface-default min-w-0 rounded-container border border-border-default [--ticket-padding:1rem] min-[375px]:[--ticket-padding:1.5rem] sm:[--ticket-padding:2rem] p-(--ticket-padding) text-text-default"
 		>
 			<div className="flex items-center gap-2 text-sm font-semibold text-brand-default">
 				<Radio aria-hidden="true" className="size-5" />
@@ -43,7 +43,7 @@ export function HeroSectionView({ startUrl, isAuthenticated, onJoin }: HeroSecti
 			<div className="mx-auto max-w-6xl px-4 sm:px-8">
 				<NavbarSectionView isAuthenticated={isAuthenticated} />
 				<div className="grid items-center gap-6 py-9 sm:py-16 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-6 lg:py-24">
-					<h1 className="text-balance text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.16] font-extrabold tracking-tight lg:col-span-7">
+					<h1 className="text-balance text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.16] font-bold tracking-tight lg:col-span-7">
 						{M.heroTitle} <span className="text-brand-default">{M.heroAccent}</span>
 					</h1>
 					<div className="min-w-0 lg:col-span-5 lg:row-span-2 lg:col-start-8 lg:row-start-1">

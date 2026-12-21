@@ -37,10 +37,12 @@ import type { Item } from '../models/question-bank';
 import { toBankInput } from '../mappers/item.mapper';
 
 export function BankItem({
+	studio,
 	id,
 	close,
 	initialSubjectId,
 }: {
+	studio?: boolean;
 	initialSubjectId?: number;
 	id: number;
 	close: () => void;
@@ -54,7 +56,7 @@ export function BankItem({
 	if (!id || (manage && mode === 'edit'))
 		return (
 			<UnsavedChangesGuard>
-				<Editor initialSubjectId={initialSubjectId} item={item} close={close} />
+				<Editor studio={studio} initialSubjectId={initialSubjectId} item={item} close={close} />
 			</UnsavedChangesGuard>
 		);
 	if (manage && mode === 'remove')
@@ -125,10 +127,12 @@ export function BankItem({
 	);
 }
 function Editor({
+	studio,
 	item,
 	close,
 	initialSubjectId,
 }: {
+	studio?: boolean;
 	initialSubjectId?: number;
 	item?: Item;
 	close: () => void;
@@ -187,6 +191,7 @@ function Editor({
 	);
 	return (
 		<FormDialog
+			className={studio ? 'studio-workbench-overlay' : undefined}
 			size="lg"
 			open
 			title={original ? M.edit : M.new}

@@ -17,33 +17,28 @@ describe('Main navigation', () => {
 	});
 
 	it.each([
-		{ role: 'Student', personas: [], teach: false, family: true, bank: false },
-		{ role: 'Teacher', personas: [], teach: true, family: false, bank: true },
-		{ role: 'Parent', personas: [], teach: true, family: true, bank: false },
-		{ role: 'User', personas: ['Student', 'Teacher'], teach: true, family: true, bank: true },
-		{ role: 'User', personas: ['Parent', 'Student'], teach: true, family: true, bank: false },
-		{ role: 'Admin', personas: [], teach: true, family: true, bank: true },
-	])(
-		'places destinations once for $role with $personas',
-		({ role, personas, teach, family, bank }) => {
-			const groups = buildNavGroups({ role, personas });
-			const paths = (key: string) =>
-				groups.find((g) => g.key === key)?.items.map((i) => i.path) ?? [];
-			expect(groups.some((g) => g.key === 'teach')).toBe(teach);
-			const community = paths(teach ? 'teach' : 'learn');
-			expect(community).toContain(R.classrooms);
-			expect(community.includes(R.family)).toBe(family);
-			expect(paths('create')).toEqual(
-				bank ? [R.library, R.questionBank, R.quizCreate] : [R.library, R.quizCreate],
-			);
-			expect(paths('admin')).toEqual(
-				role === 'Admin' ? [R.adminQuizzes, R.adminResults, R.adminCurriculum] : [],
-			);
-			const items = [...groups, accountGroup].flatMap((group) => group.items);
-			expect(new Set(items.map((item) => item.path)).size).toBe(items.length);
-			expect(new Set(items.map((item) => item.icon)).size).toBe(items.length);
-		},
-	);
+		{ role: 'Student', personas: [], teach: false, family: true },
+		{ role: 'Teacher', personas: [], teach: true, family: false },
+		{ role: 'Parent', personas: [], teach: true, family: true },
+		{ role: 'User', personas: ['Student', 'Teacher'], teach: true, family: true },
+		{ role: 'User', personas: ['Parent', 'Student'], teach: true, family: true },
+		{ role: 'Admin', personas: [], teach: true, family: true },
+	])('places destinations once for $role with $personas', ({ role, personas, teach, family }) => {
+		const groups = buildNavGroups({ role, personas });
+		const paths = (key: string) =>
+			groups.find((g) => g.key === key)?.items.map((i) => i.path) ?? [];
+		expect(groups.some((g) => g.key === 'teach')).toBe(teach);
+		const community = paths(teach ? 'teach' : 'learn');
+		expect(community).toContain(R.classrooms);
+		expect(community.includes(R.family)).toBe(family);
+		expect(paths('create')).toEqual([R.quizCreate, R.library]);
+		expect(paths('admin')).toEqual(
+			role === 'Admin' ? [R.adminQuizzes, R.adminResults, R.adminCurriculum] : [],
+		);
+		const items = [...groups, accountGroup].flatMap((group) => group.items);
+		expect(new Set(items.map((item) => item.path)).size).toBe(items.length);
+		expect(new Set(items.map((item) => item.icon)).size).toBe(items.length);
+	});
 
 	it('shows Arcade to students only while its flag is on', () => {
 		const learn = (role: string) =>
@@ -70,8 +65,9 @@ describe('Main navigation', () => {
 		const fromAdmin = { studioSource: R.adminQuizzes };
 		expect(activeNavPath(groups, R.quizEdit(7), fromAdmin)).toBe(R.adminQuizzes);
 		expect(activeNavPath(groups, R.quizEdit(7))).toBe(R.library);
-		expect(activeNavPath(buildNavGroups({ role: 'Teacher' }), R.quizEdit(7), fromAdmin))
-			.toBe(R.library);
+		expect(activeNavPath(buildNavGroups({ role: 'Teacher' }), R.quizEdit(7), fromAdmin)).toBe(
+			R.library,
+		);
 		expect(activeNavPath(groups, R.adminResult(4))).toBe(R.adminResults);
 		expect(activeNavPath(groups, R.classAssignments(3))).toBe(R.classrooms);
 		expect(activeNavPath(groups, '/quizzes-old')).toBeUndefined();
@@ -87,16 +83,13 @@ describe('Main navigation', () => {
 			</MemoryRouter>,
 		);
 		const nav = within(screen.getByRole('navigation', { name: 'Main' }));
-		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Create quiz');
+		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Studio editor');
 		await user.click(nav.getByRole('button', { name: NAV_MESSAGES.collapse }));
 		expect(nav.getByRole('button', { name: NAV_MESSAGES.expand })).toHaveAttribute(
 			'aria-expanded',
 			'false',
 		);
-		expect(nav.getByRole('link', { name: 'Question bank' })).toHaveAttribute(
-			'href',
-			R.questionBank,
-		);
+		expect(nav.queryByRole('link', { name: 'Question bank' })).toBeNull();
 		nav.getByRole('link', { name: 'Quizzes' }).focus();
 		await user.keyboard('{Enter}');
 		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Quizzes');

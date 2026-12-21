@@ -31,5 +31,5 @@ export {
 	type PendingSubmissionEntry,
 } from './utils/pending-submission.utility';
 export { QuizStatusBadge } from './views/quiz-status-badge.view';
-export { BrowseQuizCardContainer } from './containers/browse-quiz-card.container';
+export { BrowseQuizCardContainer, SaveQuiz } from './containers/browse-quiz-card.container';
 export { ResumePracticeContainer } from './containers/resume-practice.container';

@@ -6,22 +6,22 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import type { DraftVersion } from '@/shared/types/ids';
 import { M } from '../configurations/messages.const';
 import { useImportItems } from '../hooks/question-bank.queries';
-import { BankList } from './list.container';
+import { localize } from '@/lib/language';
 type Saved = { id: number; draftVersion: DraftVersion };
 export function ImportDialog({
-	subjectId,
+	ids,
 	close,
 	save,
 	reload,
 }: {
-	subjectId: number;
+	ids: number[];
 	close: () => void;
 	save: () => Promise<Saved | undefined>;
 	reload: (result: Saved) => Promise<void>;
 }) {
 	const navigate = useNavigate();
 	const [draftSnapshot, rememberDraft] = useState<Saved>();
-	const [ids, set] = useState<number[]>([]);
+
 	const [saved, setSaved] = useState<Saved>();
 	const [uncertain, setUncertain] = useState(false);
 	const [busy, setBusy] = useState(false);
@@ -73,13 +73,14 @@ export function ImportDialog({
 	return (
 		<FormDialog
 			open
+			className="studio-workbench-overlay"
 			title={M.import}
 			description={saved ? M.reload : M.importHint}
 			submitText={saved ? M.retry : M.import}
 			isSubmitting={busy}
 			cancelText={saved || uncertain ? M.library : undefined}
-			isDirty={!saved && !!ids.length}
-			submitDisabled={!ids.length}
+			isDirty={false}
+			submitDisabled={!ids.length || (uncertain && !saved)}
 			onOpenChange={(o) => {
 				if (o || busy) return;
 				if (saved || uncertain) {
@@ -91,24 +92,12 @@ export function ImportDialog({
 			onSubmit={submit}
 		>
 			{!saved && (
-				<>
-					<div className="max-h-[55dvh] overflow-y-auto p-1">
-						<BankList
-							subjectId={subjectId}
-							selected={ids}
-							open={(id) =>
-								set((prev) =>
-									prev.includes(id)
-										? prev.filter((v) => v !== id)
-										: [...prev, id],
-								)
-							}
-						/>
-					</div>
-					<p>
-						{M.selected} {ids.length}
-					</p>
-				</>
+				<p>
+					{localize(
+						`Add ${ids.length} selected questions to the draft?`,
+						`Thêm ${ids.length} câu đã chọn vào bản nháp?`,
+					)}
+				</p>
 			)}
 			{uncertain && !saved && <p>{M.verify}</p>}
 			{error && <p role="alert">{error}</p>}

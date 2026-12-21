@@ -7,7 +7,6 @@ import {
 	ChartLine,
 	ClipboardCheck,
 	ClipboardList,
-	Database,
 	FileCog,
 	FolderOpen,
 	Gamepad2,
@@ -97,22 +96,17 @@ export function buildNavGroups(
 	else learn.items.push(...community);
 	groups.push({
 		key: 'create',
-		label: localize('Create', 'Tạo'),
+		label: 'QuizMate Studio',
 		items: [
-			{ icon: FolderOpen, name: localize('Library', 'Thư viện'), path: APP_ROUTES.library },
-			...(teacher || admin
-				? [
-						{
-							icon: Database,
-							name: localize('Question bank', 'Ngân hàng câu hỏi'),
-							path: APP_ROUTES.questionBank,
-						},
-					]
-				: []),
 			{
 				icon: SquarePen,
-				name: localize('Create quiz', 'Tạo bài'),
+				name: localize('Studio editor', 'Studio Biên soạn'),
 				path: APP_ROUTES.quizCreate,
+			},
+			{
+				icon: FolderOpen,
+				name: localize('Library & projects', 'Thư viện & Dự án'),
+				path: APP_ROUTES.library,
 			},
 		],
 	});
@@ -166,7 +160,7 @@ export function activeNavPath(groups: NavGroup[], pathname: string, state?: unkn
 export const navLinkStyles = [
 	'relative flex items-center gap-3 rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-primary',
 	'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
-	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-bold aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
+	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.5 aria-[current=page]:before:bg-brand-default aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
 ];
 export const NAV_MESSAGES = {
 	main: localize('Main', 'Chính'),
@@ -193,6 +187,7 @@ export function buildLoginPath(pathname: string, search = ''): string {
 }
 
 export const mobileLabels: Partial<Record<string, string>> = {
+	[APP_ROUTES.library]: localize('Library', 'Thư viện'),
 	[APP_ROUTES.quizzes]: localize('Quizzes', 'Trắc nghiệm'),
 	[APP_ROUTES.learning]: localize('Progress', 'Tiến độ'),
 	[APP_ROUTES.assignments]: localize('Tasks', 'Bài tập'),

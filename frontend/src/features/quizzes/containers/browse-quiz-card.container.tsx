@@ -7,7 +7,7 @@ import { localize } from '@/lib/language';
 import { QUIZ_DETAIL_MESSAGES } from '../configurations/messages.const';
 import { QuizCardView, type QuizCardViewProps } from '../views/quiz-card.view';
 
-function SaveQuiz({ userId, quiz }: { userId: number; quiz: QuizCardViewProps['quiz'] }) {
+export function SaveQuiz({ userId, quiz }: { userId: number; quiz: QuizCardViewProps['quiz'] }) {
 	const saved = useCardSavedStatus(userId, quiz.id);
 	const toggle = useToggleSavedStatus(!saved);
 	if (saved === undefined) return null;

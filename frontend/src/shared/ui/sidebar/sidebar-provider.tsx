@@ -3,7 +3,7 @@ import { useIsMobile } from '@/shared/hooks/use-media-query';
 import { cn } from '@/lib/cn';
 import { SidebarContext, type SidebarContextProps } from './sidebar-context';
 
-const SIDEBAR_WIDTH = '14.5rem';
+const SIDEBAR_WIDTH = '13rem';
 const SIDEBAR_WIDTH_ICON = '4rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 

@@ -15,7 +15,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useTopics } from '@/features/curriculum';
-import { ImportDialog, BANK_MESSAGES } from '@/features/question-bank';
+import { StudioSources } from './studio-sources';
+import { ImportDialog, BANK_MESSAGES, type BankQuestion } from '@/features/question-bank';
 import type { QuizResponse } from '@/features/quizzes';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { parseEntityId } from '@/lib/entity-id';
@@ -174,7 +175,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const { token, user } = useSession();
-	const { state } = useLocation();
+	const { state, search } = useLocation();
 	const source = studioSource(state, isAdmin(user));
 	const returnState =
 		typeof state?.sourceKey === 'string' ? { studioReturnKey: state.sourceKey } : undefined;
@@ -192,9 +193,15 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		hasPublishedVersion,
 		hasUnpublishedChanges,
 	} = draftState;
-	const [importOpen, setImportOpen] = useState(false);
+	const [prepareImport, setPrepareImport] = useState<(() => void) | undefined>();
+	const importOpen = !!prepareImport;
 	const [aiOpen, setAiOpen] = useState(false);
-	const [activeTab, setActiveTab] = useState<'editor' | 'overview' | 'settings'>('editor');
+	const entry = mode === 'create' ? new URLSearchParams(search).get('tab') : null;
+	const [activeTab, setActiveTab] = useState<'editor' | 'sources' | 'overview' | 'settings'>(
+		entry === 'bank' || entry === 'templates' ? 'sources' : entry === 'overview' ? 'overview' : 'editor',
+	);
+	const [pendingBank, setPendingBank] = useState<BankQuestion[]>([]);
+	const [templates, setTemplates] = useState(!canImport || entry === 'templates');
 	const settingsOpen = activeTab === 'settings';
 	const overview = activeTab === 'overview';
 	const [checklistOpen, setChecklistOpen] = useState(false);
@@ -222,7 +229,13 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 
 	const form = useForm<QuizStudioFormValues>({
 		resolver: zodResolver(quizStudioSchema),
-		defaultValues: toFormValues(),
+		defaultValues: mode === 'create' && state?.studioSubject ? {
+			...toFormValues(),
+			curriculumId: state.studioSubject.curriculumId,
+			gradeId: state.studioSubject.gradeId,
+			subjectId: state.studioSubject.subjectId,
+			educationStage: state.studioSubject.educationStage,
+		} : toFormValues(),
 		mode: 'onTouched',
 		shouldFocusError: false,
 	});
@@ -517,6 +530,14 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
 			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+				if (document.querySelector('[aria-modal="true"]')) return;
+				const bankSearch = document.getElementById('studio-source-search');
+				if (bankSearch instanceof HTMLInputElement) {
+					event.preventDefault();
+					bankSearch.focus();
+					bankSearch.select();
+					return;
+				}
 				event.preventDefault();
 				setCommandOpen((open) => !open);
 			}
@@ -905,9 +926,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						key: 'import',
 						icon: LibraryBig,
 						label: BANK_MESSAGES.import,
-						disabled: saveMutation.isPending || !subjectId || isStaleDraft,
-						disabledReason: !subjectId ? BANK_MESSAGES.choose : undefined,
-						onSelect: () => setImportOpen(true),
+						disabled: saveMutation.isPending || isStaleDraft,
+						onSelect: () => { setTemplates(false); setActiveTab('sources'); },
 					},
 				]
 			: []),
@@ -1164,6 +1184,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					{(
 						[
 							['editor', QUIZ_STUDIO_MESSAGES.studioEditor],
+							['sources', canImport ? localize('Bank & templates', 'Ngân hàng & Đề mẫu') : localize('Templates', 'Đề mẫu')],
 							['overview', QUIZ_STUDIO_MESSAGES.studioOverview],
 							['settings', QUIZ_STUDIO_MESSAGES.settings],
 						] as const
@@ -1177,7 +1198,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 								onChange={() => setActiveTab(mode)}
 							/>
 							{activeTab === 'editor' &&
-								mode !== 'editor' &&
+								mode !== 'editor' && mode !== 'sources' &&
 								(mode === 'settings' ? (
 									<Settings aria-hidden="true" />
 								) : (
@@ -1427,7 +1448,30 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						{QUIZ_STUDIO_MESSAGES.pending}
 					</p>
 				)}
-				{settingsOpen ? (
+				{activeTab === 'sources' ? (
+					<StudioSources
+						form={form}
+						quizId={quizId ?? undefined}
+						canImport={canImport}
+						templates={templates}
+						switchMode={setTemplates}
+						pending={pendingBank}
+						setPending={setPendingBank}
+						disabled={busy || saveMutation.isPending || isStaleDraft}
+						onBack={() => setActiveTab('editor')}
+						onSettings={() => revealField(null, 'subjectId')}
+						onImport={prepare => setPrepareImport(() => prepare)}
+						onAppend={(rows, replaceStarter) => {
+							if (!rows.length) return;
+							const index = replaceStarter ? 0 : questionsArray.fields.length;
+							setServerCheck(undefined);
+							if (replaceStarter) questionsArray.replace(rows);
+							else questionsArray.append(rows, { shouldFocus: false });
+							setActiveTab('editor');
+							setSelected(index);
+						}}
+					/>
+				) : settingsOpen ? (
 					<StudioSettingsWorkspaceView
 						quizTitle={quizTitle}
 						timeMinutes={timeMinutes ?? null}
@@ -1551,9 +1595,10 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			</div>
 			{importOpen && canImport && (
 				<ImportDialog
-					subjectId={subjectId}
-					close={() => setImportOpen(false)}
+					ids={pendingBank.map(q => q.id)}
+					close={() => setPrepareImport(undefined)}
 					save={async () => {
+						prepareImport?.();
 						let saved: Awaited<ReturnType<typeof saveCurrentDraft>>;
 						await form.handleSubmit(async (values) => {
 							saved = await saveCurrentDraft(values, false);
@@ -1563,7 +1608,12 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					reload={async (result) => {
 						const fresh = await fetchFreshDraft(queryClient, result.id);
 						applyDraftState({ draftVersion: result.draftVersion });
-						form.reset(toFormValues(fresh));
+						const values = toFormValues(fresh);
+						form.reset(values);
+						confirmSavedSignature(formSignature(values));
+						setSelected(Math.max(0, values.questions.length - pendingBank.length));
+						setPendingBank([]);
+						setActiveTab('editor');
 						if (mode === 'create') {
 							markSaved();
 							navigate(APP_ROUTES.quizEdit(result.id), { replace: true, state });

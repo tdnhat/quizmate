@@ -27,7 +27,7 @@ export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolea
 						{M.login}
 					</Link>
 				)}
-				<Button asChild className="min-h-11 px-2 sm:px-3">
+				<Button asChild variant="ghost" className="min-h-11 border border-current/30 px-2 hover:bg-white/10 sm:px-3">
 					<Link to={isAuthenticated ? R.home : R.register}>
 						{isAuthenticated ? M.home : M.register}
 					</Link>

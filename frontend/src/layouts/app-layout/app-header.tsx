@@ -1,11 +1,11 @@
 import { LanguageControl } from '@/shared/ui/language-control';
-import { roleLabel } from '@/lib/language';
+import { localize, roleLabel } from '@/lib/language';
 import { Button as ActionButton } from '@ui-sdk/react/button';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useSession } from '@/shared/auth/use-session';
-import { FolderOpen, LogOut, Plus, Settings } from '@/shared/icons';
+import { FolderOpen, LogOut, Search, SquarePen, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import {
 	DropdownMenu,
@@ -33,19 +33,105 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 	const { pathname, search } = useLocation();
 	const displayName = user?.displayName || user?.userName || '';
 	const avatarUrl = user?.avatarUrl;
-	const initial = displayName.charAt(0).toUpperCase();
+	const initial = displayName.slice(0, 2).toUpperCase();
+	const searchRef = useRef<HTMLInputElement>(null);
+	const [term, setTerm] = useState('');
+	const [showSearch, setShowSearch] = useState(false);
+	useEffect(() => {
+		function onKey(event: KeyboardEvent) {
+			if (event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
+			if (
+				(event.ctrlKey || event.metaKey) &&
+				event.key.toLowerCase() === 'k' &&
+				searchRef.current?.offsetWidth
+			) {
+				event.preventDefault();
+				setShowSearch(true);
+				searchRef.current.focus();
+				searchRef.current.select();
+			}
+		}
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	}, []);
+	const query = encodeURIComponent(term.trim());
+	const searchLabel = localize(
+		'Search subjects, quizzes or room codes',
+		'Tìm môn học, bài trắc nghiệm, phòng thi…',
+	);
 	const handleLogout = () => {
 		clearSession();
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 	return (
-		<header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-default bg-surface px-3 shadow-raised md:gap-4 md:px-6">
+		<header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-default bg-surface dark:bg-background-sunken px-3 shadow-raised md:gap-4 md:px-6">
 			<Link
-				className="mr-auto inline-flex min-h-11 items-center rounded-control focus-visible:ring-2 focus-visible:ring-focus-ring"
+				className="mr-auto inline-flex min-h-11 lg:mr-0 lg:w-44 items-center rounded-control focus-visible:ring-2 focus-visible:ring-focus-ring"
 				to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}
 			>
 				<Brand compact={!isAuthenticated || !!menu} />
 			</Link>
+			<form
+				role="search"
+				className="relative mr-auto hidden min-w-0 max-w-md flex-1 items-center lg:flex"
+				onBlur={(e) => {
+					if (!e.currentTarget.contains(e.relatedTarget)) setShowSearch(false);
+				}}
+				onKeyDown={(e) => {
+					if (e.key === 'Escape') setShowSearch(false);
+				}}
+				onSubmit={(e) => {
+					e.preventDefault();
+					if (!query) return;
+					setShowSearch(false);
+					navigate(APP_ROUTES.quizzesAll + '?search=' + query);
+				}}
+			>
+				<Search aria-hidden="true" className="absolute left-3 size-4 text-text-muted" />
+				<input
+					ref={searchRef}
+					type="search"
+					aria-label={searchLabel}
+					placeholder={searchLabel}
+					className="h-9 min-w-0 w-full rounded-control border border-border-default bg-surface pl-9 pr-16 text-sm placeholder:text-text-muted"
+					value={term}
+					onFocus={() => setShowSearch(true)}
+					onChange={(e) => {
+						setTerm(e.target.value);
+						setShowSearch(true);
+					}}
+				/>
+				<kbd className="pointer-events-none absolute right-2 rounded border px-1 text-xs text-text-muted">
+					Ctrl+K
+				</kbd>
+				{showSearch && query && (
+					<div
+						className="absolute inset-x-0 top-full z-10 mt-2 grid rounded-container border bg-popover p-1 text-sm shadow-overlay"
+						onClick={() => setShowSearch(false)}
+					>
+						<Link
+							className="rounded-control p-3 hover:bg-surface-muted"
+							to={APP_ROUTES.quizzesAll + '?search=' + query}
+						>
+							{localize('Quizzes', 'Bài trắc nghiệm')}
+						</Link>
+						<Link
+							className="rounded-control p-3 hover:bg-surface-muted"
+							to={APP_ROUTES.subjects + '?search=' + query}
+						>
+							{localize('Subjects', 'Môn học')}
+						</Link>
+						{/^[a-z0-9]{6}$/i.test(term.trim()) && (
+							<Link
+								className="rounded-control p-3 hover:bg-surface-muted"
+								to={APP_ROUTES.joinSession(term.trim().toUpperCase())}
+							>
+								{localize('Join room', 'Tham gia phòng')}
+							</Link>
+						)}
+					</div>
+				)}
+			</form>
 			<JoinCodeForm
 				compact
 				className="hidden md:flex"
@@ -57,30 +143,41 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 					<Button asChild size="sm" variant="ghost" className="max-md:min-h-11">
 						<Link to={buildLoginPath(pathname, search)}>{LOGIN_LABEL}</Link>
 					</Button>
-					<Button asChild size="sm" className="hidden md:inline-flex">
+					<Button asChild size="sm" variant="outline" className="hidden md:inline-flex">
 						<Link to={APP_ROUTES.register}>{REGISTER_LABEL}</Link>
 					</Button>
 				</>
 			) : (
 				<>
-					{pathname !== APP_ROUTES.library && (
+					{pathname !== APP_ROUTES.quizCreate && (
 						<Button
 							type="button"
 							size="sm"
-							disabled={pathname === APP_ROUTES.quizCreate}
+							variant={pathname === APP_ROUTES.learning ? 'default' : 'outline'}
 							onClick={() => navigate(APP_ROUTES.quizCreate)}
-							className="hidden min-h-9 md:inline-flex"
+							className={
+								pathname === APP_ROUTES.learning
+									? 'hidden min-h-9 md:inline-flex'
+									: 'hidden min-h-9 border-brand/60 bg-brand-subtle text-brand-on-subtle md:inline-flex'
+							}
 						>
-							<Plus aria-hidden="true" />
-							{NAV_MESSAGES.createQuiz}
+							<SquarePen aria-hidden="true" />
+							{localize('Open Studio', 'Vào Studio')}
 						</Button>
 					)}
+					<Link
+						className="hidden size-9 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted xl:flex"
+						aria-label={SETTINGS_LABEL}
+						to={APP_ROUTES.settings}
+					>
+						<Settings aria-hidden="true" className="size-4" />
+					</Link>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<ActionButton
 								type="button"
 								aria-label={NAV_MESSAGES.account}
-								className="relative flex size-11 cursor-pointer items-center justify-center rounded-full"
+								className="relative flex size-11 cursor-pointer items-center justify-center rounded-full after:absolute after:right-1 after:bottom-1 after:size-2.5 after:rounded-full after:border-2 after:border-background after:bg-success"
 							>
 								{!hasAvatarError && avatarUrl ? (
 									<img
@@ -124,7 +221,11 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							<div className="px-2 py-1.5">
-								<ThemeModeControl isCompact size="sm" className="rounded-none bg-transparent p-0" />
+								<ThemeModeControl
+									isCompact
+									size="sm"
+									className="rounded-none bg-transparent p-0"
+								/>
 								<LanguageControl />
 							</div>
 							<DropdownMenuSeparator />

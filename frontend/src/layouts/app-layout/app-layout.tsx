@@ -65,7 +65,7 @@ export function AppLayout() {
 							id="main-content"
 							tabIndex={-1}
 							className={cn(
-								'w-full min-w-0 max-w-full flex-1 overflow-y-auto scroll-py-4 bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
+								'w-full min-w-0 max-w-full flex-1 overflow-y-auto scroll-py-4 bg-surface-subtle dark:bg-background-sunken px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
 								bottom &&
 									'scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] pb-[calc(6rem+env(safe-area-inset-bottom))]',
 							)}

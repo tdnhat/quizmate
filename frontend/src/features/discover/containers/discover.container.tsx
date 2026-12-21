@@ -1,3 +1,4 @@
+import { StudioOverview } from '@/features/library/containers/studio-projects';
 import { subjectLabel } from '@/features/curriculum';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
@@ -85,13 +86,14 @@ export function DiscoverContainer() {
 		</section>
 	);
 	return (
-		<div className="page-data flex flex-col gap-7">
-			<div className="space-y-4">
+		<div className="studio-dashboard flex flex-col gap-6">
+			<div className="md:-mb-4">
 				<PageHeader title={name ? M.greeting(name) : M.title} />
-				<div className="md:hidden">
+				<div className="mt-4 md:hidden">
 					<JoinCodeForm onJoin={(code) => navigate(R.joinSession(code))} />
 				</div>
 			</div>
+			<StudioOverview canManage={teacher} />
 			{showSetup && user && <LearningSetupContainer key={`setup-${user.id}`} user={user} />}
 			{learning && user && <ResumePracticeContainer key={user.id} userId={user.id} />}
 			{failures.length > 0 && (
@@ -149,22 +151,24 @@ export function DiscoverContainer() {
 						{history.map((r) => (
 							<Link
 								key={r.id}
-								className="flex min-h-14 flex-wrap items-center justify-between gap-2 p-4 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+								className="grid items-center gap-2 p-4 text-sm hover:bg-surface-muted lg:grid-cols-[2fr_1fr_0.5fr_1fr_auto]"
 								to={R.quizResults(r.quizId, r.id)}
 							>
-								<div className="min-w-0">
-									<h3 className="font-semibold wrap-anywhere">{r.quizTitle}</h3>
-									<p className="text-sm text-text-secondary">
-										{[
-											formatDateTime(r.attemptedAt),
-											formatDuration(r.timeTaken),
-											r.answersRevealed && r.maxScore > 0
-												? `${formatPoints(r.score)} / ${formatPoints(r.maxScore)} ${localize('pts', 'điểm')}`
-												: null,
-										].filter(Boolean).join(' · ')}
-									</p>
-								</div>
-								<span className="text-sm font-semibold text-brand">{M.review}</span>
+								<h3 className="font-medium wrap-anywhere">{r.quizTitle}</h3>
+								<span className="text-text-secondary">
+									{formatDateTime(r.attemptedAt)}
+								</span>
+								<span className="text-text-secondary">
+									{formatDuration(r.timeTaken)}
+								</span>
+								<span>
+									{r.answersRevealed && r.maxScore > 0
+										? `${formatPoints(r.score)} / ${formatPoints(r.maxScore)} ${localize('pts', 'điểm')}`
+										: '—'}
+								</span>
+								<span className="w-fit rounded-control border px-2 py-1">
+									{M.review}
+								</span>
 							</Link>
 						))}
 					</div>
@@ -208,10 +212,12 @@ export function DiscoverContainer() {
 									<Button
 										key={s.id}
 										variant="outline"
-										className="min-h-11 max-w-full whitespace-normal"
+										size="sm"
+										className="max-w-full whitespace-normal"
 										asChild
 									>
 										<Link to={R.subjectDetail(s.slug)}>
+											<span className="size-2 rounded-full bg-brand" />
 											{subjectLabel(s.name, s.gradeName)}
 										</Link>
 									</Button>
@@ -227,6 +233,7 @@ export function DiscoverContainer() {
 						viewAllTo={R.quizzes}
 					/>
 					<DiscoverQuizzesView
+						compact
 						quizzes={quizzes.items}
 						isLoading={quizzes.isLoading}
 						isError={quizzes.isError}

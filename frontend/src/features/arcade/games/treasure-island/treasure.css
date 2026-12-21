@@ -8,7 +8,7 @@
 	display: grid;
 	place-items: center;
 	font:
-		700 16px/1.4 'Be Vietnam Pro',
+		700 16px/1.4 'Inter Variable',
 		sans-serif;
 	user-select: none;
 	touch-action: none;
@@ -106,7 +106,7 @@
 }
 .ti-title h1 {
 	font:
-		1000 clamp(50px, min(7vw, 11vh), 100px) / 0.89 'Be Vietnam Pro',
+		1000 clamp(50px, min(7vw, 11vh), 100px) / 0.89 'Inter Variable',
 		sans-serif;
 	letter-spacing: -0.065em;
 	color: #fff5b8;
@@ -428,7 +428,7 @@
 	left: 50%;
 	transform: translateX(-50%);
 	font:
-		900 13px/1.3 'Be Vietnam Pro',
+		900 13px/1.3 'Inter Variable',
 		sans-serif;
 	color: #fff8d7;
 	background: #402139;

@@ -1,6 +1,10 @@
-import { gradeLabel } from '../utils/subject-display-name.utility';
+import { Link } from 'react-router-dom';
+import { localize as t } from '@/lib/language';
+import { Button } from '@/shared/ui/button';
+import { usePopularQuizzes } from '@/features/quizzes';
+import { QuizRow } from '@/features/discover/views/discover-quizzes.view';
 import { LoadError } from '@/shared/ui/load-error';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { GradeNavigationView } from '../views/grade-navigation.view';
@@ -29,6 +33,7 @@ export function SubjectsOverviewContainer() {
 	const queryRequest = filter.gradeId
 		? { ...request, curriculumId: curriculumId ?? undefined }
 		: { ...request, pageSize: ALL_GRADES_PAGE_SIZE, curriculumId: curriculumId ?? undefined };
+	const popular = usePopularQuizzes(filter.gradeId);
 	const subjects = useSubjects(queryRequest, !!curriculumId);
 
 	useEffect(() => {
@@ -47,56 +52,46 @@ export function SubjectsOverviewContainer() {
 		[filter, setSearchParams],
 	);
 	const page = subjects.data;
-	const hasOverflow = !filter.gradeId && Boolean(page && page.totalCount > ALL_GRADES_PAGE_SIZE) && !subjects.isError;
+	const [expanded, setExpanded] = useState(false);
+	const hasOverflow =
+		!filter.gradeId &&
+		Boolean(page && page.totalCount > ALL_GRADES_PAGE_SIZE) &&
+		!subjects.isError;
+	const showPreview = !isNarrowing && !hasOverflow && !!page && page.items.length > 6;
 	const totalPages = page ? Math.max(1, Math.ceil(page.totalCount / page.pageSize)) : 1;
 	const isOutOfRangePage = Boolean(page && !subjects.isError && filter.page > totalPages);
-	const isAllLoaded = Boolean(page && page.page === 1 && page.totalCount <= page.items.length);
-	const showGrouped = !filter.gradeId && !hasOverflow && !isOutOfRangePage && isAllLoaded && !subjects.isError;
-	const showOverflowFallback = hasOverflow;
+	const gradeCounts = new Map<number, number>();
+	if (
+		!filter.gradeId &&
+		!subjects.isError &&
+		!subjects.isPlaceholderData &&
+		page?.page === 1 &&
+		page.items.length === page.totalCount
+	) {
+		for (const item of page.items)
+			gradeCounts.set(item.gradeId, (gradeCounts.get(item.gradeId) ?? 0) + 1);
+	}
 
 	useEffect(() => {
 		if (!isOutOfRangePage) return;
 		setSearchParams(toSubjectsSearchParams({ ...filter, page: totalPages }), { replace: true });
 	}, [filter, isOutOfRangePage, setSearchParams, totalPages]);
 
-	const groups = useMemo(() => {
-		type SubjectList = NonNullable<typeof page>['items'];
-		const result = new Map<number, SubjectList>();
-		if (!showGrouped || !page) return result;
-		const gradeOrder = new Map(options.map((grade) => [grade.id, grade.displayOrder]));
-		const sorted = [...page.items].sort((a, b) => {
-			const orderA = gradeOrder.get(a.gradeId) ?? Number.MAX_SAFE_INTEGER;
-			const orderB = gradeOrder.get(b.gradeId) ?? Number.MAX_SAFE_INTEGER;
-			if (orderA !== orderB) return orderA - orderB;
-			if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
-			return a.id - b.id;
-		});
-		for (const subject of sorted) {
-			const list = result.get(subject.gradeId) ?? [];
-			list.push(subject);
-			result.set(subject.gradeId, list);
-		}
-		return result;
-	}, [options, page, showGrouped]);
-
 	return (
-		<div className="page-data space-y-10">
+		<div className="studio-dashboard space-y-6">
 			<PageHeader
-				title={SUBJECTS_BROWSE_MESSAGES.title}
-				subtitle={SUBJECTS_BROWSE_MESSAGES.subtitle}
+				title={t('Subjects & quiz bank', 'Môn học & Ngân hàng đề thi')}
+				subtitle={t(
+					'Find practice by grade and subject, or create a quiz in Studio.',
+					'Tìm kiếm bài tập theo lớp và môn học, hoặc tạo đề mới trong Studio.',
+				)}
 				breadcrumbs={[
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects },
 				]}
 			/>
 
-			<section className="space-y-4">
-				<GradeNavigationView
-					grades={options}
-					selected={filter.gradeId}
-					onSelect={(gradeId) => updateFilter({ gradeId })}
-				/>
-
+			<section className="space-y-4 rounded-container border bg-surface p-5">
 				{curriculums.isError && (
 					<LoadError mode="inline" onRetry={() => void curriculums.refetch()} />
 				)}
@@ -111,7 +106,39 @@ export function SubjectsOverviewContainer() {
 					onClear={() => setSearchParams({})}
 				/>
 
-				{showOverflowFallback && (
+				<GradeNavigationView
+					grades={options}
+					counts={gradeCounts}
+					selected={filter.gradeId}
+					onSelect={(gradeId) => updateFilter({ gradeId })}
+				/>
+			</section>
+			<section className="flex flex-wrap items-center justify-between gap-3 rounded-container border border-brand bg-brand-subtle p-4">
+				<div>
+					<h2 className="font-semibold">
+						{t(
+							'Create a quiz for your subject?',
+							'Biên soạn đề thi riêng cho môn học của bạn?',
+						)}
+					</h2>
+					<p className="mt-1 text-sm text-text-subtle">
+						{t(
+							'Build a quiz and plan its question matrix.',
+							'Mở QuizMate Studio để soạn câu hỏi và xây dựng ma trận đề thi.',
+						)}
+					</p>
+				</div>
+				<Button asChild size="sm">
+					<Link to={APP_ROUTES.quizCreate}>
+						{t('Create in Studio', 'Tạo bài mới trong Studio')} ↗
+					</Link>
+				</Button>
+			</section>
+			<section className="space-y-3">
+				<h2 className="text-xs font-medium text-text-subtle uppercase">
+					{SUBJECTS_BROWSE_MESSAGES.title}
+				</h2>
+				{hasOverflow && (
 					<div
 						role="status"
 						className="rounded-lg border border-border-default bg-surface px-4 py-3 text-sm text-text-secondary"
@@ -120,46 +147,46 @@ export function SubjectsOverviewContainer() {
 					</div>
 				)}
 
-				{showGrouped && groups.size > 0 ? (
-					[...groups].map(([grade, items], index) => (
-						<details
-							key={grade}
-							open={index === 0 || isNarrowing}
-							className="border-t border-border-default"
-						>
-							<summary className="min-h-12 cursor-pointer py-3 font-semibold focus-visible:ring-2 focus-visible:ring-focus-ring">
-								{gradeLabel(items[0].gradeName)} ({items.length})
-							</summary>
-							<div className="pb-4">
-								<SubjectGridView subjects={items} hideGrade />
-							</div>
-						</details>
-					))
-				) : (
-					<SubjectGridView
-						hideGrade={!!filter.gradeId}
-						subjects={page?.items ?? []}
-						isLoading={curriculums.isLoading || subjects.isLoading || isOutOfRangePage}
-						isError={subjects.isError}
-						isNarrowing={isNarrowing}
-						onRetry={() => void subjects.refetch()}
-						onClearFilters={() =>
-							setSearchParams(new URLSearchParams(), { replace: true })
-						}
-					/>
-				)}
+				<SubjectGridView
+					studioActions
+					subjects={showPreview && !expanded ? (page?.items.slice(0, 6) ?? []) : (page?.items ?? [])}
+					isLoading={curriculums.isLoading || subjects.isLoading || isOutOfRangePage}
+					isError={subjects.isError}
+					isNarrowing={isNarrowing}
+					onRetry={() => void subjects.refetch()}
+					onClearFilters={() => setSearchParams(new URLSearchParams(), { replace: true })}
+				/>
 
-				{page && page.totalCount > 0 && !showGrouped && (
+				{showPreview && (
+					<Button variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+						{expanded ? t('Show less', 'Thu gọn') : t('Show all subjects', 'Xem tất cả môn học')}
+					</Button>
+				)}
+				{page && page.totalCount > 0 && (!!filter.gradeId || hasOverflow) && (
 					<Pagination
 						page={page.page}
 						pageSize={page.pageSize}
 						totalCount={page.totalCount}
 						pageSizeOptions={filter.gradeId ? [12, 24, 48] : undefined}
 						onPageChange={(next) => updateFilter({ page: next }, false)}
-						onPageSizeChange={filter.gradeId ? (pageSize) => updateFilter({ pageSize }) : undefined}
+						onPageSizeChange={
+							filter.gradeId ? (pageSize) => updateFilter({ pageSize }) : undefined
+						}
 					/>
 				)}
 			</section>
+			{!filter.search && !!popular.data?.items.length && (
+				<section className="space-y-4">
+					<h2 className="text-xl font-semibold">
+						{t('Most practiced', 'Được luyện tập nhiều')}
+					</h2>
+					<div className="grid gap-4 xl:grid-cols-2">
+						{popular.data.items.map((quiz) => (
+							<QuizRow key={quiz.id} quiz={quiz} />
+						))}
+					</div>
+				</section>
+			)}
 		</div>
 	);
 }

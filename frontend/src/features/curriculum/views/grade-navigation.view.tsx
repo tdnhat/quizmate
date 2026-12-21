@@ -12,12 +12,19 @@ const stages = [
 
 type Props = {
 	grades: Pick<GradeResponse, 'id' | 'educationStage' | 'name' | 'displayOrder'>[];
+	counts?: ReadonlyMap<number, number>;
 	selected?: number;
 	allowAll?: boolean;
 	onSelect: (id?: number) => void;
 };
 
-export function GradeNavigationView({ grades, selected, onSelect, allowAll = true }: Props) {
+export function GradeNavigationView({
+	grades,
+	counts,
+	selected,
+	onSelect,
+	allowAll = true,
+}: Props) {
 	const ordered = [...grades].sort((a, b) => a.displayOrder - b.displayOrder);
 	const groups = stages.map(([stage, title]) => ({
 		title,
@@ -32,9 +39,12 @@ export function GradeNavigationView({ grades, selected, onSelect, allowAll = tru
 				key={id ?? 'all'}
 				aria-pressed={selected === id}
 				onClick={() => onSelect(id)}
-				className="min-h-11 rounded-control border border-border-default bg-surface-default px-3 text-sm font-medium text-text-default hover:bg-surface-muted aria-pressed:border-brand-default aria-pressed:bg-brand-subtle aria-pressed:text-brand-strong"
+				className="min-h-9 rounded-control border border-border-default bg-surface-default px-2 text-sm font-medium text-text-default hover:bg-surface-muted aria-pressed:border-brand-default aria-pressed:bg-brand-subtle aria-pressed:text-brand-strong"
 			>
 				{label}
+				{id !== undefined && counts?.has(id) ? (
+					<span className="ml-1 text-xs text-text-muted">({counts.get(id)})</span>
+				) : null}
 			</ActionButton>
 		);
 	}
@@ -61,7 +71,7 @@ export function GradeNavigationView({ grades, selected, onSelect, allowAll = tru
 			<div
 				role="group"
 				aria-label={localize('Grade', 'Khối lớp')}
-				className="hidden flex-wrap items-end gap-4 md:flex"
+				className="hidden flex-wrap items-end gap-3 md:flex"
 			>
 				{allowAll && choice(localize('All grades', 'Tất cả các lớp'))}
 				{groups.map(

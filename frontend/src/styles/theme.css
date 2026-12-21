@@ -1,69 +1,66 @@
 :root {
-	--ink-200: #D9E8ED;
-	--ink-400: #718796;
-	--ink-500: #536B79;
-	--ink-700: #486475;
-	--ink-900: #102E40;
-	--ink-950: #0B202D;
-	--paper-50: #F4FAFC;
-	--paper-100: #EBF5F9;
-	--paper-150: #E5F0F5;
-	--night-100: #EAF8FC;
-	--night-300: #AFC9D6;
-	--night-500: #859BA1;
-	--night-600: #627E86;
-	--night-800: #1B3D50;
-	--night-900: #122F40;
-	--cyan-50: #DDF7FC;
-	--cyan-300: #5EC8DD;
-	--cyan-400: #21D4EB;
-	--cyan-700: #007595;
-	--cyan-800: #005A73;
-	--cyan-900: #00475B;
-	--cyan-950: #102E40;
-	--orange-400: #FB923C;
-	--orange-700: #C2410C;
-	--red-50: #FFE4DE;
-	--red-400: #FFA99D;
-	--red-700: #B43230;
-	--green-50: #D6F8E9;
-	--green-400: #78E9BA;
-	--green-700: #007553;
-	--green-800: #007553;
-	--white: #FFFFFF;
+	/* Precision Pro Dark palette (see DESIGN.md) */
+	--studio-bg-deep: #0b0c11;
+	--studio-bg: #12141b;
+	--studio-surface-subtle: #13151b;
+	--studio-surface: #14161e;
+	--studio-hover: #1c1f28;
+	--studio-overlay: #181b24;
+	--studio-border: #292d39;
+	--studio-border-strong: #343947;
 
-	--background-default: light-dark(var(--paper-50), var(--ink-950));
-	--background-sunken: light-dark(var(--paper-100), #0A1418);
-	--surface-default: light-dark(var(--white), var(--night-900));
-	--surface-muted: light-dark(var(--paper-150), var(--night-800));
-	--text-default: light-dark(var(--ink-900), var(--night-100));
-	--text-subtle: light-dark(var(--ink-700), var(--night-300));
-	--text-muted: light-dark(var(--ink-500), var(--night-500));
-	--text-on-brand: light-dark(var(--white), var(--cyan-950));
-	--brand-accent: var(--cyan-400);
-	--brand-edge: light-dark(#00516B, #07869E);
-	--brand-default: light-dark(var(--cyan-700), var(--cyan-400));
-	--brand-strong: light-dark(var(--cyan-800), var(--cyan-300));
-	--brand-subtle: light-dark(var(--cyan-50), #0B3540);
-	--brand-on-subtle: light-dark(var(--cyan-900), var(--cyan-300));
-	--border-default: light-dark(var(--ink-200), #2C4C60);
-	--border-control: light-dark(#68848A, #819EA8);
-	--focus-ring: var(--brand-default);
-	--attention-default: light-dark(var(--orange-700), var(--orange-400));
-	--danger-default: light-dark(var(--red-700), var(--red-400));
-	--danger-subtle: light-dark(var(--red-50), #45232A);
-	--success-default: light-dark(var(--green-700), var(--green-400));
-	--success-subtle: light-dark(var(--green-50), #103C35);
-	--grid-line: light-dark(rgba(0,117,149,.08), rgba(0,211,242,.06));
+	--studio-ink: #f1f3f9;
+	--studio-ink-muted: #9ca3b4;
+	--studio-ink-subtle: #939db1;
 
-	--success-on-subtle: light-dark(var(--green-800), var(--green-400));
-	--feedback-critical: light-dark(#995055, #E7A8AC);
-	--feedback-positive: light-dark(#08666B, #83D5CE);
+	--studio-accent: #6064ed;
+	--studio-accent-hover: #4c50d6;
+	--studio-accent-bright: #818cf8;
+	--studio-accent-soft: #1b1f2c;
+	--studio-accent-border: #6064ed;
+
+	--studio-success: #34d399;
+	--studio-success-soft: #102822;
+	--studio-success-border: #1f5b48;
+
+	--studio-warning: #fbbf24;
+	--studio-warning-soft: #292011;
+	--studio-warning-border: #5c461a;
+
+	--studio-error: #f87171;
+	--studio-error-soft: #2c1518;
+	--studio-error-border: #69262c;
+
+	--white: #fff;
+	--background-default: light-dark(#f6f7fb, var(--studio-bg));
+	--background-sunken: light-dark(#eceef5, var(--studio-bg-deep));
+	--surface-default: light-dark(var(--white), var(--studio-surface));
+	--surface-muted: light-dark(#eef0f6, var(--studio-hover));
+	--text-default: light-dark(#191c28, var(--studio-ink));
+	--text-subtle: light-dark(#484f64, var(--studio-ink-muted));
+	--text-muted: light-dark(#596178, var(--studio-ink-subtle));
+	--text-on-brand: var(--white);
+	--brand-default: light-dark(#5054d9, var(--studio-accent));
+	--brand-strong: light-dark(#4044bc, var(--studio-accent-hover));
+	--brand-subtle: light-dark(#eceeff, var(--studio-accent-soft));
+	--brand-on-subtle: light-dark(#4145bd, #a5adff);
+	--border-default: light-dark(#dcdfea, var(--studio-border));
+	--border-control: light-dark(#80859a, #696f86);
+	--focus-ring: light-dark(#5054d9, var(--studio-accent-bright));
+	--attention-default: light-dark(#914800, var(--studio-warning));
+	--danger-default: light-dark(#b43230, var(--studio-error));
+	--danger-subtle: light-dark(#ffebeb, var(--studio-error-soft));
+	--success-default: light-dark(#006b4b, var(--studio-success));
+	--success-subtle: light-dark(#def7ed, var(--studio-success-soft));
+	--grid-line: light-dark(rgb(80 84 217 / 10%), rgb(129 140 248 / 12%));
+	--success-on-subtle: var(--success-default);
+	--feedback-critical: var(--danger-default);
+	--feedback-positive: var(--success-default);
 	--focus-width: 2px;
 	--focus-offset: 2px;
 
-	--font-family-display: 'Nunito Variable', var(--font-family-sans);
-	--font-family-sans: 'Be Vietnam Pro', 'Inter Variable', system-ui, sans-serif;
+	--font-family-display: var(--font-family-sans);
+	--font-family-sans: 'Inter Variable', system-ui, sans-serif;
 	--font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--font-size-12: 0.75rem;
 	--font-size-14: 0.875rem;
@@ -82,8 +79,8 @@
 	--font-line-height-snug: 1.35;
 	--font-line-height-body: 1.6;
 
-	--type-display: 800 var(--size-display)/1.25 var(--font-family-display);
-	--type-h1: 800 1.75rem/1.3 var(--font-family-display);
+	--type-display: 700 var(--size-display)/1.25 var(--font-family-display);
+	--type-h1: 700 1.75rem/1.3 var(--font-family-display);
 	--type-h2: 700 1.375rem/1.36 var(--font-family-display);
 	--type-h3: var(--font-weight-semibold) var(--font-size-16)/var(--font-line-height-snug) var(--font-family-sans);
 	--type-question: var(--font-weight-semibold) var(--size-question)/var(--font-line-height-body) var(--font-family-sans);
@@ -115,8 +112,8 @@
 	--space-page-x-desktop: var(--space-8);
 
 	--radius-none: 0;
-	--primitive-radius-sm: 14px;
-	--primitive-radius-md: 20px;
+	--primitive-radius-sm: 6px;
+	--primitive-radius-md: 10px;
 	--primitive-radius-full: 9999px;
 	--radius-control: var(--primitive-radius-sm);
 	--radius-container: var(--primitive-radius-md);
@@ -134,8 +131,8 @@
 	--motion-exit: var(--duration-fast) var(--easing-exit);
 
 	--elevation-flat: none;
-	--elevation-raised: 0 1px 0 var(--border-default);
-	--elevation-overlay: 0 8px 24px rgba(16, 38, 46, .16);
+	--elevation-raised: none;
+	--elevation-overlay: 0 8px 24px -4px light-dark(rgb(20 22 30 / 18%), rgb(0 0 0 / 55%));
 }
 
 @media (min-width: 48rem) {
@@ -147,12 +144,12 @@
 
 :root {
 	--danger-hover: light-dark(var(--color-red-800), var(--color-red-200));
-	--warning-subtle: light-dark(var(--color-amber-100), var(--color-amber-950));
+	--warning-subtle: light-dark(#fff3d6, var(--studio-warning-soft));
 	--background: var(--surface-subtle);
 	--foreground: var(--text-primary);
 	--card: var(--surface);
 	--card-foreground: var(--text-primary);
-	--popover: var(--surface);
+	--popover: light-dark(var(--white), var(--studio-overlay));
 	--popover-foreground: var(--text-primary);
 	--primary: var(--brand);
 	--primary-foreground: var(--brand-foreground);
@@ -192,13 +189,13 @@
 	--brand-foreground: var(--text-on-brand);
 	--brand-muted: var(--brand-subtle);
 	--brand-border: var(--border-control);
-	--destructive: var(--red-700);
+	--destructive: #b43230;
 	--success: var(--success-default);
 	--success-foreground: var(--success-on-subtle);
 	--danger: var(--danger-default);
 	--danger-foreground: var(--danger-default);
 	--warning: var(--attention-default);
-	--warning-foreground: light-dark(var(--color-amber-900), var(--orange-400));
+	--warning-foreground: var(--attention-default);
 	--info: var(--brand-default);
 	--info-subtle: var(--brand-subtle);
 	--info-foreground: var(--brand-on-subtle);
@@ -212,7 +209,7 @@
 	--color-feedback-critical: var(--feedback-critical);
 	--color-feedback-positive: var(--feedback-positive);
 	--font-display: var(--font-family-display);
-	--color-brand-accent: var(--brand-accent);
+	--color-brand-accent: var(--studio-accent);
 	--radius-control: var(--primitive-radius-sm);
 	--radius-container: var(--primitive-radius-md);
 	--radius-pill: var(--primitive-radius-full);
@@ -222,14 +219,20 @@
 	--color-text-default: var(--text-default);
 	--color-text-subtle: var(--text-subtle);
 	--color-text-on-brand: var(--text-on-brand);
+	/* Text needs a brighter indigo than filled controls on dark surfaces. */
+	--text-color-brand: var(--brand-on-subtle);
+	--text-color-brand-default: var(--brand-on-subtle);
+	--text-color-brand-hover: light-dark(#343899, #bdc3ff);
+	--text-color-brand-strong: light-dark(#343899, #bdc3ff);
+	--text-color-primary: var(--brand-on-subtle);
 	--color-brand-default: var(--brand-default);
 	--color-qr-paper: var(--white);
-	--color-mastery-1: var(--cyan-50);
-	--color-mastery-2: color-mix(in srgb, var(--cyan-50), var(--cyan-300));
-	--color-mastery-3: var(--cyan-300);
-	--color-mastery-4: var(--cyan-700);
-	--color-mastery-5: var(--cyan-900);
-	--color-mastery-low: var(--cyan-950);
+	--color-mastery-1: #eceeff;
+	--color-mastery-2: color-mix(in srgb, #eceeff, #a5adff);
+	--color-mastery-3: #a5adff;
+	--color-mastery-4: #5054d9;
+	--color-mastery-5: #343899;
+	--color-mastery-low: #14161e;
 	--color-mastery-high: var(--white);
 	--color-brand-strong: var(--brand-strong);
 	--color-brand-on-subtle: var(--brand-on-subtle);
@@ -275,10 +278,10 @@
 	--color-chart-3: var(--chart-3);
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
-	--radius-sm: 8px;
+	--radius-sm: 6px;
 	--radius-md: var(--radius-control);
 	--radius-lg: var(--radius);
-	--radius-xl: 28px;
+	--radius-xl: 12px;
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar-primary: var(--sidebar-primary);
@@ -325,26 +328,6 @@
 }
 
 @layer components {
-	.tactile {
-		--edge: var(--border-default);
-		box-shadow: 0 3px 0 var(--edge);
-	}
-	.tactile-primary {
-		--edge: var(--brand-edge);
-	}
-	.tactile[aria-pressed="true"] {
-		--edge: var(--brand-default);
-	}
-	.tactile:is(:disabled, [aria-disabled="true"]) {
-		box-shadow: none;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.tactile:active:not(:disabled, [aria-disabled="true"]) {
-			translate: 0 2px;
-			box-shadow: 0 1px 0 var(--edge);
-		}
-	}
-
 	/* Local gradients cover the edge fades when the list reaches either end. */
 	.view-tabs {
 		--focus-offset: -2px;
@@ -420,15 +403,13 @@
 
 /* CR-09 restricts this texture to results, join tickets/lobbies, large empty states, landing and error pages. */
 @utility bg-notebook-grid {
-	background-image:
-		linear-gradient(var(--grid-line) 1px, transparent 1px),
-		linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+	background-image: radial-gradient(circle, var(--grid-line) 1px, transparent 1px);
 	background-size: var(--space-4) var(--space-4);
 }
 
-/* The landing hero uses the ink palette in both themes. */
+/* The landing hero keeps the Studio canvas in both themes. */
 .landing-ink {
-	background-color: var(--ink-900);
+	background-color: var(--studio-bg-deep);
 	color: var(--white);
 }
 
@@ -436,11 +417,13 @@
 .landing-ink h1,
 .landing-ink .landing-actions {
 	--text-default: var(--white);
-	--text-subtle: var(--ink-200);
-	--brand-default: var(--brand-accent);
-	--brand-strong: var(--cyan-300);
-	--text-on-brand: var(--cyan-950);
-	--focus-ring: var(--cyan-300);
+	--text-primary: var(--white);
+	--text-subtle: var(--studio-ink-muted);
+	--brand-default: var(--studio-accent);
+	--brand-strong: var(--studio-accent-hover);
+	--brand-on-subtle: #a5adff;
+	--text-on-brand: var(--white);
+	--focus-ring: #a5adff;
 }
 
 .join-ticket-divider {
@@ -455,7 +438,7 @@
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background-color: var(--ink-900);
+	background-color: var(--studio-bg-deep);
 }
 
 .join-ticket-divider::before {
@@ -468,4 +451,37 @@
 
 .mastery-missing {
 	background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--border-default) 6px 7px);
+}
+
+@layer components {
+	.studio-dashboard {
+		width: 100%;
+		max-width: 62rem;
+		margin-inline: auto;
+	}
+	.studio-tile {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 0;
+		padding: 1.25rem;
+		background: var(--surface-default);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-container);
+	}
+	.studio-tile h3 {
+		font-weight: 600;
+		font-size: 1.125rem;
+		overflow-wrap: anywhere;
+	}
+	.studio-tile p {
+		font-size: 0.875rem;
+		color: var(--text-subtle);
+	}
+	.studio-tile p:last-of-type {
+		margin-bottom: 0.5rem;
+	}
+	.studio-tile > a {
+		margin-top: auto;
+	}
 }

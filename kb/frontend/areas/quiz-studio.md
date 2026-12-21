@@ -12,7 +12,9 @@ updated: 2026-12-20
 
 ## Owns
 
-Native radios switch between authoring, matrix and settings. At 1280px the editor shows an outline, composer and live preview with local responses keyed by client IDs. Markdown switches to source on focus. Both panes highlight fenced JS/TS. Studio and curriculum dropdowns share the SDK select. Exam dates use a local-time calendar. Matrix CSV aggregates topic and cognitive level. Read [draft and publish](../../patterns/draft-publish.md) before changing versioning.
+On creation, the subject catalogue can prefill the curriculum, grade, education stage and subject via router state. The tab=overview query opens the matrix. Editing existing drafts continues to read their saved values.
+
+Native radios switch between authoring, sources, matrix and settings. On creation, tab=bank opens the bank for teachers and admins. Other users see templates. tab=templates opens outlines and personal quizzes. Append keeps existing rows, replaces only an untouched starter and assigns fresh local keys. At 1280px the editor shows an outline, composer and live preview with local responses keyed by client IDs. Markdown switches to source on focus. Both panes highlight fenced JS/TS. Studio and curriculum dropdowns share the SDK select. Exam dates use a local-time calendar. Matrix CSV aggregates topic and cognitive level. Read [draft and publish](../../patterns/draft-publish.md) before changing versioning.
 
 ## Layout
 

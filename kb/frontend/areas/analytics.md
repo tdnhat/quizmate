@@ -12,6 +12,8 @@ updated: 2026-12-13
 
 ## Owns
 
+The learning dashboard places personal Studio projects alongside the skill map and links to the mistake notebook with /learning#mistakes. Progress colors use the API strengths and weaknesses. Notebook actions open the original quiz or start practice for that quiz.
+
 An empty map without a subject prompts for a subject. Practice controls appear after selection.
 
 My learning shows mastery by subject, topic and cognitive level. The notebook uses server-side filtering and pagination. The skill map distinguishes no attempts, pending work, and attempts without topic data. Pending maps trigger bounded polling. The notebook reloads in place when pending work ends: its query key holds only the filter, and `useLearning` invalidates it when `hasPendingAnalytics` turns false. Types live in `models/request` and `models/response`; the barrel exports `SkillMapResponse` and `TopicMasteryResponse` for the family dashboard.

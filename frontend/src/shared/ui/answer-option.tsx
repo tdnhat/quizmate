@@ -20,7 +20,7 @@ export function AnswerOption({ text, selected, multiple, compact, disabled, onSe
 			disabled={disabled}
 			onClick={onSelect}
 			className={cn(
-				'tactile flex min-h-13 w-full min-w-0 cursor-pointer items-center gap-3 rounded-control border-2 px-4 py-3 text-start font-medium motion-safe:transition disabled:cursor-not-allowed',
+				'flex min-h-13 w-full min-w-0 cursor-pointer items-center gap-3 rounded-control border-2 px-4 py-3 text-start font-medium motion-safe:transition disabled:cursor-not-allowed',
 				compact && 'min-h-16 gap-2 px-2.5 text-sm',
 				selected
 					? 'border-brand bg-brand-subtle text-brand-on-subtle'

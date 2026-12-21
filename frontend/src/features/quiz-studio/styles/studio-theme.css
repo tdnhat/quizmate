@@ -1,43 +1,7 @@
-/* Scoped Precision Pro Dark Studio tokens for QuizMate Studio (Option 2).
- * Modeled on the Q-BANK STUDIO reference: Obsidian Dark + Electric Periwinkle Indigo.
- * Keeps the rest of QuizMate unaffected while remapping shared UI primitives
- * inside the Studio shell and its portals (.studio-workbench-overlay). */
-
+/* Studio and its portals stay dark regardless of the app preference. */
 .studio-workbench,
 .studio-workbench-overlay {
 	color-scheme: dark;
-
-	/* Precision Pro Dark palette (see DESIGN.md) */
-	--studio-bg-deep: #0b0c11;
-	--studio-bg: #12141b;
-	--studio-surface-subtle: #13151b;
-	--studio-surface: #14161e;
-	--studio-hover: #1c1f28;
-	--studio-overlay: #181b24;
-	--studio-border: #292d39;
-	--studio-border-strong: #343947;
-
-	--studio-ink: #f1f3f9;
-	--studio-ink-muted: #9ca3b4;
-	--studio-ink-subtle: #939db1;
-
-	--studio-accent: #6064ed;
-	--studio-accent-hover: #4c50d6;
-	--studio-accent-bright: #818cf8;
-	--studio-accent-soft: #1b1f2c;
-	--studio-accent-border: #6064ed;
-
-	--studio-success: #34d399;
-	--studio-success-soft: #102822;
-	--studio-success-border: #1f5b48;
-
-	--studio-warning: #fbbf24;
-	--studio-warning-soft: #292011;
-	--studio-warning-border: #5c461a;
-
-	--studio-error: #f87171;
-	--studio-error-soft: #2c1518;
-	--studio-error-border: #69262c;
 
 	/* Subtle question-type micro-dots for Split-Studio outline */
 	--studio-type-single: #6366f1;
@@ -102,19 +66,6 @@
 .studio-workbench {
 	font-family: 'Inter Variable', system-ui, sans-serif;
 	background-color: var(--studio-bg);
-}
-
-/* Strip Aqua Pop 3D tactile bottom lips & bounce shadows inside Studio */
-.studio-workbench .tactile,
-.studio-workbench-overlay .tactile {
-	box-shadow: none !important;
-	transform: none !important;
-}
-
-.studio-workbench .tactile-primary,
-.studio-workbench-overlay .tactile-primary {
-	box-shadow: none !important;
-	border: 1px solid transparent !important;
 }
 
 /* Crisp KaTeX & Markdown live preview on dark canvas */
@@ -1856,3 +1807,110 @@
 		min-height: 44px;
 	}
 }
+
+/* Question sources share the editor header, with independent scrolling panes. */
+.studio-sources {
+ display:grid;
+ grid-template-columns: minmax(13rem,20%) minmax(0,1fr) minmax(15rem,21%);
+ flex:1;
+ min-height:0;
+ background:var(--studio-bg-deep);
+ font-size:14px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.studio-sources > * {
+ display:flex;
+ flex-direction:column;
+ gap:16px;
+ min-width:0;
+ overflow:auto;
+ padding:20px;
+}
+.studio-sources > aside {background:var(--studio-bg);border-inline-end:1px solid var(--studio-border)}
+.studio-sources > .source-outline {border-inline-start:1px solid var(--studio-border);border-inline-end:0;padding-bottom:0}
+.studio-sources h2 {font-size:14px;font-weight:600;text-transform:uppercase}
+.studio-sources h3 {font-size:16px;font-weight:600}
+.studio-sources :is(p, article > div:first-child, .source-filters a) {font-size:13px;color:var(--studio-ink-muted)}
+.studio-sources strong {font-weight:500;color:var(--studio-ink)}
+.studio-sources :is(button:not([data-slot]),input[type=search]) {border-radius:6px}
+.studio-sources :where(.source-switch, .source-scopes, .source-pills, .source-toolbar, .source-results article > div:first-child, .source-outline li, details) > button:not(.inline-flex):not([role=checkbox]) {
+ cursor:pointer;
+ color:var(--studio-ink);
+ padding:6px 9px;
+ font-size:13px;
+ border:1px solid var(--studio-border-strong);
+}
+.studio-sources :is(button,a):hover {color:var(--studio-ink);border-color:var(--studio-accent-bright)}
+.studio-sources button[aria-pressed=true] {background:var(--studio-border-strong);color:var(--studio-ink)}
+.source-switch,.source-scopes,.source-pills,.source-toolbar {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.source-switch {background:var(--studio-hover);padding:4px;border-radius:8px;flex-wrap:nowrap;align-items:stretch}
+.source-switch button {flex:1;text-transform:uppercase;font-weight:600}
+.studio-sources :is(.source-scopes,.source-switch) button {border:none}
+.source-scopes {align-items:stretch;flex-direction:column}
+.source-scopes button {text-align:left}
+.source-scopes button:before {content:'';display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:var(--studio-accent-bright)}
+.source-scopes button:nth-child(2):before {background:var(--studio-success)}
+.source-scopes button:last-child:before {background:var(--studio-warning)}
+.source-filters details {border-block:1px solid var(--studio-border);padding-block:16px}
+.source-filters summary {cursor:pointer}
+.source-filters details > * + * {margin-top:14px}
+.source-pills {margin-top:6px}
+.source-toolbar {justify-content:space-between;border-bottom:1px solid var(--studio-border);padding-bottom:14px}
+.source-toolbar input {padding:9px 12px;flex:1;min-width:0;width:100%;max-width:22rem;border:1px solid var(--studio-border-strong);background:var(--studio-bg)}
+.source-results article {padding:16px;border:1px solid var(--studio-border);border-radius:10px;background:var(--studio-surface)}
+.source-results article > * + * {margin-top:12px}
+.source-results article[data-selected=true] {border-color:var(--studio-accent-bright);background:var(--studio-accent-soft)}
+.source-results .source-prompt {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.studio-sources .source-prompt p {color:inherit;font-size:inherit}
+.source-prompt ol {border-left:1px solid var(--studio-border-strong);padding-left:14px;color:var(--studio-ink-muted);font-size:13px}
+.source-prompt [data-correct=true] {color:var(--studio-success)}
+.source-prompt pre {background:var(--studio-bg-deep);padding:12px;border-radius:6px;font:13px/1.6 var(--font-family-mono)}
+.source-outline li {padding:14px 0;border-top:1px solid var(--studio-border)}
+.source-outline strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.source-confirm {display:grid;gap:8px;position:sticky;bottom:0;margin-top:auto;background:var(--studio-bg);padding-block:14px;border-top:1px solid var(--studio-border)}
+@media(max-width:87rem){
+ .studio-workbench .studio-topbar[data-mode] .studio-modes label {padding-inline:7px;font-size:12px}
+}
+@media(max-width:72rem){
+ .studio-sources > * {padding:12px}
+ .source-results .source-prompt {grid-template-columns:1fr}
+}
+@media(max-width:63.999rem){
+ .studio-sources {display:flex;flex-direction:column}
+ .studio-sources > * {overflow:visible}
+ .source-scopes {flex-direction:row}
+ .source-filters details:not(:focus-within) {padding-block:8px}
+ .studio-sources button {min-height:44px}
+}
+@media(max-width:40rem){
+ .studio-workbench .studio-topbar .studio-modes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .source-toolbar input {flex-basis:100%;max-width:none}
+}
+
+.studio-sources .source-jump {position:sticky;top:8px;z-index:5;background:var(--studio-accent);color:white}
+.studio-sources .source-prompt {color:var(--studio-ink)}
+.studio-sources .source-prompt ol {line-height:1.75}
+.studio-sources button[aria-pressed=true]:not(:disabled) {border-color:var(--studio-accent-bright)}
+.studio-sources .source-results button[aria-pressed=true] {background:var(--studio-accent-soft)}
+@media(max-width:63.999rem) {
+ .studio-sources .source-filters {gap:10px}
+ .studio-sources .source-toolbar input {min-height:44px}
+ .studio-sources .source-confirm {padding-bottom:max(12px, env(safe-area-inset-bottom))}
+}
+
+.studio-sources .source-scopes button,
+.studio-sources .source-switch button,
+.studio-sources .source-results article button[aria-expanded] {
+ border:0;
+}
+.studio-sources .source-results article button[aria-expanded] {
+ font-family: var(--font-family-mono);
+ color: var(--studio-ink-muted);
+ padding-inline: 2px;
+}
+.studio-sources .source-prompt :is(p, .question-content) {
+ color: var(--studio-ink);
+}
+.studio-sources .source-prompt > :first-child {min-width:0}
+.studio-sources .source-confirm button {white-space:normal}

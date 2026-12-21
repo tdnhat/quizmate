@@ -28,7 +28,7 @@ export function PlayLayout({ host = false }: { host?: boolean }) {
 	const m = UI_MESSAGES.play;
 	return (
 		<div className="min-h-dvh bg-surface-subtle">
-			<header className="border-b border-border-subtle bg-surface">
+			<header className="border-b border-border-default bg-surface dark:bg-background-sunken">
 				<div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
 					<Brand />
 					<Button variant="outline" className="min-h-11" onClick={() => setLeaving(true)}>
