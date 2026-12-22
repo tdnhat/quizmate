@@ -64,7 +64,19 @@ export const QUIZ_ENDPOINTS = {
 	questionImages: 'quizzes/question-images',
 	questionImageById: (publicId: string) =>
 		`quizzes/question-images/${encodeURIComponent(publicId)}`,
-	generateDraft: 'quizzes/generate-draft',
+} as const;
+
+export const AI_CONVERSATION_ENDPOINTS = {
+	list: 'ai-conversations',
+	create: 'ai-conversations',
+	byId: (id: number) => `ai-conversations/${id}`,
+	rename: (id: number) => `ai-conversations/${id}`,
+	archive: (id: number) => `ai-conversations/${id}/archive`,
+	messages: (id: number) => `ai-conversations/${id}/messages`,
+	applyProposal: (conversationId: number, messageId: number) =>
+		`ai-conversations/${conversationId}/messages/${messageId}/apply`,
+	dismissProposal: (conversationId: number, messageId: number) =>
+		`ai-conversations/${conversationId}/messages/${messageId}/dismiss`,
 } as const;
 
 export const SAVED_QUIZ_ENDPOINTS = {
@@ -133,6 +145,7 @@ export const CLASSROOM_ENDPOINTS = {
 
 export const ASSIGNMENT_ENDPOINTS = {
 	mine: 'assignments/mine',
+	managed: 'assignments/submissions',
 	list: (id: number) => `classrooms/${id}/assignments`,
 	gradebook: (id: number) => `classrooms/${id}/gradebook`,
 	byId: (id: number) => `assignments/${id}`,
@@ -150,8 +163,10 @@ export const QUESTION_BANK_ENDPOINTS = {
 } as const;
 
 export const ANALYTICS_ENDPOINTS = {
+	progress: 'analytics/progress/mine',
 	skills: 'analytics/skill-map/mine',
 	mistakes: 'analytics/mistakes/mine',
+	checkMistake: 'analytics/mistakes/check',
 	practice: 'analytics/smart-practice',
 	heatmap: (id: number) => `classrooms/${id}/heatmap`,
 	remedial: (id: number) => `classrooms/${id}/remedial-assignments`,

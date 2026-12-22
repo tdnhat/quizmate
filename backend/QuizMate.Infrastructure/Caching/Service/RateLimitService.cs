@@ -86,7 +86,7 @@ return { tonumber(count), redis.call('PTTL', @key) }");
         var (rule, policyName) = policy switch
         {
             RateLimitPolicy.LoginFailure => (_rateLimitSettings.LoginFailure, "login-failure"),
-            RateLimitPolicy.QuizGeneration => (_rateLimitSettings.QuizGeneration, "quiz-generation"),
+            RateLimitPolicy.AiChatMessage => (_rateLimitSettings.AiChatMessage, "ai-chat-message"),
             RateLimitPolicy.ImageUpload => (_rateLimitSettings.ImageUpload, "image-upload"),
             RateLimitPolicy.CodeRedemption => (_rateLimitSettings.CodeRedemption, "code-redemption"),
             RateLimitPolicy.ChildUpgradeEmail => (_rateLimitSettings.ChildUpgradeEmail, "child-upgrade-email"),

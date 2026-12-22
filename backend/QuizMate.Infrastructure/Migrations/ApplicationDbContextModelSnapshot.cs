@@ -541,6 +541,143 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("teacher_profile", (string)null);
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.AiChat.Entities.AiConversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<int?>("MistakeEntryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("mistake_entry_id");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("mode");
+
+                    b.Property<int?>("QuizId")
+                        .HasColumnType("integer")
+                        .HasColumnName("quiz_id");
+
+                    b.Property<int?>("ResultId")
+                        .HasColumnType("integer")
+                        .HasColumnName("result_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int?>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_conversation");
+
+                    b.HasIndex("MistakeEntryId");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("ResultId");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId", "QuizId")
+                        .HasDatabaseName("ix_ai_conversation_user_id_quiz_id");
+
+                    b.HasIndex("UserId", "IsArchived", "UpdatedAt")
+                        .HasDatabaseName("ix_ai_conversation_user_id_is_archived_updated_at");
+
+                    b.ToTable("ai_conversation", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_conversation_mode", "\"mode\" IN ('StudioCopilot', 'StudyTutor')");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.AiChat.Entities.AiMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(32000)
+                        .HasColumnType("character varying(32000)")
+                        .HasColumnName("content");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("input_tokens");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("output_tokens");
+
+                    b.Property<string>("ProposalJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("proposal_json");
+
+                    b.Property<string>("ProposalStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("proposal_status");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("role");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_message");
+
+                    b.HasIndex("ConversationId", "CreatedAt")
+                        .HasDatabaseName("ix_ai_message_conversation_id_created_at");
+
+                    b.ToTable("ai_message", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_message_proposal_status", "\"proposal_status\" IN ('None', 'Pending', 'Applied', 'Dismissed')");
+
+                            t.HasCheckConstraint("ck_ai_message_role", "\"role\" IN ('User', 'Assistant')");
+                        });
+                });
+
             modelBuilder.Entity("QuizMate.Domain.Analytics.Entities.MistakeEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -2939,6 +3076,62 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.AiChat.Entities.AiConversation", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Analytics.Entities.MistakeEntry", "MistakeEntry")
+                        .WithMany()
+                        .HasForeignKey("MistakeEntryId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_conversation_mistake_entries_mistake_entry_id");
+
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_conversation_quizzes_quiz_id");
+
+                    b.HasOne("QuizMate.Domain.Results.Entities.Result", "Result")
+                        .WithMany()
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_conversation_results_result_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_conversation_topics_topic_id");
+
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ai_conversation_users_user_id");
+
+                    b.Navigation("MistakeEntry");
+
+                    b.Navigation("Quiz");
+
+                    b.Navigation("Result");
+
+                    b.Navigation("Topic");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.AiChat.Entities.AiMessage", b =>
+                {
+                    b.HasOne("QuizMate.Domain.AiChat.Entities.AiConversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ai_message_ai_conversation_conversation_id");
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("QuizMate.Domain.Analytics.Entities.MistakeEntry", b =>
                 {
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Question", "Question")
@@ -3701,6 +3894,11 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("StudentProfile");
 
                     b.Navigation("TeacherProfile");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.AiChat.Entities.AiConversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSession", b =>

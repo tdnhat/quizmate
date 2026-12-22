@@ -11,7 +11,6 @@ using Npgsql;
 using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -471,55 +470,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Theory]
-    [InlineData(int.MaxValue, null, null)]
-    [InlineData(null, int.MaxValue, null)]
-    [InlineData(null, null, int.MaxValue)]
-    public async Task AiGenerate_InvalidContext_ReturnsBadRequest(int? curriculumId, int? gradeId, int? topicId)
-    {
-        var user = await api.CreateUserAsync();
-        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            SubjectId = TestApi.SeededSubjectId,
-            CurriculumId = curriculumId,
-            GradeId = gradeId,
-            TopicId = topicId,
-        });
-
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
-    }
-
-    [Fact]
-    public async Task AiGenerate_ValidRequest_ReturnsGeneratedQuestions()
-    {
-        var user = await api.CreateUserAsync();
-
-        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            Difficulty = "Beginner",
-            SubjectId = TestApi.SeededSubjectId,
-            NumQuestions = 4,
-            IncludeExplanations = true,
-        });
-
-        // A legacy request omits grade and curriculum. Only existing curriculum entities have IDs.
-        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal("Solar system", body.Str("title"));
-        Assert.Equal(TestApi.SeededGradeId, body.Int("gradeId"));
-        Assert.Equal(TestApi.SeededCurriculumId, body.Int("curriculumId"));
-        Assert.Equal(4, body["questions"]!.AsArray().Count);
-        Assert.Equal(TestApi.SeededSubjectId, body.Int("subjectId"));
-        Assert.False(body.AsObject().ContainsKey("id"));
-        Assert.All(body["questions"]!.AsArray(), question =>
-        {
-            Assert.False(question!.AsObject().ContainsKey("id"));
-            Assert.All(question["answers"]!.AsArray(),
-                answer => Assert.False(answer!.AsObject().ContainsKey("id")));
-        });
-    }
-
-    [Theory]
     [InlineData("thumbnails")]
     [InlineData("question-images")]
     public async Task QuizImage_UploadThenOwnerDestroys_ReturnsNoContentAndRemovesImage(string imageType)
@@ -659,31 +609,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.True(api.Images.Exists(url));
-    }
-
-    [Fact]
-    public async Task AiGenerate_OverTheLimit_ReturnsTooManyRequests()
-    {
-        var user = await api.CreateUserAsync();
-        var request = new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            Difficulty = "Beginner",
-            SubjectId = TestApi.SeededSubjectId,
-            NumQuestions = 1,
-        };
-
-        // The default limit: 20 drafts per user an hour
-        for (var draft = 0; draft < 20; draft++)
-        {
-            var allowed = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", request);
-            await allowed.ShouldHaveStatus(HttpStatusCode.OK);
-        }
-
-        var limited = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", request);
-
-        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
-        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
     }
 
     #endregion

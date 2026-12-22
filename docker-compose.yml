@@ -65,18 +65,6 @@ services:
     volumes:
       - minio-data:/data
 
-  # Offline stand-in for quizmate-ai-service (returns placeholder questions, no Gemini calls)
-  ai:
-    image: python:3.12-alpine
-    container_name: quizmate-ai
-    restart: unless-stopped
-    command: ["python", "-u", "/app/server.py"]
-    environment:
-      QUIZMATE_AI_API_KEY: quizmate-dev-ai-key
-      QUIZMATE_AI_SECRET_KEY: quizmate-dev-ai-secret
-    volumes:
-      - ./dev/mock-ai-service:/app:ro
-
   api:
     image: mcr.microsoft.com/dotnet/sdk:8.0
     container_name: quizmate-api
@@ -102,9 +90,8 @@ services:
       S3__AccessKey: quizmate
       S3__SecretKey: quizmate_dev
       S3__CreateBucket: "true"
-      QuizAiService__BaseUrl: http://ai:8000
-      QuizAiService__ApiKey: quizmate-dev-ai-key
-      QuizAiService__SecretKey: quizmate-dev-ai-secret
+      AiChat__Provider: Mock
+      AiChat__Model: mock-quizmate-v1
     ports:
       - "127.0.0.1:5118:5118"
     healthcheck:
@@ -122,8 +109,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      ai:
-        condition: service_started
       minio:
         condition: service_started
 

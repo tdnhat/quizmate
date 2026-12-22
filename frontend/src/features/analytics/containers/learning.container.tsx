@@ -1,12 +1,26 @@
-import { useEffect } from 'react';
+import { AiChatPanel } from '@/features/ai-chat';
+import { Kiu } from '@/shared/brand/kiu';
+import { useQueryClient } from '@tanstack/react-query';
+import { analyticsKeys } from '../hooks/analytics.keys';
+import { NotebookPractice } from './notebook-practice.container';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { PersonalProjects } from '@/features/library/containers/studio-projects';
+import { PersonalProjects } from '@/features/library';
 import { APP_ROUTES } from '@/config/app-routes';
 import { localize } from '@/lib/language';
 import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { useSession } from '@/shared/auth/use-session';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { Sparkles } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from '@/shared/ui/dialog';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { LoadError } from '@/shared/ui/load-error';
@@ -24,11 +38,31 @@ export default function LearningContainer() {
 	}, [hash, key]);
 	const { filter: f, update } = useAnalyticsFilter();
 	const { skills, mistakes } = useLearning(f);
+	const client = useQueryClient();
+	const [finished, setFinished] = useState(0);
+	const [tutorOpen, setTutorOpen] = useState(false);
+	const userId = user?.id;
+	useEffect(() => {
+		if (!finished || !userId) return;
+		const timers = [500, 3000, 10000].map((delay) => window.setTimeout(() => {
+			void client.invalidateQueries({ queryKey: analyticsKeys.mistakesRoot(userId) });
+		}, delay));
+		return () => timers.forEach((timer) => window.clearTimeout(timer));
+	}, [finished, userId, client]);
 
 	return (
 		<div className="studio-dashboard space-y-6">
 			<PageHeader
+				icon={<Kiu pose={3} className="w-14 shrink-0 sm:w-20" />}
 				title={M.learning}
+				actions={
+					user ? (
+						<Button type="button" variant="outline" onClick={() => setTutorOpen(true)}>
+							<Sparkles aria-hidden="true" className="mr-1.5 h-4 w-4" />
+							{localize('Ask AI Tutor', 'Hỏi gia sư AI')}
+						</Button>
+					) : undefined
+				}
 				breadcrumbs={[
 					{ label: localize('Home', 'Trang chủ'), to: APP_ROUTES.home },
 					{ label: M.learning },
@@ -93,6 +127,12 @@ export default function LearningContainer() {
 						/>
 					) : mistakes.data && !mistakes.isFetching ? (
 						<>
+							<NotebookPractice
+								key={[user?.id, f.subjectId, f.topicId, f.page, f.includeResolved].join(':')}
+								user={user?.id ?? 0}
+								onFinish={() => setFinished((count) => count + 1)}
+								rows={mistakes.data.items}
+							/>
 							<MistakesView
 								rows={mistakes.data.items}
 								onClear={
@@ -117,6 +157,26 @@ export default function LearningContainer() {
 					)}
 				</section>
 			</div>
+			{user && tutorOpen && (
+				<Dialog open={tutorOpen} onOpenChange={setTutorOpen}>
+					<DialogContent className="sm:max-w-2xl">
+						<DialogHeader>
+							<DialogTitle>{localize('Study Tutor', 'Gia sư AI')}</DialogTitle>
+							<DialogDescription>
+								{localize(
+									'Ask about concepts, weak topics, or how to solve problems step by step.',
+									'Hỏi về khái niệm, chủ đề còn yếu hoặc cách giải từng bước.',
+								)}
+							</DialogDescription>
+						</DialogHeader>
+						<AiChatPanel
+							mode="StudyTutor"
+							topicId={f.topicId ?? null}
+							title={M.learning}
+						/>
+					</DialogContent>
+				</Dialog>
+			)}
 		</div>
 	);
 }

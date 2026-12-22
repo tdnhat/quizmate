@@ -4,19 +4,16 @@ import type { QuizResponse } from '@/features/quizzes';
 import { httpClient } from '@/shared/api/http-client';
 import type { DraftVersion } from '@/shared/types/ids';
 import type {
-	GenerateQuizRequest,
 	SaveQuizDraftRequest,
 	UpdateQuizVisibilityRequest,
 } from '../models/request/quiz-draft.request';
 import type {
-	GeneratedQuizDraftResponse,
 	QuizPublishResponse,
 	QuizPublishValidationResponse,
 	SaveQuizDraftResponse,
 	ThumbnailResponse,
 } from '../models/response/quiz-draft.response';
 
-const AI_DRAFT_TIMEOUT_MS = 45_000;
 // Publishing copies the draft into a new published version, which can outlast the default timeout.
 const PUBLISH_TIMEOUT_MS = 60_000;
 
@@ -125,14 +122,5 @@ export const quizStudioApi = {
 
 	async deleteQuestionImage(publicId: string): Promise<void> {
 		await httpClient.delete(QUIZ_ENDPOINTS.questionImageById(publicId));
-	},
-
-	async generateDraft(request: GenerateQuizRequest): Promise<GeneratedQuizDraftResponse> {
-		const response = await httpClient.post<GeneratedQuizDraftResponse>(
-			QUIZ_ENDPOINTS.generateDraft,
-			request,
-			{ timeout: AI_DRAFT_TIMEOUT_MS },
-		);
-		return response.data;
 	},
 };

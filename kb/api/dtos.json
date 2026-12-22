@@ -19,6 +19,141 @@
         }
       ]
     },
+    "AiConversationDetailsResponse": {
+      "file": "backend/QuizMate.Contracts/AiChat/Responses/AiConversationDetailsResponse.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "Mode",
+          "type": "string"
+        },
+        {
+          "name": "Title",
+          "type": "string"
+        },
+        {
+          "name": "QuizId",
+          "type": "int?"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?"
+        },
+        {
+          "name": "ResultId",
+          "type": "int?"
+        },
+        {
+          "name": "MistakeEntryId",
+          "type": "int?"
+        },
+        {
+          "name": "IsArchived",
+          "type": "bool"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "Messages",
+          "type": "List<AiMessageResponse>"
+        }
+      ]
+    },
+    "AiConversationSummaryResponse": {
+      "file": "backend/QuizMate.Contracts/AiChat/Responses/AiConversationSummaryResponse.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "Mode",
+          "type": "string"
+        },
+        {
+          "name": "Title",
+          "type": "string"
+        },
+        {
+          "name": "QuizId",
+          "type": "int?"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?"
+        },
+        {
+          "name": "ResultId",
+          "type": "int?"
+        },
+        {
+          "name": "MistakeEntryId",
+          "type": "int?"
+        },
+        {
+          "name": "IsArchived",
+          "type": "bool"
+        },
+        {
+          "name": "MessageCount",
+          "type": "int"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "DateTime?"
+        }
+      ]
+    },
+    "AiMessageResponse": {
+      "file": "backend/QuizMate.Contracts/AiChat/Responses/AiMessageResponse.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "Role",
+          "type": "string"
+        },
+        {
+          "name": "Content",
+          "type": "string"
+        },
+        {
+          "name": "ProposalJson",
+          "type": "string?"
+        },
+        {
+          "name": "ProposalStatus",
+          "type": "string"
+        },
+        {
+          "name": "InputTokens",
+          "type": "int?"
+        },
+        {
+          "name": "OutputTokens",
+          "type": "int?"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
     "AnswerResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/AnswerResponse.cs",
       "fields": [
@@ -45,6 +180,23 @@
         {
           "name": "Explanation",
           "type": "string"
+        }
+      ]
+    },
+    "ApplyAiProposalRequest": {
+      "file": "backend/QuizMate.Contracts/AiChat/Requests/ApplyAiProposalRequest.cs",
+      "fields": [
+        {
+          "name": "QuizId",
+          "type": "int?"
+        },
+        {
+          "name": "ExpectedDraftVersion",
+          "type": "uint?"
+        },
+        {
+          "name": "Action",
+          "type": "string?"
         }
       ]
     },
@@ -523,9 +675,30 @@
         }
       ]
     },
+    "CheckMistakeRequest": {
+      "file": "backend/QuizMate.Contracts/Analytics/Requests/AnalyticsRequests.cs",
+      "fields": [
+        {
+          "name": "EntryId",
+          "type": "int"
+        },
+        {
+          "name": "WrongCount",
+          "type": "int"
+        },
+        {
+          "name": "Answer",
+          "type": "QuizMate.Contracts.Results.Requests.SubmitResultAnswerRequest"
+        }
+      ]
+    },
     "ClassKnowledgeHeatmapResponse": {
       "file": "backend/QuizMate.Contracts/Analytics/Responses/AnalyticsResponses.cs",
       "fields": [
+        {
+          "name": "HasPendingAnalytics",
+          "type": "bool"
+        },
         {
           "name": "ClassroomId",
           "type": "int"
@@ -714,6 +887,35 @@
         {
           "name": "NewPassword",
           "type": "string"
+        }
+      ]
+    },
+    "CreateAiConversationRequest": {
+      "file": "backend/QuizMate.Contracts/AiChat/Requests/CreateAiConversationRequest.cs",
+      "fields": [
+        {
+          "name": "Mode",
+          "type": "string"
+        },
+        {
+          "name": "Title",
+          "type": "string?"
+        },
+        {
+          "name": "QuizId",
+          "type": "int?"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?"
+        },
+        {
+          "name": "ResultId",
+          "type": "int?"
+        },
+        {
+          "name": "MistakeEntryId",
+          "type": "int?"
         }
       ]
     },
@@ -1551,158 +1753,6 @@
         }
       ]
     },
-    "GenerateQuizRequest": {
-      "file": "backend/QuizMate.Contracts/QuizGeneration/Requests/GenerateQuizRequest.cs",
-      "fields": [
-        {
-          "name": "Title",
-          "type": "string"
-        },
-        {
-          "name": "Difficulty",
-          "type": "string"
-        },
-        {
-          "name": "CurriculumId",
-          "type": "int?"
-        },
-        {
-          "name": "GradeId",
-          "type": "int?"
-        },
-        {
-          "name": "EducationStage",
-          "type": "EducationStage"
-        },
-        {
-          "name": "SubjectId",
-          "type": "int"
-        },
-        {
-          "name": "TopicId",
-          "type": "int?"
-        },
-        {
-          "name": "NumQuestions",
-          "type": "int"
-        },
-        {
-          "name": "IncludeExplanations",
-          "type": "bool"
-        }
-      ]
-    },
-    "GeneratedQuizAnswerResponse": {
-      "file": "backend/QuizMate.Contracts/QuizGeneration/Responses/GeneratedQuizDraftResponse.cs",
-      "fields": [
-        {
-          "name": "Text",
-          "type": "string"
-        },
-        {
-          "name": "IsCorrect",
-          "type": "bool"
-        },
-        {
-          "name": "Explanation",
-          "type": "string?"
-        }
-      ]
-    },
-    "GeneratedQuizDraftResponse": {
-      "file": "backend/QuizMate.Contracts/QuizGeneration/Responses/GeneratedQuizDraftResponse.cs",
-      "fields": [
-        {
-          "name": "Title",
-          "type": "string"
-        },
-        {
-          "name": "Description",
-          "type": "string?"
-        },
-        {
-          "name": "EducationStage",
-          "type": "string"
-        },
-        {
-          "name": "SubjectId",
-          "type": "int"
-        },
-        {
-          "name": "TopicId",
-          "type": "int?"
-        },
-        {
-          "name": "Difficulty",
-          "type": "string"
-        },
-        {
-          "name": "TimeMinutes",
-          "type": "int?"
-        },
-        {
-          "name": "PassingScore",
-          "type": "int"
-        },
-        {
-          "name": "IsPublic",
-          "type": "bool"
-        },
-        {
-          "name": "Tags",
-          "type": "List<string>"
-        },
-        {
-          "name": "Questions",
-          "type": "List<GeneratedQuizQuestionResponse>"
-        },
-        {
-          "name": "CurriculumId",
-          "type": "int?"
-        },
-        {
-          "name": "GradeId",
-          "type": "int?"
-        },
-        {
-          "name": "MissingQuestionCount",
-          "type": "int"
-        }
-      ]
-    },
-    "GeneratedQuizQuestionResponse": {
-      "file": "backend/QuizMate.Contracts/QuizGeneration/Responses/GeneratedQuizDraftResponse.cs",
-      "fields": [
-        {
-          "name": "Text",
-          "type": "string"
-        },
-        {
-          "name": "QuestionType",
-          "type": "string"
-        },
-        {
-          "name": "CognitiveLevel",
-          "type": "string"
-        },
-        {
-          "name": "Points",
-          "type": "int"
-        },
-        {
-          "name": "ImageUrl",
-          "type": "string?"
-        },
-        {
-          "name": "Explanation",
-          "type": "string?"
-        },
-        {
-          "name": "Answers",
-          "type": "List<GeneratedQuizAnswerResponse>"
-        }
-      ]
-    },
     "GetQuizLeaderboardRequest": {
       "file": "backend/QuizMate.Contracts/Leaderboards/Requests/GetQuizLeaderboardRequest.cs",
       "fields": [
@@ -2027,6 +2077,63 @@
         }
       ]
     },
+    "LearningProgressResponse": {
+      "file": "backend/QuizMate.Contracts/Analytics/Responses/AnalyticsResponses.cs",
+      "fields": [
+        {
+          "name": "TotalXp",
+          "type": "int"
+        },
+        {
+          "name": "StreakDays",
+          "type": "int"
+        },
+        {
+          "name": "QuizzesToday",
+          "type": "int"
+        },
+        {
+          "name": "DailyLimit",
+          "type": "int"
+        },
+        {
+          "name": "DailyGoals",
+          "type": "int[]"
+        },
+        {
+          "name": "ResetsAt",
+          "type": "DateTimeOffset"
+        },
+        {
+          "name": "StudentId",
+          "type": "int"
+        },
+        {
+          "name": "HasAttempts",
+          "type": "bool"
+        },
+        {
+          "name": "HasPendingAnalytics",
+          "type": "bool"
+        },
+        {
+          "name": "OverallMastery",
+          "type": "decimal"
+        },
+        {
+          "name": "Strengths",
+          "type": "List<TopicMasteryItemResponse>"
+        },
+        {
+          "name": "Weaknesses",
+          "type": "List<TopicMasteryItemResponse>"
+        },
+        {
+          "name": "Items",
+          "type": "List<TopicMasteryItemResponse>"
+        }
+      ]
+    },
     "LinkedChildResponse": {
       "file": "backend/QuizMate.Contracts/Account/Responses/FamilyResponses.cs",
       "fields": [
@@ -2100,6 +2207,32 @@
           "type": "DateTime?"
         }
       ]
+    },
+    "ListAiConversationsRequest": {
+      "file": "backend/QuizMate.Contracts/AiChat/Requests/ListAiConversationsRequest.cs",
+      "fields": [
+        {
+          "name": "Mode",
+          "type": "string?"
+        },
+        {
+          "name": "QuizId",
+          "type": "int?"
+        },
+        {
+          "name": "IncludeArchived",
+          "type": "bool"
+        },
+        {
+          "name": "Page",
+          "type": "int"
+        },
+        {
+          "name": "PageSize",
+          "type": "int"
+        }
+      ],
+      "base": "PagingRequest"
     },
     "ListAllResultsRequest": {
       "file": "backend/QuizMate.Contracts/Results/Requests/ListAllResultsRequest.cs",
@@ -2179,6 +2312,44 @@
         {
           "name": "IncludeArchived",
           "type": "bool"
+        },
+        {
+          "name": "Page",
+          "type": "int"
+        },
+        {
+          "name": "PageSize",
+          "type": "int"
+        }
+      ],
+      "base": "PagingRequest"
+    },
+    "ListManagedSubmissionsRequest": {
+      "file": "backend/QuizMate.Contracts/Assignments/Requests/ListManagedSubmissionsRequest.cs",
+      "fields": [
+        {
+          "name": "ClassroomId",
+          "type": "int?"
+        },
+        {
+          "name": "AssignmentId",
+          "type": "int?"
+        },
+        {
+          "name": "Classroom",
+          "type": "string?"
+        },
+        {
+          "name": "Assignment",
+          "type": "string?"
+        },
+        {
+          "name": "Student",
+          "type": "string?"
+        },
+        {
+          "name": "Status",
+          "type": "string?"
         },
         {
           "name": "Page",
@@ -2323,6 +2494,10 @@
         {
           "name": "Duration",
           "type": "int?"
+        },
+        {
+          "name": "PracticeOnly",
+          "type": "bool"
         },
         {
           "name": "IsPublic",
@@ -2527,6 +2702,63 @@
         }
       ]
     },
+    "ManagedSubmissionResponse": {
+      "file": "backend/QuizMate.Contracts/Assignments/Responses/ManagedSubmissionResponse.cs",
+      "fields": [
+        {
+          "name": "ClassroomId",
+          "type": "int"
+        },
+        {
+          "name": "ClassroomName",
+          "type": "string"
+        },
+        {
+          "name": "AssignmentId",
+          "type": "int"
+        },
+        {
+          "name": "Title",
+          "type": "string"
+        },
+        {
+          "name": "StudentId",
+          "type": "int"
+        },
+        {
+          "name": "DisplayName",
+          "type": "string"
+        },
+        {
+          "name": "UserName",
+          "type": "string"
+        },
+        {
+          "name": "DueAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "SubmissionStatus",
+          "type": "string"
+        },
+        {
+          "name": "AttemptCount",
+          "type": "int"
+        },
+        {
+          "name": "BestScore",
+          "type": "decimal?"
+        },
+        {
+          "name": "MaxScore",
+          "type": "decimal?"
+        },
+        {
+          "name": "LastSubmittedAt",
+          "type": "DateTime?"
+        }
+      ]
+    },
     "MatchingPairRequest": {
       "file": "backend/QuizMate.Contracts/Results/Requests/SubmitResultAnswerRequest.cs",
       "fields": [
@@ -2543,6 +2775,18 @@
     "MistakeEntryResponse": {
       "file": "backend/QuizMate.Contracts/Analytics/Responses/AnalyticsResponses.cs",
       "fields": [
+        {
+          "name": "PracticeQuestion",
+          "type": "QuizMate.Contracts.Quizzes.Responses.TakeQuizQuestionResponse?"
+        },
+        {
+          "name": "CanOpenQuiz",
+          "type": "bool"
+        },
+        {
+          "name": "ReviewResultId",
+          "type": "int?"
+        },
         {
           "name": "Id",
           "type": "int"
@@ -3834,6 +4078,15 @@
         }
       ]
     },
+    "RenameAiConversationRequest": {
+      "file": "backend/QuizMate.Contracts/AiChat/Requests/RenameAiConversationRequest.cs",
+      "fields": [
+        {
+          "name": "Title",
+          "type": "string"
+        }
+      ]
+    },
     "ReorderSubjectsRequest": {
       "file": "backend/QuizMate.Contracts/Curriculum/Requests/SubjectRequests.cs",
       "fields": [
@@ -3921,6 +4174,18 @@
           "type": "int?"
         },
         {
+          "name": "AttemptsUsed",
+          "type": "int?"
+        },
+        {
+          "name": "AttemptLimit",
+          "type": "int?"
+        },
+        {
+          "name": "CanRetake",
+          "type": "bool"
+        },
+        {
           "name": "AssignmentId",
           "type": "int?"
         },
@@ -3962,6 +4227,10 @@
         },
         {
           "name": "ScoreOnly",
+          "type": "bool"
+        },
+        {
+          "name": "AttemptOrderKnown",
           "type": "bool"
         },
         {
@@ -4256,6 +4525,39 @@
         }
       ]
     },
+    "SendAiMessageRequest": {
+      "file": "backend/QuizMate.Contracts/AiChat/Requests/SendAiMessageRequest.cs",
+      "fields": [
+        {
+          "name": "Content",
+          "type": "string"
+        },
+        {
+          "name": "SourceText",
+          "type": "string?"
+        },
+        {
+          "name": "RequestProposal",
+          "type": "bool"
+        },
+        {
+          "name": "QuestionCount",
+          "type": "int?"
+        },
+        {
+          "name": "QuestionTypes",
+          "type": "List<string>?"
+        },
+        {
+          "name": "CognitiveLevels",
+          "type": "List<string>?"
+        },
+        {
+          "name": "IncludeExplanations",
+          "type": "bool"
+        }
+      ]
+    },
     "SessionParticipantResponse": {
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/SessionParticipantResponse.cs",
       "fields": [
@@ -4423,6 +4725,10 @@
     "SubjectResponse": {
       "file": "backend/QuizMate.Contracts/Curriculum/Responses/CurriculumResponses.cs",
       "fields": [
+        {
+          "name": "PublicQuizCount",
+          "type": "int?"
+        },
         {
           "name": "Id",
           "type": "int"

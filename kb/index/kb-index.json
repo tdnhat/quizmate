@@ -19,6 +19,7 @@
     "architecture/overview.md",
     "architecture/persistence.md",
     "areas/account.md",
+    "areas/ai-chat.md",
     "areas/analytics.md",
     "areas/arcade.md",
     "areas/assignments.md",
@@ -84,12 +85,12 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 165,
+  "operations": 175,
   "db": {
     "contexts": 1,
-    "entities": 38,
+    "entities": 40,
     "events": 1,
-    "jobs": 10,
+    "jobs": 11,
     "hubs": 1
   },
   "architecture": [
@@ -235,6 +236,20 @@
       "route_prefix": "api/auth"
     },
     {
+      "file": "areas/ai-chat.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Streaming and proposal re-ask",
+        "Permissions and Exam-mode guard",
+        "Read next"
+      ],
+      "area": "ai-chat",
+      "style": "cqrs",
+      "route_prefix": "api/ai-conversations"
+    },
+    {
       "file": "areas/analytics.md",
       "headings": [
         "Owns",
@@ -244,7 +259,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Notebook access"
       ],
       "area": "analytics",
       "style": "cqrs",
@@ -371,13 +387,14 @@
     {
       "file": "areas/quizzes.md",
       "headings": [
+        "Visibility",
         "Vietnam defaults",
         "Owns",
         "Layout and features",
         "Persistence",
         "Draft revisions",
         "Jobs and realtime",
-        "Uploads and AI generation",
+        "Uploads",
         "Permissions",
         "Run and test",
         "Hazards",
@@ -398,7 +415,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Review order"
       ],
       "area": "results",
       "style": "cqrs",
@@ -762,6 +780,7 @@
         ],
         "area": "assignments",
         "routes": [
+          "/submissions",
           "/assignments",
           "/classrooms/:classroomId/assignments",
           "/assignments/:assignmentId",
@@ -886,6 +905,7 @@
         ],
         "area": "library",
         "routes": [
+          "/library/host",
           "/library"
         ]
       },
@@ -952,7 +972,8 @@
           "Hazards",
           "V2 target",
           "Pending submissions",
-          "Read next"
+          "Read next",
+          "Submission and review"
         ],
         "area": "quizzes",
         "routes": [
@@ -988,7 +1009,7 @@
         "headings": [
           "Owns",
           "Layout",
-          "Aqua Pop",
+          "Studio theme and gallery",
           "Data and state",
           "Routes and access",
           "Hazards",

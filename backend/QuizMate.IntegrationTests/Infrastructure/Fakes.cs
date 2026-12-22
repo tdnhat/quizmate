@@ -1,8 +1,6 @@
 using System.Collections.Concurrent;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
-using QuizMate.Contracts.QuizGeneration.Requests;
-using QuizMate.Contracts.QuizGeneration.Responses;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
@@ -34,26 +32,6 @@ public sealed class FakeImageStorage : IImageStorage
             .Where(url => url.StartsWith($"{BaseUrl}/{folder}/{publicId}.", StringComparison.Ordinal))
             .Count(url => _objects.TryRemove(url, out _));
         return Task.FromResult(removed > 0 ? "ok" : "not found");
-    }
-}
-
-/// <summary>Deterministic stand-in for the external AI quiz service.</summary>
-public sealed class FakeQuizAiService : IQuizAiService
-{
-    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateQuizRequest request, QuizGenerationContext context, CancellationToken cancellationToken = default)
-    {
-        var questions = Enumerable.Range(1, request.NumQuestions)
-            .Select(i => new GeneratedQuizQuestionResponse(
-                $"{request.Title} question {i}?", "SingleChoice", "Understand", 1, null,
-                request.IncludeExplanations ? "Because." : null,
-                [
-                    new GeneratedQuizAnswerResponse("Right", true, null),
-                    new GeneratedQuizAnswerResponse("Wrong", false, null),
-                ])).ToList();
-
-        return Task.FromResult(new GeneratedQuizDraftResponse(
-            request.Title, $"Generated quiz about {request.Title}", context.EducationStage, request.SubjectId,
-            request.TopicId, request.Difficulty, request.NumQuestions, 70, true, [], questions));
     }
 }
 

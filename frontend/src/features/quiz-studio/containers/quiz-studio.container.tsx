@@ -1,3 +1,6 @@
+import { Kiu, kiuLogo } from '@/shared/brand/kiu';
+import { downloadMatrix } from '../utils/matrix-export.utility';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { downloadMoodle } from '../utils/moodle-export.utility';
 import { examDefaults } from '../configurations/quiz-studio.schema';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -27,6 +30,7 @@ import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import {
 	AlertCircle,
+	Download,
 	PanelsTopLeft,
 	Eye,
 	User,
@@ -42,6 +46,13 @@ import { notify } from '@/shared/notify';
 import { studioSource } from '@/shared/quiz-studio-source';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from '@/shared/ui/dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -67,11 +78,9 @@ import { toDraftState, useStudioDraftState } from '../hooks/use-studio-draft-sta
 import {
 	createEmptyQuestion,
 	duplicateQuestion,
-	fromGeneratedDraft,
 	toFormValues,
 	prepareDraftSave,
 } from '../mappers/quiz-studio-form.mapper';
-import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
 import { getStudioPublishState } from '../utils/studio-publish-state.utility';
 import {
 	advancedSaveErrors,
@@ -85,7 +94,7 @@ import { StudioPreviewView } from '../views/studio-preview.view';
 import { StudioCommandPalette, type StudioCommandItem } from '../views/studio-command-palette.view';
 import { StudioSettingsWorkspaceView } from '../views/studio-settings-workspace.view';
 import { localize } from '@/lib/language';
-import { AiDraftDialogContainer, type AiDraftContext } from './ai-draft-dialog.container';
+import { AiChatPanel, type AiProposalPayload } from '@/features/ai-chat';
 import { StudioChecklistContainer } from './studio-checklist.container';
 import { StudioQuestionsContainer } from './studio-questions.container';
 import { StudioSettingsPanelContainer } from './studio-settings-panel.container';
@@ -131,12 +140,13 @@ function StudioTitle({
 			</label>
 			<input
 				id="studio-title"
+				title={title}
 				{...form.register('title')}
 				aria-label={QUIZ_STUDIO_MESSAGES.fields.title}
 				aria-required="true"
 				aria-invalid={Boolean(message)}
 				aria-describedby={message ? 'studio-title-error' : 'studio-title-hint'}
-				placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
+				placeholder={localize('Quiz title (required)', 'Tên đề (bắt buộc)')}
 				className="w-full min-w-0 border outline-none h-7 rounded-[var(--studio-radius-sm)] border-transparent bg-transparent px-0 text-[17px] font-semibold tracking-tight text-[var(--studio-ink)] shadow-none hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-bg-deep)] aria-invalid:border-[var(--studio-error)] aria-invalid:enabled:hover:border-[var(--studio-error)]"
 				disabled={disabled}
 			/>
@@ -156,6 +166,7 @@ function StudioTitle({
 
 export interface QuizStudioContainerProps {
 	mode: 'create' | 'edit';
+	startWithAi?: boolean;
 }
 
 export function QuizStudioContainer(props: QuizStudioContainerProps) {
@@ -170,7 +181,7 @@ export function QuizStudioContainer(props: QuizStudioContainerProps) {
  * The studio shell: the form, saving and the page layout. It never watches the whole form, so typing
  * re-renders only the checklist and question list; autosave, publishing and archive/discard live in hooks.
  */
-function QuizStudioContent({ mode }: QuizStudioContainerProps) {
+function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	const { id: rawId } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -195,7 +206,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	} = draftState;
 	const [prepareImport, setPrepareImport] = useState<(() => void) | undefined>();
 	const importOpen = !!prepareImport;
-	const [aiOpen, setAiOpen] = useState(false);
+	const [aiOpen, setAiOpen] = useState(Boolean(startWithAi));
+	const [visibility, setVisibility] = useState<boolean>();
 	const entry = mode === 'create' ? new URLSearchParams(search).get('tab') : null;
 	const [activeTab, setActiveTab] = useState<'editor' | 'sources' | 'overview' | 'settings'>(
 		entry === 'bank' || entry === 'templates' ? 'sources' : entry === 'overview' ? 'overview' : 'editor',
@@ -274,10 +286,6 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		},
 		[form],
 	);
-	const clearConfirmedSignature = useCallback(() => {
-		lastConfirmedSigRef.current = undefined;
-		setContentConfirmed(false);
-	}, []);
 	useEffect(() => {
 		const subscription = form.watch(() => {
 			const confirmed = lastConfirmedSigRef.current;
@@ -687,6 +695,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			!isPublishing &&
 			!importOpen &&
 			!aiOpen &&
+			!settingsDialog &&
+			visibility === undefined &&
 			!draftQuery.isFetching,
 		save: (values) => saveCurrentDraft(values, false, true),
 	});
@@ -699,7 +709,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	};
 
 	useEffect(() => {
-		if (!settingsOpen || settingsDialog || commandOpen || preview || aiOpen || importOpen)
+		if (!settingsOpen || visibility !== undefined || settingsDialog || commandOpen || preview || aiOpen || importOpen)
 			return;
 		const shortcut = (event: KeyboardEvent) => {
 			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -754,15 +764,41 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		}, showInvalid)();
 	};
 
-	const handleAiGenerated = (generated: GeneratedQuizDraftResponse, context: AiDraftContext) => {
-		setRemovals([]);
-		setHasAttemptedSubmit(false);
-		setValidationPath(undefined);
-		setSelected(0);
-		setServerCheck(undefined);
-		form.reset(fromGeneratedDraft(generated, context), { keepDefaultValues: true });
-		clearConfirmedSignature();
-		setPickerKey((key) => key + 1);
+	const handleAiProposalApplied = async (result: { id: number }) => {
+		try {
+			await reloadDraft(result.id);
+			setActiveTab('editor');
+			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
+		} catch (error) {
+			markStale();
+			notify.error(error);
+		}
+	};
+
+	const handleAiProposalLocalApply = (proposal: AiProposalPayload) => {
+		let nextKey = Date.now();
+		for (const proposed of proposal.questions) {
+			const base = createEmptyQuestion();
+			questionsArray.append({
+				...base,
+				clientKey: nextKey++,
+				text: proposed.text,
+				questionType: proposed.questionType as typeof base.questionType,
+				cognitiveLevel: proposed.cognitiveLevel as typeof base.cognitiveLevel,
+				points: proposed.points,
+				explanation: proposed.explanation ?? '',
+				topicId: primaryTopicId ?? null,
+				answers: proposed.answers.map((answer) => ({
+					clientKey: nextKey++,
+					text: answer.text,
+					matchText: answer.matchText ?? '',
+					isCorrect: answer.isCorrect,
+					explanation: answer.explanation ?? '',
+				})),
+			});
+		}
+		setActiveTab('editor');
+		notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
 	};
 
 	/** Replaces the form with the server's copy of the draft and clears every pending state. */
@@ -891,6 +927,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	}
 
 	const savedDraft: QuizResponse | undefined = draftQuery.data;
+	const canExport = !!user && !isStaleDraft && !draftQuery.isError &&
+		(mode === 'create' || savedDraft?.owner?.id === user.id || isAdmin(user));
 	const lastSave = savedAt ?? savedDraft?.updatedAt ?? savedDraft?.createdAt;
 	const saveStatus = saveMutation.isPending
 		? QUIZ_STUDIO_MESSAGES.saving
@@ -1065,6 +1103,22 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			}}
 			className="studio-workbench @container flex min-h-dvh w-full min-w-0 flex-col bg-[var(--studio-bg)] text-[var(--studio-ink)] lg:h-dvh lg:min-h-[32rem]"
 		>
+			{visibility !== undefined && (
+				<ConfirmDialog
+					open
+					title={visibility ? localize('Make public?', 'Chuyển sang công khai?') : localize('Make private?', 'Chuyển sang riêng tư?')}
+					message={(visibility
+						? localize('Anyone can find the published quiz.', 'Mọi người có thể tìm thấy đề đã xuất bản.')
+						: localize('Only authorized users, including assigned students, can access the quiz.', 'Chỉ người có quyền, gồm học sinh được giao bài, mới có thể truy cập.')) + ' ' +
+						localize('Saving changes access to the existing publication without publishing draft edits.', 'Khi lưu, quyền truy cập bản đã xuất bản thay đổi ngay. Nội dung nháp vẫn chưa được xuất bản.')}
+					confirmText={visibility ? localize('Make public', 'Công khai') : localize('Make private', 'Đặt riêng tư')}
+					onOpenChange={(open) => { if (!open) setVisibility(undefined); }}
+					onConfirm={() => {
+						if (!isStaleDraft && !busy) form.setValue('isPublic', visibility, { shouldDirty: true });
+						setVisibility(undefined);
+					}}
+				/>
+			)}
 			{settingsDialog && (
 				<ConfirmDialog
 					open
@@ -1092,7 +1146,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					onOpenChange={(open) => {
 						if (!open) setSettingsDialog(undefined);
 					}}
-					onConfirm={() => {
+					onConfirm={async () => {
 						if (settingsDialog === 'reset')
 							applySettings({
 								examSettings: { ...examDefaults },
@@ -1100,7 +1154,16 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 								difficulty: 'Beginner',
 								passingScore: 70,
 							});
-						else downloadMoodle(form.getValues());
+						else if (canExport) {
+							// A cached draft may outlive the user's editing rights.
+							try {
+								if (quizId) await quizStudioApi.getDraft(quizId);
+								downloadMoodle(form.getValues());
+							} catch (error) {
+								notify.error(error);
+								throw error;
+							}
+						}
 						setSettingsDialog(undefined);
 					}}
 				/>
@@ -1112,6 +1175,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			/>
 			{preview && <StudioPreviewView values={preview} onClose={closePreview} />}
 			<StudioDialogsView
+				isPublic={isPublic}
 				management={management.action}
 				managementError={management.error}
 				onConfirmManagement={management.confirm}
@@ -1123,21 +1187,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			/>
 			<header className="studio-topbar" data-mode={activeTab}>
 				<div className="flex min-w-0 flex-[1_1_14rem] items-center gap-4">
-					<svg aria-hidden="true" className="studio-mark" viewBox="0 0 36 36" fill="none">
-						<circle
-							cx="17.7"
-							cy="17.5"
-							r="7.8"
-							stroke="white"
-							style={{ strokeWidth: 3.6 }}
-						/>
-						<path
-							d="m19.5 19.8 6.1 6"
-							stroke="white"
-							strokeLinecap="round"
-							style={{ strokeWidth: 3.6 }}
-						/>
-					</svg>
+					<img alt="" className="studio-mark" src={kiuLogo} />
 					<div className="min-w-0 flex-1">
 						<nav
 							aria-label="Breadcrumb"
@@ -1216,11 +1266,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 							id="studio-is-public"
 							aria-describedby="studio-is-public-hint"
 							checked={isPublic}
-							onChange={(event) =>
-								form.setValue('isPublic', event.currentTarget.checked, {
-									shouldDirty: true,
-								})
-							}
+							onChange={(event) => setVisibility(event.currentTarget.checked)}
 							disabled={busy || isStaleDraft}
 							className="studio-pill-switch"
 						/>
@@ -1229,13 +1275,13 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					<span
 						role="status"
 						title={upToDate ? publicationStatus || saveStatus : saveStatus}
-						className="hidden items-center gap-1.5 pr-1 text-[11px] text-[var(--studio-ink-muted)] sm:inline-flex"
+						className="inline-flex min-w-0 items-center gap-1.5 pr-1 text-[11px] text-[var(--studio-ink-muted)]"
 					>
 						<span
 							aria-hidden="true"
 							className={`size-1.5 rounded-full ${saveFailed ? 'bg-[var(--studio-error)]' : saveMutation.isPending ? 'bg-[var(--studio-accent-bright)]' : 'bg-[var(--studio-success)]'}`}
 						/>
-						<span className="sr-only">
+						<span className="sm:sr-only">
 							{upToDate ? publicationStatus || saveStatus : saveStatus}
 						</span>
 					</span>
@@ -1254,6 +1300,24 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 								>
 									<Search aria-hidden="true" />
 								</button>
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button type="button" size="sm" variant="outline" disabled={!canExport || busy || saveMutation.isPending}
+											aria-label={localize('Export data', 'Xuất dữ liệu')} title={localize('Export data', 'Xuất dữ liệu')}>
+											<Download aria-hidden="true" />
+											<span className="hidden min-[1600px]:inline">{localize('Export data', 'Xuất dữ liệu')}</span>
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end">
+										<DropdownMenuItem disabled={topicsQuery.isFetching}
+											onSelect={() => downloadMatrix(form.getValues('questions'), topics)}>
+											{localize('Question matrix · CSV', 'Ma trận đề · CSV')}
+										</DropdownMenuItem>
+										<DropdownMenuItem onSelect={() => setSettingsDialog('export')}>
+											{localize('Questions and answers · Moodle XML', 'Câu hỏi và đáp án · Moodle XML')}
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
 								<StudioChecklistContainer
 									onSettings={() => setActiveTab('settings')}
 									onGenerate={() => setAiOpen(true)}
@@ -1477,7 +1541,6 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						timeMinutes={timeMinutes ?? null}
 						exam={exam}
 						onReset={() => setSettingsDialog('reset')}
-						onExport={() => setSettingsDialog('export')}
 						canSave={!busy && !isStaleDraft}
 						isSaving={saveMutation.isPending}
 						managementActions={studioActions.filter(
@@ -1622,25 +1685,67 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				/>
 			)}
 			{aiOpen && (
-				<AiDraftDialogContainer
-					open={aiOpen}
-					initialContext={{
-						curriculumId: form.getValues('curriculumId'),
-						gradeId: form.getValues('gradeId'),
-					}}
-					initialStage={form.getValues('educationStage')}
-					initialTopicId={primaryTopicId}
-					initialSubjectId={subjectId > 0 ? subjectId : null}
-					onOpenChange={setAiOpen}
-					onGenerated={handleAiGenerated}
-				/>
+				<Dialog open={aiOpen} onOpenChange={setAiOpen}>
+					<DialogContent className="sm:max-w-2xl">
+						<DialogHeader>
+							<DialogTitle>{QUIZ_STUDIO_MESSAGES.aiDialog.title}</DialogTitle>
+							<DialogDescription>
+								{localize(
+									'Chat with Studio Copilot to draft, refine, and preview questions before applying them to your draft.',
+									'Trò chuyện với Studio Copilot để soạn, chỉnh sửa và xem trước câu hỏi trước khi áp dụng vào nháp.',
+								)}
+							</DialogDescription>
+						</DialogHeader>
+						<AiChatPanel
+							mode="StudioCopilot"
+							quizId={quizId ?? null}
+							topicId={primaryTopicId ?? null}
+							title={form.getValues('title') || null}
+							expectedDraftVersion={draftVersion}
+							onProposalApplied={handleAiProposalApplied}
+							onApplyProposalLocally={handleAiProposalLocalApply}
+							onReloadDraft={quizId ? () => reloadDraft(quizId) : undefined}
+						/>
+					</DialogContent>
+				</Dialog>
 			)}
 		</div>
 	);
 }
 
 export function CreateQuizPage() {
-	return <QuizStudioContainer mode="create" />;
+	const { search, state } = useLocation();
+	const { user } = useSession();
+	const tab = new URLSearchParams(search).get('tab');
+	const [method, choose] = useState<'manual' | 'ai'>();
+	const direct = tab === 'templates' || tab === 'bank' || tab === 'overview' || tab === 'editor';
+	if (method || direct) return <QuizStudioContainer mode="create" startWithAi={method === 'ai'} />;
+	return (
+		<main className="page-reading space-y-6 py-8">
+			<Kiu pose={2} className="w-24" />
+			<h1 className="type-h1">{localize('How would you like to start?', 'Bạn muốn tạo đề bằng cách nào?')}</h1>
+			<p className="text-text-secondary">
+				{localize('New quizzes start private. Review your draft before publishing.', 'Đề mới mặc định riêng tư. Bạn có thể xem lại bản nháp trước khi xuất bản.')}
+			</p>
+			<div className="grid gap-3 sm:grid-cols-2">
+				<Button type="button" onClick={() => choose('manual')}>
+					<Plus aria-hidden="true" />{localize('Write questions', 'Tự soạn câu hỏi')}
+				</Button>
+				{user && <Button type="button" variant="outline" onClick={() => choose('ai')}>
+					<Sparkles aria-hidden="true" />{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
+				</Button>}
+				<Button asChild variant="outline">
+					<Link to="?tab=templates" state={state}>{localize('Use a template', 'Dùng mẫu đề')}</Link>
+				</Button>
+				{(hasRole(user, 'Teacher') || isAdmin(user)) && (
+					<Button asChild variant="outline">
+						<Link to="?tab=bank" state={state}>{BANK_MESSAGES.import}</Link>
+					</Button>
+				)}
+			</div>
+			<Link className="inline-block underline" to={APP_ROUTES.library}>{UI_MESSAGES.breadcrumb.library}</Link>
+		</main>
+	);
 }
 
 export function EditQuizPage() {
