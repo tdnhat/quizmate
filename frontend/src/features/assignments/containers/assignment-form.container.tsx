@@ -149,6 +149,8 @@ export function AssignmentForm({
 	});
 	return (
 		<FormDialog
+			scrollBody
+			size="lg"
 			open
 			title={a ? M.edit : M.create}
 			description={M.pinned}
@@ -161,9 +163,9 @@ export function AssignmentForm({
 			submitDisabled={!quizId || !validTarget || !form.formState.isValid}
 			onSubmit={submit}
 		>
-			<div className="max-h-[60dvh] space-y-4 overflow-y-auto p-1">
+			<div className="min-w-0 space-y-4 p-1">
 				{a ? (
-					<p>{a.quizTitle}</p>
+					<p className="type-h3 wrap-anywhere">{a.quizTitle}</p>
 				) : (
 					<PublishedPicker
 						id={quizId}
@@ -257,26 +259,30 @@ export function AssignmentForm({
 						</SelectField>
 					)}
 				</FormField>
-				<p className="text-sm">{M.local}</p>
-				{(['startAt', 'dueAt'] as const).map((name) => (
-					<FormField key={name} control={control} name={name} label={M[name]}>
-						{(field, p) => (
-							<Input
-								{...field}
-								{...p}
-								type="datetime-local"
-								step={1}
-								onChange={(event) => {
-									field.onChange(event);
-									// The schema attaches the interval error to the deadline.
-									if (name === 'startAt' && form.getValues('dueAt')) {
-										void form.trigger('dueAt');
-									}
-								}}
-							/>
-						)}
-					</FormField>
-				))}
+				<p className="border-t border-border-default pt-4 text-sm text-text-secondary">
+					{M.local}
+				</p>
+				<div className="grid gap-4 sm:grid-cols-2">
+					{(['startAt', 'dueAt'] as const).map((name) => (
+						<FormField key={name} control={control} name={name} label={M[name]}>
+							{(field, p) => (
+								<Input
+									{...field}
+									{...p}
+									type="datetime-local"
+									step={1}
+									onChange={(event) => {
+										field.onChange(event);
+										// The schema attaches the interval error to the deadline.
+										if (name === 'startAt' && form.getValues('dueAt')) {
+											void form.trigger('dueAt');
+										}
+									}}
+								/>
+							)}
+						</FormField>
+					))}
+				</div>
 				<FormField control={control} name="maxAttempts" label={M.maxAttempts}>
 					{(field, p) => (
 						<Input {...field} {...p} inputMode="numeric" placeholder={M.unlimited} />

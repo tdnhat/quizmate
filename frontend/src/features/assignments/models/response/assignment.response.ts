@@ -39,9 +39,28 @@ interface Student {
 	userName: string;
 	displayName: string;
 }
-export type Submission = Student & Cell & { lastSubmittedAt: string | null; isLate: boolean };
+export type Submission = Student &
+	Cell & {
+		bestResultId?: number | null;
+		isPassed?: boolean | null;
+		lastSubmittedAt: string | null;
+		isLate: boolean;
+	};
 export interface Gradebook {
 	classroomId: number;
 	assignments: { assignmentId: number; title: string; dueAt: string | null; mode: string }[];
 	students: (Student & { cells: (Cell & { assignmentId: number })[] })[];
+}
+
+export interface ManagedSubmission extends Student {
+	classroomId: number;
+	classroomName: string;
+	assignmentId: number;
+	title: string;
+	dueAt: string | null;
+	submissionStatus: 'Submitted' | 'Late' | 'NotStarted' | 'Overdue';
+	attemptCount: number;
+	bestScore: number | null;
+	maxScore: number | null;
+	lastSubmittedAt: string | null;
 }

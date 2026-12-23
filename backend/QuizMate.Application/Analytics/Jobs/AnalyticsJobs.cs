@@ -4,6 +4,14 @@ using QuizMate.Application.Abstractions.Jobs;
 
 namespace QuizMate.Application.Analytics.Jobs
 {
+    public sealed class ResolvePracticeJob(QuizMate.Domain.Analytics.Repositories.IMistakeEntryRepository mistakes,
+        TimeProvider clock) : BaseJob
+    {
+        [AutomaticRetry(Attempts = 3)]
+        public Task ExecuteAsync(int studentId, int entryId, int wrongCount, CancellationToken token) =>
+            mistakes.ResolvePracticeAsync(studentId, entryId, wrongCount, clock.GetUtcNow().UtcDateTime, token);
+    }
+
     public sealed class UpdateStudentAnalyticsFromResultJob : BaseJob
     {
         private readonly IStudentAnalyticsManager _studentAnalyticsManager;

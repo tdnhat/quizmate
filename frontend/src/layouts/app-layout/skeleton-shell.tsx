@@ -7,16 +7,16 @@ export function SkeletonShell() {
 			role="status"
 			aria-busy="true"
 			aria-label={UI_MESSAGES.common.loading}
-			className="min-h-dvh bg-surface-subtle motion-reduce:[&_*]:animate-none"
+			className="min-h-dvh bg-background-default motion-reduce:[&_*]:animate-none"
 		>
-			<div className="flex h-14 items-center justify-between border-b border-border-subtle bg-surface px-4">
+			<div className="flex h-14 items-center justify-between border-b border-border-control bg-surface px-4">
 				<Skeleton className="h-7 w-32" />
 				<Skeleton className="size-9 rounded-full" />
 			</div>
 			<div aria-hidden="true" className="flex">
-				<div className="hidden min-h-[calc(100dvh-3.5rem)] w-16 shrink-0 space-y-4 bg-surface p-4 md:block xl:w-58">
+				<div className="hidden min-h-[calc(100dvh-3.5rem)] w-[72px] shrink-0 space-y-4 bg-surface p-4 md:block xl:w-60">
 					{Array.from({ length: 6 }, (_, index) => (
-						<Skeleton key={index} className="h-8" />
+						<Skeleton key={index} className="h-9 rounded-control" />
 					))}
 				</div>
 				<div className="page-data flex-1 space-y-5 p-6">

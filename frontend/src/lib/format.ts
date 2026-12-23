@@ -67,10 +67,13 @@ export function formatRelative(
 }
 
 export function formatDuration(totalSeconds: number): string {
+	if (!Number.isFinite(totalSeconds)) return '—';
 	const safe = Math.max(0, Math.floor(totalSeconds));
 	const minutes = Math.floor(safe / 60);
 	const seconds = safe % 60;
-	return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+	const clock = [minutes % 60, seconds].map((value) => String(value).padStart(2, '0'));
+	if (minutes >= 60) return [Math.floor(minutes / 60), ...clock].join(':');
+	return [minutes, clock[1]].join(':');
 }
 
 const pointsFormatter = new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigits: 2 });

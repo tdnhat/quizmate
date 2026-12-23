@@ -4,6 +4,18 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Contracts.Analytics.Requests
 {
+    public sealed class CheckMistakeRequest
+    {
+        [Range(1, int.MaxValue)]
+        public int EntryId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int WrongCount { get; set; }
+
+        [Required]
+        public QuizMate.Contracts.Results.Requests.SubmitResultAnswerRequest Answer { get; set; } = null!;
+    }
+
     public sealed class ListMistakesRequest : PagingRequest
     {
         public int? SubjectId { get; set; }

@@ -591,6 +591,14 @@
       "file": "backend/QuizMate.Contracts/Assignments/Responses/AssignmentResponses.cs",
       "fields": [
         {
+          "name": "BestResultId",
+          "type": "int?"
+        },
+        {
+          "name": "IsPassed",
+          "type": "bool?"
+        },
+        {
           "name": "StudentId",
           "type": "int"
         },

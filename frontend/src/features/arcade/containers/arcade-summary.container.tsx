@@ -1,3 +1,4 @@
+import { Kiu } from '@/shared/brand/kiu';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -51,33 +52,36 @@ export default function ArcadeSummaryContainer() {
 	);
 
 	return (
-		<div className="page-reading space-y-6">
-			<PageHeader
-				title={M.summary}
-				eyebrow={t?.name}
-				subtitle={formatDateTime(s.finishedAt)}
-				breadcrumbs={[
-					{ label: M.title, to: R.arcade },
-					{ label: t?.name ?? '', to: R.arcadeTopic(s.topicId) },
-					{ label: M.summary },
-				]}
-			/>
-			<section className="bg-notebook-grid space-y-2 rounded-container border border-border-default bg-surface-default p-4 sm:space-y-3 sm:p-6">
-				<h2 className="type-h3">{M.firstTry}</h2>
-				<p className="type-display font-mono tabular-nums">
-					{s.firstCorrect} / {s.total}
-				</p>
-				<p>
-					{s.firstCorrect === s.total
-						? M.perfect
-						: M.summaryLine(s.corrected, s.remaining)}
-				</p>
-				{t && (
-					<p className="type-small text-text-subtle">
-						{M.topicReview} · {M.toReview(due)}
+		<div className="page-data space-y-6">
+			<div className="grid items-center gap-6 rounded-container border border-brand-border bg-brand-subtle p-5 lg:grid-cols-2">
+				<PageHeader
+					icon={<Kiu pose={6} className="w-14 shrink-0 sm:w-20" />}
+					title={M.summary}
+					eyebrow={t?.name}
+					subtitle={formatDateTime(s.finishedAt)}
+					breadcrumbs={[
+						{ label: M.title, to: R.arcade },
+						{ label: t?.name ?? '', to: R.arcadeTopic(s.topicId) },
+						{ label: M.summary },
+					]}
+				/>
+				<section className="space-y-2 text-center rounded-container border border-border-default bg-surface-default p-4 sm:space-y-3 sm:p-6">
+					<h2 className="type-h3">{M.firstTry}</h2>
+					<p className="type-display font-bold text-brand-strong tabular-nums">
+						{s.firstCorrect} / {s.total}
 					</p>
-				)}
-			</section>
+					<p>
+						{s.firstCorrect === s.total
+							? M.perfect
+							: M.summaryLine(s.corrected, s.remaining)}
+					</p>
+					{t && (
+						<p className="type-small text-text-subtle">
+							{M.topicReview} · {M.toReview(due)}
+						</p>
+					)}
+				</section>
+			</div>
 			<div className="grid gap-3 sm:flex sm:flex-wrap">
 				{due > 0 && (
 					<Button size="lg" disabled={start.isPending} onClick={() => begin(true)}>

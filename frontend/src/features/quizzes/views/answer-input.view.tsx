@@ -37,7 +37,17 @@ export function AnswerInputView({
 	const typeLabel = ANSWER_INPUT_MESSAGES.questionTypeLabel[question.questionType];
 	return (
 		<div className="space-y-3">
-			{typeLabel && <p className="text-xs font-medium text-text-muted">{typeLabel}</p>}
+			{typeLabel && (
+				<p
+					className={
+						liveTiles
+							? 'max-lg:sr-only text-xs font-medium text-text-muted'
+							: 'text-xs font-medium text-text-muted'
+					}
+				>
+					{typeLabel}
+				</p>
+			)}
 			<AnswerInputBody
 				liveTiles={liveTiles}
 				hideEmptyMatchClear={hideEmptyMatchClear}
@@ -51,7 +61,7 @@ export function AnswerInputView({
 	);
 }
 
-function AnswerInputBody({
+export function AnswerInputBody({
 	question,
 	value,
 	onChange,
@@ -66,8 +76,8 @@ function AnswerInputBody({
 		case 'MultipleChoice': {
 			const selected = value?.kind === 'choice' ? value.answerIds : [];
 			return (
-				<div className={liveTiles ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5'}>
-					{question.answers.map((answer) => {
+				<div className={liveTiles ? 'grid gap-2.5 sm:grid-cols-2 sm:max-lg:[&_button]:min-h-24' : 'space-y-2.5'}>
+					{question.answers.map((answer, index) => {
 						const isSelected = selected.includes(answer.id);
 						return (
 							<AnswerOption
@@ -76,6 +86,11 @@ function AnswerInputBody({
 								selected={isSelected}
 								multiple={question.questionType === 'MultipleChoice'}
 								compact={liveTiles}
+								letter={
+									liveTiles && index < 26
+										? String.fromCharCode(65 + index)
+										: undefined
+								}
 								disabled={disabled}
 								onSelect={() =>
 									onChange(pickChoice(question.questionType, value, answer.id))

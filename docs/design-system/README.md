@@ -1,4 +1,27 @@
+> **QUI-97** · [Light Cyan](light-cyan.md) replaces the earlier visual guidance below. Start with 00.01 and the three Gallery references. Retain behavior, access rules and keyboard support.
+
 # QuizMate design system — source of truth
+
+## G3 · Kiu
+
+P03–P04 giữ teal của G2. Xem [Gallery tương tác trong development](http://127.0.0.1:3199/__ui), [bảng ảnh sáng và tối](brand-review/g3/index.html) và [token đang chạy](../../frontend/src/styles/kiu.css). Các thông số của artifact cũ dưới đây áp dụng cho giao diện trước chuyển đổi. G3 đã duyệt. Xem [G4](brand-review/g4/index.html) để đối chiếu P05–P08 trên màn hình thật với API giả lập. G4 đã duyệt. [Bộ ảnh G5](brand-review/g5/index.html) và [báo cáo QA](brand-review/g5/review.md) đang chờ duyệt.
+
+| Vai trò | Sáng | Tối |
+| --- | --- | --- |
+| Nền trang | `#F7F5EF` | `#151E1D` |
+| Bề mặt | `#FFFEFB` | `#202E2D` |
+| Chữ chính / phụ | `#004646` / `#466365` | `#F0F7F4` / `#BCCFCB` |
+| Nút chính / chữ trên nút | `#006660` / `#FFFFFF` | `#61D8C9` / `#073332` |
+| Nền lựa chọn | `#DCF3EB` | `#164A46` |
+| Viền / viền điều khiển | `#D9E3DC` / `#748986` | `#364D4A` / `#819E98` |
+
+- Gallery bật `data-design="kiu"`. Token được đặt ở gốc tài liệu khi màn hình này gắn vào DOM để cả dialog, menu và danh sách chọn nhận cùng theme. Dùng ThemeModeControl và tùy chọn hệ thống hiện có. Từ G5, tất cả layout sản phẩm và trang lỗi bật cờ. Studio và menu dùng chung chế độ sáng, tối hoặc hệ thống. Treasure Island giữ đồ họa riêng trong trò chơi. Các bố cục đã chuyển đổi dùng [study.css](../../frontend/src/styles/study.css).
+- Tiêu đề Cal Sans 400, nội dung Alexandria, số liệu JetBrains Mono. Tiêu đề lớn 36–60 px, H1 30–42 px, H2 24–32 px, H3 22 px, nội dung 16 px. Font và giấy phép ở [shared/brand/fonts](../../frontend/src/shared/brand/fonts).
+- Dùng bước 4 px, vùng bấm 44 px, bo điều khiển 14 px, lớp phủ 20 px, thẻ 20–24 px và banner 24–32 px. Màn hình rộng giới hạn nội dung ở 74 rem. Giữ chỉ báo focus. Khi giảm chuyển động, không phụ thuộc hiệu ứng để thông báo kết quả.
+- [Kiu](../../frontend/src/shared/brand/kiu.tsx) dùng một trong 12 tư thế theo ngữ cảnh. Màn hình thi và trạng thái chờ công bố không biểu lộ kết quả. ScoreSummary chỉ nhận lời nhắn khi chưa công bố. StudyTimer hiển thị số giây do màn hình sở hữu cung cấp.
+- [Gallery](../../frontend/src/app/ui-gallery.page.tsx) giữ các liên kết `?tab=` hiện có. Các ví dụ dùng component thật với dữ liệu mẫu. Kiểm tra cả thao tác bàn phím, trạng thái lỗi, khi đóng lớp phủ và khi giảm chuyển động. Bảng ảnh G3 ghi lại trạng thái ban đầu của từng mục.
+
+## Tài liệu trước G3
 
 > **Hiện hành về thiết kế.** Dùng tài liệu này cho nhận diện, token và quy tắc tương tác, kể cả Arcade. Tra [hướng dẫn triển khai](../../kb/architecture/frontend-design-system.md) để biết thư viện đang dùng. Preview minh họa thiết kế và không xác nhận trạng thái triển khai.
 

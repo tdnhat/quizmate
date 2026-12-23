@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 import type { DraftManagementAction } from '../hooks/use-draft-management';
@@ -11,6 +12,7 @@ interface Props {
 	onCloseManagement: () => void;
 	publishCheck: QuizPublishValidationResponse | undefined;
 	hasPublishedVersion: boolean;
+	isPublic: boolean;
 	onConfirmPublish: () => void;
 	onClosePublish: () => void;
 }
@@ -23,6 +25,7 @@ export function StudioDialogsView({
 	onCloseManagement,
 	publishCheck,
 	hasPublishedVersion,
+	isPublic,
 	onConfirmPublish,
 	onClosePublish,
 }: Props) {
@@ -53,7 +56,9 @@ export function StudioDialogsView({
 							? M.publishDialog.titleChanges
 							: M.publishDialog.titleFirst
 					}
-					message={publishSummary(publishCheck, hasPublishedVersion)}
+					message={publishSummary(publishCheck, hasPublishedVersion) + ' ' + (isPublic
+						? localize('Anyone can find this quiz in the public catalog.', 'Mọi người có thể tìm thấy đề trong kho công khai.')
+						: localize('Private. Only authorized users, including assigned students, can access it.', 'Riêng tư. Chỉ người có quyền, bao gồm học sinh được giao bài, mới có thể truy cập.'))}
 					confirmText={M.publishDialog.confirm}
 					onOpenChange={(open) => {
 						if (!open) onClosePublish();

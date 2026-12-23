@@ -12,7 +12,12 @@ export function useSession() {
 	const setSession = useCallback(
 		(nextToken: string, nextUser?: SessionUser | null) => {
 			const previous = queryClient.getQueryData<SessionUser>(sessionKeys.me());
-			if (!nextUser || previous?.id !== nextUser.id)
+			if (
+				!nextUser || previous?.id !== nextUser.id ||
+				previous?.defaultPersona !== nextUser.defaultPersona ||
+				previous?.role !== nextUser.role ||
+				previous?.personas?.join() !== nextUser.personas?.join()
+			)
 				queryClient.removeQueries({
 					predicate: (q) => q.queryKey[0] !== sessionKeys.all[0],
 				});

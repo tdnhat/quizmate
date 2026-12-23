@@ -119,7 +119,7 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 							</Tooltip>
 							<div className="min-w-0 flex-1">{row.input}</div>
 						</div>
-						<RowActions variant="secondary"
+						<RowActions
 							ariaLabel={copy.actions(i + 1)}
 							className="size-11 md:size-11"
 							disabled={disabled}

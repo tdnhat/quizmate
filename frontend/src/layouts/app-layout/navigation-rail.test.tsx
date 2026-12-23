@@ -28,10 +28,17 @@ describe('Main navigation', () => {
 		const paths = (key: string) =>
 			groups.find((g) => g.key === key)?.items.map((i) => i.path) ?? [];
 		expect(groups.some((g) => g.key === 'teach')).toBe(teach);
-		const community = paths(teach ? 'teach' : 'learn');
+		const community = groups.flatMap((g) => paths(g.key));
 		expect(community).toContain(R.classrooms);
 		expect(community.includes(R.family)).toBe(family);
-		expect(paths('create')).toEqual([R.quizCreate, R.library]);
+		expect(paths('create')).toEqual([
+			R.quizCreate,
+			...(role === 'Admin' || role === 'Teacher' || personas.includes('Teacher')
+				? [R.questionBank]
+				: []),
+			R.library,
+			...(role === 'Admin' ? [R.submissions, R.hostPicker] : []),
+		]);
 		expect(paths('admin')).toEqual(
 			role === 'Admin' ? [R.adminQuizzes, R.adminResults, R.adminCurriculum] : [],
 		);
@@ -40,6 +47,17 @@ describe('Main navigation', () => {
 		expect(new Set(items.map((item) => item.icon)).size).toBe(items.length);
 	});
 
+	it('keeps links for secondary roles and matches home sections independently', () => {
+		const groups = buildNavGroups({
+			role: 'User',
+			personas: ['Teacher', 'Parent'],
+			defaultPersona: 'Parent',
+		});
+		expect(groups[0].items.map((i) => i.path)).toContain(R.family);
+		expect(activeNavPath(groups, R.home + '#skills')).toBe(R.home + '#skills');
+		expect(activeNavPath(groups, R.questionBank)).toBe(R.questionBank);
+		expect(activeNavPath(groups, R.home + '#grading')).toBeUndefined();
+	});
 	it('shows Arcade to students only while its flag is on', () => {
 		const learn = (role: string) =>
 			buildNavGroups({ role })
@@ -89,7 +107,10 @@ describe('Main navigation', () => {
 			'aria-expanded',
 			'false',
 		);
-		expect(nav.queryByRole('link', { name: 'Question bank' })).toBeNull();
+		expect(nav.getByRole('link', { name: 'Question bank' })).toHaveAttribute(
+			'href',
+			R.questionBank,
+		);
 		nav.getByRole('link', { name: 'Quizzes' }).focus();
 		await user.keyboard('{Enter}');
 		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Quizzes');

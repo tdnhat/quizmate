@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The quiz review list opens at `/quizzes/:quizId#reviews`. Eligible visitors write inline on desktop and in a dialog on smaller screens. Editing and deletion keep their confirmation flows. Individual review URLs remain unchanged.
+
 Review mutations set skipGlobalError because local handlers already report failures.
 
 Quiz reviews: the rating summary, the paged review list, and writing, editing and deleting the signed-in user's own review. Review links open a standalone page under the quiz ID.

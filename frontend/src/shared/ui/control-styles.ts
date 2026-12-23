@@ -3,9 +3,9 @@ export const controlFocus =
 
 export const fieldStyles = [
 	controlFocus,
-	'flex w-full min-w-0 rounded-control border border-border-control bg-surface-default px-3 text-base text-text-default md:text-sm',
+	'flex w-full min-w-0 rounded-control border border-border-control bg-surface-default px-3.5 py-2 type-small text-text-default',
 	'transition-colors duration-(--duration-fast) enabled:hover:border-brand-default focus-visible:border-focus-ring',
-	'disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger-default',
+	'disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-danger-default aria-invalid:text-danger-hover',
 ];
 
 export const choiceStyles = [

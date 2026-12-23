@@ -15,21 +15,30 @@ export function ChoiceAnswersView({ rows, disabled, onMove, onRemove }: Props) {
 	return (
 		<SortableAnswers rows={rows} disabled={disabled} onMove={onMove}>
 			<div className="space-y-2">
-				<div className="flex flex-col gap-2 lg:pointer-fine:gap-[7.5px]">
+				<div className="flex flex-col gap-3">
 					{rows.map((row, index) => (
-						<SortableAnswer key={row.id} id={row.id} index={index} count={rows.length}
-							disabled={disabled} onMove={onMove} letter={optionLetter(index)}
+						<SortableAnswer
+							key={row.id}
+							id={row.id}
+							index={index}
+							count={rows.length}
+							disabled={disabled}
+							onMove={onMove}
+							letter={optionLetter(index)}
 							onRemove={onRemove && (() => onRemove(index))}
 							leadingControl={
 								<label className="flex size-10 cursor-pointer items-center justify-center justify-self-center rounded-[var(--studio-radius-sm)] hover:bg-[var(--studio-hover)] has-checked:hover:bg-[var(--studio-accent-soft)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--studio-accent-bright)]">
 									{row.control}
 								</label>
 							}
-							className="studio-choice group/option grid min-h-12 min-w-0 grid-cols-[2.5rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1 rounded-[var(--studio-radius-md)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1 text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-accent-bright)] has-checked:border-[var(--studio-accent)] has-checked:bg-[var(--studio-accent-soft)] has-checked:text-[var(--studio-ink)] has-checked:hover:border-[var(--studio-accent-bright)] has-[input[aria-invalid=true][type=text]]:border-[var(--studio-error)]">
+							className="studio-choice group/option grid min-h-12 min-w-0 grid-cols-[2.5rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1 rounded-[var(--studio-radius-md)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1 text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-accent-bright)] has-checked:border-success-default has-checked:bg-success-subtle has-checked:text-[var(--studio-ink)] has-checked:hover:border-[var(--studio-accent-bright)] has-[input[aria-invalid=true][type=text]]:border-[var(--studio-error)]"
+						>
 							{row.text}
 							<span className="mr-2 hidden items-center gap-1 rounded-full bg-[var(--studio-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--studio-success)] group-has-checked/option:inline-flex">
-								<Check className="size-3" aria-hidden="true" />
-								{localize('Correct', 'Đáp án đúng')}
+								<Check className="size-4 shrink-0" aria-hidden="true" />
+								<span className="max-sm:sr-only">
+									{localize('Correct', 'Đáp án đúng')}
+								</span>
 							</span>
 							{row.error}
 						</SortableAnswer>

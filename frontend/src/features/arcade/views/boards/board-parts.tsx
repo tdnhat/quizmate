@@ -216,7 +216,7 @@ export function BoardFrame({
 					{onUndo && (
 						<Button
 							size="lg"
-							variant="ghost"
+							variant="secondary"
 							className="max-sm:px-3"
 							disabled={busy || !canUndo}
 							onClick={onUndo}
@@ -227,7 +227,7 @@ export function BoardFrame({
 					{onReset && (
 						<Button
 							size="lg"
-							variant="ghost"
+							variant="secondary"
 							className="max-sm:px-3"
 							disabled={busy || !canReset}
 							onClick={onReset}

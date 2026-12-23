@@ -103,19 +103,22 @@ export function useActivatePersonaMutation() {
 	});
 }
 
-function useAccountChange<T>(mutationFn: (request: T) => Promise<void>) {
+function useAccountChange<T>(mutationFn: (request: T) => Promise<void>, personaChanged = false) {
 	const client = useQueryClient();
 	return useMutation({
 		meta: { skipGlobalError: true },
 		mutationFn,
 		onSuccess: async () => {
+			if (personaChanged) {
+				client.removeQueries({ predicate: (q) => q.queryKey[0] !== sessionKeys.all[0] });
+			}
 			await client.invalidateQueries({ queryKey: sessionKeys.me() });
 			notify.success(PERSONA_MESSAGES.saved);
 		},
 	});
 }
 export function useDefaultPersonaMutation() {
-	return useAccountChange(accountApi.setDefaultPersona);
+	return useAccountChange(accountApi.setDefaultPersona, true);
 }
 export function useStudentProfileMutation() {
 	return useAccountChange(accountApi.updateStudentProfile);

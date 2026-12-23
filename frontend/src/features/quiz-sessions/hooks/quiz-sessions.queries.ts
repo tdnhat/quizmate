@@ -57,6 +57,7 @@ export function useSessionReport(id: number | undefined) {
 		meta: { skipGlobalError: true },
 		queryKey: quizSessionsKeys.report(id ?? 0),
 		queryFn: () => quizSessionsApi.getReport(id!),
+		retry: (count, error) => count < 1 && !(isApiError(error) && error.status === 403),
 		enabled: Boolean(id && id > 0),
 	});
 }

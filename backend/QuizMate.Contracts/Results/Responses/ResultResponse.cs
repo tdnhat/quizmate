@@ -16,7 +16,10 @@ namespace QuizMate.Contracts.Results.Responses
         public string? StudentDisplayName { get; set; }
         public string Source { get; set; } = string.Empty;
         public int? RetryOfResultId { get; set; }
-        public bool CanRetryMissed => Source == nameof(ResultSource.Solo)
+        public int? AttemptsUsed { get; set; }
+        public int? AttemptLimit { get; set; }
+        public bool CanRetake { get; set; }
+        public bool CanRetryMissed => CanRetake && Source == nameof(ResultSource.Solo)
             && AnswersRevealed && !AssignmentId.HasValue && IncorrectAnswersCount > 0;
         public int? AssignmentId { get; set; }
         public decimal Score { get; set; }
@@ -29,6 +32,7 @@ namespace QuizMate.Contracts.Results.Responses
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
         public bool ScoreOnly { get; set; }
+        public bool AttemptOrderKnown { get; set; }
         public bool AnswersRevealed { get; set; } = true;
         public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 

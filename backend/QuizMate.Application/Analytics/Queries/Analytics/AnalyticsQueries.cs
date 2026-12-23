@@ -5,6 +5,15 @@ using QuizMate.Contracts.Common;
 
 namespace QuizMate.Application.Analytics.Queries.Analytics
 {
+    public record GetMyProgressQuery : IQuery<LearningProgressResponse>;
+
+    internal sealed class GetMyProgressQueryHandler(IAnalyticsQueryService service)
+        : IQueryHandler<GetMyProgressQuery, LearningProgressResponse>
+    {
+        public Task<LearningProgressResponse> HandleAsync(GetMyProgressQuery query, CancellationToken cancellationToken) =>
+            service.GetMyProgressAsync(cancellationToken);
+    }
+
     public record GetMySkillMapQuery(int? SubjectId) : IQuery<StudentSkillMapResponse>;
 
     internal sealed class GetMySkillMapQueryHandler

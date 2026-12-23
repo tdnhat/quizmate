@@ -1,8 +1,10 @@
+import { localize } from '@/lib/language';
 import { useEffect, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
 interface Props {
+	settings?: boolean;
 	checklist: ReactNode;
 	actions: ReactNode;
 	publishDisabledReason?: string;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function StudioActionBarView({
+	settings,
 	checklist,
 	actions,
 	publishDisabledReason,
@@ -56,7 +59,13 @@ export function StudioActionBarView({
 			aria-busy={isPublishing}
 			onClick={onPublish}
 		>
-			<span>{isPublishing ? M.publishingButton : M.publishButton}</span>
+			<span>
+				{isPublishing
+					? M.publishingButton
+					: settings
+						? localize('Publish now', 'Xuất bản ngay')
+						: M.publishButton}
+			</span>
 			{!isPublishing && (
 				<kbd aria-hidden="true" className="hidden text-[11px] font-normal xl:inline">
 					⇧P

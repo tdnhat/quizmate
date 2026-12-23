@@ -12,6 +12,12 @@ updated: 2026-12-19
 
 ## Owns
 
+Admin quiz management shows desktop totals for all, draft, published and archived quizzes. The attempt list and detail keep hidden scores withheld unless scoreOnly or answersRevealed is true. Answer review requires answersRevealed.
+
+The attempt navigator uses a desktop grid, tablet strip and mobile sheet. The saved indicator depends on successful local practice storage. Personal review filters and Tutor prompts use released answers only. Recent history uses the learner’s own results.
+
+Light Cyan quiz cards use the server thumbnail when available, then the subject illustration. Quiz detail links to the review list at `/quizzes/:quizId#reviews`. The leaderboard requires a signed-in session. Draft actions remain limited to the existing owner controls.
+
 Browsing published quizzes, the quiz detail page, taking a quiz solo, and the result page. The detail page hosts the [leaderboards](leaderboards.md) and [reviews](reviews.md) containers and links to quiz-studio (edit) and quiz-sessions (host).
 
 ## Layout
@@ -24,7 +30,7 @@ Browsing published quizzes, the quiz detail page, taking a quiz solo, and the re
 
 ## Admin lists
 
-Manage quizzes and All results keep their filters and pagination in the URL. Page size defaults to 20 with 50 and 100 as alternatives. All results filters by stored pass status and source. The result drawer uses `resultDrawer` in router state and supports adjacent pages. Direct links open a standalone detail page. CSV export uses selected rows on the current page. Changing the filter or page clears selection.
+Manage quizzes and All results keep their filters and pagination in the URL. Page size defaults to 20 with 50 and 100 as alternatives. All results filters by stored pass status and source. Result links open a standalone detail with a return link preserving the list query. Desktop CSV export uses selected rows on the current page. Changing the filter or page clears selection.
 
 ## Data and state
 
@@ -32,7 +38,7 @@ Ordering handles support drag, Escape and ArrowUp/ArrowDown. Clearing a match re
 
 - Keys: `frontend/src/features/quizzes/hooks/quizzes.keys.ts` (`lists()`, `list(filter)`, `detail(id)`, `results()`, `result(id)`); hooks in `quizzes.queries.ts`. Lists use `keepPreviousData` while paging.
 - Answers: `frontend/src/features/quizzes/views/answer-input.view.tsx` (`AnswerInputView`) renders all six question types, and `frontend/src/features/quizzes/utils/answer-input.utility.ts` turns an `AnswerValue` into the request fields (`answerId`, `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`). Quiz sessions reuse both through `index.ts`. Results render per type with `result-question-review.view.tsx`, reading `submittedPayload` with `parseSubmittedPayload`; scores are decimals shown with `formatPoints`.
-- `hooks/use-take-quiz-state.ts` manages answers, flags, navigation and confirmation. Only `views/attempt-timer.view.tsx` ticks, calling `onTimeUp` once. `hooks/use-submit-attempt.ts` checks uncertain submissions and returns false only for retryable failures.
+- `hooks/use-take-quiz-state.ts` manages answers, flags, navigation and confirmation. The map trigger shows the answered percentage. Flagging sits in the navigation footer. Only `views/attempt-timer.view.tsx` ticks, calling `onTimeUp` once. `hooks/use-submit-attempt.ts` checks uncertain submissions and returns false only for retryable failures.
 - Result lists (`listMyResults`, `allResults`) return `ResultSummaryResponse` (`quizId`, `quizTitle`, totals); only the detail read returns `ResultResponse`.
 - Detail save toggle: Library's `useToggleSavedStatus`. Admin filters: `mappers/admin-list.mapper.ts`.
 - Public API (`frontend/src/features/quizzes/index.ts`): `quizzesApi`, `quizzesKeys`, `ListQuizzesRequest`, quiz and result response types, `QuizCardView`, `QuizGridView`.
@@ -66,3 +72,11 @@ Rejected retries retain payload and key. Both recovery paths clear deleted resul
 - [Page and container pattern](../patterns/page-and-container.md)
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [Backend quizzes area](../../areas/quizzes.md)
+
+## Submission and review
+
+An offline attempt shows a connectivity notice. A paused first write keeps its submission key. On reconnect, an uncertain outcome is checked before manual resend. Never treat NotFound as proof of failure.
+
+Result detail replays the quiz publication or assignment shuffle for the original learner. A later assignment edit can invalidate the historical order. In that case attemptOrderKnown is false and the UI identifies the publication order. Prioritizing missed questions keeps the original numbers.
+
+Results confirm receipt and show attempt usage to student owners. Respect release flags and canRetake. Notebook practice is separate from official retakes.

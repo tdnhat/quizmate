@@ -67,12 +67,7 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 					const mapped = applyApiFormErrors(error, {
 						setError: form.setError,
 						setFocus: form.setFocus,
-						knownFields: [
-							'name',
-							'description',
-							'educationStage',
-							'requireApproval',
-						],
+						knownFields: ['name', 'description', 'educationStage', 'requireApproval'],
 					});
 					if (mapped) save.reset();
 				},
@@ -86,17 +81,16 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 				if (!o) close();
 			}}
 			title={room ? M.editRoom : M.newRoom}
-			submitText={room ? M.save : M.newRoom}
+			submitText={room ? M.save : M.createRoom}
+			scrollBody
+			className="max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[95dvh] max-sm:translate-y-0 max-sm:rounded-t-container max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
 			isDirty={form.formState.isDirty || subject !== undefined}
 			submitDisabled={!form.formState.isValid || (linked && !subjectId)}
 			isSubmitting={save.isPending}
 			onSubmit={submit}
 		>
-			<fieldset
-				disabled={save.isPending}
-				className="max-h-[60dvh] space-y-4 overflow-y-auto p-1"
-			>
-				<FormField control={form.control} name="name" label={M.name} required>
+			<fieldset disabled={save.isPending} className="min-w-0 space-y-4 p-1">
+				<FormField control={form.control} name="name" label={M.roomName} required>
 					{(field, props) => <Input {...field} {...props} maxLength={150} />}
 				</FormField>
 				<FormField control={form.control} name="description" label={M.description}>
@@ -118,7 +112,7 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 						</SelectField>
 					)}
 				</FormField>
-				<div className="flex gap-2">
+				<div className="flex flex-wrap gap-2">
 					<Checkbox
 						id="link-subject"
 						aria-label={M.specific}
@@ -151,16 +145,18 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 						}}
 					/>
 				)}
-				<FormField control={form.control} name="requireApproval" label={M.approval}>
-					{(field, props) => (
-						<Checkbox
-							{...props}
-							aria-label={M.approval}
-							checked={field.value}
-							onCheckedChange={field.onChange}
-						/>
-					)}
-				</FormField>
+				<div className="border-t border-border-default pt-4">
+					<FormField control={form.control} name="requireApproval" label={M.approval}>
+						{(field, props) => (
+							<Checkbox
+								{...props}
+								aria-label={M.approval}
+								checked={field.value}
+								onCheckedChange={field.onChange}
+							/>
+						)}
+					</FormField>
+				</div>
 			</fieldset>
 			{save.error && <p role="alert">{getApiErrorMessage(save.error)}</p>}
 		</FormDialog>
@@ -203,16 +199,13 @@ export function JoinForm({ close, done, pending }: Props & { pending: () => void
 						{...field}
 						{...props}
 						maxLength={12}
+						className="font-mono tracking-widest"
 						autoComplete="off"
 						disabled={join.isPending}
 					/>
 				)}
 			</FormField>
-			{join.error && (
-				<p role="alert">
-					{joinErrorMessage(join.error)}
-				</p>
-			)}
+			{join.error && <p role="alert">{joinErrorMessage(join.error)}</p>}
 		</FormDialog>
 	);
 }
@@ -223,7 +216,8 @@ function joinErrorMessage(error: unknown) {
 		if (error.status === 404) return M.joinNotFound;
 		if (error.status === 409) {
 			if (message === 'You are already a member of this classroom.') return M.alreadyJoined;
-			if (message === 'Your request to join this classroom is already pending approval.') return M.pendingJoin;
+			if (message === 'Your request to join this classroom is already pending approval.')
+				return M.pendingJoin;
 		}
 	}
 	return message;

@@ -11,6 +11,8 @@ export const APP_ROUTES = {
 	learning: '/learning',
 	heatmap: (id: number) => `/classrooms/${id}/heatmap`,
 	assignments: '/assignments',
+	submissions: '/submissions',
+	hostPicker: '/library/host',
 	assignment: (id: number) => `/assignments/${id}`,
 	submission: (id: number, studentId: number) => `/assignments/${id}/submissions/${studentId}`,
 	takeAssignment: (id: number) => `/assignments/${id}/take`,

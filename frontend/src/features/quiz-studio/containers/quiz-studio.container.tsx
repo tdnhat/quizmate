@@ -1,6 +1,13 @@
-import { Kiu, kiuLogo } from '@/shared/brand/kiu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+
+import { BookOpen, Layers } from '@/shared/icons';
 import { downloadMatrix } from '../utils/matrix-export.utility';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import { downloadMoodle } from '../utils/moodle-export.utility';
 import { examDefaults } from '../configurations/quiz-studio.schema';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -23,7 +30,11 @@ import { ImportDialog, BANK_MESSAGES, type BankQuestion } from '@/features/quest
 import type { QuizResponse } from '@/features/quizzes';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { parseEntityId } from '@/lib/entity-id';
-import { isApiError, type PublishValidationError } from '@/shared/api/api-error';
+import {
+	getApiErrorMessage,
+	isApiError,
+	type PublishValidationError,
+} from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
@@ -46,13 +57,7 @@ import { notify } from '@/shared/notify';
 import { studioSource } from '@/shared/quiz-studio-source';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '@/shared/ui/dialog';
+
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -98,7 +103,6 @@ import { AiChatPanel, type AiProposalPayload } from '@/features/ai-chat';
 import { StudioChecklistContainer } from './studio-checklist.container';
 import { StudioQuestionsContainer } from './studio-questions.container';
 import { StudioSettingsPanelContainer } from './studio-settings-panel.container';
-import '../styles/studio-theme.css';
 
 const STUDIO_FIELDS = [
 	'title',
@@ -147,7 +151,7 @@ function StudioTitle({
 				aria-invalid={Boolean(message)}
 				aria-describedby={message ? 'studio-title-error' : 'studio-title-hint'}
 				placeholder={localize('Quiz title (required)', 'Tên đề (bắt buộc)')}
-				className="w-full min-w-0 border outline-none h-7 rounded-[var(--studio-radius-sm)] border-transparent bg-transparent px-0 text-[17px] font-semibold tracking-tight text-[var(--studio-ink)] shadow-none hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-hover)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-bg-deep)] aria-invalid:border-[var(--studio-error)] aria-invalid:enabled:hover:border-[var(--studio-error)]"
+				className="h-10 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 font-semibold text-text-default focus-visible:outline-2 focus-visible:outline-focus-ring aria-invalid:border-danger-default"
 				disabled={disabled}
 			/>
 			{title.trim().length >= titleLimit - 20 && (
@@ -210,11 +214,27 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	const [visibility, setVisibility] = useState<boolean>();
 	const entry = mode === 'create' ? new URLSearchParams(search).get('tab') : null;
 	const [activeTab, setActiveTab] = useState<'editor' | 'sources' | 'overview' | 'settings'>(
-		entry === 'bank' || entry === 'templates' ? 'sources' : entry === 'overview' ? 'overview' : 'editor',
+		entry === 'bank' || entry === 'templates'
+			? 'sources'
+			: entry === 'overview'
+				? 'overview'
+				: 'editor',
 	);
 	const [pendingBank, setPendingBank] = useState<BankQuestion[]>([]);
 	const [templates, setTemplates] = useState(!canImport || entry === 'templates');
 	const settingsOpen = activeTab === 'settings';
+	const [uploadingCover, setUploadingCover] = useState(false);
+	const coverInput = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		if (activeTab !== 'editor') setAiOpen(false);
+	}, [activeTab]);
+	const openCopilot = () => {
+		setActiveTab('editor');
+		setAiOpen(true);
+		requestAnimationFrame(() =>
+			document.getElementById('studio-copilot')?.scrollIntoView({ block: 'nearest' }),
+		);
+	};
 	const overview = activeTab === 'overview';
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const [commandOpen, setCommandOpen] = useState(false);
@@ -226,12 +246,16 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 		setPreview(undefined);
 		window.requestAnimationFrame(() => previewTrigger.current?.focus({ preventScroll: true }));
 	};
-	const [saveConflict, setSaveConflict] = useState<'version' | 'identity'>();
+	const [saveConflict, setSaveConflict] = useState<
+		'version' | 'identity' | { reloadError: string }
+	>();
 	const isStaleDraft = !!saveConflict;
 	const staleMessage =
-		saveConflict === 'identity'
-			? QUIZ_STUDIO_MESSAGES.inconsistentIds
-			: QUIZ_STUDIO_MESSAGES.staleDraftBanner;
+		typeof saveConflict === 'object'
+			? saveConflict.reloadError
+			: saveConflict === 'identity'
+				? QUIZ_STUDIO_MESSAGES.inconsistentIds
+				: QUIZ_STUDIO_MESSAGES.staleDraftBanner;
 	const [confirmReload, setConfirmReload] = useState(false);
 	const [serverCheck, setServerCheck] = useState<ServerPublishCheck>();
 	const publishFeedbackRef = useRef<HTMLDivElement | null>(null);
@@ -241,13 +265,16 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 
 	const form = useForm<QuizStudioFormValues>({
 		resolver: zodResolver(quizStudioSchema),
-		defaultValues: mode === 'create' && state?.studioSubject ? {
-			...toFormValues(),
-			curriculumId: state.studioSubject.curriculumId,
-			gradeId: state.studioSubject.gradeId,
-			subjectId: state.studioSubject.subjectId,
-			educationStage: state.studioSubject.educationStage,
-		} : toFormValues(),
+		defaultValues:
+			mode === 'create' && state?.studioSubject
+				? {
+						...toFormValues(),
+						curriculumId: state.studioSubject.curriculumId,
+						gradeId: state.studioSubject.gradeId,
+						subjectId: state.studioSubject.subjectId,
+						educationStage: state.studioSubject.educationStage,
+					}
+				: toFormValues(),
 		mode: 'onTouched',
 		shouldFocusError: false,
 	});
@@ -403,7 +430,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			} else if (path.endsWith('.questionType')) {
 				editor
 					?.querySelector<HTMLElement>(
-						'[data-question-type] :is([role="combobox"], select)',
+						'[data-question-type] :is([role="combobox"], select, button[aria-pressed="true"])',
 					)
 					?.focus();
 			} else {
@@ -438,6 +465,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 		revealField(index, `${base}.${field || 'text'}`);
 	};
 
+	const coverUrl = useWatch({ control: form.control, name: 'thumbnailUrl' });
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const primaryTopicId = useWatch({ control: form.control, name: 'primaryTopicId' });
 	const isPublic = useWatch({ control: form.control, name: 'isPublic' });
@@ -709,7 +737,15 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	};
 
 	useEffect(() => {
-		if (!settingsOpen || visibility !== undefined || settingsDialog || commandOpen || preview || aiOpen || importOpen)
+		if (
+			!settingsOpen ||
+			visibility !== undefined ||
+			settingsDialog ||
+			commandOpen ||
+			preview ||
+			aiOpen ||
+			importOpen
+		)
 			return;
 		const shortcut = (event: KeyboardEvent) => {
 			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -722,6 +758,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 		return () => window.removeEventListener('keydown', shortcut);
 	});
 	const handlePublish = () => {
+		if (uploadingCover) return;
 		setHasAttemptedSubmit(true);
 		return form.handleSubmit(async (values) => {
 			setPublishFailure(null);
@@ -770,7 +807,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			setActiveTab('editor');
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
 		} catch (error) {
-			markStale();
+			setSaveConflict({ reloadError: getApiErrorMessage(error) });
 			notify.error(error);
 		}
 	};
@@ -798,6 +835,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			});
 		}
 		setActiveTab('editor');
+		setAiOpen(false);
 		notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
 	};
 
@@ -837,13 +875,14 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			try {
 				await reloadDraft(id);
 			} catch (error) {
-				markStale();
+				setSaveConflict({ reloadError: getApiErrorMessage(error) });
 				notify.error(error);
 			}
 		},
 	});
 
 	const busy =
+		uploadingCover ||
 		Boolean(management.action) ||
 		(saveMutation.isPending && !automatic) ||
 		isPublishing ||
@@ -927,7 +966,10 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	}
 
 	const savedDraft: QuizResponse | undefined = draftQuery.data;
-	const canExport = !!user && !isStaleDraft && !draftQuery.isError &&
+	const canExport =
+		!!user &&
+		!isStaleDraft &&
+		!draftQuery.isError &&
 		(mode === 'create' || savedDraft?.owner?.id === user.id || isAdmin(user));
 	const lastSave = savedAt ?? savedDraft?.updatedAt ?? savedDraft?.createdAt;
 	const saveStatus = saveMutation.isPending
@@ -946,7 +988,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			icon: Sparkles,
 			label: QUIZ_STUDIO_MESSAGES.aiGenerateButton,
 			disabled: saveMutation.isPending || isStaleDraft,
-			onSelect: () => setAiOpen(true),
+			onSelect: openCopilot,
 		},
 		...(quizId && hasPublishedVersion
 			? [
@@ -965,7 +1007,10 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						icon: LibraryBig,
 						label: BANK_MESSAGES.import,
 						disabled: saveMutation.isPending || isStaleDraft,
-						onSelect: () => { setTemplates(false); setActiveTab('sources'); },
+						onSelect: () => {
+							setTemplates(false);
+							setActiveTab('sources');
+						},
 					},
 				]
 			: []),
@@ -1003,15 +1048,17 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 		setChecklistOpen(false);
 		revealField(first.questionIndex, path);
 	};
-	const publishDisabledReason = isStaleDraft
-		? staleMessage
-		: saveMutation.isPending
-			? QUIZ_STUDIO_MESSAGES.waitForSave
-			: saveFailed
-				? QUIZ_STUDIO_MESSAGES.saveFailed
-				: upToDate
-					? QUIZ_STUDIO_MESSAGES.noChanges
-					: undefined;
+	const publishDisabledReason = uploadingCover
+		? localize('Uploading cover…', 'Đang tải ảnh bìa…')
+		: isStaleDraft
+			? staleMessage
+			: saveMutation.isPending
+				? QUIZ_STUDIO_MESSAGES.waitForSave
+				: saveFailed
+					? QUIZ_STUDIO_MESSAGES.saveFailed
+					: upToDate
+						? QUIZ_STUDIO_MESSAGES.noChanges
+						: undefined;
 	const commandItems: StudioCommandItem[] = [
 		{
 			id: 'add-question',
@@ -1033,7 +1080,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			group: 'action',
 			icon: Sparkles,
 			disabled: busy || saveMutation.isPending || isStaleDraft,
-			onSelect: () => setAiOpen(true),
+			onSelect: openCopilot,
 		},
 		{
 			id: 'settings',
@@ -1088,6 +1135,19 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 		}),
 	];
 
+	const copilotPanel = aiOpen ? (
+		<AiChatPanel
+			mode="StudioCopilot"
+			quizId={quizId ?? null}
+			topicId={primaryTopicId ?? null}
+			title={form.getValues('title') || null}
+			expectedDraftVersion={draftVersion}
+			onProposalApplied={handleAiProposalApplied}
+			onApplyProposalLocally={handleAiProposalLocalApply}
+			onReloadDraft={quizId ? () => reloadDraft(quizId) : undefined}
+		/>
+	) : null;
+
 	return (
 		<div
 			onChangeCapture={(event) => {
@@ -1106,15 +1166,38 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			{visibility !== undefined && (
 				<ConfirmDialog
 					open
-					title={visibility ? localize('Make public?', 'Chuyển sang công khai?') : localize('Make private?', 'Chuyển sang riêng tư?')}
-					message={(visibility
-						? localize('Anyone can find the published quiz.', 'Mọi người có thể tìm thấy đề đã xuất bản.')
-						: localize('Only authorized users, including assigned students, can access the quiz.', 'Chỉ người có quyền, gồm học sinh được giao bài, mới có thể truy cập.')) + ' ' +
-						localize('Saving changes access to the existing publication without publishing draft edits.', 'Khi lưu, quyền truy cập bản đã xuất bản thay đổi ngay. Nội dung nháp vẫn chưa được xuất bản.')}
-					confirmText={visibility ? localize('Make public', 'Công khai') : localize('Make private', 'Đặt riêng tư')}
-					onOpenChange={(open) => { if (!open) setVisibility(undefined); }}
+					title={
+						visibility
+							? localize('Make public?', 'Chuyển sang công khai?')
+							: localize('Make private?', 'Chuyển sang riêng tư?')
+					}
+					message={
+						(visibility
+							? localize(
+									'Anyone can find the published quiz.',
+									'Mọi người có thể tìm thấy đề đã xuất bản.',
+								)
+							: localize(
+									'Only authorized users, including assigned students, can access the quiz.',
+									'Chỉ người có quyền, gồm học sinh được giao bài, mới có thể truy cập.',
+								)) +
+						' ' +
+						localize(
+							'Saving changes access to the existing publication without publishing draft edits.',
+							'Khi lưu, quyền truy cập bản đã xuất bản thay đổi ngay. Nội dung nháp vẫn chưa được xuất bản.',
+						)
+					}
+					confirmText={
+						visibility
+							? localize('Make public', 'Công khai')
+							: localize('Make private', 'Đặt riêng tư')
+					}
+					onOpenChange={(open) => {
+						if (!open) setVisibility(undefined);
+					}}
 					onConfirm={() => {
-						if (!isStaleDraft && !busy) form.setValue('isPublic', visibility, { shouldDirty: true });
+						if (!isStaleDraft && !busy)
+							form.setValue('isPublic', visibility, { shouldDirty: true });
 						setVisibility(undefined);
 					}}
 				/>
@@ -1185,9 +1268,74 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 				onConfirmPublish={() => void publishFlow.confirmPublish()}
 				onClosePublish={() => publishFlow.setConfirmation(undefined)}
 			/>
-			<header className="studio-topbar" data-mode={activeTab}>
-				<div className="flex min-w-0 flex-[1_1_14rem] items-center gap-4">
-					<img alt="" className="studio-mark" src={kiuLogo} />
+			<header
+				className="studio-topbar"
+				data-mode={activeTab}
+				data-copilot={aiOpen && !quizId && activeTab === 'editor'}
+			>
+				{activeTab === 'settings' && (
+					<div className="flex items-center gap-2" data-settings-title="">
+						<Button
+							type="button"
+							variant="outline"
+							aria-label={QUIZ_STUDIO_MESSAGES.studioEditor}
+							onClick={() => setActiveTab('editor')}
+						>
+							←{' '}
+							<span className="hidden lg:inline">
+								{localize('Back to Studio', 'Quay lại Studio')}
+							</span>
+						</Button>
+						<strong className="hidden lg:block">
+							{localize('Quiz settings & publishing', 'Cài đặt & Xuất bản bộ đề')}
+						</strong>
+						<strong className="sm:hidden">
+							{localize('Publish quiz', 'Xuất bản bộ đề')}
+						</strong>
+						<strong className="hidden sm:max-lg:block">
+							{localize('Settings & publishing', 'Cài đặt & Xuất bản')}
+						</strong>
+					</div>
+				)}
+				{aiOpen && !quizId && activeTab === 'editor' && (
+					<div
+						className="hidden w-full items-center gap-4 lg:flex"
+						data-copilot-header=""
+					>
+						<Button asChild variant="outline">
+							<Link to={source.to} state={returnState}>
+								← {localize('Exit', 'Thoát')}
+							</Link>
+						</Button>
+						<div className="ml-auto flex items-center gap-3">
+							{canImport && (
+								<Button
+									variant="outline"
+									type="button"
+									onClick={() => {
+										setTemplates(false);
+										setActiveTab('sources');
+									}}
+								>
+									{localize('Choose from bank', 'Chọn từ Ngân hàng')}
+								</Button>
+							)}
+							<Button type="button" onClick={() => setActiveTab('settings')}>
+								{localize('Settings & publishing', 'Cài đặt & Xuất bản')}
+							</Button>
+						</div>
+					</div>
+				)}
+				<div
+					data-studio-identity=""
+					className="flex min-w-0 flex-[1_1_14rem] items-center gap-4"
+				>
+					<span
+						className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-strong font-bold text-white"
+						aria-hidden="true"
+					>
+						Q
+					</span>
 					<div className="min-w-0 flex-1">
 						<nav
 							aria-label="Breadcrumb"
@@ -1223,6 +1371,13 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								</span>
 							)}
 						</div>
+						{aiOpen && !quizId && (
+							<p className="hidden lg:block type-caption text-text-secondary">
+								{draftVersion != null &&
+									localize('Draft', 'Bản nháp') + ' v' + draftVersion + ' · '}
+								{saveStatus}
+							</p>
+						)}
 					</div>
 				</div>
 
@@ -1234,7 +1389,12 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					{(
 						[
 							['editor', QUIZ_STUDIO_MESSAGES.studioEditor],
-							['sources', canImport ? localize('Bank & templates', 'Ngân hàng & Đề mẫu') : localize('Templates', 'Đề mẫu')],
+							[
+								'sources',
+								canImport
+									? localize('Bank & templates', 'Chọn từ Ngân hàng')
+									: localize('Templates', 'Đề mẫu'),
+							],
 							['overview', QUIZ_STUDIO_MESSAGES.studioOverview],
 							['settings', QUIZ_STUDIO_MESSAGES.settings],
 						] as const
@@ -1248,18 +1408,58 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								onChange={() => setActiveTab(mode)}
 							/>
 							{activeTab === 'editor' &&
-								mode !== 'editor' && mode !== 'sources' &&
+								mode !== 'editor' &&
+								mode !== 'sources' &&
 								(mode === 'settings' ? (
 									<Settings aria-hidden="true" />
 								) : (
 									<PanelsTopLeft aria-hidden="true" />
 								))}
-							{label}
+							<span className="max-sm:sr-only">{label}</span>
+							<span aria-hidden="true" className="sm:hidden">
+								{
+									{
+										editor: localize('Write', 'Soạn'),
+										sources: localize('Sources', 'Ngân hàng'),
+										overview: localize('Review', 'Tổng quan'),
+										settings: localize('Settings', 'Cài đặt'),
+									}[mode]
+								}
+							</span>
 						</label>
 					))}
 				</div>
 
-				<div className="flex flex-wrap items-center justify-end gap-1.5 max-sm:justify-start">
+				<div
+					className={
+						activeTab === 'sources'
+							? 'hidden lg:flex flex-wrap items-center justify-end gap-1.5'
+							: 'flex flex-wrap items-center justify-end gap-1.5 max-sm:justify-start'
+					}
+				>
+					{aiOpen && !quizId && activeTab === 'editor' && (
+						<Button
+							type="button"
+							variant="outline"
+							className="sm:hidden"
+							onClick={() => setAiOpen(false)}
+						>
+							{localize('Edit questions', 'Soạn câu hỏi')}
+						</Button>
+					)}
+					{user && activeTab === 'editor' && (
+						<Button
+							type="button"
+							size="sm"
+							variant={aiOpen ? 'default' : 'outline'}
+							disabled={!aiOpen && (busy || saveMutation.isPending || isStaleDraft)}
+							aria-pressed={aiOpen}
+							onClick={() => (aiOpen ? setAiOpen(false) : openCopilot())}
+						>
+							<Sparkles aria-hidden="true" className="size-4" />
+							AI Copilot
+						</Button>
+					)}
 					<label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[var(--studio-radius-sm)] px-1.5 text-xs font-medium text-[var(--studio-ink)]">
 						<input
 							type="checkbox"
@@ -1275,13 +1475,13 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					<span
 						role="status"
 						title={upToDate ? publicationStatus || saveStatus : saveStatus}
-						className="inline-flex min-w-0 items-center gap-1.5 pr-1 text-[11px] text-[var(--studio-ink-muted)]"
+						className="inline-flex min-w-0 items-center gap-1.5 pr-1 text-text-secondary"
 					>
 						<span
 							aria-hidden="true"
 							className={`size-1.5 rounded-full ${saveFailed ? 'bg-[var(--studio-error)]' : saveMutation.isPending ? 'bg-[var(--studio-accent-bright)]' : 'bg-[var(--studio-success)]'}`}
 						/>
-						<span className="sm:sr-only">
+						<span className="text-xs wrap-anywhere">
 							{upToDate ? publicationStatus || saveStatus : saveStatus}
 						</span>
 					</span>
@@ -1289,38 +1489,56 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						{QUIZ_STUDIO_MESSAGES.fields.visibilityHint}
 					</span>
 					<StudioActionBarView
+						settings={settingsOpen}
 						publishDisabledReason={publishDisabledReason}
 						checklist={
 							<>
 								<button
 									type="button"
 									aria-label={localize('Commands (Ctrl+K)', 'Bảng lệnh (Ctrl+K)')}
-									className="studio-icon size-11 md:size-11 lg:hidden"
+									className="studio-icon inline-flex size-11 md:size-11 lg:hidden"
 									onClick={() => setCommandOpen(true)}
 								>
 									<Search aria-hidden="true" />
 								</button>
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<Button type="button" size="sm" variant="outline" disabled={!canExport || busy || saveMutation.isPending}
-											aria-label={localize('Export data', 'Xuất dữ liệu')} title={localize('Export data', 'Xuất dữ liệu')}>
+										<Button
+											type="button"
+											size="sm"
+											variant="outline"
+											disabled={!canExport || busy || saveMutation.isPending}
+											aria-label={localize('Export data', 'Xuất dữ liệu')}
+											title={localize('Export data', 'Xuất dữ liệu')}
+										>
 											<Download aria-hidden="true" />
-											<span className="hidden min-[1600px]:inline">{localize('Export data', 'Xuất dữ liệu')}</span>
+											<span className="hidden min-[1600px]:inline">
+												{localize('Export data', 'Xuất dữ liệu')}
+											</span>
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="end">
-										<DropdownMenuItem disabled={topicsQuery.isFetching}
-											onSelect={() => downloadMatrix(form.getValues('questions'), topics)}>
+										<DropdownMenuItem
+											disabled={topicsQuery.isFetching}
+											onSelect={() =>
+												downloadMatrix(form.getValues('questions'), topics)
+											}
+										>
 											{localize('Question matrix · CSV', 'Ma trận đề · CSV')}
 										</DropdownMenuItem>
-										<DropdownMenuItem onSelect={() => setSettingsDialog('export')}>
-											{localize('Questions and answers · Moodle XML', 'Câu hỏi và đáp án · Moodle XML')}
+										<DropdownMenuItem
+											onSelect={() => setSettingsDialog('export')}
+										>
+											{localize(
+												'Questions and answers · Moodle XML',
+												'Câu hỏi và đáp án · Moodle XML',
+											)}
 										</DropdownMenuItem>
 									</DropdownMenuContent>
 								</DropdownMenu>
 								<StudioChecklistContainer
 									onSettings={() => setActiveTab('settings')}
-									onGenerate={() => setAiOpen(true)}
+									onGenerate={openCopilot}
 									generateDisabled={
 										busy || saveMutation.isPending || isStaleDraft
 									}
@@ -1340,7 +1558,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								<button
 									type="button"
 									aria-label={localize('Account settings', 'Cài đặt tài khoản')}
-									className="studio-icon size-11 text-[var(--studio-ink-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] md:size-11 lg:pointer-fine:size-9"
+									className="studio-icon inline-flex size-11 text-[var(--studio-ink-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] md:size-11 lg:pointer-fine:size-9"
 									onClick={() => navigate(APP_ROUTES.settings)}
 								>
 									<User aria-hidden="true" />
@@ -1352,7 +1570,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								<button
 									type="button"
 									aria-label={QUIZ_STUDIO_MESSAGES.previewButton}
-									className="studio-icon size-11 text-[var(--studio-ink-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] md:size-11 lg:pointer-fine:size-9 xl:hidden"
+									className="studio-icon inline-flex size-11 text-[var(--studio-ink-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] md:size-11 lg:pointer-fine:size-9 xl:hidden"
 									ref={previewTrigger}
 									aria-haspopup="dialog"
 									disabled={busy}
@@ -1383,7 +1601,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						<Button
 							type="button"
 							variant="secondary"
-							className="min-h-11 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
+							className="h-auto min-h-11 max-w-full whitespace-normal rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
 							disabled={busy || saveMutation.isPending}
 							onClick={() => void handleSave()}
 						>
@@ -1447,13 +1665,15 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								className="h-4 w-4 text-[var(--studio-error)]"
 								aria-hidden="true"
 							/>
-							<AlertTitle>{staleMessage}</AlertTitle>
+							<AlertTitle className="whitespace-normal wrap-anywhere leading-relaxed">
+								{staleMessage}
+							</AlertTitle>
 							<AlertDescription className="pt-2">
 								<Button
 									type="button"
 									size="sm"
 									variant="secondary"
-									className="min-h-11 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
+									className="h-auto min-h-11 max-w-full whitespace-normal rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
 									disabled={!quizId}
 									onClick={() => setConfirmReload(true)}
 								>
@@ -1496,7 +1716,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 									type="button"
 									size="sm"
 									variant="secondary"
-									className="min-h-11 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
+									className="h-auto min-h-11 max-w-full whitespace-normal rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
 									disabled={busy || saveMutation.isPending || isStaleDraft}
 									onClick={() => void handlePublish()}
 								>
@@ -1524,7 +1744,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						disabled={busy || saveMutation.isPending || isStaleDraft}
 						onBack={() => setActiveTab('editor')}
 						onSettings={() => revealField(null, 'subjectId')}
-						onImport={prepare => setPrepareImport(() => prepare)}
+						onImport={(prepare) => setPrepareImport(() => prepare)}
 						onAppend={(rows, replaceStarter) => {
 							if (!rows.length) return;
 							const index = replaceStarter ? 0 : questionsArray.fields.length;
@@ -1564,6 +1784,8 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 									tags,
 								} = settingsStart;
 								applySettings({
+									isPublic: settingsStart.isPublic,
+									thumbnailUrl: settingsStart.thumbnailUrl,
 									description,
 									educationStage,
 									curriculumId,
@@ -1589,6 +1811,120 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 							setActiveTab('editor');
 						}}
 					>
+						<div className="mb-5 hidden items-center justify-between gap-3 lg:flex">
+							<strong>
+								{localize('Publication status', 'Trạng thái tiến trình xuất bản')}
+							</strong>
+							<span className="rounded-control border bg-surface px-4 py-2">
+								{isPublishing
+									? QUIZ_STUDIO_MESSAGES.publishingButton
+									: publishFailure
+										? localize('Failed', 'Thất bại')
+										: publicationStatus ||
+											localize('Not published', 'Chưa xuất bản')}
+							</span>
+						</div>
+						<fieldset className="mb-5 grid grid-cols-2 gap-3 rounded-container border border-border-default bg-surface p-4">
+							<legend className="max-lg:sr-only px-1 font-semibold">
+								{localize('Visibility', 'Hiển thị')}
+							</legend>
+							{[true, false].map((value) => (
+								<label
+									key={String(value)}
+									className="flex cursor-pointer items-center gap-2 rounded-control border border-border-control p-3 text-sm has-checked:border-brand-default has-checked:bg-brand-subtle"
+								>
+									<input
+										type="radio"
+										name="studio-visibility"
+										disabled={busy || isStaleDraft}
+										checked={isPublic === value}
+										onChange={() => setVisibility(value)}
+									/>
+									{value
+										? localize('Public', 'Công khai')
+										: localize('Private', 'Riêng tư')}
+									<span className="hidden sm:max-lg:inline">
+										{value ? '(IsPublic=true)' : '(IsPublic=false)'}
+									</span>
+								</label>
+							))}
+						</fieldset>
+						<section className="mb-5 hidden items-center gap-3 rounded-container border bg-surface p-4 lg:flex">
+							{coverUrl && (
+								<img
+									src={coverUrl}
+									alt=""
+									className="h-14 w-24 rounded-control object-cover"
+								/>
+							)}
+							<div className="flex-1">
+								<h3 className="font-semibold">
+									{localize('Quiz cover', 'Ảnh bìa bộ đề')}
+								</h3>
+								<p className="type-caption text-text-secondary">
+									{localize('Up to 5 MB', 'Tối đa 5 MB')}
+								</p>
+							</div>
+							<input
+								type="file"
+								hidden
+								ref={coverInput}
+								accept="image/jpeg,image/png,image/gif,image/webp"
+								onChange={async (event) => {
+									const file = event.currentTarget.files?.[0];
+									event.currentTarget.value = '';
+									if (!file || uploadingCover || busy || isStaleDraft) return;
+									if (file.size > 5 * 1024 * 1024) {
+										notify.error(
+											localize(
+												'Maximum image size is 5 MB.',
+												'Ảnh bìa tối đa 5 MB.',
+											),
+										);
+										return;
+									}
+									setUploadingCover(true);
+									const input = coverInput.current;
+									try {
+										const { thumbnailUrl } =
+											await quizStudioApi.uploadThumbnail(file);
+										if (input && input === coverInput.current)
+											form.setValue('thumbnailUrl', thumbnailUrl, {
+												shouldDirty: true,
+												shouldValidate: true,
+											});
+									} catch (error) {
+										notify.error(error);
+									} finally {
+										setUploadingCover(false);
+									}
+								}}
+							/>
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy || isStaleDraft}
+								onClick={() => coverInput.current?.click()}
+							>
+								{uploadingCover
+									? localize('Uploading…', 'Đang tải…')
+									: localize('Upload', 'Tải ảnh lên')}
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
+								className="text-danger"
+								disabled={!coverUrl || busy || isStaleDraft}
+								onClick={() =>
+									form.setValue('thumbnailUrl', null, {
+										shouldDirty: true,
+										shouldValidate: true,
+									})
+								}
+							>
+								{localize('Remove cover', 'Xóa ảnh')}
+							</Button>
+						</section>
 						<StudioSettingsPanelContainer
 							validationPath={validationPath}
 							serverCheck={serverCheck}
@@ -1600,6 +1936,33 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					</StudioSettingsWorkspaceView>
 				) : (
 					<StudioQuestionsContainer
+						copilot={
+							aiOpen && !quizId && activeTab === 'editor' ? (
+								<aside
+									id="studio-copilot"
+									aria-label={QUIZ_STUDIO_MESSAGES.aiDialog.title}
+									className="min-w-0 space-y-3 rounded-container border border-border-default bg-surface p-4 lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-r-0"
+								>
+									<header className="flex items-center justify-between gap-2">
+										<h2 className="type-h3">
+											AI Copilot
+											<span className="hidden sm:inline">
+												{' '}
+												· SourceText (≤ 12.000)
+											</span>
+										</h2>
+										<Button
+											type="button"
+											variant="outline"
+											onClick={() => setAiOpen(false)}
+										>
+											{localize('Close', 'Đóng')}
+										</Button>
+									</header>
+									{copilotPanel}
+								</aside>
+							) : null
+						}
 						quizTitle={quizTitle}
 						timeMinutes={timeMinutes ?? null}
 						passingScore={passingScore}
@@ -1656,9 +2019,19 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					/>
 				)}
 			</div>
+			{aiOpen && !!quizId && (
+				<Dialog open onOpenChange={setAiOpen}>
+					<DialogContent className="md:max-w-2xl xl:inset-y-0 xl:right-0 xl:left-auto xl:h-dvh xl:max-h-dvh xl:max-w-[max(28rem,34vw)] xl:translate-x-0 xl:translate-y-0 xl:rounded-none">
+						<DialogHeader>
+							<DialogTitle>{QUIZ_STUDIO_MESSAGES.aiDialog.title}</DialogTitle>
+						</DialogHeader>
+						{copilotPanel}
+					</DialogContent>
+				</Dialog>
+			)}
 			{importOpen && canImport && (
 				<ImportDialog
-					ids={pendingBank.map(q => q.id)}
+					ids={pendingBank.map((q) => q.id)}
 					close={() => setPrepareImport(undefined)}
 					save={async () => {
 						prepareImport?.();
@@ -1684,31 +2057,6 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					}}
 				/>
 			)}
-			{aiOpen && (
-				<Dialog open={aiOpen} onOpenChange={setAiOpen}>
-					<DialogContent className="sm:max-w-2xl">
-						<DialogHeader>
-							<DialogTitle>{QUIZ_STUDIO_MESSAGES.aiDialog.title}</DialogTitle>
-							<DialogDescription>
-								{localize(
-									'Chat with Studio Copilot to draft, refine, and preview questions before applying them to your draft.',
-									'Trò chuyện với Studio Copilot để soạn, chỉnh sửa và xem trước câu hỏi trước khi áp dụng vào nháp.',
-								)}
-							</DialogDescription>
-						</DialogHeader>
-						<AiChatPanel
-							mode="StudioCopilot"
-							quizId={quizId ?? null}
-							topicId={primaryTopicId ?? null}
-							title={form.getValues('title') || null}
-							expectedDraftVersion={draftVersion}
-							onProposalApplied={handleAiProposalApplied}
-							onApplyProposalLocally={handleAiProposalLocalApply}
-							onReloadDraft={quizId ? () => reloadDraft(quizId) : undefined}
-						/>
-					</DialogContent>
-				</Dialog>
-			)}
 		</div>
 	);
 }
@@ -1717,33 +2065,173 @@ export function CreateQuizPage() {
 	const { search, state } = useLocation();
 	const { user } = useSession();
 	const tab = new URLSearchParams(search).get('tab');
+	const teacher = hasRole(user, 'Teacher') || isAdmin(user);
 	const [method, choose] = useState<'manual' | 'ai'>();
 	const direct = tab === 'templates' || tab === 'bank' || tab === 'overview' || tab === 'editor';
-	if (method || direct) return <QuizStudioContainer mode="create" startWithAi={method === 'ai'} />;
+	if (method || direct)
+		return <QuizStudioContainer mode="create" startWithAi={method === 'ai'} />;
 	return (
-		<main className="page-reading space-y-6 py-8">
-			<Kiu pose={2} className="w-24" />
-			<h1 className="type-h1">{localize('How would you like to start?', 'Bạn muốn tạo đề bằng cách nào?')}</h1>
-			<p className="text-text-secondary">
-				{localize('New quizzes start private. Review your draft before publishing.', 'Đề mới mặc định riêng tư. Bạn có thể xem lại bản nháp trước khi xuất bản.')}
-			</p>
-			<div className="grid gap-3 sm:grid-cols-2">
-				<Button type="button" onClick={() => choose('manual')}>
-					<Plus aria-hidden="true" />{localize('Write questions', 'Tự soạn câu hỏi')}
-				</Button>
-				{user && <Button type="button" variant="outline" onClick={() => choose('ai')}>
-					<Sparkles aria-hidden="true" />{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
-				</Button>}
-				<Button asChild variant="outline">
-					<Link to="?tab=templates" state={state}>{localize('Use a template', 'Dùng mẫu đề')}</Link>
-				</Button>
-				{(hasRole(user, 'Teacher') || isAdmin(user)) && (
-					<Button asChild variant="outline">
-						<Link to="?tab=bank" state={state}>{BANK_MESSAGES.import}</Link>
+		<main className="min-h-dvh bg-background-default pb-10">
+			<header className="border-b border-border-default bg-surface">
+				<div className="mx-auto flex max-w-[1264px] items-center gap-4 px-4 py-4">
+					<Button asChild variant="outline" className="max-lg:hidden">
+						<Link to={APP_ROUTES.home}>
+							← {localize('Teacher home', 'Trang chủ GV')}
+						</Link>
 					</Button>
-				)}
+					<h1 className="type-h3 flex-1 lg:text-center">
+						<span className="sm:hidden">{localize('Create quiz', 'Tạo bộ đề')}</span>
+						<span className="max-sm:hidden">
+							{localize('New quiz', 'Tạo bộ đề mới')}
+						</span>
+					</h1>
+					<span className="hidden sm:inline text-xs text-text-secondary">
+						<span className="lg:hidden">Studio AI</span>
+						<span className="hidden lg:inline">POST /api/quizzes/drafts</span>
+					</span>
+				</div>
+			</header>
+			<div className="mx-auto max-w-[1136px] space-y-6 px-4 pt-6 sm:px-6 lg:pt-10">
+				<div className="hidden space-y-2 lg:block">
+					<h2 className="type-h1">
+						{localize('Choose how to start', 'Chọn cách khởi tạo bộ đề')}
+					</h2>
+					<p className="text-text-secondary">
+						{localize(
+							'Write questions, use AI Copilot, choose from the question bank or generate a quiz from a matrix.',
+							'Tạo thủ công, dùng AI Copilot (dán văn bản nguồn ≤ 12.000 ký tự ngay trong Studio), chọn từ Ngân hàng câu hỏi hoặc sinh theo Ma trận đề.',
+						)}
+					</p>
+				</div>
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+					<section className="relative flex flex-col items-start gap-2 rounded-container border-2 border-brand-default bg-surface p-4 sm:col-span-2 lg:col-span-1 lg:gap-5 lg:p-6">
+						<Sparkles
+							className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong sm:block sm:max-lg:absolute sm:max-lg:left-4 sm:max-lg:top-4"
+							aria-hidden="true"
+						/>
+						<h2 className="type-h2 max-lg:text-base sm:max-lg:ml-14">
+							<span className={user ? 'max-sm:hidden' : ''}>
+								{localize('Write a quiz', 'Soạn đề')}
+								{user && ' ' + localize('with AI Copilot', 'với AI Copilot')}
+							</span>
+							{user && <span className="sm:hidden">AI Copilot</span>}
+						</h2>
+						{user && (
+							<p className="text-sm text-text-secondary sm:max-lg:ml-14">
+								<span className="sm:hidden">
+									{localize(
+										'Paste SourceText (≤ 12,000) to create a quiz.',
+										'Dán SourceText ≤ 12.000 ký tự để tạo đề.',
+									)}
+								</span>
+								<span className="hidden sm:max-lg:inline">
+									{localize(
+										'Paste SourceText up to 12,000 characters in Studio.',
+										'Hỗ trợ dán SourceText ≤ 12.000 ký tự ngay trong Studio.',
+									)}
+								</span>
+								<span className="max-lg:hidden">
+									{localize(
+										'Enter a topic or paste source text (up to 12,000 characters) to draft questions.',
+										'Nhập chủ đề, dán trực tiếp văn bản nguồn (SourceText ≤ 12.000 ký tự) hoặc chọn theo yêu cầu câu hỏi để AI đề xuất bản nháp.',
+									)}
+								</span>
+							</p>
+						)}
+						<div className={teacher ? 'lg:mt-auto' : 'mt-auto flex flex-wrap gap-2'}>
+							{!teacher && (
+								<Button onClick={() => choose('manual')}>
+									{localize('Write questions', 'Tự soạn câu hỏi')}
+								</Button>
+							)}
+							{user && (
+								<Button
+									aria-label={
+										teacher
+											? localize('Open Studio AI', 'Mở Studio AI')
+											: QUIZ_STUDIO_MESSAGES.aiGenerateButton
+									}
+									variant={teacher ? 'default' : 'outline'}
+									className={
+										teacher
+											? 'max-lg:absolute max-lg:inset-0 max-lg:h-full max-lg:w-full max-lg:bg-transparent! max-lg:text-transparent! max-lg:border-none max-lg:shadow-none lg:bg-transparent! lg:p-0 lg:text-brand-strong! lg:shadow-none lg:border-none'
+											: ''
+									}
+									onClick={() => choose('ai')}
+								>
+									{localize('Open Studio AI', 'Mở Studio AI')} →
+								</Button>
+							)}
+						</div>
+					</section>
+					{teacher && (
+						<>
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-default bg-surface p-4 lg:gap-5 lg:p-6">
+								<BookOpen
+									className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong lg:block"
+									aria-hidden="true"
+								/>
+								<h2 className="type-h2 max-lg:text-base">
+									<span className="max-lg:hidden">
+										{localize('Question bank', 'Từ Ngân hàng câu hỏi')}
+									</span>
+									<span className="lg:hidden">
+										{localize('Question bank', 'Ngân hàng câu hỏi')}
+									</span>
+								</h2>
+								<p className="text-sm text-text-secondary lg:hidden">
+									Mine / Public / All
+								</p>
+								<p className="text-sm text-text-secondary max-lg:hidden">
+									{localize(
+										'Choose your own questions or shared questions from other teachers.',
+										'Chọn và chèn trực tiếp câu hỏi từ Ngân hàng câu hỏi (Mine / Public / All) vào bộ đề.',
+									)}
+								</p>
+								<Link
+									className="mt-auto font-semibold text-brand-strong max-lg:absolute max-lg:inset-0 max-lg:text-transparent max-lg:text-[0px]"
+									to="?tab=bank"
+									state={state}
+								>
+									{localize('Choose questions', 'Chọn câu hỏi')} →
+								</Link>
+							</section>
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-default bg-surface p-4 lg:gap-5 lg:p-6">
+								<Layers
+									className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong lg:block"
+									aria-hidden="true"
+								/>
+								<h2 className="type-h2 max-lg:text-base">
+									<span className="max-lg:hidden">
+										{localize('Build from a matrix', 'Sinh từ ma trận đề')}
+									</span>
+									<span className="lg:hidden">
+										{localize('Quiz matrix', 'Ma trận đề thi')}
+									</span>
+								</h2>
+								<p className="text-sm text-text-secondary lg:hidden">
+									{localize(
+										'Build by cognitive level',
+										'Sinh theo CognitiveLevel',
+									)}
+								</p>
+								<p className="text-sm text-text-secondary max-lg:hidden">
+									{localize(
+										'Set question counts by topic and cognitive level.',
+										'Phân bổ tỷ lệ câu hỏi theo chủ đề và 4 mức độ nhận thức (CognitiveLevel).',
+									)}
+								</p>
+								<Link
+									className="mt-auto font-semibold text-brand-strong max-lg:absolute max-lg:inset-0 max-lg:text-transparent max-lg:text-[0px]"
+									to={APP_ROUTES.questionBank + '?matrix=1'}
+								>
+									{localize('Open matrix', 'Mở ma trận')} →
+								</Link>
+							</section>
+						</>
+					)}
+				</div>
 			</div>
-			<Link className="inline-block underline" to={APP_ROUTES.library}>{UI_MESSAGES.breadcrumb.library}</Link>
 		</main>
 	);
 }

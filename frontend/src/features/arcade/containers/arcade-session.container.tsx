@@ -133,27 +133,30 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 					current={item.position}
 					onExit={() => setExiting(true)}
 				/>
-				<div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5 md:space-y-5 md:px-8 md:py-8">
-					<div className="space-y-1">
+				<div className="mx-auto w-full max-w-4xl flex-1 space-y-4 px-4 py-5 md:space-y-5 md:px-8 md:py-8">
+					<div className="space-y-4 rounded-container border border-brand-border bg-brand-subtle p-5 text-center sm:p-8">
 						<p className="type-small text-text-subtle">
-							{label} · {resolveArcadeItemCopy(item).gameLabel} · {index + 1}/{state.round.length}
+							{label} · {resolveArcadeItemCopy(item).gameLabel} · {index + 1}/
+							{state.round.length}
 						</p>
 						<h1
 							ref={heading}
 							tabIndex={-1}
-							className="type-question max-w-[72ch] scroll-mt-28 outline-none"
+							className="type-question mx-auto max-w-[72ch] scroll-mt-28 outline-none"
 						>
 							{boardHeading(item)}
 						</h1>
 					</div>
-					<Suspense fallback={<PageLoader />}>
-						<Board
-							key={item.position}
-							item={item}
-							busy={check.isPending}
-							onCheck={submit}
-						/>
-					</Suspense>
+					<div className="rounded-container border border-border-default bg-surface p-3 sm:p-6">
+						<Suspense fallback={<PageLoader />}>
+							<Board
+								key={item.position}
+								item={item}
+								busy={check.isPending}
+								onCheck={submit}
+							/>
+						</Suspense>
+					</div>
 					{check.isError && !feedback && (
 						<Alert variant="destructive" role="alert">
 							<AlertCircle className="size-4" aria-hidden="true" />

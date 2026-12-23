@@ -9,7 +9,19 @@ import type { MistakeEntryResponse } from '../models/response/mistake-entry.resp
 import type { RemedialAssignmentResponse } from '../models/response/remedial-assignment.response';
 import type { SkillMapResponse } from '../models/response/skill-map.response';
 import type { SmartPracticeResponse } from '../models/response/smart-practice.response';
+export interface LearningProgress {
+	totalXp: number;
+	streakDays: number;
+	quizzesToday: number;
+	dailyLimit: number;
+	dailyGoals: number[];
+	resetsAt: string;
+}
+
 export const analyticsApi = {
+	async progress(signal: AbortSignal) {
+		return (await httpClient.get<LearningProgress>(ANALYTICS_ENDPOINTS.progress, { signal })).data;
+	},
 	async skills(subjectId?: number) {
 		return (
 			await httpClient.get<SkillMapResponse>(ANALYTICS_ENDPOINTS.skills, {
@@ -23,6 +35,13 @@ export const analyticsApi = {
 				params: { ...f, pageSize: 10 },
 			})
 		).data;
+	},
+	async checkMistake(input: {
+		entryId: number;
+		wrongCount: number;
+		answer: import('@/features/quizzes').AnswerFields & { questionId: number };
+	}) {
+		return (await httpClient.post<boolean>(ANALYTICS_ENDPOINTS.checkMistake, input)).data;
 	},
 	async practice(input: CreateSmartPracticeRequest) {
 		return (await httpClient.post<SmartPracticeResponse>(ANALYTICS_ENDPOINTS.practice, input))

@@ -9,10 +9,10 @@ const tokens =
 	/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:type|let|const|var|interface|class|return|function|export|import|extends|async|await|new|number|string|boolean|void|unknown|any|never)\b|\b[A-Z]\w*\b|\b\d+\b)/g;
 
 function tokenColor(text: string) {
-	if (/^['"]/.test(text)) return '#a8df9c';
+	if (/^['"]/.test(text)) return 'var(--success-on-subtle)';
 	if (text.startsWith('//')) return 'var(--studio-ink-muted)';
-	if (/^(number|string|boolean|void|unknown|any|never)$/.test(text)) return '#69d5cd';
-	return /^[A-Z0-9]/.test(text) ? '#ffd179' : '#dfa4ee';
+	if (/^(number|string|boolean|void|unknown|any|never)$/.test(text)) return 'var(--brand-strong)';
+	return /^[A-Z0-9]/.test(text) ? 'var(--warning-on-subtle)' : 'var(--danger-default)';
 }
 
 export function StudioContent({ question }: { question: Prompt }) {

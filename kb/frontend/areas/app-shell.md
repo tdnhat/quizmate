@@ -12,9 +12,19 @@ updated: 2026-12-20
 
 ## Owns
 
+Light Cyan uses a notebook grid across screen sizes. Login and registration center a single form. Admin Home uses desktop tabs, a tablet rail and phone bottom navigation. AdminPageHeader links quiz management, results and curriculum back to Admin Home. Result details return to the results list.
+
+Library uses a tablet rail. Library, Settings, Family and Parent Home use compact headers with the shared account menu and mobile bottom navigation.
+
+Student Learning and personal quiz results reuse the Home sidebar, tablet rail and mobile navigation with page-specific headers.
+
+Light Cyan uses the compact catalogue header for subjects, all quizzes and quiz detail. Student Home has a 256 px sidebar, a 72 px tablet rail and mobile bottom navigation. The standalone onboarding form at `/home#setup` takes precedence for eligible students.
+
 The provider stack, the route tree, the four layouts, and the error pages. It composes features and owns no business data.
 
 ## Layout
+
+- More contains secondary links. Guests use the compact menu. Arcade checks the development preference or release flag.
 
 - `frontend/src/main.tsx` mounts `App`.
 - `frontend/src/app/app.tsx`: `AppErrorBoundary` > `QueryClientProvider` > `RouterProvider`, plus one `AppToaster` for the whole app.
@@ -65,3 +75,9 @@ Keep English and Vietnamese copy together in feature message constants via `loca
 For compact navigation, keep the full item name accessible and use short display labels from nav-groups.ts. Mobile notifications reserve space above the bottom bar. Login maps unauthorized responses to the selected language.
 
 LanguageControl uses the shared Select trigger, options and selection indicator. The GB and VN flags under frontend/public/flags are decorative. Keep the language code on the trigger and native language names in the options.
+
+The header, rail, mobile destinations and Home use activePersona from shared/auth/permissions. Ignore an unassigned default and fall back to Teacher, Parent, Student, then Admin among held roles. The rail keeps secondary permissions. Home section links include the hash in active matching. Parent mobile shortcuts lead to family, progress and skills.
+
+Header search uses arrow keys to focus authorized destinations. Enter opens an exact page or the join screen for a six-character alphanumeric code containing digits. A six-letter word keeps an explicit room link alongside quiz and subject search. Keep localized labels in subject-display-name.utility.ts aligned with SubjectSearch.Resolve for backend quiz and subject filters.
+
+- Teaching permissions expose /submissions and /library/host across personas. Changing the default persona clears non-session queries before refreshing the session.

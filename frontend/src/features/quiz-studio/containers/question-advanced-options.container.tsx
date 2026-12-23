@@ -12,6 +12,10 @@ import {
 const NO_TOPIC = 'none';
 
 export interface QuestionAdvancedOptionsContainerProps {
+	levelInHeader?: boolean;
+	desktopBank?: boolean;
+
+	fieldOnly?: 'topic' | 'explanation';
 	id: string;
 	issues?: Record<string, string>;
 	form: UseFormReturn<QuizStudioFormValues>;
@@ -21,6 +25,9 @@ export interface QuestionAdvancedOptionsContainerProps {
 }
 
 export function QuestionAdvancedOptionsContainer({
+	levelInHeader,
+	desktopBank,
+	fieldOnly,
 	id,
 	issues,
 	form,
@@ -39,6 +46,76 @@ export function QuestionAdvancedOptionsContainer({
 				}
 			: {};
 	const base = `questions.${questionIndex}` as const;
+	const topicField = (
+		<FormField
+			control={control}
+			name={`${base}.topicId`}
+			label={
+				desktopBank
+					? localize(
+							'Topic (including custom topics)',
+							'Chủ đề (bao gồm `api/topics/custom`)',
+						)
+					: QUIZ_STUDIO_MESSAGES.fields.questionTopic
+			}
+		>
+			{(field, fieldProps) => (
+				<StudioSelect
+					value={field.value ? String(field.value) : NO_TOPIC}
+					onValueChange={(value) =>
+						field.onChange(value === NO_TOPIC ? null : Number(value))
+					}
+					disabled={disabled || (topics.length === 0 && field.value == null)}
+					ref={field.ref}
+					{...fieldProps}
+					onBlur={field.onBlur}
+					{...issueProps('topicId', fieldProps['aria-describedby'])}
+					aria-label={
+						desktopBank
+							? localize(
+									'Topic (including custom topics)',
+									'Chủ đề (bao gồm `api/topics/custom`)',
+								)
+							: QUIZ_STUDIO_MESSAGES.fields.questionTopic
+					}
+					options={[
+						{
+							value: NO_TOPIC,
+							label: QUIZ_STUDIO_MESSAGES.fields.questionTopicNone,
+						},
+						...topics.map((topic) => ({
+							value: String(topic.id),
+							label: topic.name,
+						})),
+					]}
+				/>
+			)}
+		</FormField>
+	);
+	if (fieldOnly === 'topic') return topicField;
+	const explanationField = (
+		<FormField
+			control={control}
+			className="@sm:col-span-2"
+			name={`${base}.explanation`}
+			label={
+				desktopBank
+					? localize('Answer explanation', 'Giải thích đáp án')
+					: QUIZ_STUDIO_MESSAGES.fields.explanation
+			}
+		>
+			{(field, fieldProps) => (
+				<textarea
+					{...field}
+					{...fieldProps}
+					{...issueProps('explanation', fieldProps['aria-describedby'])}
+					value={field.value ?? ''}
+					disabled={disabled}
+				/>
+			)}
+		</FormField>
+	);
+	if (fieldOnly === 'explanation') return explanationField;
 	return (
 		<aside
 			id={id}
@@ -93,59 +170,32 @@ export function QuestionAdvancedOptionsContainer({
 					/>
 				)}
 			</FormField>
-			<FormField
-				control={control}
-				name={`${base}.topicId`}
-				label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
-			>
-				{(field, fieldProps) => (
-					<StudioSelect
-						value={field.value ? String(field.value) : NO_TOPIC}
-						onValueChange={(value) =>
-							field.onChange(value === NO_TOPIC ? null : Number(value))
-						}
-						disabled={disabled || (topics.length === 0 && field.value == null)}
-						ref={field.ref}
-						{...fieldProps}
-						onBlur={field.onBlur}
-						{...issueProps('topicId', fieldProps['aria-describedby'])}
-						aria-label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
-						options={[
-							{
-								value: NO_TOPIC,
-								label: QUIZ_STUDIO_MESSAGES.fields.questionTopicNone,
-							},
-							...topics.map((topic) => ({
-								value: String(topic.id),
-								label: topic.name,
-							})),
-						]}
-					/>
-				)}
-			</FormField>
+			{!desktopBank && topicField}
 
-			<FormField
-				control={control}
-				name={`${base}.cognitiveLevel`}
-				label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-			>
-				{(field, fieldProps) => (
-					<StudioSelect
-						value={field.value}
-						onValueChange={field.onChange}
-						disabled={disabled}
-						ref={field.ref}
-						{...fieldProps}
-						onBlur={field.onBlur}
-						{...issueProps('cognitiveLevel', fieldProps['aria-describedby'])}
-						aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-						options={COGNITIVE_LEVEL_VALUES.map((level) => ({
-							value: level,
-							label: QUIZ_STUDIO_MESSAGES.cognitiveLevelLabels[level],
-						}))}
-					/>
-				)}
-			</FormField>
+			{!levelInHeader && (
+				<FormField
+					control={control}
+					name={`${base}.cognitiveLevel`}
+					label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
+				>
+					{(field, fieldProps) => (
+						<StudioSelect
+							value={field.value}
+							onValueChange={field.onChange}
+							disabled={disabled}
+							ref={field.ref}
+							{...fieldProps}
+							onBlur={field.onBlur}
+							{...issueProps('cognitiveLevel', fieldProps['aria-describedby'])}
+							aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
+							options={COGNITIVE_LEVEL_VALUES.map((level) => ({
+								value: level,
+								label: QUIZ_STUDIO_MESSAGES.cognitiveLevelLabels[level],
+							}))}
+						/>
+					)}
+				</FormField>
+			)}
 
 			<FormField
 				control={control}
@@ -187,22 +237,7 @@ export function QuestionAdvancedOptionsContainer({
 					/>
 				)}
 			</FormField>
-			<FormField
-				control={control}
-				className="@sm:col-span-2"
-				name={`${base}.explanation`}
-				label={QUIZ_STUDIO_MESSAGES.fields.explanation}
-			>
-				{(field, fieldProps) => (
-					<textarea
-						{...field}
-						{...fieldProps}
-						{...issueProps('explanation', fieldProps['aria-describedby'])}
-						value={field.value ?? ''}
-						disabled={disabled}
-					/>
-				)}
-			</FormField>
+			{!desktopBank && explanationField}
 		</aside>
 	);
 }

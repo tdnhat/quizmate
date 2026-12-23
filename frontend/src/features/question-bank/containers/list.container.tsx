@@ -1,9 +1,13 @@
+import { useSession } from '@/shared/auth/use-session';
+import { useSubject } from '@/features/curriculum';
+import { localize } from '@/lib/language';
+import { lazy, Suspense } from 'react';
+import { Button } from '@/shared/ui/button';
 import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LIST_PAGE_SIZES } from '@/shared/api/list-paging';
 import { QUESTION_TYPES } from '@/shared/types/enums';
-import { Button } from '@/shared/ui/button';
 import { useState, type ReactNode } from 'react';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { LoadError } from '@/shared/ui/load-error';
@@ -18,7 +22,13 @@ import { ScopeField } from '../views/filters.view';
 import { bankSearch, levels } from '../utils/list-filter.utility';
 
 type Props = { open: (id: number) => void } & (
-	| { detail?: (rows: Item[], total: number) => ReactNode; filter: Filters; onChange: (next: Filters, replace: boolean) => void; subjectId?: undefined; selected?: undefined }
+	| {
+			detail?: (rows: Item[], total: number) => ReactNode;
+			filter: Filters;
+			onChange: (next: Filters, replace: boolean) => void;
+			subjectId?: undefined;
+			selected?: undefined;
+	  }
 	| { subjectId: number; selected: number[] }
 );
 
@@ -29,11 +39,19 @@ function options(values: readonly string[]) {
 	};
 }
 
+const PersonalTopics = lazy(() =>
+	import('@/features/curriculum-management').then((m) => ({ default: m.TopicsDialogContainer })),
+);
 export function BankList(props: Props) {
+	const { user } = useSession();
+	const [topicsOpen, setTopicsOpen] = useState(false);
 	const { subjectId, selected, open } = props;
 	const [pickerKey, resetPicker] = useState(0);
 	const [importFilter, setImportFilter] = useState<Filters>({
-		scope: 'all', subjectId, page: 1, pageSize: 20,
+		scope: 'all',
+		subjectId,
+		page: 1,
+		pageSize: 20,
 	});
 	const filter = 'filter' in props ? props.filter : importFilter;
 	function set(next: Filters, replace = false) {
@@ -44,9 +62,14 @@ export function BankList(props: Props) {
 		set({ ...filter, ...patch, page: 1 }, replace);
 	}
 	const q = useItems(filter);
+	const subject = useSubject(topicsOpen ? filter.subjectId : undefined);
 	const filtered = Boolean(
-		filter.search || filter.tag || filter.topicId || filter.questionType != null ||
-		filter.cognitiveLevel != null || (filter.subjectId && !subjectId),
+		filter.search ||
+			filter.tag ||
+			filter.topicId ||
+			filter.questionType != null ||
+			filter.cognitiveLevel != null ||
+			(filter.subjectId && !subjectId),
 	);
 	function clearFilters() {
 		resetPicker((v) => v + 1);
@@ -55,88 +78,147 @@ export function BankList(props: Props) {
 	return (
 		<div className="space-y-4">
 			{'filter' in props && props.detail?.(q.data?.items ?? [], q.data?.totalCount ?? 0)}
-			{!subjectId && (
-				<details
-					className="rounded-lg border border-border-default bg-surface p-4"
-				>
-					<summary className="min-h-11 cursor-pointer py-2 font-semibold">
-						{M.context}
-						{filter.subjectId ? ` · ${M.activeFilters(filter.topicId ? 2 : 1)}` : ''}
-					</summary>
-					<SubjectPickerContainer
-						key={pickerKey}
-						optional
-						idPrefix="bank-list"
-						subjectId={filter.subjectId}
-						topicId={filter.topicId}
-						onSubjectChange={(s) => {
-							update({ subjectId: s?.id, topicId: undefined });
-						}}
-						onTopicChange={(v) => update({ topicId: v ?? undefined })}
-					/>
-					{!filter.subjectId && (
-						<p className="mt-2 text-xs text-text-muted">{M.gradeRequiresSubject}</p>
-					)}
-				</details>
-			)}
-			<div className="flex flex-wrap items-end gap-3">
-				<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
-				<div className="min-w-0 grow basis-80">
-					<ListToolbar
-						searchLabel={M.search}
-						search={[
-							filter.search,
-							filter.tag &&
-								(filter.tag.includes(' ') && filter.search
-									? `#"${filter.tag}"`
-									: `#${filter.tag}`),
-						]
-							.filter(Boolean)
-							.join(' ')}
-						onChange={(key, value) => {
-							if (key === 'search') update(bankSearch(value), true);
-							else update({ [key]: value === '' ? undefined : Number(value) });
-						}}
-						onClear={clearFilters}
-						fields={[
-							{ key: 'questionType', label: M.type, value: String(filter.questionType ?? ''), options: options(QUESTION_TYPES) },
-							{ key: 'cognitiveLevel', label: M.level, value: String(filter.cognitiveLevel ?? ''), options: options(levels) },
-						]}
-					/>
+			<section className="flex min-w-0 flex-col-reverse gap-4">
+				{!subjectId && (
+					<details className="min-w-0 rounded-container border border-brand-border bg-brand-subtle px-4 py-2 open:pb-4">
+						<summary className="min-h-11 cursor-pointer py-2 font-semibold">
+							{selected
+								? M.context
+								: localize(
+										'My custom topics',
+										'Chủ đề tùy chỉnh của giáo viên (api/topics/custom)',
+									)}
+							{filter.subjectId
+								? ` · ${M.activeFilters(filter.topicId ? 2 : 1)}`
+								: ''}
+						</summary>
+						<SubjectPickerContainer
+							key={pickerKey}
+							optional
+							idPrefix="bank-list"
+							subjectId={filter.subjectId}
+							topicId={filter.topicId}
+							onSubjectChange={(s) => {
+								update({ subjectId: s?.id, topicId: undefined });
+							}}
+							onTopicChange={(v) => update({ topicId: v ?? undefined })}
+						/>
+						{user && !selected && filter.subjectId && (
+							<Button className="mt-2" onClick={() => setTopicsOpen(true)}>
+								＋ {localize('Manage custom topics', 'Chủ đề tùy chỉnh')}
+							</Button>
+						)}
+						{topicsOpen && subject.isError && (
+							<LoadError mode="inline" onRetry={() => void subject.refetch()} />
+						)}
+						{user && topicsOpen && subject.data && (
+							<Suspense fallback={<Skeleton className="h-16" />}>
+								<PersonalTopics
+									ownerId={user.id}
+									subject={subject.data}
+									onOpenChange={setTopicsOpen}
+								/>
+							</Suspense>
+						)}
+						{!filter.subjectId && (
+							<p className="mt-2 text-xs text-text-muted">{M.gradeRequiresSubject}</p>
+						)}
+					</details>
+				)}
+				<div className="flex flex-wrap items-end gap-3">
+					<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
+					<div className="min-w-0 grow basis-80">
+						<ListToolbar
+							searchLabel={M.search}
+							search={[
+								filter.search,
+								filter.tag &&
+									(filter.tag.includes(' ') && filter.search
+										? `#"${filter.tag}"`
+										: `#${filter.tag}`),
+							]
+								.filter(Boolean)
+								.join(' ')}
+							onChange={(key, value) => {
+								if (key === 'search') update(bankSearch(value), true);
+								else update({ [key]: value === '' ? undefined : Number(value) });
+							}}
+							onClear={clearFilters}
+							fields={[
+								{
+									key: 'questionType',
+									label: M.type,
+									value: String(filter.questionType ?? ''),
+									options: options(QUESTION_TYPES),
+								},
+								{
+									key: 'cognitiveLevel',
+									label: M.level,
+									value: String(filter.cognitiveLevel ?? ''),
+									options: options(levels),
+								},
+							]}
+						/>
+					</div>
 				</div>
-			</div>
-			{!selected && <h2 className="text-lg font-semibold">{M.list}</h2>}{' '}
+			</section>
+			{!selected && (
+				<h2 className="sr-only">
+					{M.list}{' '}
+					{q.data && <span className="text-brand-strong">({q.data.totalCount})</span>}
+				</h2>
+			)}
 			{q.isError ? (
 				<LoadError mode="inline" onRetry={() => void q.refetch()} />
 			) : !q.data ? (
 				<Skeleton className="h-32" />
 			) : (
 				<>
-					{!q.data.totalCount && (filtered ? (
-						<EmptyState variant="no-results" title={M.empty} onClearFilters={clearFilters} />
-					) : (
-						<EmptyState
-							variant="none-yet"
-							title={subjectId ? M.noSubjectQuestions : filter.scope === 'mine' ? M.noMine : M.noQuestions}
-							action={filter.scope === 'all' ? undefined : {
-								label: M.browseAll,
-								onClick: () => update({ scope: 'all' }),
-							}}
-						/>
-					))}
-					<ul className="divide-y divide-border-default">
+					{!q.data.totalCount &&
+						(filtered ? (
+							<EmptyState
+								variant="no-results"
+								title={M.empty}
+								onClearFilters={clearFilters}
+							/>
+						) : (
+							<EmptyState
+								variant="none-yet"
+								title={
+									subjectId
+										? M.noSubjectQuestions
+										: filter.scope === 'mine'
+											? M.noMine
+											: M.noQuestions
+								}
+								action={
+									filter.scope === 'all'
+										? undefined
+										: {
+												label: M.browseAll,
+												onClick: () => update({ scope: 'all' }),
+											}
+								}
+							/>
+						))}
+					<ul className="min-w-0 space-y-3 [&>li]:rounded-container [&>li]:border [&>li]:border-border-default [&>li]:bg-surface">
 						{q.data.items.map((item) => {
 							const content = (
-								<span className="min-w-0 space-y-1">
-									<span className="line-clamp-2 break-words font-medium">
+								<span className="grid min-w-0 gap-2">
+									<span className="flex flex-wrap items-center gap-3 text-xs font-bold text-brand-strong">
+										<span className="font-medium">{item.questionType}</span>
+										<span className="rounded-full bg-brand-subtle px-3 py-1 text-brand-on-subtle">
+											{item.cognitiveLevel}
+										</span>
+									</span>
+									<span className="line-clamp-2 break-words text-base font-semibold">
 										{item.text}
 									</span>
-									<span className="block text-sm text-text-secondary">
+									<span className="sr-only">
 										{[
 											subjectLabel(item.subjectName),
 											item.topicName,
-											questionLabel(item.questionType),
-											questionLabel(item.cognitiveLevel),
+
 											item.isPublic ? M.public : M.private,
 											item.ownerDisplayName,
 										]
@@ -148,7 +230,7 @@ export function BankList(props: Props) {
 							return (
 								<li key={item.id}>
 									{selected ? (
-										<label className="flex items-center gap-3 py-3">
+										<label className="flex items-center gap-3 p-4">
 											<Checkbox
 												checked={selected.includes(item.id)}
 												onCheckedChange={() => open(item.id)}
@@ -157,14 +239,14 @@ export function BankList(props: Props) {
 											{content}
 										</label>
 									) : (
-										<Button variant="ghost"
+										<button
 											id={'bank-item-' + item.id}
 											type="button"
-											className="w-full justify-start py-4 text-left hover:underline"
+											className="block w-full min-w-0 p-4 text-left hover:bg-brand-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
 											onClick={() => open(item.id)}
 										>
 											{content}
-										</Button>
+										</button>
 									)}
 								</li>
 							);

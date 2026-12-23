@@ -1,11 +1,11 @@
 import { isVietnamese, localize } from '@/lib/language';
 export const DISCOVER_MESSAGES = {
 	title: localize('Home', 'Trang chủ'),
-	greeting: (name: string) => (isVietnamese ? `Xin chào, ${name}` : `Hello, ${name}`),
+	greeting: (name: string) => (isVietnamese ? `Chào ${name}` : `Hello, ${name}`),
 	next: localize('Next up', 'Tiếp theo'),
 	teaching: localize('Teaching', 'Giảng dạy'),
 	recent: localize('Recent attempts', 'Bài làm gần đây'),
-	start: localize('Start assignment', 'Làm bài'),
+	start: localize('Start assignment', 'Làm bài tập ngay'),
 	due: (date: string) => (isVietnamese ? `Hạn nộp ${date}` : `Due ${date}`),
 	joined: (n: number) => (isVietnamese ? `${n} đã tham gia` : `${n} joined`),
 	open: localize('Open lobby', 'Mở phòng chờ'),
@@ -39,9 +39,9 @@ export const DISCOVER_MESSAGES = {
 		'Failed to load recommended quizzes. Please try again.',
 		'Không tải được bài gợi ý. Vui lòng thử lại.',
 	),
-	quizzesEmptyTitle: localize('No quizzes available yet', 'Chưa có bài trắc nghiệm'),
+	quizzesEmptyTitle: localize('No more suggestions right now', 'Chưa có gợi ý khác'),
 	quizzesEmptyDescription: localize(
-		'Check back soon or create your own quiz.',
-		'Hãy quay lại sau hoặc tự tạo bài.',
+		'Choose a subject or grade to find more practice.',
+		'Chọn môn học hoặc khối lớp để tìm thêm bài luyện tập.',
 	),
 } as const;

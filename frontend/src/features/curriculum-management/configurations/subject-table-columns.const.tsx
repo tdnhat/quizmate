@@ -1,7 +1,9 @@
+import { localize } from '@/lib/language';
+import { Button } from '@/shared/ui/button';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
 import { ArrowDown, ArrowUp } from '@/shared/icons';
-import { StatusBadge } from '@/shared/ui/status-badge';
+
 import { ColorSwatch } from '@/shared/ui/color-swatch';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { SubjectResponse } from '@/features/curriculum';
@@ -44,11 +46,14 @@ export function createSubjectTableColumns(
 							className="md:size-7"
 							disabled={
 								subject.id === handlers.firstSubjectId ||
-								handlers.reordering || handlers.busyIds.has(subject.id)
+								handlers.reordering ||
+								handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, -1)}
 							disabledReason={
-								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
+								handlers.reordering || handlers.busyIds.has(subject.id)
+									? UI_MESSAGES.saving
+									: UI_MESSAGES.firstItem
 							}
 							label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
 						>
@@ -59,11 +64,14 @@ export function createSubjectTableColumns(
 							className="md:size-7"
 							disabled={
 								subject.id === handlers.lastSubjectId ||
-								handlers.reordering || handlers.busyIds.has(subject.id)
+								handlers.reordering ||
+								handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, 1)}
 							disabledReason={
-								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
+								handlers.reordering || handlers.busyIds.has(subject.id)
+									? UI_MESSAGES.saving
+									: UI_MESSAGES.lastItem
 							}
 							label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
 						>
@@ -89,45 +97,60 @@ export function createSubjectTableColumns(
 						/>
 						<span className="break-words font-medium text-text-primary">
 							{subject.name}
+							<span className="block text-xs font-normal text-text-secondary lg:hidden">
+								{subject.topicCount} {localize('topics', 'chủ đề')}
+							</span>
 						</span>
 					</div>
-					<span className="break-all text-xs text-text-muted">/{subject.slug}</span>
 				</div>
-			),
-		},
-		{
-			key: 'gradeName',
-			header: SUBJECT_LIST_MESSAGES.columns.grade,
-			cell: (subject) => (
-				<span className="text-sm text-text-secondary">{subject.gradeName}</span>
 			),
 		},
 		{
 			key: 'topicCount',
-			header: SUBJECT_LIST_MESSAGES.columns.topics,
+			cardRole: 'hidden',
+			header: localize('Topic count', 'Số chủ đề'),
 			align: 'center',
 			cell: (subject) => (
-				<span className="text-sm font-medium text-text-primary">{subject.topicCount}</span>
+				<span>
+					{subject.topicCount}
+					<span className="lg:hidden"> {localize('topics', 'chủ đề')}</span>
+				</span>
 			),
 		},
 		{
-			key: 'status',
-			cardRole: 'status',
-			header: SUBJECT_LIST_MESSAGES.columns.status,
-			align: 'center',
+			key: 'isFeatured',
+			header: localize('Featured', 'Nổi bật'),
 			cell: (subject) => (
-				<div className="flex flex-wrap items-center gap-1.5 md:justify-center">
-					<StatusBadge tone={subject.isActive ? 'success' : 'neutral'}>
-						{subject.isActive
-							? SUBJECT_LIST_MESSAGES.statusActive
-							: SUBJECT_LIST_MESSAGES.statusInactive}
-					</StatusBadge>
-					{subject.isFeatured && (
-						<StatusBadge tone="warning">
-							{SUBJECT_LIST_MESSAGES.statusFeatured}
-						</StatusBadge>
-					)}
-				</div>
+				<Button
+					variant="outline"
+					size="sm"
+					className="rounded-full aria-pressed:bg-brand-subtle aria-pressed:text-brand-strong"
+					aria-pressed={subject.isFeatured}
+					disabled={handlers.busyIds.has(subject.id)}
+					onClick={() => handlers.onToggleFeatured(subject)}
+				>
+					{subject.isFeatured
+						? '★ ' + SUBJECT_LIST_MESSAGES.statusFeatured
+						: localize('Standard', 'Bình thường')}
+				</Button>
+			),
+		},
+		{
+			key: 'isActive',
+			header: localize('Active', 'Hoạt động'),
+			cell: (subject) => (
+				<Button
+					variant="outline"
+					size="sm"
+					className="rounded-full aria-pressed:bg-success-subtle aria-pressed:text-success-foreground"
+					aria-pressed={subject.isActive}
+					disabled={handlers.busyIds.has(subject.id)}
+					onClick={() => handlers.onToggleActive(subject)}
+				>
+					{subject.isActive
+						? SUBJECT_LIST_MESSAGES.statusActive
+						: localize('Off', 'Đang tắt')}
+				</Button>
 			),
 		},
 		{
@@ -135,17 +158,28 @@ export function createSubjectTableColumns(
 			header: SUBJECT_LIST_MESSAGES.columns.actions,
 			cardRole: 'actions',
 			align: 'end',
-			width: '72px',
+			width: '144px',
 			cell: (subject) => (
-				<SubjectRowActionsView
-					subject={subject}
-					disabled={handlers.busyIds.has(subject.id)}
-					onEdit={handlers.onEdit}
-					onTopics={handlers.onTopics}
-					onToggleFeatured={handlers.onToggleFeatured}
-					onToggleActive={handlers.onToggleActive}
-					onDelete={handlers.onDelete}
-				/>
+				<div className="flex items-center justify-end gap-1">
+					<Button
+						variant="outline"
+						className="hidden lg:inline-flex text-danger"
+						size="sm"
+						disabled={handlers.busyIds.has(subject.id)}
+						onClick={() => handlers.onDelete(subject)}
+					>
+						{SUBJECT_LIST_MESSAGES.actions.delete}
+					</Button>
+					<SubjectRowActionsView
+						subject={subject}
+						disabled={handlers.busyIds.has(subject.id)}
+						onEdit={handlers.onEdit}
+						onTopics={handlers.onTopics}
+						onToggleFeatured={handlers.onToggleFeatured}
+						onToggleActive={handlers.onToggleActive}
+						onDelete={handlers.onDelete}
+					/>
+				</div>
 			),
 		},
 	];

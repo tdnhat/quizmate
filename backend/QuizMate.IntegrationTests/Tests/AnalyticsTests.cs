@@ -58,9 +58,9 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
     });
 
     /// <summary>A published quiz whose questions inherit the seeded topic through the quiz's primary topic.</summary>
-    private async Task<QuizResponse> CreateTopicQuizAsync(TestUser owner, int questionCount = 2)
+    private async Task<QuizResponse> CreateTopicQuizAsync(TestUser owner, int questionCount = 2, bool isPublic = true)
     {
-        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest(questionCount: questionCount))!.AsObject();
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest(questionCount: questionCount, isPublic: isPublic))!.AsObject();
         request["primaryTopicId"] = TestApi.SeededTopicId;
         var client = api.Client(owner);
         var quizId = await (await client.PostAsJsonAsync("/api/quizzes", request)).ShouldHaveStatus<int>(HttpStatusCode.Created);
@@ -218,6 +218,90 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Progress_counts_distinct_quizzes_once_per_day_and_caps_xp()
+    {
+        var owner = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        const string url = "/api/analytics/progress/mine";
+        var client = api.Client(student);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.Client(owner).GetAsync(url)).StatusCode);
+        Assert.Equal(0, (await client.GetAsync<LearningProgressResponse>(url)).TotalXp);
+        for (var i = 0; i < 6; i++)
+        {
+            var quiz = await CreateTopicQuizAsync(owner, questionCount: 2);
+            await SubmitAsync(student, quiz, correct: false);
+            if (i == 0) await SubmitAsync(student, quiz, correct: true);
+        }
+        var progress = await client.GetAsync<LearningProgressResponse>(url);
+        Assert.Equal(6, progress.QuizzesToday);
+        Assert.Equal(50, progress.TotalXp);
+        Assert.Equal(1, progress.StreakDays);
+        Assert.Equal(17, progress.ResetsAt.UtcDateTime.Hour);
+    }
+
+    [Fact]
+    public async Task Progress_splits_the_same_quiz_at_Vietnam_midnight_and_keeps_yesterdays_streak()
+    {
+        var owner = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(owner, questionCount: 2);
+        var client = api.Client(student);
+        const string url = "/api/analytics/progress/mine";
+        var reset = (await client.GetAsync<LearningProgressResponse>(url)).ResetsAt.UtcDateTime;
+        var midnight = reset.AddDays(-2);
+        using var scope = api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        foreach (var time in new[] { midnight.AddSeconds(-1), midnight })
+        {
+            await SubmitAsync(student, quiz, correct: true);
+            var last = await db.Results.Where(r => r.UserId == student.Id).MaxAsync(r => r.Id);
+            await db.Results.Where(r => r.Id == last)
+                .ExecuteUpdateAsync(update => update.SetProperty(r => r.AttemptedAt, time));
+        }
+        var progress = await client.GetAsync<LearningProgressResponse>(url);
+        Assert.Equal(0, progress.QuizzesToday);
+        Assert.Equal(20, progress.TotalXp);
+        Assert.Equal(2, progress.StreakDays);
+        await SubmitAsync(student, quiz, correct: true);
+        progress = await client.GetAsync<LearningProgressResponse>(url);
+        Assert.Equal(30, progress.TotalXp);
+        Assert.Equal(3, progress.StreakDays);
+    }
+
+    [Fact]
+    public async Task Notebook_practice_resolves_only_the_owned_question_once_without_an_official_attempt()
+    {
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(await api.CreateUserAsync());
+        await SubmitAsync(student, quiz, correct: false);
+        var client = Worker.Client(student);
+        const string path = "/api/analytics/mistakes/mine?includeResolved=true";
+        var page = await WaitForAsync(() => client.GetAsync<PagingResult<MistakeEntryResponse>>(path),
+            data => data.TotalCount == 2, "practice questions");
+        var entry = page.Items[0];
+        Assert.NotNull(entry.PracticeQuestion);
+        var question = (await api.GetPublishedQuestionsAsync(quiz)).Single(q => q.Id == entry.QuestionId);
+        var request = new CheckMistakeRequest
+        {
+            EntryId = entry.Id,
+            WrongCount = entry.WrongCount,
+            Answer = new() { QuestionId = question.Id, AnswerId = question.Answers.First(a => a.IsCorrect).Id }
+        };
+        const string check = "/api/analytics/mistakes/check";
+        var other = Worker.Client(await api.CreateUserAsync("other"));
+        Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsJsonAsync(check, request)).StatusCode);
+        for (var i = 0; i < 2; i++)
+            Assert.True(await (await client.PostAsJsonAsync(check, request)).ShouldHaveStatus<bool>(HttpStatusCode.OK));
+
+        var updated = await WaitForAsync(() => client.GetAsync<PagingResult<MistakeEntryResponse>>(path),
+            data => data.Items.Any(item => item.IsResolved), "practice resolution");
+        Assert.Equal(entry.Id, Assert.Single(updated.Items, item => item.IsResolved).Id);
+        var results = await client.GetAsync<PagingResult<QuizMate.Contracts.Results.Responses.ResultSummaryResponse>>("/api/results/mine");
+        Assert.Equal(1, results.TotalCount);
+        Assert.Equal(0m, results.Items[0].Score);
+    }
+
+    [Fact]
     public async Task WrongThenCorrectAttempt_TracksMasteryAndResolvesMistakes()
     {
         var owner = await api.CreateUserAsync();
@@ -261,7 +345,7 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
     {
         var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
         var student = await api.CreateUserAsync("student");
-        var quiz = await CreateTopicQuizAsync(teacher, questionCount: 2);
+        var quiz = await CreateTopicQuizAsync(teacher, questionCount: 2, isPublic: false);
         var (classroomId, joinCode) = await CreateClassroomAsync(teacher);
         await JoinClassroomAsync(student, joinCode);
         var assignmentId = await (await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/assignments", new
@@ -294,7 +378,13 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         await (await api.Client(teacher).PostAsync($"/api/assignments/{assignmentId}/close", null))
             .ShouldHaveStatus(HttpStatusCode.OK);
 
-        Assert.Equal(2, (await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine")).TotalCount);
+        var released = await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine");
+        Assert.Equal(2, released.TotalCount);
+        Assert.All(released.Items, entry =>
+        {
+            Assert.False(entry.CanOpenQuiz);
+            Assert.True(entry.ReviewResultId > 0);
+        });
     }
 
     [Fact]

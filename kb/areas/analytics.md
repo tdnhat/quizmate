@@ -12,7 +12,9 @@ updated: 2026-12-10
 
 ## Owns
 
-The study companion: topic mastery, the mistake notebook, smart practice, the class heatmap, remedial assignments, the parent dashboard and the weekly digest. Entry points are `AnalyticsController` (`api/analytics`) and two classroom routes on `ClassroomController`: `GET api/classrooms/{id:int}/heatmap` and `POST api/classrooms/{id:int}/remedial-assignments`.
+Student GET /api/analytics/progress/mine reads saved results directly. Vietnam days award 10 XP per distinct quiz (max five), excluding retries and Arcade. Goals 1/3 give no bonus. Streak includes yesterday. Retry failed reads.
+
+`AnalyticsController` (`api/analytics`) and two classroom routes on `ClassroomController`: `GET api/classrooms/{id:int}/heatmap` and `POST api/classrooms/{id:int}/remedial-assignments`.
 
 ## Layout and features
 
@@ -43,7 +45,7 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 
 ## Run and test
 
-`backend/QuizMate.IntegrationTests/Tests/AnalyticsTests.cs` (`dotnet test backend/QuizMate.IntegrationTests --filter AnalyticsTests`). The shared test host runs without Hangfire, so the tests submit results through a worker host and poll until the job has written.
+`backend/QuizMate.IntegrationTests/Tests/AnalyticsTests.cs` (`dotnet test backend/QuizMate.IntegrationTests --filter AnalyticsTests`). Use the worker host for Hangfire and poll for writes.
 
 ## Hazards
 
@@ -56,3 +58,9 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 - [Background job pattern](../patterns/background-job.md)
 - [Results area](results.md)
 - [Classrooms area](classrooms.md)
+
+## Notebook access
+
+ListMyMistakesAsync excludes unreleased exams before paging. Practice requires a readable current question or an incorrect answer from an active targeted assignment. Result links retain release checks.
+
+POST /api/analytics/mistakes/check rechecks ownership and question version. ResolvePracticeJob resolves correct responses once per wrong count, inline without Hangfire. Official results and mastery stay unchanged. Heatmaps report pending classroom analytics.

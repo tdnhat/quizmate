@@ -160,7 +160,10 @@ export function StudioSettingsPanelContainer({
 				</h3>
 				<div className="space-y-4 rounded-[var(--studio-radius-lg)] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-4">
 					<p className="text-xs text-[var(--studio-ink-muted)]">
-						{QUIZ_STUDIO_MESSAGES.requiredNote}
+						{localize(
+							'Choose a grade to find the required subject. The optional primary topic applies to questions without a topic in learning reports.',
+							'Chọn khối để tìm môn học bắt buộc. Trong báo cáo, câu chưa gắn chủ đề sẽ dùng chủ đề chính của đề nếu có.',
+						)}
 					</p>
 					<SubjectPickerContainer
 						menuClassName="studio-workbench-overlay studio-dropdown-menu"

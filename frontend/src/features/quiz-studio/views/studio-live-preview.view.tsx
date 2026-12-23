@@ -122,17 +122,15 @@ export function StudioLivePreviewView({
 				</div>
 			</header>
 
-			<div className="studio-dot-grid min-h-0 flex-1 overflow-y-auto px-4 py-6">
+			<div className="oli-whisper min-h-0 flex-1 overflow-y-auto px-4 py-6">
 				<div
 					className={`studio-paper mx-auto w-full rounded-[var(--studio-radius-lg)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] transition-[max-width] duration-150 ${
 						viewport === 'mobile' ? 'max-w-[375px]' : 'max-w-xl'
 					}`}
 				>
 					<div className="border-b border-[var(--studio-border)] px-5 py-4 text-left">
-						<h3 className="font-mono text-[11px] uppercase tracking-wider text-[var(--studio-ink-muted)]">
-							{quizTitle.trim() || M.untitled}
-						</h3>
-						<p className="mt-1 text-[11px] tabular-nums text-[var(--studio-ink-subtle)]">
+						<h3 className="type-h3 wrap-anywhere">{quizTitle.trim() || M.untitled}</h3>
+						<p className="mt-1 text-sm tabular-nums text-text-secondary">
 							{timeMinutes ? `${timeMinutes} ${localize('min', 'phút')} · ` : ''}
 							{M.preview.progress(active + 1, questions.length)}
 							{current ? ` · ${current.points} ${localize('pts', 'điểm')}` : ''}
@@ -141,7 +139,7 @@ export function StudioLivePreviewView({
 
 					{previewQuestion ? (
 						<div className="studio-katex-preview min-w-0 space-y-4 p-5 [overflow-wrap:anywhere]">
-							<div className="studio-stem">
+							<div className="studio-stem font-semibold">
 								<StudioContent
 									question={{
 										...previewQuestion,

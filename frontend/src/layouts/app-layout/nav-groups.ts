@@ -2,9 +2,13 @@ import { localize } from '@/lib/language';
 import { studioSource } from '@/shared/quiz-studio-source';
 import { APP_ROUTES } from '@/config/app-routes';
 import { isArcadePracticeEnabled } from '@/config/feature-flags';
-import { hasRole, isAdmin, type RoleBearer } from '@/shared/auth/permissions';
+import { activePersona, hasRole, isAdmin, type RoleBearer } from '@/shared/auth/permissions';
 import {
+	BarChart3,
 	ChartLine,
+	BookOpen,
+	Star,
+	Clock,
 	ClipboardCheck,
 	ClipboardList,
 	FileCog,
@@ -27,7 +31,7 @@ export interface NavItem {
 	path: string;
 }
 export interface NavGroup {
-	key: 'learn' | 'teach' | 'create' | 'admin' | 'account';
+	key: 'learn' | 'teach' | 'create' | 'admin' | 'account' | 'progress' | 'connect';
 	label: string;
 	items: NavItem[];
 }
@@ -45,7 +49,7 @@ export const accountGroup: NavGroup = {
 };
 
 export function buildNavGroups(
-	user: RoleBearer | null,
+	user: (RoleBearer & { defaultPersona?: string | null }) | null,
 	arcade = isArcadePracticeEnabled(),
 ): NavGroup[] {
 	if (!user) return [{ key: 'learn', label: localize('Learn', 'Học tập'), items: catalogue }];
@@ -53,63 +57,143 @@ export function buildNavGroups(
 	const teacher = hasRole(user, 'Teacher');
 	const parent = hasRole(user, 'Parent');
 	const student = hasRole(user, 'Student');
-	const learn: NavGroup = {
-		key: 'learn',
-		label: localize('Learn', 'Học tập'),
-		items: [
-			{ icon: House, name: localize('Home', 'Trang chủ'), path: APP_ROUTES.home },
-			...catalogue,
-			...(student && arcade
-				? [
-						{
-							icon: Gamepad2,
-							name: localize('Arcade', 'Trò chơi'),
-							path: APP_ROUTES.arcade,
-						},
-					]
-				: []),
-			{
-				icon: ChartLine,
-				name: localize('My learning', 'Việc học của tôi'),
-				path: APP_ROUTES.learning,
-			},
-			{
-				icon: ClipboardList,
-				name: localize('Assignments', 'Bài tập'),
-				path: APP_ROUTES.assignments,
-			},
-		],
+	const R = APP_ROUTES;
+	const role = activePersona(user);
+	const home = { icon: House, name: localize('Home', 'Trang chủ'), path: R.home };
+	const classes = { icon: School, name: localize('Classrooms', 'Lớp học'), path: R.classrooms };
+	const tasks = {
+		icon: ClipboardList,
+		name: localize('Assignments', 'Bài tập'),
+		path: R.assignments,
 	};
-	const groups = [learn];
-	// Students without a teaching or parent role reach their classroom through Learn.
-	const community: NavItem[] = [
-		{ icon: School, name: localize('Classrooms', 'Lớp học'), path: APP_ROUTES.classrooms },
-	];
-	if (student || parent || admin)
-		community.push({
-			icon: UsersRound,
-			name: localize('Family', 'Gia đình'),
-			path: APP_ROUTES.family,
-		});
-	if (teacher || parent || admin)
-		groups.push({ key: 'teach', label: localize('Teach', 'Giảng dạy'), items: community });
-	else learn.items.push(...community);
-	groups.push({
+	const progress = {
+		icon: ChartLine,
+		name: localize('My learning', 'Việc học của tôi'),
+		path: R.learning,
+	};
+	const family =
+		student || parent || admin
+			? [{ icon: UsersRound, name: localize('Family', 'Gia đình'), path: R.family }]
+			: [];
+	const games =
+		student && arcade
+			? [{ icon: Gamepad2, name: localize('Arcade', 'Trò chơi'), path: R.arcade }]
+			: [];
+	const studio: NavGroup = {
 		key: 'create',
 		label: 'QuizMate Studio',
 		items: [
 			{
 				icon: SquarePen,
 				name: localize('Studio editor', 'Studio Biên soạn'),
-				path: APP_ROUTES.quizCreate,
+				path: R.quizCreate,
 			},
+			...(teacher || admin
+				? [
+						{
+							icon: BookOpen,
+							name: localize('Question bank', 'Ngân hàng câu hỏi'),
+							path: R.questionBank,
+						},
+					]
+				: []),
 			{
 				icon: FolderOpen,
-				name: localize('Library & projects', 'Thư viện & Dự án'),
-				path: APP_ROUTES.library,
+				name: localize('Library & projects', 'Thư viện và dự án'),
+				path: R.library,
 			},
 		],
-	});
+	};
+	const groups: NavGroup[] = [];
+	const personal: NavGroup = {
+		key: 'learn',
+		label: localize('Personal learning', 'Học tập cá nhân'),
+		items: [...catalogue, ...games, tasks, progress],
+	};
+	const teaching = teacher || admin ? [
+		{ icon: ClipboardCheck, name: localize('Submissions', 'Bài nộp'), path: R.submissions },
+		{ icon: Gamepad2, name: localize('Host a quiz', 'Chọn đề tạo phòng'), path: R.hostPicker },
+	] : [];
+	if (role !== 'Teacher') studio.items.push(...teaching);
+	if (role === 'Teacher') {
+		groups.push(
+			{
+				key: 'teach',
+				label: localize('Teaching & management', 'Giảng dạy và quản lý'),
+				items: [
+					home,
+					classes,
+					...teaching,
+					{
+						icon: Network,
+						name: localize('Class reports', 'Báo cáo lớp học'),
+						path: R.home + '#reports',
+					},
+					...family,
+				],
+			},
+			studio,
+			personal,
+		);
+	} else if (role === 'Parent') {
+		groups.push(
+			{
+				key: 'teach',
+				label: localize('Support your child', 'Đồng hành cùng con'),
+				items: [
+					home,
+					{
+						icon: Star,
+						name: localize('Progress & scores', 'Tiến độ và điểm số'),
+						path: R.home + '#progress',
+					},
+					{
+						icon: BookOpen,
+						name: localize('Skill map', 'Bản đồ kỹ năng'),
+						path: R.home + '#skills',
+					},
+					...family,
+				],
+			},
+			{ ...personal, items: [...personal.items, classes] },
+			studio,
+		);
+	} else if (role === 'Admin') {
+		groups.push(
+			{ ...personal, items: [home, ...personal.items] },
+			{ key: 'teach', label: localize('Teach', 'Giảng dạy'), items: [classes, ...family] },
+			studio,
+		);
+	} else {
+		groups.push(
+			{
+				key: 'learn',
+				label: localize('Learn', 'Học tập'),
+				items: [
+					home,
+					...catalogue,
+					tasks,
+					{
+						icon: Clock,
+						name: localize('Mistake notebook', 'Sổ tay câu sai'),
+						path: R.learning + '#mistakes',
+					},
+					...games,
+				],
+			},
+			{
+				key: 'progress',
+				label: localize('Progress & activity', 'Tiến độ và hoạt động'),
+				items: [progress],
+			},
+			{
+				key: 'connect',
+				label: localize('Classes & family', 'Lớp học và gia đình'),
+				items: [classes, ...family],
+			},
+			studio,
+		);
+	}
 	if (admin)
 		groups.push({
 			key: 'admin',
@@ -121,7 +205,7 @@ export function buildNavGroups(
 					path: APP_ROUTES.adminQuizzes,
 				},
 				{
-					icon: ClipboardCheck,
+					icon: BarChart3,
 					name: localize('All results', 'Tất cả kết quả'),
 					path: APP_ROUTES.adminResults,
 				},
@@ -160,7 +244,7 @@ export function activeNavPath(groups: NavGroup[], pathname: string, state?: unkn
 export const navLinkStyles = [
 	'relative flex items-center gap-3 rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-primary',
 	'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
-	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.5 aria-[current=page]:before:bg-brand-default aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
+	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
 ];
 export const NAV_MESSAGES = {
 	main: localize('Main', 'Chính'),
@@ -187,6 +271,8 @@ export function buildLoginPath(pathname: string, search = ''): string {
 }
 
 export const mobileLabels: Partial<Record<string, string>> = {
+	[APP_ROUTES.home + '#progress']: localize('Progress', 'Tiến độ'),
+	[APP_ROUTES.home + '#skills']: localize('Skills', 'Kỹ năng'),
 	[APP_ROUTES.library]: localize('Library', 'Thư viện'),
 	[APP_ROUTES.quizzes]: localize('Quizzes', 'Trắc nghiệm'),
 	[APP_ROUTES.learning]: localize('Progress', 'Tiến độ'),
@@ -200,17 +286,19 @@ export const mobileLabels: Partial<Record<string, string>> = {
 const primaryPaths = {
 	Student: [APP_ROUTES.home, APP_ROUTES.quizzes, APP_ROUTES.assignments, APP_ROUTES.learning],
 	Teacher: [APP_ROUTES.home, APP_ROUTES.classrooms, APP_ROUTES.library, APP_ROUTES.quizCreate],
-	Parent: [APP_ROUTES.home, APP_ROUTES.family, APP_ROUTES.quizzes, APP_ROUTES.learning],
+	Parent: [
+		APP_ROUTES.home,
+		APP_ROUTES.family,
+		APP_ROUTES.home + '#progress',
+		APP_ROUTES.home + '#skills',
+	],
 	Admin: [APP_ROUTES.home, APP_ROUTES.adminQuizzes, APP_ROUTES.adminResults, APP_ROUTES.library],
 };
 export function mobileDestinations(
 	user: RoleBearer & { defaultPersona?: string },
 	groups: NavGroup[],
 ) {
-	const roles = ['Teacher', 'Parent', 'Student', 'Admin'] as const;
-	const available = roles.filter((role) => hasRole(user, role));
-	const persona =
-		available.find((role) => role === user.defaultPersona) ?? available[0] ?? 'Student';
+	const persona = activePersona(user);
 	const items = groups.flatMap((group) => group.items);
 	const primary = primaryPaths[persona].flatMap((path) =>
 		items.filter((item) => item.path === path),

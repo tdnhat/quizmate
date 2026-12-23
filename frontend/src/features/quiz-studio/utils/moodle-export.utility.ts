@@ -2,7 +2,7 @@ import type { QuizStudioFormValues } from '../configurations/quiz-studio.schema'
 
 const xml = (text: string) =>
 	text
-		.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+		.replace(/[^\t\n\r\u0020-\uFFFF]/g, '')
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
 		.replace(/>/g, '&gt;');

@@ -13,7 +13,7 @@ export interface QuizCardViewProps {
 	quiz: QuizSummaryResponse;
 	actions?: ReactNode;
 	heading?: 'h2' | 'h3';
-	layout?: 'row' | 'card' | 'compact';
+	layout?: 'saved' | 'row' | 'card' | 'compact' | 'library';
 }
 
 export function QuizCardView({
@@ -28,6 +28,41 @@ export function QuizCardView({
 	const { subject, grade } = subjectParts(quiz.subjectName ?? '', quiz.gradeName);
 	const context = [subject, grade].filter(Boolean).join(' · ');
 	const to = APP_ROUTES.quizDetail(quiz.id);
+	if (layout === 'library' || layout === 'saved')
+		return (
+			<article className="flex min-w-0 flex-col overflow-hidden rounded-container border bg-surface max-sm:flex-row max-sm:items-center max-sm:p-3">
+				<div className="relative aspect-[2.4] max-sm:w-24 max-sm:aspect-[1.5] max-sm:overflow-hidden max-sm:rounded-control">
+					<QuizCoverView quiz={quiz} illustrated />
+				</div>
+				<div className="flex min-w-0 flex-1 flex-col gap-2 p-5 max-sm:p-0 max-sm:pl-3">
+					<p className="text-xs font-semibold text-brand-strong">{context}</p>
+					<Heading className="type-h3 max-sm:text-sm font-bold wrap-anywhere">
+						<Link to={to}>{quiz.title}</Link>
+					</Heading>
+					<p className="text-sm text-text-secondary max-sm:hidden">
+						{[questions, duration].filter(Boolean).join(' · ')}
+					</p>
+					<div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
+						{layout === 'saved' ? (
+							<Link
+								to={APP_ROUTES.quizTake(quiz.id)}
+								className="flex min-h-10 flex-1 items-center justify-center rounded-control bg-brand-strong px-3 text-sm font-semibold text-white"
+							>
+								{localize('Start', 'Làm bài')}
+							</Link>
+						) : (
+							<Link
+								className="rounded-full border border-border-control px-4 py-2 text-sm font-bold text-brand-strong"
+								to={to}
+							>
+								{localize('Details', 'Chi tiết')}
+							</Link>
+						)}
+						{actions}
+					</div>
+				</div>
+			</article>
+		);
 	if (layout !== 'card') {
 		const Item = layout === 'row' ? ListRow : CompactCard;
 		return (
@@ -63,8 +98,11 @@ export function QuizCardView({
 				? 'bg-danger'
 				: 'bg-warning';
 	return (
-		<article className="embedded-panel group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default focus-within:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
-			<div className="relative aspect-video overflow-hidden rounded-t-container">
+		<article className="group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default focus-within:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
+			<div
+				aria-hidden="true"
+				className="relative aspect-video overflow-hidden rounded-t-container"
+			>
 				<QuizCoverView quiz={quiz} />
 				{subject && (
 					<span className="absolute start-3 top-3 max-w-[65%] truncate rounded-full bg-surface-default px-3 py-1 text-xs font-semibold text-text-default">
@@ -75,7 +113,7 @@ export function QuizCardView({
 					{questions}
 				</span>
 			</div>
-			<div className="flex flex-1 flex-col gap-3 p-4">
+			<div className="flex min-w-0 flex-1 flex-col gap-2 p-5 max-sm:p-0 max-sm:pl-3">
 				<Heading className="line-clamp-2 min-h-[2lh] font-display text-lg leading-snug font-extrabold text-text-default group-hover:text-brand-strong [overflow-wrap:anywhere]">
 					<Link
 						to={to}
@@ -90,7 +128,7 @@ export function QuizCardView({
 					className="type-small flex flex-wrap items-center gap-x-3 gap-y-2 text-text-subtle"
 				>
 					<span className="sr-only">
-						{subject} · {questions}
+						{[subject, questions].filter(Boolean).join(' · ')}
 					</span>
 					{grade && <span>{grade}</span>}
 					{quiz.difficulty && (

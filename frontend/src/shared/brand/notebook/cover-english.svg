@@ -1,0 +1,21 @@
+<svg id="svg-cover-english" viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto rounded-sm" role="img" aria-label="Ảnh bìa Tiếng Anh">
+              <defs>
+                <pattern id="grid-eng" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#D9ECF4" stroke-width="1"></path>
+                </pattern>
+              </defs>
+              <rect width="400" height="225" fill="#F7FAFC"></rect>
+              <rect width="400" height="225" fill="url(#grid-eng)"></rect>
+              <line x1="40" y1="0" x2="40" y2="225" stroke="#E89B9B" stroke-width="1.5"></line>
+              <!-- Globe -->
+              <circle cx="135" cy="118" r="52" fill="#DEF4FF" stroke="#0E7490" stroke-width="3"></circle>
+              <ellipse cx="135" cy="118" rx="24" ry="52" fill="none" stroke="#0E7490" stroke-width="2"></ellipse>
+              <line x1="83" y1="118" x2="187" y2="118" stroke="#0E7490" stroke-width="2"></line>
+              <path d="M92 92 Q135 104 178 92" fill="none" stroke="#0E7490" stroke-width="2"></path>
+              <path d="M92 144 Q135 132 178 144" fill="none" stroke="#0E7490" stroke-width="2"></path>
+              <!-- Speech Bubbles -->
+              <rect x="215" y="54" width="130" height="52" rx="16" fill="#FFFFFF" stroke="#0E7490" stroke-width="2.5"></rect>
+              <text x="280" y="86" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="800" fill="#0E7490">Hello! ABC</text>
+              <rect x="225" y="124" width="120" height="44" rx="16" fill="#FEF3C7" stroke="#D97706" stroke-width="2"></rect>
+              <text x="285" y="151" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="600" fill="#78350F">Tiếng Anh</text>
+            </svg>

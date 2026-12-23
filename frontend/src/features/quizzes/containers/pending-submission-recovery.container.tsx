@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -45,6 +46,20 @@ export function PendingSubmissionRecoveryContainer({
 	const [resending, setResending] = useState(false);
 	const [aborting, setAborting] = useState(false);
 	const autoCheckedRef = useRef<string | null>(null);
+	const [offline, setOffline] = useState(() => !navigator.onLine);
+	useEffect(() => {
+		const disconnect = () => {
+			autoCheckedRef.current = null;
+			setOffline(true);
+		};
+		const reconnect = () => setOffline(false);
+		window.addEventListener('offline', disconnect);
+		window.addEventListener('online', reconnect);
+		return () => {
+			window.removeEventListener('offline', disconnect);
+			window.removeEventListener('online', reconnect);
+		};
+	}, []);
 
 	const goToResult = useCallback(
 		(resultId: number) => {
@@ -88,10 +103,10 @@ export function PendingSubmissionRecoveryContainer({
 
 	useEffect(() => {
 		const token = `${entry.userId}:${entry.clientSubmissionId}`;
-		if (autoCheckedRef.current === token) return;
+		if (offline || checking || resending || aborting || autoCheckedRef.current === token) return;
 		autoCheckedRef.current = token;
 		void checkPending();
-	}, [entry.userId, entry.clientSubmissionId, checkPending]);
+	}, [entry.userId, entry.clientSubmissionId, checkPending, offline, checking, resending, aborting]);
 
 	const resendPending = async () => {
 		setResending(true);
@@ -138,7 +153,7 @@ export function PendingSubmissionRecoveryContainer({
 		}
 	};
 
-	const busy = checking || resending || aborting;
+	const busy = offline || checking || resending || aborting;
 	return (
 		<div className="page-reading space-y-4">
 			<div
@@ -146,7 +161,11 @@ export function PendingSubmissionRecoveryContainer({
 				className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-5"
 			>
 				<p className="w-full text-sm text-text-primary">
-					{TAKE_QUIZ_MESSAGES.verifySubmission}
+					{offline
+						? localize('Offline. We will check your submission when you reconnect.', 'Mất kết nối. Bài nộp sẽ được kiểm tra khi có mạng trở lại.')
+						: checking
+							? localize('Checking submission status…', 'Đang xác minh trạng thái nộp bài…')
+							: TAKE_QUIZ_MESSAGES.verifySubmission}
 				</p>
 				<Button disabled={busy} loading={checking} onClick={() => void checkPending()}>
 					{TAKE_QUIZ_MESSAGES.checkSubmission}
@@ -160,7 +179,7 @@ export function PendingSubmissionRecoveryContainer({
 					{TAKE_QUIZ_MESSAGES.retrySubmission}
 				</Button>
 				<Button
-					variant="ghost"
+					variant="secondary"
 					disabled={busy}
 					loading={aborting}
 					onClick={() => void abortPending()}

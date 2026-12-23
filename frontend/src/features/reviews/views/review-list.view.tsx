@@ -73,13 +73,16 @@ export function ReviewListView({
 	}
 
 	return (
-		<div className="divide-y divide-border-default">
+		<div className="space-y-3">
 			{reviews.map((review) => {
 				const isOwn = currentUserId === review.authorId;
 				const initial = (review.authorDisplayName || 'U').charAt(0).toUpperCase();
 
 				return (
-					<div key={review.id} className="py-4">
+					<div
+						key={review.id}
+						className="rounded-container border bg-surface-default p-5 wrap-anywhere"
+					>
 						<div className="flex items-start justify-between gap-3">
 							<div className="flex items-center gap-3">
 								<Avatar className="h-9 w-9">

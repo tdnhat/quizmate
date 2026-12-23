@@ -54,7 +54,7 @@ export function MatchingAnswersView({ rows, disabled, onMove, onRemove, onSwap }
 							</div>
 							{row.error}
 						</div>
-						<RowActions variant="secondary" ariaLabel={copy.actions(i + 1)} className="size-11 md:size-11" disabled={disabled}
+						<RowActions ariaLabel={copy.actions(i + 1)} className="size-11 md:size-11" disabled={disabled}
 							items={[
 								{ key: 'up', label: M.fields.moveUp, icon: ArrowUp, disabled: i === 0,
 									onSelect: () => onMove(i, i - 1) },

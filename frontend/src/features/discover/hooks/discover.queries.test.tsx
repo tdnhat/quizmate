@@ -33,12 +33,12 @@ it('uses one curriculum query for grade, featured and general fallback', async (
 	}
 });
 
-it('prioritizes favorites, deduplicates popular items and keeps every request grade-scoped', async () => {
+it('prioritizes favorites, deduplicates general practice and keeps every request grade-scoped', async () => {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	const list = vi.spyOn(quizzesApi, 'list').mockImplementation(async (filter) => {
 		const ids = filter?.subjectId ? [2, 3] : [1, 2];
 		return {
-			items: ids.map((id) => ({ id }) as QuizSummaryResponse),
+			items: ids.map((id) => ({ id, isPublic: true, status: 'Published' }) as QuizSummaryResponse),
 			totalCount: 2,
 			page: 1,
 			pageSize: 6,
@@ -52,7 +52,7 @@ it('prioritizes favorites, deduplicates popular items and keeps every request gr
 	try {
 		await waitFor(() => expect(result.current.items.map((quiz) => quiz.id)).toEqual([2, 3, 1]));
 		expect(list).toHaveBeenCalledWith(expect.objectContaining({ gradeId: 5, subjectId: 8 }));
-		expect(list.mock.calls.every(([filter]) => filter?.gradeId === 5)).toBe(true);
+		expect(list.mock.calls.every(([filter]) => filter?.gradeId === 5 && filter.practiceOnly)).toBe(true);
 	} finally {
 		unmount();
 		list.mockRestore();

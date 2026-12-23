@@ -45,25 +45,27 @@ export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 }
 /** One admin results row; the grade stays hidden until the attempt's answers are revealed. */
 export function toResultRow(
-	result: Pick<
-		ResultSummaryResponse,
-		| 'id'
-		| 'userId'
-		| 'studentDisplayName'
-		| 'quizTitle'
-		| 'attemptedAt'
-		| 'score'
-		| 'maxScore'
-		| 'source'
-		| 'answersRevealed'
-		| 'scoreOnly'
-	>,
+	result: Partial<Pick<ResultSummaryResponse, 'isPassed'>> &
+		Pick<
+			ResultSummaryResponse,
+			| 'id'
+			| 'userId'
+			| 'studentDisplayName'
+			| 'quizTitle'
+			| 'attemptedAt'
+			| 'score'
+			| 'maxScore'
+			| 'source'
+			| 'answersRevealed'
+			| 'scoreOnly'
+		>,
 ) {
 	return {
 		id: result.id,
 		userId: result.userId,
 		studentDisplayName: result.studentDisplayName,
 		title: result.quizTitle,
+		...(result.answersRevealed || result.scoreOnly ? { isPassed: result.isPassed } : {}),
 		source: result.source,
 		attemptedAt: result.attemptedAt,
 		grade:

@@ -26,6 +26,11 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher = queryDispatcher;
         }
 
+        [HttpGet("progress/mine")]
+        [Authorize(Roles = RoleNames.Student)]
+        public Task<LearningProgressResponse> GetMyProgress(CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetMyProgressQuery(), cancellationToken);
+
         [HttpGet("skill-map/mine")]
         public Task<StudentSkillMapResponse> GetMySkillMap([FromQuery] int? subjectId, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMySkillMapQuery(subjectId), cancellationToken);
@@ -33,6 +38,10 @@ namespace QuizMate.Api.Controllers
         [HttpGet("mistakes/mine")]
         public Task<PagingResult<MistakeEntryResponse>> GetMyMistakes([FromQuery] ListMistakesRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyMistakesQuery(request), cancellationToken);
+
+        [HttpPost("mistakes/check")]
+        public Task<bool> CheckMistake([FromBody] CheckMistakeRequest request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new CheckMistakeCommand(request), cancellationToken);
 
         [HttpPost("smart-practice")]
         public Task<SmartPracticeResponse> CreateSmartPractice([FromBody] CreateSmartPracticeRequest request, CancellationToken cancellationToken) =>

@@ -704,3 +704,11 @@
 		transform: none;
 	}
 }
+
+.ti .ti-atlas {width:min(94%, 880px)}
+.ti-islands {display:grid;gap:1rem;width:100%;align-items:center}
+.ti-islands aside {display:grid;gap:1rem;padding:1rem;border-radius:var(--radius-container);background:var(--surface-default);border:1px solid var(--border-default)}
+.ti-map button[aria-pressed=true] {outline:3px solid #ffdf66;outline-offset:3px}
+@media(min-width: 46rem) {
+ .ti-islands {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+}

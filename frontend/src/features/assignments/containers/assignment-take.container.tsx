@@ -46,7 +46,7 @@ export default function AssignmentTakeContainer() {
 			<PendingSubmissionRecoveryContainer
 				entry={pending}
 				onCleared={() => setClearedPending(true)}
-				onCompleted={() => refreshAssignments(client)}
+				onCompleted={() => refreshAssignments(client, userId)}
 				backLink={
 					<Link to={id ? APP_ROUTES.assignment(id) : APP_ROUTES.assignments}>
 						{M.goBack}
@@ -81,7 +81,7 @@ export default function AssignmentTakeContainer() {
 					? `${M.dueAt} ${formatDateTime(assignment.dueAt)}`
 					: M.noDue,
 				expectedAttemptCount: assignment.myAttemptCount,
-				refresh: () => refreshAssignments(client),
+				refresh: () => refreshAssignments(client, userId),
 				check: checkAttempt,
 			}}
 		/>

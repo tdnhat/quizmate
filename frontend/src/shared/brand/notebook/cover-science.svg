@@ -1,0 +1,22 @@
+<svg id="svg-cover-science" viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto rounded-sm" role="img" aria-label="Ảnh bìa Khoa học">
+              <defs>
+                <pattern id="grid-sci" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#D9ECF4" stroke-width="1"></path>
+                </pattern>
+              </defs>
+              <rect width="400" height="225" fill="#F7FAFC"></rect>
+              <rect width="400" height="225" fill="url(#grid-sci)"></rect>
+              <line x1="40" y1="0" x2="40" y2="225" stroke="#E89B9B" stroke-width="1.5"></line>
+              <!-- Atom Orbitals -->
+              <ellipse cx="145" cy="112" rx="56" ry="22" transform="rotate(30 145 112)" fill="none" stroke="#0E7490" stroke-width="2.5"></ellipse>
+              <ellipse cx="145" cy="112" rx="56" ry="22" transform="rotate(-30 145 112)" fill="none" stroke="#0E7490" stroke-width="2.5"></ellipse>
+              <ellipse cx="145" cy="112" rx="56" ry="22" transform="rotate(90 145 112)" fill="none" stroke="#A9D5E6" stroke-width="2"></ellipse>
+              <circle cx="145" cy="112" r="10" fill="#D97706"></circle>
+              <!-- Erlenmeyer Flask -->
+              <path d="M255 55 L285 55 L285 88 L322 158 Q326 168 314 168 L226 168 Q214 168 218 158 L255 88 Z" fill="#DEF4FF" stroke="#005A71" stroke-width="3" stroke-linejoin="round"></path>
+              <path d="M234 134 L306 134 L318 158 Q321 165 312 165 L228 165 Q219 165 222 158 Z" fill="#6EE7B7" opacity="0.7"></path>
+              <circle cx="265" cy="115" r="5" fill="#0E7490"></circle>
+              <circle cx="278" cy="100" r="4" fill="#0E7490"></circle>
+              <rect x="272" y="34" width="90" height="32" rx="16" fill="#DCFCE7" stroke="#15803D" stroke-width="2"></rect>
+              <text x="317" y="55" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="600" fill="#14532D">Khoa học</text>
+            </svg>

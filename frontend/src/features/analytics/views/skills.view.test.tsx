@@ -6,6 +6,24 @@ import { SkillsView, MistakesView } from './skills.view';
 import { HeatmapView } from './heatmap.view';
 
 describe('Learning feedback', () => {
+	it('never turns a result-only grant or missing permissions into a solo attempt', () => {
+		const row = {
+			id: 1, questionId: 7, quizId: 168, questionText: 'A private question',
+			topicId: null, topicName: null, cognitiveLevel: 'Understand', wrongCount: 1,
+			isResolved: false, lastWrongAt: '2026-12-21T00:00:00Z', resolvedAt: null,
+		};
+		const view = render(
+			<MemoryRouter>
+				<MistakesView rows={[{ ...row, canOpenQuiz: false, reviewResultId: 125 }]} />
+			</MemoryRouter>,
+		);
+		expect(screen.getByRole('link')).toHaveAttribute('href', '/quizzes/168/results/125');
+		view.rerender(<MemoryRouter><MistakesView rows={[row]} /></MemoryRouter>);
+		expect(screen.queryByRole('link')).not.toBeInTheDocument();
+		view.rerender(<MemoryRouter><MistakesView rows={[{ ...row, canOpenQuiz: true }]} /></MemoryRouter>);
+		expect(screen.getByRole('link', { name: 'Practice again' })).toHaveAttribute('href', '/quizzes/168/take');
+	});
+
 	it('shows the filtered empty state when the filter can be cleared', () => {
 		render(
 			<MemoryRouter>
@@ -14,7 +32,7 @@ describe('Learning feedback', () => {
 		);
 		expect(screen.getByText(M.clean)).toBeInTheDocument();
 	});
-	it('shows processing only for a selected subject with pending results', () => {
+	it('shows pending processing before and after choosing a subject', () => {
 		const data = {
 			studentId: 1,
 			hasAttempts: false,
@@ -30,9 +48,9 @@ describe('Learning feedback', () => {
 				<MistakesView rows={[]} />
 			</MemoryRouter>,
 		);
-		expect(screen.getByText(M.chooseSubject)).toBeInTheDocument();
+		expect(screen.getByText(M.pending)).toBeInTheDocument();
 		expect(screen.queryByText(M.startHint)).not.toBeInTheDocument();
-		expect(screen.queryByText(M.pending)).not.toBeInTheDocument();
+		expect(screen.queryByText(M.noTopics)).not.toBeInTheDocument();
 		expect(screen.getByText(M.noMistakes)).toBeInTheDocument();
 		rerender(
 			<MemoryRouter>

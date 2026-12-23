@@ -1,13 +1,16 @@
+import { localize as t } from '@/lib/language';
+import { AdminPageHeader } from '@/shared/ui/admin-page-header';
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
+import { SearchBox } from '@/shared/ui/search-box';
 import { useLayoutEffect, useRef } from 'react';
 import { useListParams } from '@/shared/hooks/use-list-params';
-import { ListToolbar, type ListField } from '@/shared/ui/list-toolbar';
+import type { ListField } from '@/shared/ui/list-toolbar';
 import { APP_ROUTES } from '@/config/app-routes';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { PageHeader } from '@/shared/ui/page-header';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
 import { resultFilter } from '../mappers/admin-list.mapper';
 import { DetailDrawer } from '@/shared/ui/detail-drawer';
@@ -53,7 +56,9 @@ function ResultsList({ resultId }: { resultId?: string }) {
 	const pendingMove = useRef<symbol | null>(null);
 	useLayoutEffect(() => {
 		// Ignore a late page response after Back, Close or another route change.
-		return () => { pendingMove.current = null; };
+		return () => {
+			pendingMove.current = null;
+		};
 	}, [resultId, page]);
 
 	function move(direction: 1 | -1) {
@@ -65,13 +70,16 @@ function ResultsList({ resultId }: { resultId?: string }) {
 		const target = page + direction;
 		const request = Symbol();
 		pendingMove.current = request;
-		adjacent.mutate({ ...filter, page: target }, {
-			onSuccess: ({ items }) => {
-				if (request !== pendingMove.current) return;
-				const item = items[direction === 1 ? 0 : items.length - 1];
-				if (item) navigate(detailUrl(item.id, target), { replace: true, state });
+		adjacent.mutate(
+			{ ...filter, page: target },
+			{
+				onSuccess: ({ items }) => {
+					if (request !== pendingMove.current) return;
+					const item = items[direction === 1 ? 0 : items.length - 1];
+					if (item) navigate(detailUrl(item.id, target), { replace: true, state });
+				},
 			},
-		});
+		);
 	}
 	const canMove = index >= 0 && !adjacent.isPending;
 	const fields: ListField[] = [
@@ -87,67 +95,100 @@ function ResultsList({ resultId }: { resultId?: string }) {
 			value: filter.isPassed === undefined ? '' : filter.isPassed ? 'passed' : 'failed',
 			options: { '': M.any, passed: M.passed, failed: M.failed },
 		},
-		{
-			key: 'sort',
-			label: M.sort,
-			value:
-				filter.sortBy === 'score'
-					? filter.isDescending
-						? 'highest'
-						: 'lowest'
-					: filter.isDescending
-						? 'newest'
-						: 'oldest',
-			options: M.resultSort,
-		},
 	];
 	const clearFilters = () => clear(['search', 'source', 'result']);
 	return (
-		<div className="page-data space-y-4">
-			<PageHeader title={M.results} />
-			<ListToolbar
-				searchLabel={M.searchResults}
-				search={params.get('search') ?? ''}
-				fields={fields}
-				onChange={change}
-				onClear={clearFilters}
-			/>
-			{q.isError ? (
-				<LoadError
-					mode="inline"
-					message={getApiErrorMessage(q.error)}
-					onRetry={() => void q.refetch()}
-				/>
-			) : !q.data ? (
-				<Skeleton className="h-48" />
-			) : !q.data.totalCount && (filter.search || filter.source || filter.isPassed !== undefined) ? (
-				<EmptyState
-					variant="no-results"
-					title={M.noMatchingResults}
-					onClearFilters={clearFilters}
-				/>
-			) : (
-				<ResultListView
-					key={JSON.stringify(filter)}
-					data={q.data}
-					detailUrl={detailUrl}
-					onOpen={(id) => navigate(detailUrl(id), { state })}
-					onPageSize={(size) => change('pageSize', String(size))}
-					onPage={(p) => change('page', String(p))}
-				/>
-			)}
-			{resultId && (
-				<DetailDrawer
-					title={M.attempt + ' #' + resultId}
-					fullPage={APP_ROUTES.adminResult(Number(resultId)) + '?' + params}
-					onClose={() => navigate(APP_ROUTES.adminResults + '?' + params, { replace: true })}
-					onPrevious={canMove && offset > 0 ? () => move(-1) : undefined}
-					onNext={canMove && offset + 1 < (q.data?.totalCount ?? 0) ? () => move(1) : undefined}
-				>
-					{index >= 0 && <p className="mb-2 text-sm">{rows[index].studentDisplayName}</p>}
-					<QuizResultsContainer admin embedded />
-				</DetailDrawer>
-			)}
-		</div>
+		<>
+			<AdminPageHeader
+				actions={
+					<span className="hidden sm:inline text-xs text-text-secondary">
+						<span className="lg:hidden">Source · IsPassed</span>
+						<span className="max-lg:hidden">
+							GET /api/results (ListAllResultsRequest)
+						</span>
+					</span>
+				}
+			>
+				<span className="lg:hidden">{t('Manage results', 'Quản trị kết quả')}</span>
+				<span className="max-lg:hidden">
+					{t('System results', 'Quản trị kết quả toàn hệ thống')}
+				</span>
+			</AdminPageHeader>
+			<div className="mx-auto max-w-[1216px] space-y-5">
+				<section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+					<div className="col-span-2 hidden lg:block">
+						<SearchBox
+							ariaLabel={M.searchResults}
+							placeholder={M.searchResults}
+							value={params.get('search') ?? ''}
+							onChange={(value) => change('search', value)}
+						/>
+					</div>
+					{fields.map((field) => {
+						const source = field.key === 'source';
+						const label = source ? 'Source' : 'IsPassed';
+						return (
+							<SelectField
+								key={field.key}
+								aria-label={label}
+								value={field.value}
+								onChange={(value) => change(field.key, value)}
+							>
+								{Object.entries(field.options).map(([value, text]) => (
+									<SelectOption key={value} value={value}>
+										{value ? (source ? value : text) : label + ': ' + M.any}
+									</SelectOption>
+								))}
+							</SelectField>
+						);
+					})}
+				</section>
+				{q.isError ? (
+					<LoadError
+						mode="inline"
+						message={getApiErrorMessage(q.error)}
+						onRetry={() => void q.refetch()}
+					/>
+				) : !q.data ? (
+					<Skeleton className="h-48" />
+				) : !q.data.totalCount &&
+				  (filter.search || filter.source || filter.isPassed !== undefined) ? (
+					<EmptyState
+						variant="no-results"
+						title={M.noMatchingResults}
+						onClearFilters={clearFilters}
+					/>
+				) : (
+					<ResultListView
+						key={JSON.stringify(filter)}
+						data={q.data}
+						detailUrl={detailUrl}
+						onOpen={(id) => navigate(detailUrl(id))}
+						onPageSize={(size) => change('pageSize', String(size))}
+						onPage={(p) => change('page', String(p))}
+					/>
+				)}
+				{resultId && (
+					<DetailDrawer
+						title={M.attempt + ' #' + resultId}
+						fullPage={APP_ROUTES.adminResult(Number(resultId)) + '?' + params}
+						onClose={() =>
+							navigate(APP_ROUTES.adminResults + '?' + params, { replace: true })
+						}
+						onPrevious={canMove && offset > 0 ? () => move(-1) : undefined}
+						onNext={
+							canMove && offset + 1 < (q.data?.totalCount ?? 0)
+								? () => move(1)
+								: undefined
+						}
+					>
+						{index >= 0 && (
+							<p className="mb-2 text-sm">{rows[index].studentDisplayName}</p>
+						)}
+						<QuizResultsContainer admin embedded />
+					</DetailDrawer>
+				)}
+			</div>
+		</>
 	);
 }

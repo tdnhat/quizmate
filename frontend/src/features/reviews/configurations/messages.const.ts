@@ -2,6 +2,9 @@ import { isVietnamese, localize } from '@/lib/language';
 export const REVIEWS_MESSAGES = {
 	title: localize('Reviews', 'Đánh giá'),
 	detail: localize('Review details', 'Chi tiết đánh giá'),
+	personalRating: localize('Personal rating', 'Điểm đánh giá cá nhân'),
+	feedback: localize('Comment', 'Lời nhận xét'),
+	starsOnly: localize('The reviewer left a rating without a comment.', 'Tác giả chỉ chấm sao và không để lại nhận xét.'),
 	open: localize('View review', 'Xem đánh giá'),
 	missing: localize('This review was removed', 'Đánh giá đã bị xóa'),
 	missingDescription: localize(

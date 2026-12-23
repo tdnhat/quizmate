@@ -218,10 +218,10 @@ export function StudioSources({
 		!questions[0].text.trim() &&
 		questions[0].answers.every((a) => !a.text.trim());
 	const current = starter ? [] : questions;
-	const [filter, setFilter] = useState<BankFilters>({ scope: 'all', page: 1, pageSize: 10 });
+	const [filter, setFilter] = useState<BankFilters>({ scope: 'mine', page: 1, pageSize: 10 });
 	const [search, setSearch] = useState('');
 	const [expanded, setExpanded] = useState<number>();
-	const [filtersOpen, setFiltersOpen] = useState(() => window.innerWidth >= 1024);
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [matrix, setMatrix] = useState(false);
 	const [generated, setGenerated] = useState<number>();
 	const [creating, setCreating] = useState(false);
@@ -283,9 +283,12 @@ export function StudioSources({
 	}
 	const oneSubject = new Set(rows.map((q) => q.subjectId)).size <= 1;
 	const activeSearch = templates ? templateSearch : search;
+	const showOutline =
+		templates || expanded !== undefined || filtersOpen || (pending.length > 0 && !canSubmit);
 	return (
 		<div
 			className="studio-sources"
+			data-outline={showOutline}
 			onKeyDown={(event) => {
 				if (
 					event.shiftKey &&
@@ -303,23 +306,58 @@ export function StudioSources({
 			}}
 		>
 			<aside className="source-filters">
-				<h2>{t('Library & sources', 'Thư viện & Nguồn')}</h2>
-				<div className="source-switch">
-					{canImport && (
-						<button
-							type="button"
-							aria-pressed={!templates}
-							onClick={() => switchMode(false)}
-						>
-							{M.title}
-						</button>
-					)}
-					<button type="button" aria-pressed={templates} onClick={() => switchMode(true)}>
-						{templatesLabel}
+				<div className="flex w-full flex-wrap items-center justify-between gap-2">
+					<button
+						type="button"
+						onClick={onBack}
+						className="font-semibold text-brand-strong"
+					>
+						←{' '}
+						<span className="max-lg:sr-only">
+							{t('Back to Studio', 'Quay lại Studio')}
+						</span>
 					</button>
+					<h2 className="max-sm:text-base!">
+						{templates ? (
+							templatesLabel
+						) : (
+							<>
+								<span className="hidden lg:inline">
+									{t(
+										'Choose questions from the question bank',
+										'Chọn câu hỏi từ Ngân hàng câu hỏi',
+									)}
+								</span>
+								<span className="hidden sm:max-lg:inline">
+									{t('Choose from bank', 'Chọn từ Ngân hàng')}
+								</span>
+								<span className="sm:hidden">{M.title}</span>
+							</>
+						)}
+					</h2>
+					{templates && canImport && (
+						<Button variant="outline" onClick={() => switchMode(false)}>
+							{M.title}
+						</Button>
+					)}
+					{!templates && canImport && (
+						<Button disabled={!canSubmit} onClick={submit}>
+							<span className="hidden lg:inline">
+								{t('Insert selected questions', 'Chèn câu đã chọn')}
+							</span>
+							<span className="lg:hidden">{t('Insert', 'Chèn')}</span> (
+							{pending.length})
+						</Button>
+					)}
 				</div>
 				{!templates && canImport && (
 					<>
+						<p className="hidden lg:block w-full text-sm text-text-secondary">
+							{t(
+								'Choose questions from the bank to insert directly into the quiz.',
+								'Chọn câu hỏi từ Ngân hàng câu hỏi để chèn trực tiếp vào bộ đề.',
+							)}
+						</p>
 						<div className="source-scopes">
 							{(['mine', 'public', 'all'] as const).map((scope) => (
 								<button
@@ -328,7 +366,10 @@ export function StudioSources({
 									aria-pressed={filter.scope === scope}
 									onClick={() => update({ scope })}
 								>
-									{M.scopes[scope]}
+									<span className="hidden lg:inline">{M.scopes[scope]} </span>
+									<span className="hidden lg:inline">(</span>
+									{{ mine: 'Mine', public: 'Public', all: 'All' }[scope]}
+									<span className="hidden lg:inline">)</span>
 								</button>
 							))}
 						</div>
@@ -336,7 +377,7 @@ export function StudioSources({
 							open={filtersOpen}
 							onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
 						>
-							<summary>{t('Filters', 'Bộ lọc')}</summary>
+							<summary>{t('Filters and tools', 'Bộ lọc và công cụ')}</summary>
 							{(tags.length > 0 || filter.tag) && (
 								<div className="source-pills">
 									{[...new Set([...(filter.tag ? [filter.tag] : []), ...tags])]
@@ -390,18 +431,21 @@ export function StudioSources({
 								type="button"
 								onClick={() => {
 									setSearch('');
-									setFilter({ scope: 'all', page: 1, pageSize: 10 });
+									setFilter({ scope: 'mine', page: 1, pageSize: 10 });
 								}}
 							>
 								{M.clear}
 							</button>
+							<Button variant="outline" onClick={() => switchMode(true)}>
+								{templatesLabel}
+							</Button>
+							<Button variant="outline" onClick={() => setCreating(true)}>
+								＋ {M.new}
+							</Button>
+							<Button variant="outline" onClick={() => setMatrix(true)}>
+								{M.matrix}
+							</Button>
 						</details>
-						<Button variant="outline" onClick={() => setCreating(true)}>
-							＋ {M.new}
-						</Button>
-						<Button variant="outline" onClick={() => setMatrix(true)}>
-							{M.matrix}
-						</Button>
 						{matrix && (
 							<MatrixDialog
 								initial={subject.data?.isActive ? subject.data : undefined}
@@ -434,29 +478,16 @@ export function StudioSources({
 				)}
 			</aside>
 			<section className="source-results" key={templates ? 'templates' : filter.page}>
-				{!templates && !!pending.length && (
-					<button
-						type="button"
-						className="source-jump lg:hidden"
-						onClick={() =>
-							document
-								.getElementById('source-outline')
-								?.scrollIntoView({ block: 'start' })
-						}
-					>
-						{t('Review selection', 'Xem câu đã chọn')} ({pending.length}) ↓
-					</button>
-				)}
-				<h2>
+				<h2 className="sr-only">
 					{canImport
 						? t('Question bank & templates', 'Ngân hàng câu hỏi & Đề mẫu')
 						: templatesLabel}
 				</h2>
-				<div className="source-toolbar">
-					<strong>
-						{templates ? templatesLabel : M.title}{' '}
-						{bank.data && !templates ? '(' + bank.data.totalCount + ')' : ''}
-					</strong>
+				<div
+					className={
+						!templates && !filtersOpen && !activeSearch ? 'hidden!' : 'source-toolbar'
+					}
+				>
 					<input
 						type="search"
 						id="studio-source-search"
@@ -498,7 +529,7 @@ export function StudioSources({
 				) : (
 					canImport && (
 						<>
-							<div className="source-toolbar">
+							<div className={filtersOpen ? 'source-toolbar' : 'hidden!'}>
 								<button type="button" onClick={onSettings}>
 									{subject.data?.name || t('Choose subject', 'Chọn môn học')} ↗
 								</button>
@@ -516,7 +547,7 @@ export function StudioSources({
 								<p>{M.noQuestions}</p>
 							) : (
 								<>
-									<div className="source-toolbar">
+									<div className={filtersOpen ? 'source-toolbar' : 'hidden!'}>
 										<label className="flex items-center gap-2">
 											<Checkbox
 												checked={allSelected}
@@ -589,58 +620,79 @@ export function StudioSources({
 															: add([row])
 													}
 												/>
-												<button
-													type="button"
-													className="font-mono"
-													aria-expanded={expanded === row.id}
-													onClick={() =>
-														setExpanded(
-															expanded === row.id
-																? undefined
-																: row.id,
-														)
-													}
-												>
-													Q-{row.id} ▾
-												</button>
-												<span
-													className="min-w-0 flex-1 truncate"
-													title={row.subjectName}
-												>
-													{row.topicName || row.subjectName}
-												</span>
-
-												<span>{questionLabel(row.cognitiveLevel)}</span>
-												<span>
-													{row.points} {t('pts', 'điểm')}
-												</span>
-												<button
-													className="ml-auto"
-													type="button"
-													aria-pressed={selected.has(row.id)}
-													onClick={() =>
-														selected.has(row.id)
-															? remove(row.id)
-															: add([row])
-													}
-												>
-													{selected.has(row.id)
-														? t('✓ Selected', '✓ Đã chọn')
-														: t('+ Add to quiz', '＋ Thêm vào đề')}
-												</button>
-											</div>
-											{expanded === row.id ? (
-												<BankItem
-													studio
-													id={row.id}
-													close={() => {
-														setExpanded(undefined);
-														remove(row.id);
-													}}
-												/>
-											) : (
-												<div className="source-prompt">
+												<div className="flex min-w-0 flex-1 flex-col gap-1">
+													<span className="text-xs text-brand-strong max-sm:hidden">
+														{row.questionType} · {row.cognitiveLevel}
+													</span>
 													<StudioContent question={row} />
+												</div>
+												<div
+													className={
+														filtersOpen
+															? 'flex flex-wrap gap-2'
+															: 'hidden'
+													}
+												>
+													<button
+														type="button"
+														className="font-mono"
+														aria-expanded={expanded === row.id}
+														aria-controls="source-outline"
+														onClick={() => {
+															const next =
+																expanded === row.id
+																	? undefined
+																	: row.id;
+															setExpanded(next);
+															if (next !== undefined)
+																requestAnimationFrame(() =>
+																	document
+																		.getElementById(
+																			'source-outline',
+																		)
+																		?.focus(),
+																);
+														}}
+													>
+														{expanded === row.id
+															? t('Close preview', 'Đóng xem trước')
+															: t('Preview', 'Xem trước')}{' '}
+														· Q-{row.id}
+													</button>
+													<span
+														className="min-w-0 flex-1 truncate"
+														title={row.subjectName}
+													>
+														{row.topicName || row.subjectName}
+													</span>
+
+													<span>{questionLabel(row.cognitiveLevel)}</span>
+													<span>
+														{row.points} {t('pts', 'điểm')}
+													</span>
+													<button
+														className="ml-auto max-sm:hidden"
+														type="button"
+														aria-pressed={selected.has(row.id)}
+														onClick={() =>
+															selected.has(row.id)
+																? remove(row.id)
+																: add([row])
+														}
+													>
+														{selected.has(row.id)
+															? t('✓ Selected', '✓ Đã chọn')
+															: t('+ Add to quiz', '＋ Thêm vào đề')}
+													</button>
+												</div>
+											</div>
+											<div
+												className={filtersOpen ? 'source-prompt' : 'hidden'}
+											>
+												<details>
+													<summary className="cursor-pointer text-sm font-medium text-brand-strong">
+														{t('Answers', 'Đáp án')}
+													</summary>
 													<ol>
 														{[...row.answers]
 															.sort(
@@ -661,8 +713,8 @@ export function StudioSources({
 																</li>
 															))}
 													</ol>
-												</div>
-											)}
+												</details>
+											</div>
 										</article>
 									))}
 									<Pagination
@@ -677,22 +729,27 @@ export function StudioSources({
 					)
 				)}
 			</section>
-			<aside id="source-outline" className="source-outline">
-				<h2>{t('Current quiz', 'Đề đang biên soạn')}</h2>
-				<p>
-					{current.length} {t('questions', 'câu hỏi')} ·{' '}
-					{current.reduce((sum, q) => sum + Number(q.points || 0), 0)} {t('pts', 'điểm')}
-				</p>
-				<ol>
-					{current.map((q, i) => (
-						<li key={q.clientKey}>
-							<p>
-								{t('Question', 'Câu')} {i + 1} · {q.points} {t('pts', 'điểm')}
-							</p>
-							<strong>{q.text || questionLabel(q.questionType)}</strong>
-						</li>
-					))}
-				</ol>
+			<aside
+				id="source-outline"
+				tabIndex={-1}
+				className={showOutline ? 'source-outline' : 'hidden!'}
+			>
+				{!templates &&
+					expanded !== undefined &&
+					rows.some((row) => row.id === expanded) && (
+						<section className="rounded-container border border-brand-border bg-surface p-4">
+							<h2>{t('Preview', 'Xem trước')}</h2>
+							<BankItem
+								key={expanded}
+								studio
+								id={expanded}
+								close={() => {
+									setExpanded(undefined);
+									remove(expanded);
+								}}
+							/>
+						</section>
+					)}
 				{!!pending.length && (
 					<>
 						<h2>
@@ -719,6 +776,21 @@ export function StudioSources({
 						</ol>
 					</>
 				)}
+				<h2>{t('Current quiz', 'Đề đang biên soạn')}</h2>
+				<p>
+					{current.length} {t('questions', 'câu hỏi')} ·{' '}
+					{current.reduce((sum, q) => sum + Number(q.points || 0), 0)} {t('pts', 'điểm')}
+				</p>
+				<ol>
+					{current.map((q, i) => (
+						<li key={q.clientKey}>
+							<p>
+								{t('Question', 'Câu')} {i + 1} · {q.points} {t('pts', 'điểm')}
+							</p>
+							<strong>{q.text || questionLabel(q.questionType)}</strong>
+						</li>
+					))}
+				</ol>
 				<div className="source-confirm">
 					{!templates && (
 						<>
@@ -746,7 +818,7 @@ export function StudioSources({
 							</Button>
 						</>
 					)}
-					<Button variant="ghost" onClick={onBack}>
+					<Button variant="secondary" onClick={onBack}>
 						{t('Return to editor', 'Quay lại biên soạn')} ↗
 					</Button>
 				</div>

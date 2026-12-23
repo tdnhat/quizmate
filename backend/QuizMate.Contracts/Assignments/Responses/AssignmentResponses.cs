@@ -70,6 +70,8 @@ namespace QuizMate.Contracts.Assignments.Responses
 
     public sealed class AssignmentSubmissionSummaryResponse
     {
+        public int? BestResultId { get; set; }
+        public bool? IsPassed { get; set; }
         public int StudentId { get; set; }
         public string UserName { get; set; } = string.Empty;
         public string DisplayName { get; set; } = string.Empty;

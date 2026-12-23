@@ -13,6 +13,15 @@ namespace QuizMate.Infrastructure.Repositories.Analytics
         {
         }
 
+        // A delayed or repeated job must never resolve a newer mistake.
+        public Task ResolvePracticeAsync(int studentId, int entryId, int wrongCount, DateTime now, CancellationToken token) =>
+            DbSet.Where(entry => entry.StudentId == studentId && entry.Id == entryId &&
+                    entry.WrongCount == wrongCount && !entry.IsResolved)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(entry => entry.ConsecutiveCorrectCount, 1)
+                    .SetProperty(entry => entry.IsResolved, true)
+                    .SetProperty(entry => entry.ResolvedAt, now), token);
+
         public Task<List<MistakeEntry>> GetForBatchAsync(IReadOnlyCollection<int> studentIds
             , IReadOnlyCollection<int> questionIds
             , CancellationToken cancellationToken) =>

@@ -26,7 +26,7 @@ export function FillBlankAnswersView({ rows, disabled, onRemove, onMove }: Props
 							{row.acceptance}
 						</div>
 						{rows.length > 1 && (
-							<RowActions variant="secondary"
+							<RowActions
 								ariaLabel={M.blank.actions(i + 1)}
 								className="size-11 md:size-11"
 								disabled={disabled}

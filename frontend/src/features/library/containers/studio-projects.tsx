@@ -16,9 +16,9 @@ function useProjects() {
 function BankLink() {
 	const bank = useBankItems({ scope: 'mine', page: 1, pageSize: 20 });
 	return (
-		<article className="studio-tile">
-			<p>{t('Question bank', 'Ngân hàng câu hỏi')}</p>
-			<h3>
+		<article className="flex min-w-0 flex-col gap-2 rounded-container border border-border-default bg-surface-default p-5">
+			<p className="text-sm text-text-subtle">{t('Question bank', 'Ngân hàng câu hỏi')}</p>
+			<h3 className="text-lg font-semibold wrap-anywhere">
 				{bank.data
 					? t(
 							`Manage ${bank.data.totalCount} questions`,
@@ -26,9 +26,13 @@ function BankLink() {
 						)
 					: t('Manage questions', 'Quản lý câu hỏi')}
 			</h3>
-			<p>{t('Reuse questions by subject and topic', 'Chọn câu hỏi theo môn và chủ đề')}</p>
-			<Button asChild variant="outline" size="sm">
-				<Link to={R.quizCreate + '?tab=bank'}>{t('Open question bank', 'Xem ngân hàng câu hỏi')}</Link>
+			<p className="mb-2 text-sm text-text-subtle">
+				{t('Reuse questions by subject and topic', 'Chọn câu hỏi theo môn và chủ đề')}
+			</p>
+			<Button asChild variant="outline" size="sm" className="mt-auto">
+				<Link to={R.quizCreate + '?tab=bank'}>
+					{t('Open question bank', 'Xem ngân hàng câu hỏi')}
+				</Link>
 			</Button>
 		</article>
 	);
@@ -54,19 +58,21 @@ export function StudioOverview({ canManage }: { canManage: boolean }) {
 				{t('QuizMate Studio — Your workspace', 'QuizMate Studio — Phòng biên soạn của bạn')}
 			</h2>
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-				<article className="studio-tile">
-					<p>{t('New project', 'Tạo bài mới')}</p>
-					<h3>
+				<article className="flex min-w-0 flex-col gap-2 rounded-container border border-border-default bg-surface-default p-5">
+					<p className="text-sm text-text-subtle">{t('New project', 'Tạo bài mới')}</p>
+					<h3 className="text-lg font-semibold wrap-anywhere">
 						<span className="text-brand">＋</span>{' '}
 						{t('Create a quiz', 'Tạo bài trắc nghiệm mới')}
 					</h3>
-					<p>{t('6 question types · KaTeX · Code', '6 dạng câu hỏi · KaTeX · Code')}</p>
-					<Button asChild size="sm">
+					<p className="mb-2 text-sm text-text-subtle">
+						{t('6 question types · KaTeX · Code', '6 dạng câu hỏi · KaTeX · Code')}
+					</p>
+					<Button asChild size="sm" className="mt-auto">
 						<Link to={R.quizCreate}>{t('Open Studio', 'Mở Studio')} ↗</Link>
 					</Button>
 				</article>
-				<article className="studio-tile">
-					<p>
+				<article className="flex min-w-0 flex-col gap-2 rounded-container border border-border-default bg-surface-default p-5">
+					<p className="text-sm text-text-subtle">
 						{draft
 							? t('Work in progress', 'Dự án đang biên soạn')
 							: t('Projects', 'Dự án của bạn')}
@@ -77,8 +83,10 @@ export function StudioOverview({ canManage }: { canManage: boolean }) {
 						<Skeleton className="h-12" />
 					) : (
 						<>
-							<h3>{draft?.title || t('Quiz library', 'Thư viện bài trắc nghiệm')}</h3>
-							<p>
+							<h3 className="text-lg font-semibold wrap-anywhere">
+								{draft?.title || t('Quiz library', 'Thư viện bài trắc nghiệm')}
+							</h3>
+							<p className="mb-2 text-sm text-text-subtle">
 								{draft
 									? t(
 											`${draft.questionCount} questions`,
@@ -93,7 +101,7 @@ export function StudioOverview({ canManage }: { canManage: boolean }) {
 							</p>
 						</>
 					)}
-					<Button asChild variant="outline" size="sm">
+					<Button asChild variant="outline" size="sm" className="mt-auto">
 						<Link to={draft ? R.quizEdit(draft.id) : R.library}>
 							{draft
 								? t('Resume editing', 'Tiếp tục soạn')
@@ -105,16 +113,18 @@ export function StudioOverview({ canManage }: { canManage: boolean }) {
 				{canManage ? (
 					<BankLink />
 				) : (
-					<article className="studio-tile">
-						<p>QuizMate Studio</p>
-						<h3>{t('Quiz templates', 'Đề mẫu')}</h3>
-						<p>
+					<article className="flex min-w-0 flex-col gap-2 rounded-container border border-border-default bg-surface-default p-5">
+						<p className="text-sm text-text-subtle">QuizMate Studio</p>
+						<h3 className="text-lg font-semibold wrap-anywhere">
+							{t('Quiz templates', 'Đề mẫu')}
+						</h3>
+						<p className="mb-2 text-sm text-text-subtle">
 							{t(
 								'Plan topics and cognitive levels',
 								'Phân bổ câu hỏi theo chủ đề và mức độ',
 							)}
 						</p>
-						<Button asChild variant="outline" size="sm">
+						<Button asChild variant="outline" size="sm" className="mt-auto">
 							<Link to={R.quizCreate + '?tab=templates'}>
 								{t('Open templates', 'Xem đề mẫu')} ↗
 							</Link>

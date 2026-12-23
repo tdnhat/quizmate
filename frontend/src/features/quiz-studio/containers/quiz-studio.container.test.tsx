@@ -369,6 +369,11 @@ describe('QuizStudioContainer', () => {
 		const draft = await quizStudioApi.getDraft(15);
 		draft.questions[0].answers[0].explanation = 'Keep this note';
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
+		// The confirmation dialog can stay open past the autosave delay.
+		vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async (_, request) => ({
+			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) }],
+		}));
 		renderEditStudio();
 		await user.click(await screen.findByRole('button', { name: m.choice.add }));
 		await waitFor(() => expect(screen.getByRole('textbox', { name: m.choice.text('C') })).toHaveFocus());
@@ -388,7 +393,13 @@ describe('QuizStudioContainer', () => {
 		expect(options.getAllByRole('radio')).toHaveLength(2);
 		expect(options.queryByRole('radio', { checked: true })).toBeNull();
 		expect(screen.queryByText(/exactly one correct answer/)).toBeNull();
-		await user.click(screen.getByRole('button', { name: m.publishButton }));
+		// Autosave wraps the disabled button in a tooltip and remounts it when ready.
+		const publish = await waitFor(() => {
+			const button = screen.getByRole('button', { name: m.publishButton });
+			expect(button).toBeEnabled();
+			return button;
+		});
+		await user.click(publish);
 		expect(await screen.findByText(/exactly one correct answer/)).toBeVisible();
 		await user.click(screen.getByRole('button', { name: m.choice.actions('A') }));
 		await screen.findByRole('button', { name: m.fields.moveDown });
@@ -887,6 +898,25 @@ describe('QuizStudioContainer', () => {
  expect(screen.getByRole('checkbox',{name:'Attempt limit'})).not.toBeChecked();
  expect(screen.getByRole('checkbox',{name:'Students must sign in'})).not.toBeChecked();
  });
+	it('attaches the uploaded cover to a draft and removes it without deleting the published asset', async () => {
+		const upload = vi.spyOn(quizStudioApi, 'uploadThumbnail').mockResolvedValue({
+			thumbnailUrl: 'https://example.test/cover.png',
+		});
+		const remove = vi.spyOn(quizStudioApi, 'deleteThumbnail').mockResolvedValue(undefined);
+		const user = userEvent.setup();
+		renderEditStudio();
+		await user.click(await screen.findByRole('radio', { name: QUIZ_STUDIO_MESSAGES.settings }));
+		const file = new File(['cover'], 'cover.png', { type: 'image/png' });
+		fireEvent.change(document.querySelector('input[type="file"][accept*="image/webp"]')!, {
+			target: { files: [file] },
+		});
+		expect(upload).toHaveBeenCalledWith(file);
+		const button = screen.getByRole('button', { name: 'Remove cover' });
+		await waitFor(() => expect(button).toBeEnabled());
+		await user.click(button);
+		expect(button).toBeDisabled();
+		expect(remove).not.toHaveBeenCalled();
+	});
  it('saves attempt and authentication rules together with Ctrl+S',async()=>{
  const save=vi.spyOn(quizStudioApi,'saveDraft').mockResolvedValue({
  id:15,draftVersion:42,status:'Draft',publishedId:null,hasUnpublishedChanges:true,questions:[{id:1,answerIds:[11,12]}]
@@ -912,7 +942,11 @@ describe('QuizStudioContainer', () => {
 		const visibility = screen.getByRole('checkbox', { name: QUIZ_STUDIO_MESSAGES.fields.visibility });
 		expect(visibility).toBeChecked();
 		await user.click(visibility);
-		expect(visibility).not.toBeChecked();
+		expect(visibility).toBeChecked();
+		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', {
+			name: /Make private|Đặt riêng tư/i,
+		}));
+		await waitFor(() => expect(visibility).not.toBeChecked());
 		await user.click(screen.getByRole('radio', { name }));
 		const settings = within(await screen.findByRole('navigation', { name }));
 		expect(settings.getByRole('button',{current:'location'})).toBeVisible();

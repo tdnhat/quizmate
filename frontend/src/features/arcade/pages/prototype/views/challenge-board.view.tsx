@@ -174,7 +174,7 @@ export function ChallengeBoard({ item, order, answer, busy = false, onCheck }: P
 				<footer className="sticky bottom-0 flex flex-wrap justify-between gap-2 border-t border-border-default bg-background-sunken py-3">
 					<Button
 						size="lg"
-						variant="ghost"
+						variant="secondary"
 						disabled={values.every((v) => v < 0)}
 						onClick={() => setDraft(empty)}
 					>

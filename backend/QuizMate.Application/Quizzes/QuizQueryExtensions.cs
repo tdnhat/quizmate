@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Application.Common;
+using QuizMate.Application.Curriculum;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Domain.Enums;
@@ -26,7 +27,8 @@ namespace QuizMate.Application.Quizzes
             query.Page,
             query.PageSize,
             query.Status,
-            query.Tag);
+            query.Tag,
+            query.PracticeOnly);
 
         public static IQueryable<string?> SelectImageUrls(this IQueryable<Quiz> quizzes) =>
             quizzes.Select(quiz => quiz.Thumbnail)
@@ -34,12 +36,20 @@ namespace QuizMate.Application.Quizzes
 
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter, bool published)
         {
+            if (filter.PracticeOnly)
+            {
+                quizzes = quizzes.WhereContent(published, quiz => quiz.ExamSettings == null);
+            }
             var search = filter.Search;
             if (!string.IsNullOrEmpty(search))
             {
+                var (name, alternative) = SubjectSearch.Resolve(search);
                 quizzes = quizzes.WhereContent(published, quiz => quiz.Title.Contains(search)
                     || (quiz.Description != null && quiz.Description.Contains(search))
-                    || (quiz.Subject != null && quiz.Subject.Name.Contains(search)));
+                    || (quiz.Subject != null && (quiz.Subject.Name.Contains(search)
+                        || quiz.Subject.Name == name || quiz.Subject.Name.StartsWith(name + " - ")
+                        || (alternative != null && (quiz.Subject.Name == alternative
+                            || quiz.Subject.Name.StartsWith(alternative + " - "))))));
             }
             if (filter.EducationStage.HasValue)
             {

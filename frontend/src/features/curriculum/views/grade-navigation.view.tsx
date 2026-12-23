@@ -39,11 +39,11 @@ export function GradeNavigationView({
 				key={id ?? 'all'}
 				aria-pressed={selected === id}
 				onClick={() => onSelect(id)}
-				className="min-h-9 rounded-control border border-border-default bg-surface-default px-2 text-sm font-medium text-text-default hover:bg-surface-muted aria-pressed:border-brand-default aria-pressed:bg-brand-subtle aria-pressed:text-brand-strong"
+				className="min-h-11 rounded-full border border-border-default bg-surface-default px-2 text-sm font-medium text-text-default hover:bg-surface-muted aria-pressed:border-brand-default aria-pressed:bg-brand-default aria-pressed:text-text-on-brand aria-pressed:hover:bg-brand-strong"
 			>
 				{label}
 				{id !== undefined && counts?.has(id) ? (
-					<span className="ml-1 text-xs text-text-muted">({counts.get(id)})</span>
+					<span className="ml-1 text-xs">({counts.get(id)})</span>
 				) : null}
 			</ActionButton>
 		);

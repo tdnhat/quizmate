@@ -1,3 +1,4 @@
+import { localize as t } from '@/lib/language';
 import { useSubject } from '@/features/curriculum';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { parseEntityId } from '@/lib/entity-id';
@@ -10,7 +11,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { Button } from '@/shared/ui/button';
-import { PageHeader } from '@/shared/ui/page-header';
+
 import { M } from '../configurations/messages.const';
 import { BankList } from './list.container';
 import { BankItem } from './item.container';
@@ -31,7 +32,9 @@ function BankPage() {
 	const filter = readBankFilters(params);
 	const { subjectId } = filter;
 	const subject = useSubject(subjectId);
-	const [dialog, set] = useState<number | 'matrix' | null>(null);
+	const [dialog, set] = useState<number | 'matrix' | null>(
+		params.get('matrix') === '1' ? 'matrix' : null,
+	);
 	const back = APP_ROUTES.questionBank + search;
 	const lastId = useRef(id);
 	useLayoutEffect(() => {
@@ -50,41 +53,68 @@ function BankPage() {
 	if (itemId && !id) return <Navigate replace to={back} />;
 	if (id && !state?.bankDrawer) {
 		return (
-			<div className="page-reading space-y-6">
-				<PageHeader title={M.details} breadcrumbs={[{ label: M.title, to: back }, { label: M.details }]} />
+			<div className="mx-auto max-w-5xl space-y-6 px-4 pb-8">
+				<header className="flex items-center gap-4 border-b border-border-default bg-surface py-3">
+					<Button variant="outline" onClick={() => navigate(back)}>
+						← {M.title}
+					</Button>
+					<h1 className="type-h3">{M.details}</h1>
+				</header>
 				<BankItem key={id} id={id} close={() => navigate(back, { replace: true })} />
-				<Button variant="outline" onClick={() => navigate(back)}>{M.title}</Button>
+				<Button variant="outline" onClick={() => navigate(back)}>
+					{M.title}
+				</Button>
 			</div>
 		);
 	}
-	const close = () => set(null);
+	const close = () => {
+		set(null);
+		if (params.has('matrix')) {
+			const next = new URLSearchParams(params);
+			next.delete('matrix');
+			setParams(next, { replace: true });
+		}
+	};
 	return (
-		<div className="page-data space-y-6">
-			<PageHeader
-				title={M.title}
-				actions={
-					<div className="flex flex-wrap gap-2">
-						<Button
-							disabled={subject.isLoading}
-							variant="outline"
-							onClick={() => set('matrix')}
-						>
-							{M.matrix}
-						</Button>
-						<Button onClick={() => set(0)}>{M.new}</Button>
-					</div>
-				}
-			/>
+		<div className="mx-auto max-w-[1264px] space-y-6 px-4 pb-8 sm:px-6">
+			<header className="flex flex-wrap items-center gap-3 border-b border-border-default bg-surface py-3">
+				<Button
+					variant="outline"
+					className="max-lg:hidden"
+					onClick={() => navigate(APP_ROUTES.home)}
+				>
+					← {t('Teacher home', 'Trang chủ GV')}
+				</Button>
+				<h1 className="type-h3 mr-auto">{M.title}</h1>
+				<Button onClick={() => set(0)}>
+					＋ <span className="hidden lg:inline">{t('Add question', 'Thêm câu hỏi')}</span>
+					<span className="hidden sm:max-lg:inline">{t('Add question', 'Thêm câu')}</span>
+					<span className="sm:hidden">{t('Question', 'Câu')}</span>
+				</Button>
+			</header>
 			<BankList
-				open={(item) => navigate(APP_ROUTES.questionBankItem(item) + search, {
-					state: { bankDrawer: true },
-				})}
-				detail={(rows, total) => id ? (
-					<QuestionDrawer key={id} id={id} rows={rows} total={total} filter={filter} />
-				) : null}
+				open={(item) =>
+					navigate(APP_ROUTES.questionBankItem(item) + search, {
+						state: { bankDrawer: true },
+					})
+				}
+				detail={(rows, total) =>
+					id ? (
+						<QuestionDrawer
+							key={id}
+							id={id}
+							rows={rows}
+							total={total}
+							filter={filter}
+						/>
+					) : null
+				}
 				filter={filter}
 				onChange={(next, replace) => setParams(bankParams(next), { replace })}
 			/>
+			<Button disabled={subject.isLoading} variant="outline" onClick={() => set('matrix')}>
+				{M.matrix}
+			</Button>
 			{dialog === 'matrix' ? (
 				<MatrixDialog
 					initial={subject.data?.isActive ? subject.data : undefined}
@@ -99,7 +129,12 @@ function BankPage() {
 	);
 }
 
-function QuestionDrawer({ id, rows, total, filter }: {
+function QuestionDrawer({
+	id,
+	rows,
+	total,
+	filter,
+}: {
 	id: number;
 	rows: Item[];
 	total: number;
@@ -117,18 +152,22 @@ function QuestionDrawer({ id, rows, total, filter }: {
 		function show(item: Item, page: number) {
 			const params = bankParams({ ...filter, page });
 			navigate(APP_ROUTES.questionBankItem(item.id) + '?' + params, {
-				replace: true, state: { bankDrawer: true },
+				replace: true,
+				state: { bankDrawer: true },
 			});
 		}
 		const row = rows[index + direction];
 		if (row) return show(row, filter.page);
 		const page = filter.page + direction;
-		adjacent.mutate({ ...filter, page }, {
-			onSuccess: ({ items }) => {
-				const target = items[direction === 1 ? 0 : items.length - 1];
-				if (target) show(target, page);
+		adjacent.mutate(
+			{ ...filter, page },
+			{
+				onSuccess: ({ items }) => {
+					const target = items[direction === 1 ? 0 : items.length - 1];
+					if (target) show(target, page);
+				},
 			},
-		});
+		);
 	}
 
 	return (

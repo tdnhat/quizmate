@@ -1,6 +1,6 @@
 import { AI_CONVERSATION_ENDPOINTS } from '@/config/api-endpoints';
 import { API_BASE_URL } from '@/config/env';
-import type { SaveQuizDraftResponse } from '@/features/quiz-studio/models/response/quiz-draft.response';
+import type { SaveQuizDraftResponse } from '@/features/quiz-studio';
 import { language } from '@/lib/language';
 import { buildQueryString } from '@/lib/query-string';
 import { ApiError } from '@/shared/api/api-error';

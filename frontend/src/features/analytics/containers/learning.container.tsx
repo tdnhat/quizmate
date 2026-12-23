@@ -1,12 +1,10 @@
 import { AiChatPanel } from '@/features/ai-chat';
-import { Kiu } from '@/shared/brand/kiu';
 import { useQueryClient } from '@tanstack/react-query';
 import { analyticsKeys } from '../hooks/analytics.keys';
 import { NotebookPractice } from './notebook-practice.container';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PersonalProjects } from '@/features/library';
-import { APP_ROUTES } from '@/config/app-routes';
 import { localize } from '@/lib/language';
 import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { SubjectPickerContainer } from '@/features/curriculum';
@@ -21,7 +19,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/shared/ui/dialog';
-import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { LoadError } from '@/shared/ui/load-error';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -40,53 +37,78 @@ export default function LearningContainer() {
 	const { skills, mistakes } = useLearning(f);
 	const client = useQueryClient();
 	const [finished, setFinished] = useState(0);
+	const [filtersOpen, setFiltersOpen] = useState(false);
+	const [mistakeId, setMistakeId] = useState<number>();
 	const [tutorOpen, setTutorOpen] = useState(false);
 	const userId = user?.id;
 	useEffect(() => {
 		if (!finished || !userId) return;
-		const timers = [500, 3000, 10000].map((delay) => window.setTimeout(() => {
-			void client.invalidateQueries({ queryKey: analyticsKeys.mistakesRoot(userId) });
-		}, delay));
+		const timers = [500, 3000, 10000].map((delay) =>
+			window.setTimeout(() => {
+				void client.invalidateQueries({ queryKey: analyticsKeys.mistakesRoot(userId) });
+			}, delay),
+		);
 		return () => timers.forEach((timer) => window.clearTimeout(timer));
 	}, [finished, userId, client]);
 
 	return (
-		<div className="studio-dashboard space-y-6">
-			<PageHeader
-				icon={<Kiu pose={3} className="w-14 shrink-0 sm:w-20" />}
-				title={M.learning}
-				actions={
-					user ? (
-						<Button type="button" variant="outline" onClick={() => setTutorOpen(true)}>
-							<Sparkles aria-hidden="true" className="mr-1.5 h-4 w-4" />
-							{localize('Ask AI Tutor', 'Hỏi gia sư AI')}
-						</Button>
-					) : undefined
-				}
-				breadcrumbs={[
-					{ label: localize('Home', 'Trang chủ'), to: APP_ROUTES.home },
-					{ label: M.learning },
-				]}
-			/>
-			<SubjectPickerContainer
-				inlineTopic
-				optional
-				followSubject
-				idPrefix="learning"
-				initialCurriculumId={f.subjectId ? undefined : user?.studentProfile?.curriculumId}
-				initialGradeId={f.subjectId ? undefined : user?.studentProfile?.gradeId}
-				subjectId={f.subjectId}
-				topicId={f.topicId}
-				onSubjectChange={(s) => update({ subjectId: s?.id })}
-				onTopicChange={(id) => update({ topicId: id ?? undefined })}
-			/>
-			<div className="grid gap-6 border-t pt-6 lg:grid-cols-2">
+		<div className="page-data space-y-6">
+			<header className="flex flex-wrap items-center gap-2 border-b bg-surface px-4 py-3 -mx-4 md:-mx-6 lg:-mx-10 lg:px-8">
+				<h1 className="mr-auto font-bold md:type-h3">
+					{localize('Skills & mistakes', 'Kỹ năng & Câu sai')}
+				</h1>
+				<Button
+					size="sm"
+					variant="outline"
+					aria-expanded={filtersOpen}
+					aria-controls="learning-filter"
+					onClick={() => setFiltersOpen((v) => !v)}
+				>
+					{f.subjectId
+						? localize('Change subject', 'Đổi môn')
+						: localize('All subjects', 'Tất cả môn')}
+				</Button>
+				{f.subjectId && (
+					<Button asChild size="sm">
+						<a href="#smart-practice">{localize('Practice', 'Luyện tập')}</a>
+					</Button>
+				)}
+				{user && (
+					<Button
+						size="sm"
+						onClick={() => {
+							setMistakeId(undefined);
+							setTutorOpen(true);
+						}}
+					>
+						<Sparkles className="size-4" />
+						{localize('Tutor', 'Gia sư AI')}
+					</Button>
+				)}
+			</header>
+			<div
+				id="learning-filter"
+				hidden={!filtersOpen}
+				className="rounded-container border bg-surface p-4"
+			>
+				<SubjectPickerContainer
+					inlineTopic
+					optional
+					followSubject
+					idPrefix="learning"
+					initialCurriculumId={
+						f.subjectId ? undefined : user?.studentProfile?.curriculumId
+					}
+					initialGradeId={f.subjectId ? undefined : user?.studentProfile?.gradeId}
+					subjectId={f.subjectId}
+					topicId={f.topicId}
+					onSubjectChange={(s) => update({ subjectId: s?.id })}
+					onTopicChange={(id) => update({ topicId: id ?? undefined })}
+				/>
+			</div>
+			<div className="space-y-5">
 				<div className="min-w-0 space-y-6">
-					<section className="space-y-3">
-						<h2 className="text-xl font-semibold">
-							{localize('Skill map & progress', 'Bản đồ kỹ năng & Tiến độ')}
-						</h2>
-
+					<section>
 						{skills.isError ? (
 							<LoadError
 								mode="inline"
@@ -103,64 +125,81 @@ export default function LearningContainer() {
 							<Skeleton className="h-32" />
 						)}
 					</section>
+					<section id="mistakes" tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-3">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<h2 className="text-xl font-semibold">{M.mistakes}</h2>
+							<label className="flex items-center gap-2 text-sm text-text-subtle">
+								<Checkbox
+									checked={f.includeResolved}
+									onCheckedChange={(v) => update({ includeResolved: v === true })}
+								/>
+								{M.include}
+							</label>
+						</div>
+						{mistakes.isError ? (
+							<LoadError
+								mode="inline"
+								message={getApiErrorMessage(mistakes.error)}
+								onRetry={() => void mistakes.refetch()}
+							/>
+						) : mistakes.data && !mistakes.isFetching ? (
+							<>
+								<NotebookPractice
+									key={[
+										user?.id,
+										f.subjectId,
+										f.topicId,
+										f.page,
+										f.includeResolved,
+									].join(':')}
+									user={user?.id ?? 0}
+									onFinish={() => setFinished((count) => count + 1)}
+									rows={mistakes.data.items}
+								/>
+								<MistakesView
+									onTutor={(id) => {
+										setMistakeId(id);
+										setTutorOpen(true);
+									}}
+									rows={mistakes.data.items}
+									onClear={
+										f.subjectId || f.includeResolved || f.page > 1
+											? () =>
+													update({
+														subjectId: undefined,
+														includeResolved: false,
+													})
+											: undefined
+									}
+								/>
+								<Pagination
+									page={f.page}
+									pageSize={10}
+									totalCount={mistakes.data.totalCount}
+									onPageChange={(page) => update({ page })}
+								/>
+							</>
+						) : (
+							<Skeleton className="h-32" />
+						)}
+					</section>
+				</div>
+				<aside className="min-w-0 space-y-5">
 					<PersonalProjects />
 					{f.subjectId && (
-						<PracticeForm key={user?.id + '-' + f.subjectId} subjectId={f.subjectId} />
+						<div id="smart-practice">
+							<PracticeForm
+								key={user?.id + '-' + f.subjectId}
+								subjectId={f.subjectId}
+							/>
+						</div>
 					)}
-				</div>
-				<section id="mistakes" tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-3">
-					<div className="flex flex-wrap items-center justify-between gap-3">
-						<h2 className="text-xl font-semibold">{M.mistakes}</h2>
-						<label className="flex items-center gap-2 text-sm text-text-subtle">
-							<Checkbox
-								checked={f.includeResolved}
-								onCheckedChange={(v) => update({ includeResolved: v === true })}
-							/>
-							{M.include}
-						</label>
-					</div>
-					{mistakes.isError ? (
-						<LoadError
-							mode="inline"
-							message={getApiErrorMessage(mistakes.error)}
-							onRetry={() => void mistakes.refetch()}
-						/>
-					) : mistakes.data && !mistakes.isFetching ? (
-						<>
-							<NotebookPractice
-								key={[user?.id, f.subjectId, f.topicId, f.page, f.includeResolved].join(':')}
-								user={user?.id ?? 0}
-								onFinish={() => setFinished((count) => count + 1)}
-								rows={mistakes.data.items}
-							/>
-							<MistakesView
-								rows={mistakes.data.items}
-								onClear={
-									f.subjectId || f.includeResolved || f.page > 1
-										? () =>
-												update({
-													subjectId: undefined,
-													includeResolved: false,
-												})
-										: undefined
-								}
-							/>
-							<Pagination
-								page={f.page}
-								pageSize={10}
-								totalCount={mistakes.data.totalCount}
-								onPageChange={(page) => update({ page })}
-							/>
-						</>
-					) : (
-						<Skeleton className="h-32" />
-					)}
-				</section>
+				</aside>
 			</div>
 			{user && tutorOpen && (
 				<Dialog open={tutorOpen} onOpenChange={setTutorOpen}>
-					<DialogContent className="sm:max-w-2xl">
-						<DialogHeader>
+					<DialogContent className="h-dvh! max-h-dvh! max-w-full! rounded-none! border-0 p-0!">
+						<DialogHeader className="sr-only">
 							<DialogTitle>{localize('Study Tutor', 'Gia sư AI')}</DialogTitle>
 							<DialogDescription>
 								{localize(
@@ -171,8 +210,9 @@ export default function LearningContainer() {
 						</DialogHeader>
 						<AiChatPanel
 							mode="StudyTutor"
-							topicId={f.topicId ?? null}
-							title={M.learning}
+							mistakeEntryId={mistakeId}
+							topicId={mistakeId ? null : (f.topicId ?? null)}
+							title={mistakeId ? M.mistakes : M.learning}
 						/>
 					</DialogContent>
 				</Dialog>

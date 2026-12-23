@@ -27,46 +27,46 @@ export function HostJoinCardView({
 	const joinUrlLabel = joinUrl.replace(/^https?:\/\//, '');
 
 	return (
-		<Card className="min-w-0 border-border-default bg-surface bg-notebook-grid">
-			<CardHeader className="text-center">
+		<Card className="min-w-0 border-brand-border bg-brand-subtle">
+			<CardHeader className="sr-only">
 				<CardTitle className="flex items-center justify-center gap-2 text-base text-text-primary">
 					<QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
 					{M.scanToJoin}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className="flex flex-col items-center gap-4">
-				<div className="max-w-full bg-qr-paper p-3">
+			<CardContent className="@container grid justify-items-center gap-3">
+				<div className="max-w-full self-center rounded-control @2xl:row-span-2 @2xl:col-start-2 bg-qr-paper p-1">
 					<QRCodeSVG
 						value={joinUrl}
-						size={180}
+						size={144}
 						marginSize={4}
 						aria-hidden="true"
-						className="h-auto max-w-full"
+						className="h-auto max-w-full max-sm:w-32"
 					/>
 				</div>
-				<div className="@container w-full text-center">
-					<div className="text-xs text-text-muted">{M.joinCodeLabel}</div>
+				<div className="@container order-first w-full min-w-0 text-center @2xl:col-start-1 @2xl:row-start-1">
+					<div className="text-sm font-semibold text-brand-strong">{M.joinCodeLabel}</div>
 					<div
 						role="img"
 						aria-label={joinCode.split('').join(' ')}
-						className="font-mono text-[clamp(1.5rem,26cqi,6rem)] leading-tight font-bold tracking-tight text-brand-default"
+						className="font-mono text-[clamp(1.5rem,17cqi,3rem)] leading-tight font-bold tracking-widest text-brand-strong"
 					>
-						{joinCode}
+						{joinCode.replace(/^(.{3})(.{3})$/, '$1 $2')}
 					</div>
-					<div className="mt-2 text-xs text-text-muted">{M.joinLinkLabel}</div>
-					<div className="break-all text-sm font-medium text-text-primary">
+					<div className="sr-only">{M.joinLinkLabel}</div>
+					<div className="mt-2 break-all text-sm text-text-secondary max-lg:sr-only">
 						{joinUrlLabel}
 					</div>
 				</div>
 				<span className="sr-only" role="status">
 					{copiedMessage}
 				</span>
-				<div className="flex flex-wrap justify-center gap-2">
+				<div className="flex flex-wrap justify-center gap-2 @2xl:col-start-1">
 					<Button
 						type="button"
 						variant="outline"
 						size="sm"
-						className="min-h-11"
+						className="min-h-11 max-sm:px-2 max-sm:text-xs"
 						onClick={onCopyCode}
 					>
 						<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -76,7 +76,7 @@ export function HostJoinCardView({
 						type="button"
 						variant="outline"
 						size="sm"
-						className="min-h-11"
+						className="min-h-11 max-sm:px-2 max-sm:text-xs"
 						onClick={onCopyLink}
 					>
 						<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />

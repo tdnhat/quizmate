@@ -25,7 +25,7 @@ export function TeacherSettingsView({ form, submit, isSaving, error, fields }: P
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={submit}>
-					<fieldset disabled={isSaving} className="space-y-4">
+					<fieldset disabled={isSaving} className="grid gap-4 md:grid-cols-2">
 						{fields.map((name) => (
 							<FormField
 								key={name}
@@ -44,6 +44,7 @@ export function TeacherSettingsView({ form, submit, isSaving, error, fields }: P
 						))}
 						{error && <p role="alert">{error}</p>}
 						<Button
+							className="col-span-full justify-self-end"
 							type="submit"
 							disabled={
 								!form.formState.isDirty || !form.formState.isValid || isSaving

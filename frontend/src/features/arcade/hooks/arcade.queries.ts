@@ -21,10 +21,11 @@ export function useTreasureProgress() {
 	});
 }
 
-export function useArcadeTopics() {
+export function useArcadeTopics(enabled = true) {
 	return useQuery({
 		meta: { skipGlobalError: true },
 		queryKey: arcadeKeys.topics(),
+		enabled,
 		queryFn: ({ signal }) => arcadeApi.topics(signal),
 		staleTime: 0,
 	});

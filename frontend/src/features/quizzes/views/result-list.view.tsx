@@ -34,7 +34,7 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 	const selection: ColumnConfig<Row> = {
 		key: 'selection',
 		header: selectPage,
-		cardRole: 'actions',
+		cardRole: 'hidden',
 		cell: ({ id }) => (
 			<label className="relative z-10 grid size-11 cursor-pointer place-items-center">
 				<Checkbox
@@ -51,11 +51,6 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 	};
 	return (
 		<>
-			{rows.length > 0 && (
-				<label className="flex min-h-11 items-center gap-2 text-sm lg:hidden">
-					{selectPage} {M.selectPage}
-				</label>
-			)}
 			{chosen.length > 0 && (
 				<div className="flex flex-wrap items-center gap-2 rounded-control bg-brand-subtle p-2">
 					<span role="status" className="mr-auto text-sm">
@@ -64,23 +59,25 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 					<Button variant="outline" onClick={() => exportResults(chosen)}>
 						{M.exportSelected}
 					</Button>
-					<Button variant="ghost" onClick={() => setSelected([])}>
+					<Button variant="secondary" onClick={() => setSelected([])}>
 						{M.clearSelection}
 					</Button>
 				</div>
 			)}
-			<AdminTable
-				label={M.results}
-				rows={rows}
-				columns={[selection, ...resultColumns(detailUrl)]}
-				onRowClick={(row) => onOpen(row.id)}
-				page={data.page}
-				total={data.totalCount}
-				pageSize={data.pageSize}
-				onPageSize={onPageSize}
-				onPage={onPage}
-				empty={M.noResults}
-			/>
+			<div className="[&_section>p]:sr-only [&_li>div:first-child]:items-center!">
+				<AdminTable
+					label={M.results}
+					rows={rows}
+					columns={[selection, ...resultColumns(detailUrl)]}
+					onRowClick={(row) => onOpen(row.id)}
+					page={data.page}
+					total={data.totalCount}
+					pageSize={data.pageSize}
+					onPageSize={onPageSize}
+					onPage={onPage}
+					empty={M.noResults}
+				/>
+			</div>
 		</>
 	);
 }

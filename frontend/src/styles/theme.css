@@ -1,67 +1,11 @@
+/* Share the semantic aliases with the app shell, gallery and portalled controls. */
 :root {
-	/* Precision Pro Dark palette (see DESIGN.md) */
-	--studio-bg-deep: #0b0c11;
-	--studio-bg: #12141b;
-	--studio-surface-subtle: #13151b;
-	--studio-surface: #14161e;
-	--studio-hover: #1c1f28;
-	--studio-overlay: #181b24;
-	--studio-border: #292d39;
-	--studio-border-strong: #343947;
-
-	--studio-ink: #f1f3f9;
-	--studio-ink-muted: #9ca3b4;
-	--studio-ink-subtle: #939db1;
-
-	--studio-accent: #6064ed;
-	--studio-accent-hover: #4c50d6;
-	--studio-accent-bright: #818cf8;
-	--studio-accent-soft: #1b1f2c;
-	--studio-accent-border: #6064ed;
-
-	--studio-success: #34d399;
-	--studio-success-soft: #102822;
-	--studio-success-border: #1f5b48;
-
-	--studio-warning: #fbbf24;
-	--studio-warning-soft: #292011;
-	--studio-warning-border: #5c461a;
-
-	--studio-error: #f87171;
-	--studio-error-soft: #2c1518;
-	--studio-error-border: #69262c;
-
 	--white: #fff;
-	--background-default: light-dark(#f6f7fb, var(--studio-bg));
-	--background-sunken: light-dark(#eceef5, var(--studio-bg-deep));
-	--surface-default: light-dark(var(--white), var(--studio-surface));
-	--surface-muted: light-dark(#eef0f6, var(--studio-hover));
-	--text-default: light-dark(#191c28, var(--studio-ink));
-	--text-subtle: light-dark(#484f64, var(--studio-ink-muted));
-	--text-muted: light-dark(#596178, var(--studio-ink-subtle));
-	--text-on-brand: var(--white);
-	--brand-default: light-dark(#5054d9, var(--studio-accent));
-	--brand-strong: light-dark(#4044bc, var(--studio-accent-hover));
-	--brand-subtle: light-dark(#eceeff, var(--studio-accent-soft));
-	--brand-on-subtle: light-dark(#4145bd, #a5adff);
-	--border-default: light-dark(#dcdfea, var(--studio-border));
-	--border-control: light-dark(#80859a, #696f86);
-	--focus-ring: light-dark(#5054d9, var(--studio-accent-bright));
-	--attention-default: light-dark(#914800, var(--studio-warning));
-	--danger-default: light-dark(#b43230, var(--studio-error));
-	--danger-subtle: light-dark(#ffebeb, var(--studio-error-soft));
-	--success-default: light-dark(#006b4b, var(--studio-success));
-	--success-subtle: light-dark(#def7ed, var(--studio-success-soft));
-	--grid-line: light-dark(rgb(80 84 217 / 10%), rgb(129 140 248 / 12%));
-	--success-on-subtle: var(--success-default);
 	--feedback-critical: var(--danger-default);
 	--feedback-positive: var(--success-default);
 	--focus-width: 2px;
 	--focus-offset: 2px;
 
-	--font-family-display: var(--font-family-sans);
-	--font-family-sans: 'Inter Variable', system-ui, sans-serif;
-	--font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--font-size-12: 0.75rem;
 	--font-size-14: 0.875rem;
 	--font-size-16: 1rem;
@@ -79,77 +23,45 @@
 	--font-line-height-snug: 1.35;
 	--font-line-height-body: 1.6;
 
-	--type-display: 700 var(--size-display)/1.25 var(--font-family-display);
-	--type-h1: 700 1.75rem/1.3 var(--font-family-display);
-	--type-h2: 700 1.375rem/1.36 var(--font-family-display);
-	--type-h3: var(--font-weight-semibold) var(--font-size-16)/var(--font-line-height-snug) var(--font-family-sans);
-	--type-question: var(--font-weight-semibold) var(--size-question)/var(--font-line-height-body) var(--font-family-sans);
-	--type-body: var(--font-weight-regular) var(--font-size-16)/var(--font-line-height-body) var(--font-family-sans);
-	--type-small: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-body) var(--font-family-sans);
-	--type-caption: var(--font-weight-medium) var(--font-size-12)/var(--font-line-height-snug) var(--font-family-sans);
-	--type-numeric: var(--font-weight-semibold) var(--font-size-14)/1 var(--font-family-mono);
-	--size-display: var(--font-size-32);
-	--size-question: var(--font-size-18);
+	--size-question: 1.375rem;
 
-	--space-0: 0;
-	--space-1: 4px;
-	--space-2: 8px;
-	--space-3: 12px;
-	--space-4: 16px;
-	--space-5: 20px;
-	--space-6: 24px;
-	--space-8: 32px;
-	--space-10: 40px;
-	--space-12: 48px;
-	--space-16: 64px;
-	--space-inline-xs: var(--space-1);
-	--space-inline-sm: var(--space-2);
-	--space-stack-sm: var(--space-3);
-	--space-stack-md: var(--space-4);
-	--space-stack-lg: var(--space-6);
-	--space-section: var(--space-8);
-	--space-page-x-mobile: var(--space-4);
-	--space-page-x-desktop: var(--space-8);
-
-	--radius-none: 0;
-	--primitive-radius-sm: 6px;
-	--primitive-radius-md: 10px;
-	--primitive-radius-full: 9999px;
-	--radius-control: var(--primitive-radius-sm);
-	--radius-container: var(--primitive-radius-md);
-	--radius-pill: var(--primitive-radius-full);
-
-	--duration-instant: 80ms;
-	--duration-fast: 140ms;
-	--duration-base: 200ms;
-	--duration-slow: 320ms;
-
-	--easing-standard: cubic-bezier(.2,0,0,1);
-	--easing-exit: cubic-bezier(.3,0,1,1);
+	--easing-standard: cubic-bezier(0.2, 0, 0, 1);
+	--easing-exit: cubic-bezier(0.3, 0, 1, 1);
 	--motion-feedback: var(--duration-fast) var(--easing-standard);
 	--motion-enter: var(--duration-base) var(--easing-standard);
 	--motion-exit: var(--duration-fast) var(--easing-exit);
 
 	--elevation-flat: none;
-	--elevation-raised: none;
-	--elevation-overlay: 0 8px 24px -4px light-dark(rgb(20 22 30 / 18%), rgb(0 0 0 / 55%));
-}
 
-@media (min-width: 48rem) {
-	:root {
-		--size-display: 2.25rem;
-		--size-question: var(--font-size-20);
-	}
-}
+	--surface: var(--surface-default);
+	--surface-subtle: #f1f4f6;
+	--text-primary: var(--text-default);
+	--text-secondary: var(--text-subtle);
+	--border-subtle: var(--border-default);
+	--input: var(--border-control);
+	--brand: var(--brand-default);
+	--brand-hover: var(--brand-strong);
+	--brand-foreground: var(--text-on-brand);
+	--brand-muted: var(--brand-subtle);
+	--brand-border: var(--border-control);
+	--success: var(--success-default);
+	--success-foreground: var(--success-on-subtle);
+	--danger: var(--danger-default);
+	--danger-foreground: var(--danger-default);
+	--warning: var(--attention-default);
+	--warning-foreground: var(--attention-default);
+	--info: var(--brand-default);
+	--info-subtle: var(--brand-subtle);
+	--info-foreground: var(--brand-on-subtle);
+	--ring: var(--focus-ring);
+	--radius: var(--radius-container);
+	--font-sans: var(--font-family-sans);
+	--font-mono: var(--font-family-mono);
 
-:root {
-	--danger-hover: light-dark(var(--color-red-800), var(--color-red-200));
-	--warning-subtle: light-dark(#fff3d6, var(--studio-warning-soft));
-	--background: var(--surface-subtle);
+	--background: var(--background-default);
 	--foreground: var(--text-primary);
 	--card: var(--surface);
 	--card-foreground: var(--text-primary);
-	--popover: light-dark(var(--white), var(--studio-overlay));
 	--popover-foreground: var(--text-primary);
 	--primary: var(--brand);
 	--primary-foreground: var(--brand-foreground);
@@ -169,47 +81,13 @@
 	--sidebar-accent-foreground: var(--text-primary);
 	--sidebar-border: var(--border-default);
 	--sidebar-ring: var(--ring);
-	--chart-1: oklch(0.646 0.222 41.116);
-	--chart-2: oklch(0.6 0.118 184.704);
-	--chart-3: oklch(0.398 0.07 227.392);
-	--chart-4: oklch(0.828 0.189 84.429);
-	--chart-5: oklch(0.769 0.188 70.08);
-}
-
-/* Share the semantic aliases with the app shell, gallery and portalled controls. */
-:root {
-	--surface: var(--surface-default);
-	--surface-subtle: var(--background-default);
-	--text-primary: var(--text-default);
-	--text-secondary: var(--text-subtle);
-	--border-subtle: var(--surface-muted);
-	--input: var(--border-control);
-	--brand: var(--brand-default);
-	--brand-hover: var(--brand-strong);
-	--brand-foreground: var(--text-on-brand);
-	--brand-muted: var(--brand-subtle);
-	--brand-border: var(--border-control);
-	--destructive: #b43230;
-	--success: var(--success-default);
-	--success-foreground: var(--success-on-subtle);
-	--danger: var(--danger-default);
-	--danger-foreground: var(--danger-default);
-	--warning: var(--attention-default);
-	--warning-foreground: var(--attention-default);
-	--info: var(--brand-default);
-	--info-subtle: var(--brand-subtle);
-	--info-foreground: var(--brand-on-subtle);
-	--ring: var(--focus-ring);
-	--radius: var(--radius-container);
-	--font-sans: var(--font-family-sans);
-	--font-mono: var(--font-family-mono);
 }
 
 @theme inline {
 	--color-feedback-critical: var(--feedback-critical);
 	--color-feedback-positive: var(--feedback-positive);
 	--font-display: var(--font-family-display);
-	--color-brand-accent: var(--studio-accent);
+	--color-brand-accent: var(--brand-default);
 	--radius-control: var(--primitive-radius-sm);
 	--radius-container: var(--primitive-radius-md);
 	--radius-pill: var(--primitive-radius-full);
@@ -219,20 +97,19 @@
 	--color-text-default: var(--text-default);
 	--color-text-subtle: var(--text-subtle);
 	--color-text-on-brand: var(--text-on-brand);
-	/* Text needs a brighter indigo than filled controls on dark surfaces. */
 	--text-color-brand: var(--brand-on-subtle);
-	--text-color-brand-default: var(--brand-on-subtle);
-	--text-color-brand-hover: light-dark(#343899, #bdc3ff);
-	--text-color-brand-strong: light-dark(#343899, #bdc3ff);
+	--text-color-brand-default: var(--brand-default);
+	--text-color-brand-hover: var(--brand-strong);
+	--text-color-brand-strong: var(--brand-strong);
 	--text-color-primary: var(--brand-on-subtle);
 	--color-brand-default: var(--brand-default);
 	--color-qr-paper: var(--white);
-	--color-mastery-1: #eceeff;
-	--color-mastery-2: color-mix(in srgb, #eceeff, #a5adff);
-	--color-mastery-3: #a5adff;
-	--color-mastery-4: #5054d9;
-	--color-mastery-5: #343899;
-	--color-mastery-low: #14161e;
+	--color-mastery-1: var(--mastery-1);
+	--color-mastery-2: var(--mastery-2);
+	--color-mastery-3: var(--mastery-3);
+	--color-mastery-4: var(--mastery-4);
+	--color-mastery-5: var(--mastery-5);
+	--color-mastery-low: #181c1e;
 	--color-mastery-high: var(--white);
 	--color-brand-strong: var(--brand-strong);
 	--color-brand-on-subtle: var(--brand-on-subtle);
@@ -273,12 +150,7 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--color-chart-1: var(--chart-1);
-	--color-chart-2: var(--chart-2);
-	--color-chart-3: var(--chart-3);
-	--color-chart-4: var(--chart-4);
-	--color-chart-5: var(--chart-5);
-	--radius-sm: 6px;
+	--radius-sm: 8px;
 	--radius-md: var(--radius-control);
 	--radius-lg: var(--radius);
 	--radius-xl: 12px;
@@ -366,6 +238,10 @@
 
 @utility type-display {
 	font: var(--type-display);
+	letter-spacing: -0.75px;
+	@media (max-width: 47.99rem) {
+		letter-spacing: -0.4px;
+	}
 }
 
 @utility type-h1 {
@@ -401,87 +277,63 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* CR-09 restricts this texture to results, join tickets/lobbies, large empty states, landing and error pages. */
-@utility bg-notebook-grid {
-	background-image: radial-gradient(circle, var(--grid-line) 1px, transparent 1px);
-	background-size: var(--space-4) var(--space-4);
-}
-
-/* The landing hero keeps the Studio canvas in both themes. */
-.landing-ink {
-	background-color: var(--studio-bg-deep);
-	color: var(--white);
-}
-
-.landing-ink > div > nav,
-.landing-ink h1,
-.landing-ink .landing-actions {
-	--text-default: var(--white);
-	--text-primary: var(--white);
-	--text-subtle: var(--studio-ink-muted);
-	--brand-default: var(--studio-accent);
-	--brand-strong: var(--studio-accent-hover);
-	--brand-on-subtle: #a5adff;
-	--text-on-brand: var(--white);
-	--focus-ring: #a5adff;
-}
-
-.join-ticket-divider {
-	position: relative;
-}
-
-.join-ticket-divider::before,
-.join-ticket-divider::after {
-	content: '';
-	position: absolute;
-	top: -10px;
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: var(--studio-bg-deep);
-}
-
-.join-ticket-divider::before {
-	left: calc(-1 * var(--ticket-padding) - 10px);
-}
-
-.join-ticket-divider::after {
-	right: calc(-1 * var(--ticket-padding) - 10px);
-}
-
-.mastery-missing {
-	background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--border-default) 6px 7px);
-}
-
+/* Page canvas and notebook panels share the same 20px grid. */
 @layer components {
-	.studio-dashboard {
-		width: 100%;
-		max-width: 62rem;
-		margin-inline: auto;
+	body,
+	:where(.min-h-dvh, .min-h-screen, .h-dvh):is(
+			.bg-background-default,
+			.bg-background,
+			.bg-surface-subtle
+		),
+	.studio-workbench,
+	.bg-notebook-grid,
+	.oli-airy,
+	.oli-studio,
+	.oli-whisper,
+	.oli-dark {
+		--cell: var(--oli-cell-md);
+		--major: calc(5 * var(--cell));
+		--thin: color-mix(in srgb, var(--grid-minor) var(--minor-alpha, 50%), transparent);
+		--bold: color-mix(in srgb, var(--grid-major) var(--major-alpha, 65%), transparent);
+		background-color: var(--background-default);
+		background-image:
+			linear-gradient(to right, var(--bold) 1px, transparent 1px),
+			linear-gradient(var(--bold) 1px, transparent 1px),
+			linear-gradient(to right, var(--thin) 1px, transparent 1px),
+			linear-gradient(var(--thin) 1px, transparent 1px);
+		background-size:
+			var(--major) var(--major),
+			var(--major) var(--major),
+			var(--cell) var(--cell),
+			var(--cell) var(--cell);
 	}
-	.studio-tile {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		min-width: 0;
-		padding: 1.25rem;
-		background: var(--surface-default);
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-container);
+	.oli-studio {
+		--cell: var(--oli-cell-sm);
+		--minor-alpha: 65%;
+		--major-alpha: 85%;
+		background-color: var(--surface-default);
 	}
-	.studio-tile h3 {
-		font-weight: 600;
-		font-size: 1.125rem;
-		overflow-wrap: anywhere;
+	.oli-whisper {
+		--cell: var(--oli-cell-lg);
+		--minor-alpha: 35%;
+		--major-alpha: 42%;
 	}
-	.studio-tile p {
-		font-size: 0.875rem;
-		color: var(--text-subtle);
+	.oli-dark {
+		color-scheme: dark;
+		--minor-alpha: 55%;
+		--major-alpha: 72%;
+		color: var(--text-default);
 	}
-	.studio-tile p:last-of-type {
-		margin-bottom: 0.5rem;
+	.oli-margin {
+		position: relative;
 	}
-	.studio-tile > a {
-		margin-top: auto;
+	.oli-margin::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 43px;
+		width: 1.5px;
+		background: var(--grid-margin);
+		opacity: 0.55;
+		pointer-events: none;
 	}
 }

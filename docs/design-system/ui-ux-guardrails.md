@@ -5,7 +5,7 @@
 ## 1. Phân cấp hành động
 
 - Mỗi view có tối đa một CTA primary, tính cả header, nội dung và footer đang hiện. Mỗi modal hoặc drawer cũng có tối đa một. Khi modal mở, nền phải ngừng nhận tương tác. Không đặt hai primary cạnh nhau.
-- Theo CR-02/18, đặt hành động cấp trang ở PageHeader, primary cuối cùng. Dùng outline, ghost hoặc IconButton cho hành động phụ. Nếu thiếu quyền, ẩn hành động tương ứng. Không tự đôn nút khác lên primary.
+- Theo CR-02/18, đặt hành động cấp trang ở PageHeader, primary cuối cùng. Dùng secondary, outline hoặc IconButton có nền và viền cho hành động phụ. Nếu thiếu quyền, ẩn hành động tương ứng. Không tự đôn nút khác lên primary.
 - Giữ các lệnh thường dùng cùng nhau theo thứ tự thao tác và thứ tự Tab. Trong Studio, đặt “Cài đặt” trước cặp “Xem trước” → “Xuất bản”. Khi thiếu chỗ, cho nhóm phụ xuống dòng hoặc tách hàng trước khi tách cặp này.
 - Ví dụ trong Studio, khi “Xuất bản” là primary, “Xem trước” là phụ và “Đã lưu nháp” là trạng thái. Khi đang gửi, chặn gửi lặp, giữ nhãn rõ nghĩa và cho phép thử lại khi thất bại.
 

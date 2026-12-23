@@ -5,22 +5,26 @@ using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.Curriculum.Responses;
 using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Enums;
+using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Curriculum.Queries.Subjects
 {
     internal sealed class SubjectQueryService : ISubjectQueryService
     {
+        private readonly IQuizRepository _quizzes;
         private readonly ISubjectRepository _subjectRepo;
         private readonly ICurriculumCache _curriculumCache;
 
         public SubjectQueryService(ISubjectRepository subjectRepo
-            , ICurriculumCache curriculumCache)
+            , ICurriculumCache curriculumCache, IQuizRepository quizzes)
         {
             _curriculumCache = curriculumCache;
             _subjectRepo = subjectRepo;
+            _quizzes = quizzes;
         }
 
-        public Task<PagingResult<SubjectResponse>> ListAsync(ListSubjectsRequest request, CancellationToken cancellationToken)
+        public async Task<PagingResult<SubjectResponse>> ListAsync(ListSubjectsRequest request, CancellationToken cancellationToken)
         {
             var query = _subjectRepo.GetQuery().AsNoTracking();
 
@@ -31,7 +35,11 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
                 var search = request.Search.Trim();
+                var (name, alternative) = SubjectSearch.Resolve(search);
                 query = query.Where(subject => subject.Name.Contains(search)
+                    || subject.Name == name || subject.Name.StartsWith(name + " - ")
+                    || (alternative != null && (subject.Name == alternative
+                        || subject.Name.StartsWith(alternative + " - ")))
                     || (subject.Description != null && subject.Description.Contains(search)));
             }
 
@@ -77,14 +85,25 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
                 .Select(SubjectResponse.GetSelection())
                 .ToPagingResultAsync(request, cancellationToken);
 
-            if (!string.IsNullOrWhiteSpace(request.Search) || request.Page != 1)
-            {
-                return LoadAsync();
-            }
-
             var key = $"subjects:v2:{request.CurriculumId}:{request.GradeId}:{request.EducationStage}:" +
                 $"{request.IsFeatured}:{request.IsActive}:{request.Discover}:{request.PageSize}";
-            return _curriculumCache.GetAsync(key, LoadAsync, cancellationToken);
+            var page = !string.IsNullOrWhiteSpace(request.Search) || request.Page != 1
+                ? await LoadAsync()
+                : await _curriculumCache.GetAsync(key, LoadAsync, cancellationToken);
+            if (page.Items.Count == 0) return page;
+
+            // Publications change independently of the cached curriculum.
+            var ids = page.Items.Select(item => item.Id).ToArray();
+            var counts = await _quizzes.GetQuery(q => q.IsPublic && q.Status == QuizStatus.Published &&
+                    q.PublishedId != null && ids.Contains(q.PublishedCopy!.SubjectId) &&
+                    q.PublishedCopy!.Subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code)
+                .GroupBy(q => q.PublishedCopy!.SubjectId)
+                .Select(group => new { Id = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(row => row.Id, row => row.Count, cancellationToken);
+            return page with
+            {
+                Items = page.Items.Select(item => item.WithPublicQuizCount(counts.GetValueOrDefault(item.Id))).ToList()
+            };
         }
 
         public Task<List<SubjectResponse>> ListByGradeAsync(int gradeId, CancellationToken cancellationToken) =>

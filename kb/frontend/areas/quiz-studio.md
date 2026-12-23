@@ -7,35 +7,39 @@ exemplar: frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx
 target: "features/quiz-studio (draft, AI draft, publish) with one publish validator"
 owner: frontend
 status: as-built
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 
 ## Owns
 
-On creation, the subject catalogue can prefill the curriculum, grade, education stage and subject via router state. The tab=overview query opens the matrix. Editing existing drafts continues to read their saved values.
+Light Cyan Studio defaults to private. Toolbar and Settings confirm visibility changes. Teachers and admins can choose bank or matrix. Deep links bypass the chooser.
 
-Native radios switch between authoring, sources, matrix and settings. On creation, tab=bank opens the bank for teachers and admins. Other users see templates. tab=templates opens outlines and personal quizzes. Append keeps existing rows, replaces only an untouched starter and assigns fresh local keys. At 1280px the editor shows an outline, composer and live preview with local responses keyed by client IDs. Markdown switches to source on focus. Both panes highlight fenced JS/TS. Studio and curriculum dropdowns share the SDK select. Exam dates use a local-time calendar. Matrix CSV aggregates topic and cognitive level. Read [draft and publish](../../patterns/draft-publish.md) before changing versioning.
+New-quiz Copilot sits beside the desktop editor, below compact questions elsewhere. Type buttons start at 64rem. Copilot pauses autosave. Saved drafts use a modal. Cover removal clears the draft URL only.
+
+At 1280px outline, composer and preview coexist. Preview uses client IDs. Focus reveals Markdown. Both highlight JS/TS. Bank editors share styles. Curriculum uses SDK selects. Exam dates are local. CSV/XML exports recheck draft access. See [draft and publish](../../patterns/draft-publish.md).
 
 ## Layout
 
-- Routes: `CreateQuizPage`, `EditQuizPage` via `quiz-studio/lazy.ts`.
-- `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` calling `POST quizzes/generate-draft`.
-- Container owns form, saving and layout; hooks `use-draft-autosave`, `use-publish-flow`, `use-draft-management`, `use-studio-draft-state` and `use-publish-checklist` hold state; `studio-*` modules render parts.
-- `question-editor.container.tsx` (memoized): question card and per-type editor; `question-advanced-options.container.tsx`: settings panel.
-- Schema: `quiz-studio.schema.ts`; copy: `messages.const.ts`.
-- AI generation uses the editor selection; server resolves hierarchy and topic. Failed runs preserve the editor; partial runs report missing count.
-- Mapper: `quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (numeric stage, row `orderIndex`, preserving unknown `gradingConfig` keys) and AI drafts.
-- API: `quiz-studio.api.ts` covers drafts, discard, publish validation/tracking, AI generation, images and library actions.
+Bank selections stay local until insertion. Filters and previews reveal the outline. Tools include templates.
 
-Authenticated focus layout with legacy aliases. Confirm deletion in either view. Undo restores successive deletions newest first within five seconds of the last action. Copies reset IDs and keys. Reorder via grip, Alt+arrows or mobile menu. Matching moves whole pairs.
+- Routes: `CreateQuizPage`, `EditQuizPage`.
+- `AiChatPanel` opens in StudioCopilot mode with SourceText visible.
+- Hooks include `use-draft-autosave`, `use-publish-flow`, `use-draft-management`, `use-studio-draft-state` and `use-publish-checklist`. Views use `studio-*` modules.
+- `question-editor.container.tsx` memoizes type editors. Settings use `question-advanced-options.container.tsx`.
+- Schema `quiz-studio.schema.ts`, copy `messages.const.ts`.
+- Verify proposal consent and edit preservation.
+- Mapper: `quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (numeric stage, row `orderIndex`, preserving unknown `gradingConfig` keys) and AI drafts.
+- API: `quiz-studio.api.ts` covers drafts, discard, publish validation/tracking, images and library actions.
+
+Authenticated focus layout supports legacy aliases. Both views confirm deletion. Undo works newest-first for five seconds after the last action. Copies reset IDs/keys. Reorder rows or matching pairs via grip, Alt+arrows or mobile menu.
 
 ## Data and state
 
 Only summaries truncate prompts. Invalid fields retain accessible descriptions and checklist details.
 
-The gear opens settings, AI generation and checklist actions. Only publish attempts enable error counts.
+The gear explains drafts and publication. Only publish attempts enable error counts.
 
-- Choice, fill-in and matching rows use dnd-kit. Tap a choice grip for move/delete or use arrow keys. Matching uses XYFlow paths and swaps the two right-hand values when ports connect by dragging or tapping. Moving an entire pair preserves both sides.
+- Choice, fill-in and matching use dnd-kit. Tap choice grips for move/delete or use arrows. Drag/tap XYFlow ports to swap right-hand values. Reordering preserves pairs.
 - Choice and true/false start unmarked and require keys to publish. Partial-credit examples remain visible before enabling scoring.
 - Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save marks the draft stale without a background refetch. Final publish success refreshes the draft version, library, quiz lists and detail. A queued publish still needs tracking confirmation.
 - Autosave waits 900 ms. Preserve edits during pending saves and resend with the returned version. Refresh Library and quiz lists on studio unmount.
@@ -68,6 +72,8 @@ Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does 
 ### Grade shortcut
 
 Focus moves from the settings heading to the loaded grade selector unless the user moves it first.
+
+Missing question and primary topics exclude heatmap coverage.
 
 ## Read next
 

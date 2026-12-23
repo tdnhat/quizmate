@@ -126,6 +126,28 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     #region Happy cases
 
     [Fact]
+    public async Task Managed_submissions_respect_targets_ownership_and_attempts()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var student = setup.Students[0];
+        var id = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id,
+            targetType: AssignmentTargetType.SelectedStudents, targetStudentIds: [student.Id]));
+        var url = $"/api/assignments/submissions?assignmentId={id}";
+        var teacher = api.Client(setup.Teacher);
+        var page = await teacher.GetAsync<PagingResult<ManagedSubmissionResponse>>(url);
+        Assert.Equal(student.Id, Assert.Single(page.Items).StudentId);
+        Assert.Equal("NotStarted", page.Items[0].SubmissionStatus);
+        var other = await api.CreateUserAsync("other", PersonaType.Teacher);
+        Assert.Empty((await api.Client(other).GetAsync<PagingResult<ManagedSubmissionResponse>>(url)).Items);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.Client(student).GetAsync(url)).StatusCode);
+
+        await SubmitCreatedAsync(setup, student, id);
+        var submitted = await teacher.GetAsync<PagingResult<ManagedSubmissionResponse>>(url + "&status=Submitted");
+        Assert.Equal(1, Assert.Single(submitted.Items).AttemptCount);
+        Assert.Empty((await teacher.GetAsync<PagingResult<ManagedSubmissionResponse>>(url + "&status=NotStarted")).Items);
+    }
+
+    [Fact]
     public async Task Search_FiltersBeforePagingAndRespectsGroupAndClassroomAccess()
     {
         var setup = await CreateClassAsync(studentCount: 2);
@@ -359,12 +381,20 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         Assert.Equal(2m, twiceRow.BestScore);
         Assert.Equal(2m, twiceRow.MaxScore);
         Assert.Equal(1d, twiceRow.BestPassRate);
+        Assert.True(twiceRow.IsPassed);
+        Assert.NotNull(twiceRow.BestResultId);
+        Assert.NotEqual(first, twiceRow.BestResultId);
+        var resultUrl = $"/api/results/{twiceRow.BestResultId}";
+        await (await teacherClient.GetAsync(resultUrl)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await api.Client(idle).GetAsync(resultUrl)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.NotNull(twiceRow.LastSubmittedAt);
         Assert.False(twiceRow.IsLate);
         Assert.Equal("Submitted", twiceRow.SubmissionStatus);
         var idleRow = onTimeRows.Single(row => row.StudentId == idle.Id);
         Assert.Equal(0, idleRow.AttemptCount);
         Assert.Null(idleRow.BestScore);
+        Assert.Null(idleRow.BestResultId);
+        Assert.Null(idleRow.IsPassed);
         Assert.False(idleRow.IsLate);
         Assert.Equal("NotStarted", idleRow.SubmissionStatus);
         Assert.Equal(2, (await teacherClient.GetAsync<AssignmentResponse>($"/api/assignments/{onTime}")).SubmissionCount);
@@ -680,6 +710,11 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         Assert.Equal(firstLoadA.Questions.Select(q => q.Id), secondLoadA.Questions.Select(q => q.Id));
         Assert.NotEqual(authored.Questions.Select(q => q.Id), firstLoadA.Questions.Select(q => q.Id));
         Assert.NotEqual(firstLoadA.Questions.Select(q => q.Id), loadB.Questions.Select(q => q.Id));
+
+        var resultId = await SubmitCreatedAsync(setup, studentA, assignmentId);
+        var review = await api.Client(studentA).GetAsync<QuizMate.Contracts.Results.Responses.ResultResponse>($"/api/results/{resultId}");
+        Assert.True(review.AttemptOrderKnown);
+        Assert.Equal(firstLoadA.Questions.Select(q => q.Id), review.Quiz.Questions.Select(q => q.Id));
     }
 
     [Fact]

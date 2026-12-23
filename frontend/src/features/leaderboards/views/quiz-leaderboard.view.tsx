@@ -36,11 +36,11 @@ function LeaderboardRow({
 	return (
 		<div
 			className={cn(
-				'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2 py-3',
+				'flex items-center justify-between gap-2 py-3',
 				isCurrentUser && 'border-s-2 border-s-brand-default bg-brand-subtle',
 			)}
 		>
-			<div className="flex min-w-0 items-center gap-3">
+			<div className="flex min-w-0 items-center gap-1">
 				<span
 					className={cn(
 						'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
@@ -52,7 +52,7 @@ function LeaderboardRow({
 					{entry.rank}
 				</span>
 
-				<Avatar className="h-8 w-8 shrink-0">
+				<Avatar className="hidden h-8 w-8 shrink-0 xl:flex">
 					<AvatarImage src={entry.avatarUrl || undefined} alt={name} />
 					<AvatarFallback className="bg-brand-subtle text-xs font-semibold text-brand">
 						{initial}
@@ -62,11 +62,11 @@ function LeaderboardRow({
 				<span className="truncate text-sm font-medium text-text-primary">{name}</span>
 			</div>
 
-			<div className="ms-auto flex flex-wrap items-center gap-3 text-sm">
+			<div className="ms-auto flex shrink-0 items-center gap-2 type-small">
 				<Badge variant="secondary">
 					{LEADERBOARD_MESSAGES.passRateFormat(entry.passRate)}
 				</Badge>
-				<span className="font-semibold text-text-primary">
+				<span className="type-caption">
 					{LEADERBOARD_MESSAGES.scoreFormat(entry.score, entry.maxScore)}
 				</span>
 				<span className="text-text-muted">{formatDuration(entry.timeTaken)}</span>
@@ -95,7 +95,9 @@ export function QuizLeaderboardView({
 						{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
 					</p>
 				)}
-				{!isLive && <p className="text-sm text-text-secondary">{LEADERBOARD_MESSAGES.notLive}</p>}
+				{!isLive && (
+					<p className="text-sm text-text-secondary">{LEADERBOARD_MESSAGES.notLive}</p>
+				)}
 			</CardHeader>
 
 			<CardContent className="divide-y divide-border-default">
@@ -123,22 +125,52 @@ export function QuizLeaderboardView({
 					/>
 				) : (
 					<>
-						{data.entries.map((entry) => (
-							<LeaderboardRow
-								key={entry.userId}
-								entry={entry}
-								isCurrentUser={entry.userId === currentUserId}
-							/>
+						<div className="hidden grid-cols-3 gap-2 pb-4 md:grid">
+							{data.entries.slice(0, 3).map((entry) => (
+								<div
+									key={entry.userId}
+									className={cn(
+										'flex min-w-0 flex-col items-center gap-1 rounded-control border bg-surface-default p-2 text-center type-caption',
+										entry.rank === 1 && 'border-brand-default bg-brand-subtle',
+										entry.userId === currentUserId &&
+											'ring-2 ring-brand-default',
+										entry.rank === 2 && 'lg:order-first',
+									)}
+								>
+									<span className="rounded-full bg-surface-subtle px-2 py-1">
+										#{entry.rank}
+									</span>
+									<strong className="w-full truncate">
+										{entry.displayName || entry.username}
+									</strong>
+									<span>
+										{LEADERBOARD_MESSAGES.passRateFormat(entry.passRate)}
+									</span>
+									<span>{formatDuration(entry.timeTaken)}</span>
+									<span className="sr-only">
+										{LEADERBOARD_MESSAGES.scoreFormat(
+											entry.score,
+											entry.maxScore,
+										)}
+									</span>
+								</div>
+							))}
+						</div>
+						{data.entries.map((entry, i) => (
+							<div key={entry.userId} className={i < 3 ? 'md:hidden' : undefined}>
+								<LeaderboardRow
+									key={entry.userId}
+									entry={entry}
+									isCurrentUser={entry.userId === currentUserId}
+								/>
+							</div>
 						))}
 						{data.currentUserEntry &&
 							!data.entries.some(
 								(e) => e.userId === data.currentUserEntry?.userId,
 							) && (
 								<div className="pt-2">
-									<LeaderboardRow
-										entry={data.currentUserEntry}
-										isCurrentUser
-									/>
+									<LeaderboardRow entry={data.currentUserEntry} isCurrentUser />
 								</div>
 							)}
 					</>

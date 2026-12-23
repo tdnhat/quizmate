@@ -83,19 +83,22 @@ export function useAiConversation({
 		};
 	}, [mode, quizId]);
 
-	const ensureConversation = useCallback(async (): Promise<number> => {
-		if (conversationId !== null) return conversationId;
-		const created = await aiChatApi.create({
-			mode,
-			title: title ?? undefined,
-			quizId: mode === 'StudioCopilot' ? (quizId ?? null) : null,
-			topicId: topicId ?? null,
-			resultId: mode === 'StudyTutor' ? (resultId ?? null) : null,
-			mistakeEntryId: mode === 'StudyTutor' ? (mistakeEntryId ?? null) : null,
-		});
-		setConversationId(created.id);
-		return created.id;
-	}, [conversationId, mode, title, quizId, topicId, resultId, mistakeEntryId]);
+	const ensureConversation = useCallback(
+		async (signal: AbortSignal): Promise<number> => {
+			if (conversationId !== null) return conversationId;
+			const created = await aiChatApi.create({
+				mode,
+				title: title ?? undefined,
+				quizId: mode === 'StudioCopilot' ? (quizId ?? null) : null,
+				topicId: topicId ?? null,
+				resultId: mode === 'StudyTutor' ? (resultId ?? null) : null,
+				mistakeEntryId: mode === 'StudyTutor' ? (mistakeEntryId ?? null) : null,
+			});
+			if (!signal.aborted) setConversationId(created.id);
+			return created.id;
+		},
+		[conversationId, mode, title, quizId, topicId, resultId, mistakeEntryId],
+	);
 
 	const startNewConversation = useCallback(() => {
 		abortRef.current?.abort();
@@ -109,6 +112,7 @@ export function useAiConversation({
 
 	const stopStreaming = useCallback(() => {
 		abortRef.current?.abort();
+		setStreamingText('');
 		setIsStreaming(false);
 	}, []);
 
@@ -139,12 +143,14 @@ export function useAiConversation({
 			let userId = tempUserId;
 
 			try {
-				const activeId = await ensureConversation();
+				const activeId = await ensureConversation(controller.signal);
+				if (controller.signal.aborted) return;
 
 				await aiChatApi.streamMessage(
 					activeId,
 					request,
 					(event) => {
+						if (controller.signal.aborted) return;
 						if (event.type === 'delta' && event.delta) {
 							accumulated += event.delta;
 							setStreamingText(accumulated);
@@ -165,7 +171,9 @@ export function useAiConversation({
 										id: assistantId,
 										role: 'Assistant',
 										content: accumulated || receivedProposal?.summary || '',
-										proposalJson: receivedProposal ? JSON.stringify(receivedProposal) : null,
+										proposalJson: receivedProposal
+											? JSON.stringify(receivedProposal)
+											: null,
 										proposalStatus: receivedProposal ? 'Pending' : 'None',
 										inputTokens: event.inputTokens ?? null,
 										outputTokens: event.outputTokens ?? null,
@@ -182,15 +190,15 @@ export function useAiConversation({
 					controller.signal,
 				);
 			} catch (err) {
-				if (controller.signal.aborted) {
-					setStreamingText('');
-				} else {
+				if (!controller.signal.aborted) {
 					setError(err instanceof Error ? err.message : 'Unable to send message.');
 					setStreamingText('');
 				}
 			} finally {
-				setIsStreaming(false);
-				abortRef.current = null;
+				if (abortRef.current === controller) {
+					setIsStreaming(false);
+					abortRef.current = null;
+				}
 			}
 		},
 		[ensureConversation, isStreaming],
@@ -199,7 +207,11 @@ export function useAiConversation({
 	const applyProposal = useCallback(
 		async (
 			messageId: number,
-			options: { expectedDraftVersion?: DraftVersion; quizId?: number | null; action?: AiProposalAction },
+			options: {
+				expectedDraftVersion?: DraftVersion;
+				quizId?: number | null;
+				action?: AiProposalAction;
+			},
 		) => {
 			if (conversationId === null) return null;
 			setError(null);
@@ -207,7 +219,9 @@ export function useAiConversation({
 			try {
 				const result = await aiChatApi.applyProposal(conversationId, messageId, options);
 				setMessages((prev) =>
-					prev.map((msg) => (msg.id === messageId ? { ...msg, proposalStatus: 'Applied' } : msg)),
+					prev.map((msg) =>
+						msg.id === messageId ? { ...msg, proposalStatus: 'Applied' } : msg,
+					),
 				);
 				return result;
 			} catch (err) {
@@ -229,7 +243,9 @@ export function useAiConversation({
 			try {
 				await aiChatApi.dismissProposal(conversationId, messageId);
 				setMessages((prev) =>
-					prev.map((msg) => (msg.id === messageId ? { ...msg, proposalStatus: 'Dismissed' } : msg)),
+					prev.map((msg) =>
+						msg.id === messageId ? { ...msg, proposalStatus: 'Dismissed' } : msg,
+					),
 				);
 			} catch (err) {
 				setError(err instanceof Error ? err.message : 'Failed to dismiss proposal.');

@@ -35,11 +35,20 @@ function DrawerContent({
 	const { isAuthenticated, clearSession } = useSession();
 	const navigate = useNavigate();
 	return (
-		<SheetContent side="left" className="w-[min(21rem,92vw)] gap-0 bg-surface">
-			<SheetTitle className="px-5 py-4 pr-16 text-lg">{NAV_MESSAGES.menu}</SheetTitle>
-			<div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+		<SheetContent
+			side="left"
+			className={cn(
+				'gap-0 border-border-control bg-surface-default',
+				tablet ? 'w-60' : 'w-[min(21rem,92vw)]',
+			)}
+		>
+			<SheetTitle className="border-b border-border-control px-4 py-5 pr-14 type-h3">
+				{NAV_MESSAGES.menu}
+			</SheetTitle>
+			<div className="min-h-0 space-y-4 pt-4 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
 				{!tablet && (
 					<JoinCodeForm
+						secondary={!isAuthenticated}
 						onJoin={(code) => {
 							close();
 							navigate(APP_ROUTES.joinSession(code));
@@ -73,7 +82,7 @@ function DrawerContent({
 							))}
 							{group.key === 'account' && (
 								<Button
-									variant="ghost"
+									variant="secondary"
 									className="min-h-11 w-full justify-start gap-3 px-3 text-danger"
 									onClick={() => {
 										close();
@@ -101,7 +110,7 @@ export function TabletDrawer({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { user } = useSession();
-	const { pathname, state: routeState } = useLocation();
+	const { pathname, hash, state: routeState } = useLocation();
 	const [development] = useDevelopmentMode(user?.id);
 	const groups = buildNavGroups(user, development);
 	return (
@@ -109,25 +118,39 @@ export function TabletDrawer({
 			<DrawerContent
 				tablet
 				groups={groups}
-				active={activeNavPath(groups, pathname, routeState)}
+				active={
+					activeNavPath(groups, pathname + hash, routeState) ??
+					activeNavPath(groups, pathname, routeState)
+				}
 				close={() => onOpenChange(false)}
 			/>
 		</Sheet>
 	);
 }
 
-const target =
+const bottomTarget =
 	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-1.5 text-center text-xs font-medium leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
-export function MobileNavigation({ compact = false }: { compact?: boolean }) {
+export function MobileNavigation({
+	compact = false,
+	horizontal = false,
+}: {
+	compact?: boolean;
+	horizontal?: boolean;
+}) {
 	const { user } = useSession();
-	const { pathname, state: routeState } = useLocation();
+	const { pathname, hash, state: routeState } = useLocation();
 	const [open, setOpen] = useState(false);
 	const [development] = useDevelopmentMode(user?.id);
 	const groups = buildNavGroups(user, development);
 	if (user) groups.push(accountGroup);
-	const active = activeNavPath(groups, pathname, routeState);
+	const active =
+		activeNavPath(groups, pathname + hash, routeState) ??
+		activeNavPath(groups, pathname, routeState);
 	const { primary, more } =
 		user && !compact ? mobileDestinations(user, groups) : { primary: [], more: groups };
+	const target = horizontal
+		? 'inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 type-caption text-text-subtle hover:bg-surface-muted'
+		: bottomTarget;
 	const drawer = (
 		<Sheet open={open} onOpenChange={setOpen}>
 			{compact || !user ? (
@@ -159,7 +182,11 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	return (
 		<nav
 			aria-label={NAV_MESSAGES.primary}
-			className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-stretch border-t border-border-subtle bg-surface px-0.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-text-subtle md:hidden"
+			className={
+				horizontal
+					? 'flex shrink-0 items-center gap-1 overflow-x-auto max-xl:mb-4 max-xl:rounded-container max-xl:border max-xl:border-border-control max-xl:bg-surface-default max-xl:p-2 [scrollbar-width:none]'
+					: 'fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-stretch border-t border-border-control bg-surface-default px-0.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-text-subtle md:hidden'
+			}
 		>
 			{primary.map((item) => (
 				<Link

@@ -35,7 +35,7 @@ export function PublishChecklistView({ errors, onSelect }: PublishChecklistViewP
 						<ul className="space-y-1.5">
 							{group.errors.map((error, idx) => (
 								<li key={`${error.field}-${idx}`}>
-									<Button type="button" variant="ghost" size="sm"
+									<Button type="button" variant="secondary" size="sm"
 										className="h-auto min-h-11 w-full items-start justify-start rounded-[var(--studio-radius-sm)] px-3 py-2 text-left text-[13px] leading-5 font-normal whitespace-normal text-[var(--studio-ink)] hover:bg-[var(--studio-hover)]"
 										onClick={() => onSelect(error)}>
 										<span className="min-w-0 wrap-anywhere">

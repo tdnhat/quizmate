@@ -125,7 +125,7 @@ export default function ArcadePrototypePage() {
 			) : topic ? (
 				<>
 					<Button
-						variant="ghost"
+						variant="secondary"
 						className="min-h-11"
 						onClick={() => (summary ? setSummary(undefined) : setTopic(undefined))}
 					>

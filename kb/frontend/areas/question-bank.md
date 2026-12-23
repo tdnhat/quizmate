@@ -12,6 +12,8 @@ updated: 2026-12-15
 
 ## Owns
 
+Open /question-bank?matrix=1 to start a matrix. Each nonzero cell becomes an ordered rule for its topic and cognitive level, in row order. Detailed rules support question type restrictions. Switching modes keeps inputs separate and only submits the active mode.
+
 Teacher and admin question browsing, owner/admin editing, copying questions into Studio and generating a draft from ordered matrix rules. Queries are scoped to the signed-in user. Public sharing gives other teachers read access, including answers.
 
 ## List navigation
@@ -33,3 +35,6 @@ The shared question renderer handles prompt text and media. Student preview uses
 `utils/list-filter.utility.ts` reads list navigation with Mine as the default. MatrixDialog starts with All and passes its scope to both preview and generation. `utils/rules.utility.ts` validates rule combinations and `mappers/item.mapper.ts` builds the save payload.
 
 Item detail uses the shared query freshness window. Writes refresh the current account's lists. Editing invalidates the matching detail and deletion evicts it. The mutation cache regression lives in `hooks/question-bank.queries.test.tsx`.
+
+For a 400 MatrixShortage, ruleIndex identifies the submitted rule after zero cells are omitted. Highlight only that cell and clear the alert when inputs change. Use requested and available from the response.
+

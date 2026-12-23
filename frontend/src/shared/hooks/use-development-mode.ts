@@ -14,6 +14,8 @@ function subscribe(listener: () => void) {
 }
 
 function read(key: string) {
+	// A local preview preference cannot enable or suppress a production release.
+	if (!import.meta.env.DEV) return isArcadePracticeEnabled();
 	const fallback = temporary.get(key);
 	if (fallback !== undefined) return fallback;
 	try {
@@ -34,7 +36,7 @@ export function useDevelopmentMode(userId?: number) {
 	);
 
 	function setEnabled(value: boolean) {
-		if (key === null) return;
+		if (!import.meta.env.DEV || key === null) return;
 		try {
 			window.localStorage.setItem(key, String(value));
 			temporary.delete(key);

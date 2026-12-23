@@ -1,48 +1,14 @@
 @import '@ui-sdk/core/layer.css';
 
 @layer theme, base, components, utilities;
-@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
+@import './tokens.css';
 @import './theme.css';
-
-/* Cards and overlays supply the frame for their content. */
-@layer utilities {
-	:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
-		& :is([data-slot="card"], .embedded-panel) {
-			border-width: 0;
-			border-radius: 0;
-			background-color: transparent;
-			box-shadow: none;
-		}
-
-		& [data-slot="card"] {
-			padding-block: 0;
-			background-image: none;
-		}
-
-		& [data-slot="card"] > :is([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) {
-			padding-inline: 0;
-			background-image: none;
-		}
-
-		& .embedded-alert {
-			border-width: 0;
-			border-inline-start-width: 4px;
-			border-radius: 0;
-		}
-
-		& [data-answer-option] {
-			border-radius: 0;
-			border-width: 0;
-			border-bottom-width: 1px;
-			box-shadow: none;
-		}
-	}
-}
 
 @layer base {
 	* {
@@ -50,6 +16,7 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+		font: var(--type-body);
 	}
 
 	/* Match the activation target, including controls rendered in portals. */
@@ -128,21 +95,6 @@
 }
 
 :root {
-	color-scheme: light dark;
-}
-:root[data-theme='light'] {
 	color-scheme: light;
 }
-:root[data-theme='dark'] {
-	color-scheme: dark;
-}
-@custom-variant dark {
-	&:where([data-theme='dark'], [data-theme='dark'] *) {
-		@slot;
-	}
-	@media (prefers-color-scheme: dark) {
-		&:where(:root:not([data-theme]), :root:not([data-theme]) *) {
-			@slot;
-		}
-	}
-}
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

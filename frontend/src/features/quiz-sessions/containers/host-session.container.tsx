@@ -9,7 +9,7 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { LoadError } from '@/shared/ui/load-error';
-import { PageHeader } from '@/shared/ui/page-header';
+import { SessionStatus } from '../views/session-status.view';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { quizSessionsApi } from '../api/quiz-sessions.api';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
@@ -110,17 +110,24 @@ export function HostSessionContainer() {
 		}
 	};
 
+	const joinCard = (
+		<HostJoinCardView
+			joinCode={session.joinCode}
+			joinUrl={joinUrl}
+			copiedMessage={copied}
+			onCopyCode={() => void copy(session.joinCode, M.codeCopiedToast)}
+			onCopyLink={() => void copy(joinUrl, M.linkCopiedToast)}
+		/>
+	);
 	return (
-		<div className="page-data flex min-h-[calc(100dvh-3.5rem)] flex-col gap-5 p-4 sm:p-6">
+		<div className="mx-auto flex max-w-[1136px] flex-col gap-6 px-4 pb-10 max-sm:pb-40 sm:px-6">
 			{phase === 'active' && endAction && (
 				<ConfirmDialog
 					open
 					tone={endAction === 'finish' ? 'default' : 'danger'}
 					title={endAction === 'finish' ? M.finishTitle : M.endTitle}
 					message={endAction === 'finish' ? M.finishMessage : M.endMessage}
-					confirmText={
-						endAction === 'finish' ? M.finishSessionButton : M.endEarlyButton
-					}
+					confirmText={endAction === 'finish' ? M.finishSessionButton : M.endEarlyButton}
 					errorMessage={endError}
 					onOpenChange={(open) => {
 						if (!open) {
@@ -139,9 +146,17 @@ export function HostSessionContainer() {
 					}
 				/>
 			)}
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default bg-surface px-3 py-3">
 				<div className="min-w-0 sm:flex-1">
-					<PageHeader title={M.title} subtitle={session.quizTitle} />
+					<h1 className="flex flex-wrap items-center gap-2 font-bold">
+						<span className="font-mono tracking-widest text-brand-strong">
+							{session.joinCode}
+						</span>
+						<SessionStatus status={session.status} />
+						<span className="text-sm wrap-anywhere max-lg:sr-only">
+							{session.quizTitle}
+						</span>
+					</h1>
 					{!host.isLive && phase !== 'ended' && (
 						<p role="status" className="mt-1 text-xs text-text-muted">
 							{M.liveUnavailable}
@@ -150,22 +165,15 @@ export function HostSessionContainer() {
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
+					{phase === 'lobby' && (
+						<HostLobbyActionsView
+							canStart={canStart}
+							isBusy={isActionBusy}
+							onStart={() => void handleStart()}
+						/>
+					)}
 					{phase === 'active' && (
 						<>
-							<Button
-								type="button"
-								disabled={isActionBusy}
-								onClick={() => {
-									if (isLastQuestion) setEndAction('finish');
-									else
-										void runHostAction(() =>
-											quizSessionsApi.advanceQuestion(session.id),
-										);
-								}}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								{isLastQuestion ? M.finishSessionButton : M.nextQuestionButton}
-							</Button>
 							{!isLastQuestion && (
 								<Button
 									type="button"
@@ -200,32 +208,60 @@ export function HostSessionContainer() {
 				</div>
 			</div>
 
-			<div className="grid flex-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-				{phase !== 'ended' && (
-					<HostJoinCardView
-						joinCode={session.joinCode}
-						joinUrl={joinUrl}
-						copiedMessage={copied}
-						onCopyCode={() => void copy(session.joinCode, M.codeCopiedToast)}
-						onCopyLink={() => void copy(joinUrl, M.linkCopiedToast)}
-					/>
-				)}
+			<div
+				className={
+					phase === 'active'
+						? 'grid gap-4'
+						: phase === 'lobby'
+							? 'grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+							: 'grid gap-5'
+				}
+			>
+				{phase !== 'ended' &&
+					(phase === 'active' ? (
+						<details className="order-last">
+							<summary className="cursor-pointer py-2 text-brand-strong">
+								{M.scanToJoin}
+							</summary>
+							{joinCard}
+						</details>
+					) : (
+						joinCard
+					))}
 
-				<div
-					className={phase === 'ended' ? 'space-y-6 md:col-span-2' : 'min-w-0 space-y-6'}
-				>
-					{phase === 'active' && (currentQuestion || currentQuestionIndex >= 0) && (
-						<HostQuestionCardView
-							question={currentQuestion}
-							questionIndex={currentQuestionIndex}
-							totalQuestions={totalQuestions}
-							remainingSeconds={remainingSeconds}
-							answered={
-								host.isLive
-									? { count: host.answeredCount, total: participants.length }
-									: null
-							}
-						/>
+				<div className={phase === 'active' ? 'contents' : 'min-w-0 space-y-6'}>
+					{phase === 'active' && (
+						<div className="min-w-0">
+							<HostQuestionCardView
+								action={
+									<Button
+										type="button"
+										disabled={isActionBusy}
+										onClick={() => {
+											if (isLastQuestion) setEndAction('finish');
+											else
+												void runHostAction(() =>
+													quizSessionsApi.advanceQuestion(session.id),
+												);
+										}}
+										className="max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-10"
+									>
+										{isLastQuestion
+											? M.finishSessionButton
+											: M.nextQuestionButton}
+									</Button>
+								}
+								question={currentQuestion}
+								questionIndex={currentQuestionIndex}
+								totalQuestions={totalQuestions}
+								remainingSeconds={remainingSeconds}
+								answered={
+									host.isLive
+										? { count: host.answeredCount, total: participants.length }
+										: null
+								}
+							/>
+						</div>
 					)}
 
 					{phase === 'ended' && (
@@ -243,16 +279,26 @@ export function HostSessionContainer() {
 						</Card>
 					)}
 
-					<HostParticipantsView participants={participants} isEnded={phase === 'ended'} />
+					{phase === 'active' ? (
+						<details>
+							<summary
+								aria-live="polite"
+								aria-atomic="true"
+								className="cursor-pointer py-2 text-brand-strong"
+							>
+								{M.participantsTitle(participants.length)}
+							</summary>
+							<HostParticipantsView participants={participants} labelledBySummary />
+						</details>
+					) : (
+						<HostParticipantsView
+							participants={participants}
+							lobby={phase === 'lobby'}
+							isEnded={phase === 'ended'}
+						/>
+					)}
 				</div>
 			</div>
-			{phase === 'lobby' && (
-				<HostLobbyActionsView
-					canStart={canStart}
-					isBusy={isActionBusy}
-					onStart={() => void handleStart()}
-				/>
-			)}
 		</div>
 	);
 }

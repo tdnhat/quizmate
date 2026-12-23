@@ -1,0 +1,20 @@
+<svg id="svg-cover-math" viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto rounded-sm" role="img" aria-label="Ảnh bìa Toán học">
+              <defs>
+                <pattern id="grid-math" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#D9ECF4" stroke-width="1"></path>
+                </pattern>
+              </defs>
+              <rect width="400" height="225" fill="#F7FAFC"></rect>
+              <rect width="400" height="225" fill="url(#grid-math)"></rect>
+              <line x1="40" y1="0" x2="40" y2="225" stroke="#E89B9B" stroke-width="1.5"></line>
+              <!-- Coordinate axes & Parabola -->
+              <line x1="80" y1="175" x2="350" y2="175" stroke="#0E7490" stroke-width="2.5" stroke-linecap="round"></line>
+              <line x1="215" y1="35" x2="215" y2="195" stroke="#0E7490" stroke-width="2.5" stroke-linecap="round"></line>
+              <path d="M125 55 Q215 240 305 55" fill="none" stroke="#005A71" stroke-width="4" stroke-linecap="round"></path>
+              <circle cx="215" cy="147" r="6" fill="#D97706"></circle>
+              <!-- Geometric ruler & triangle -->
+              <polygon points="75,145 145,145 75,75" fill="#DEF4FF" stroke="#0E7490" stroke-width="2.5" stroke-linejoin="round"></polygon>
+              <text x="278" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800" fill="#0E7490">y = x²</text>
+              <rect x="272" y="128" width="90" height="32" rx="16" fill="#DEF4FF" stroke="#0E7490" stroke-width="2"></rect>
+              <text x="317" y="149" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="600" fill="#003544">Toán học</text>
+            </svg>

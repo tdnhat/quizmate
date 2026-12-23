@@ -30,7 +30,7 @@ function Progress({
 			aria-label={label}
 			value={value ?? null}
 			max={max}
-			className={cn('h-3 w-full overflow-hidden rounded-full bg-border-default', className)}
+			className={cn('h-2.5 w-full overflow-hidden rounded-full bg-background-sunken', className)}
 			{...props}
 		>
 			<ProgressTrack className="size-full">

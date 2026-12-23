@@ -426,6 +426,11 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
     {
         var setup = await CreateAssignmentAsync(AssignmentMode.Exam, dueAt: DateTime.UtcNow.AddDays(1), isPublicQuiz: true);
 
+        var solo = await api.Client(setup.Student).GetAsync<TakeQuizResponse>($"/api/quizzes/{setup.Quiz.Id}");
+        Assert.Equal("assignment", solo.AccessBlock);
+        Assert.Empty(solo.Questions);
+        var assigned = await api.Client(setup.Student).GetAsync<TakeQuizResponse>($"/api/assignments/{setup.AssignmentId}/take");
+        Assert.NotEmpty(assigned.Questions);
         await (await SubmitSoloAsync(setup)).ShouldHaveStatus(HttpStatusCode.Conflict);
     }
 

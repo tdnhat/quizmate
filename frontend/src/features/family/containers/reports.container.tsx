@@ -1,3 +1,4 @@
+import { rememberChild } from '@/shared/selected-child';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useSearchParams } from 'react-router-dom';
@@ -23,25 +24,33 @@ export function Reports({ user, childrenList }: Props) {
 	const [params, setParams] = useSearchParams();
 	const raw = Number(params.get('digestId'));
 	const digestId = Number.isInteger(raw) && raw > 0 && raw <= 2147483647 ? raw : undefined;
-	const clearDigest = () => {
+	const requested = digestId ? null : params.get('childId');
+	const studentId = childrenList.find((c) => c.studentId === Number(requested))?.studentId;
+	const invalid = requested !== null && !studentId;
+	const [blocked, block] = useState(false);
+	useEffect(() => {
+		if (requested !== null) rememberChild(user, blocked ? undefined : studentId);
+	}, [user, requested, studentId, blocked]);
+	const selectChild = (id?: number) => {
+		block(false);
+		if (!id) rememberChild(user);
 		const next = new URLSearchParams(params);
 		next.delete('digestId');
+		if (id) next.set('childId', String(id));
+		else next.delete('childId');
 		setParams(next, { replace: true });
 	};
 	useEffect(() => {
-		if (digestId)
+		if (digestId || studentId)
 			document.getElementById('weekly-reports')?.scrollIntoView?.({ block: 'center' });
-	}, [digestId]);
-	const [studentId, set] = useState<number>();
-	const [blocked, block] = useState(false);
+	}, [digestId, studentId]);
 	return (
-		<div className="space-y-5 border-t border-border-default pt-5">
+		<div className="space-y-5">
 			{digestId && (
 				<Button
 					variant="outline"
 					onClick={() => {
-						clearDigest();
-						set(undefined);
+						selectChild();
 					}}
 				>
 					{M.allReports}
@@ -53,9 +62,7 @@ export function Reports({ user, childrenList }: Props) {
 					className="mt-2"
 					value={(digestId ? undefined : studentId) ?? ''}
 					onChange={(e) => {
-						block(false);
-						if (digestId) clearDigest();
-						set(Number(e) || undefined);
+						selectChild(Number(e) || undefined);
 					}}
 				>
 					<SelectOption value="">{M.all}</SelectOption>
@@ -66,11 +73,18 @@ export function Reports({ user, childrenList }: Props) {
 					))}
 				</SelectField>
 			</label>
-			{blocked ? (
+			{invalid ? (
+				<div role="alert">
+					{M.lost}{' '}
+					<Button variant="outline" onClick={() => selectChild()}>
+						{M.allReports}
+					</Button>
+				</div>
+			) : blocked ? (
 				<LoadError mode="inline" message={M.lost} onRetry={() => block(false)} />
 			) : (
 				<ReportPanel
-					key={digestId ? 'digest-' + digestId : (studentId ?? 0)}
+					key={user + ':' + (digestId ? 'digest-' + digestId : (studentId ?? 0))}
 					digestId={digestId}
 					user={user}
 					studentId={digestId ? undefined : studentId}
@@ -81,13 +95,19 @@ export function Reports({ user, childrenList }: Props) {
 		</div>
 	);
 }
-function ReportPanel({
+export function ReportPanel({
+	summaryOnly = false,
 	digestId,
 	user,
 	studentId,
 	childrenList,
 	block,
-}: Props & { digestId?: number; studentId?: number; block: (v: boolean) => void }) {
+}: Props & {
+	summaryOnly?: boolean;
+	digestId?: number;
+	studentId?: number;
+	block: (v: boolean) => void;
+}) {
 	const client = useQueryClient();
 	const [filter, set] = useState<ListWeeklyDigestsRequest>({
 		digestId,
@@ -118,7 +138,7 @@ function ReportPanel({
 	if (denied) return null;
 	return (
 		<>
-			{studentId && (
+			{!summaryOnly && studentId && (
 				<section className="space-y-4">
 					<h2 className="text-xl font-semibold">{M.dashboard}</h2>
 					{dashboard.isError ? (
@@ -136,7 +156,7 @@ function ReportPanel({
 			)}
 			<section className="space-y-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 id="weekly-reports" className="text-xl font-semibold">
+					<h2 tabIndex={-1} id="weekly-reports" className="text-xl font-semibold">
 						{M.reports}
 					</h2>
 					<label className="flex items-center gap-2">
@@ -173,13 +193,21 @@ function ReportPanel({
 								clearFiltersLabel={M.showRead}
 							/>
 						)}
-						<ul className="divide-y divide-border-default">
+						<ul className="grid gap-3">
 							{list.data.items.map((d) => (
-								<li key={d.id} className="space-y-4 py-5">
-									<DigestView entry={d} />
+								<li
+									key={d.id}
+									className={
+										'flex flex-wrap items-center justify-between gap-3 rounded-control border p-4 ' +
+										(d.isRead
+											? 'bg-surface'
+											: 'border-brand-strong bg-brand-subtle/30')
+									}
+								>
+									<DigestView entry={d} compact={summaryOnly} />
 									{!d.isRead && (
 										<Button
-											variant="outline"
+											size="sm"
 											disabled={read.isPending}
 											onClick={() =>
 												read.mutate(d.id, {

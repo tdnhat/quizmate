@@ -67,9 +67,7 @@ export function SubjectGridView({
 	}
 
 	return (
-		<div
-			className={studioActions ? 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' : 'compact-grid'}
-		>
+		<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{subjects.map((subject) => (
 				<SubjectCardView
 					studioActions={studioActions}

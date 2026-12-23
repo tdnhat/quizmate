@@ -8,7 +8,15 @@ export interface PublishValidationError {
 	isBroken?: boolean;
 }
 
+export interface MatrixShortage {
+	ruleIndex: number;
+	requested: number;
+	available: number;
+}
+
 export interface ApiErrorInit {
+	matrixShortage?: MatrixShortage;
+	topicCount?: number;
 	status: number;
 	title: string;
 	message: string;
@@ -22,6 +30,8 @@ export interface ApiErrorInit {
 }
 
 export class ApiError extends Error {
+	readonly matrixShortage?: MatrixShortage;
+	readonly topicCount?: number;
 	readonly status: number;
 	readonly title: string;
 	readonly detail?: string;
@@ -35,6 +45,8 @@ export class ApiError extends Error {
 	constructor(init: ApiErrorInit) {
 		super(init.message);
 		this.name = 'ApiError';
+		this.matrixShortage = init.matrixShortage;
+		this.topicCount = init.topicCount;
 		this.status = init.status;
 		this.title = init.title;
 		this.detail = init.detail;

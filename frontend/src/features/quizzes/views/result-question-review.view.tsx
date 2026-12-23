@@ -1,7 +1,8 @@
+import { localize } from '@/lib/language';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { cn } from '@/lib/cn';
 import { ReviewedOption } from '@/shared/ui/answer-option';
-import { Badge } from '@/shared/ui/badge';
+import { StudyMark } from '@/shared/icons/study-mark';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
 import type { QuestionResponse } from '../models/response/quiz.response';
 import type { ResultAnswerResponse } from '../models/response/result.response';
@@ -9,6 +10,7 @@ import { formatAnswerText, parseSubmittedPayload } from '../utils/answer-input.u
 
 export interface ResultQuestionReviewViewProps {
 	studentName?: string;
+	onAsk?: () => void;
 	index: number;
 	question: QuestionResponse;
 	resultAnswer: ResultAnswerResponse | undefined;
@@ -17,6 +19,7 @@ export interface ResultQuestionReviewViewProps {
 /** One graded question: what the taker sent, the correct answer, and the points earned. */
 export function ResultQuestionReviewView({
 	studentName,
+	onAsk,
 	index,
 	question,
 	resultAnswer,
@@ -25,28 +28,60 @@ export function ResultQuestionReviewView({
 	const earned = resultAnswer?.earnedPoints ?? 0;
 	const isPartial = Boolean(resultAnswer) && !resultAnswer?.isCorrect && earned > 0;
 
+	const outcome = !resultAnswer
+		? null
+		: isPartial
+			? 'partial'
+			: resultAnswer.isCorrect
+				? 'correct'
+				: 'wrong';
+	const labels = QUIZ_RESULTS_MESSAGES;
 	return (
-		<div className="space-y-2 border-t border-border-default pt-4 first:border-0 first:pt-0">
-			<div className="flex flex-wrap items-start justify-between gap-2">
-				<div className="min-w-0 max-w-full space-y-2 font-medium">
-					<QuestionContent question={question} number={index + 1} />
-					<QuestionMedia question={question} />
-				</div>
-				<div className="flex flex-wrap items-center gap-1.5">
-					{!resultAnswer && (
-						<Badge variant="secondary">{QUIZ_RESULTS_MESSAGES.unansweredTag}</Badge>
+		<article className="space-y-3 rounded-container border bg-surface p-5">
+			<header className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+				<span
+					className={cn(
+						'inline-flex items-center gap-2',
+						outcome === 'correct' && 'text-success-foreground',
+						outcome === 'wrong' && 'text-danger-foreground',
+						outcome === 'partial' && 'text-warning-foreground',
 					)}
-					{isPartial && (
-						<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
-							{QUIZ_RESULTS_MESSAGES.partialCreditTag}
-						</Badge>
+				>
+					{studentName && (
+						<>
+							{localize('Question', 'Câu')} {String(index + 1).padStart(2, '0')}{' '}
+							·{' '}
+						</>
 					)}
-					<Badge variant="outline">
-						{QUIZ_RESULTS_MESSAGES.earnedPoints(earned, question.points)}
-					</Badge>
-				</div>
+					{!studentName && outcome && <StudyMark kind={outcome} className="size-5" />}
+					{!outcome
+						? labels.unansweredTag
+						: outcome === 'partial'
+							? labels.partialCreditTag
+							: outcome === 'correct'
+								? labels.correctAnswerTag
+								: labels.wrongAnswerTag}
+					{studentName && <> ({labels.earnedPoints(earned, question.points)})</>}
+				</span>
+				<span className="tabular-nums text-text-secondary">
+					{studentName
+						? question.questionType
+						: labels.earnedPoints(earned, question.points)}
+				</span>
+				{onAsk && (
+					<button
+						type="button"
+						className="rounded-control bg-brand-subtle px-3 py-2 type-caption text-brand-strong"
+						onClick={onAsk}
+					>
+						{localize('Ask AI', 'Hỏi gia sư AI')}
+					</button>
+				)}
+			</header>
+			<div className="space-y-2 font-semibold wrap-anywhere">
+				<QuestionContent question={question} number={index + 1} />
+				<QuestionMedia question={question} />
 			</div>
-
 			<QuestionReviewBody
 				studentName={studentName}
 				question={question}
@@ -55,9 +90,11 @@ export function ResultQuestionReviewView({
 			/>
 
 			{question.explanation && (
-				<p className="text-xs text-text-muted">{question.explanation}</p>
+				<p className="rounded-control bg-surface-subtle p-3 text-sm text-text-secondary wrap-anywhere">
+					{question.explanation}
+				</p>
 			)}
-		</div>
+		</article>
 	);
 }
 
@@ -188,7 +225,7 @@ function QuestionReviewBody({
 						: [],
 			);
 			return (
-				<div className="space-y-1.5">
+				<div className="grid gap-2 sm:grid-cols-2">
 					{question.answers.map((answer) => (
 						<ReviewedOption
 							key={answer.id}
@@ -197,9 +234,11 @@ function QuestionReviewBody({
 							correct={answer.isCorrect}
 							correctLabel={QUIZ_RESULTS_MESSAGES.correctAnswerTag}
 							wrongLabel={QUIZ_RESULTS_MESSAGES.wrongAnswerTag}
-							selectionLabel={studentName
-								? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
-								: QUIZ_RESULTS_MESSAGES.yourAnswerTag}
+							selectionLabel={
+								studentName
+									? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
+									: QUIZ_RESULTS_MESSAGES.yourAnswerTag
+							}
 						/>
 					))}
 				</div>

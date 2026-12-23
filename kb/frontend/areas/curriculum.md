@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The subject catalogue uses a curriculum selector and grade filter. Changing the education stage selects its first available grade. Subject pages use a desktop topic list, tablet chips and a phone selector. Only real API counts appear.
+
 The overview previews six subjects with an expand action when the unfiltered list fits a single page. Grade counts appear only for a complete result set. Grade and search filters show all matching cards on the requested page. Each card can pass its curriculum, grade, stage and subject to a new Studio quiz.
 
 Public curriculum browsing: the subjects overview (featured subjects, then every active subject filtered by search, curriculum and grade) and a subject's detail page with its paged quizzes, filtered by topic, difficulty and sort. It also owns `SubjectPickerContainer`, the curriculum → grade → subject (→ topic) cascade that quiz studio and the AI draft dialog use. Admin maintenance is the separate [curriculum-management](curriculum-management.md) feature. Phase 12 replaced the V1 `categories` feature with this one.
@@ -55,3 +57,5 @@ Keep browse and subject selection within curriculum.
 ## Vietnam interface
 
 Public filters resolve active VN-MOET. GradeNavigationView groups grades by stage on desktop and uses one selector on mobile. Discovery respects gradeId in the URL before a matching profile grade. Explicit gradeId=all clears the profile default. The shared subject picker keeps a saved subject’s scope. Admin forms still support multiple curricula.
+
+- Subject browsing defaults to the student profile grade. Explicit gradeId=all clears it. Only teaching personas see Studio shortcuts on subject cards. Zero public quizzes is distinct from unknown availability.

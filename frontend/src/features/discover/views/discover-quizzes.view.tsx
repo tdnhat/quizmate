@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { subjectLabel } from '@/features/curriculum';
 import { useDuplicateQuiz } from '@/features/library';
@@ -5,32 +6,20 @@ import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { difficultyLabel, localize as t } from '@/lib/language';
 import { Button } from '@/shared/ui/button';
-import {
-	BrowseQuizCardContainer,
-	QuizCoverView,
-	SaveQuiz,
-	type QuizSummaryResponse,
-} from '@/features/quizzes';
+import { CatalogCard, QuizCoverView, SaveQuiz, type QuizSummaryResponse } from '@/features/quizzes';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { DISCOVER_MESSAGES } from '../configurations/messages.const';
 
 export interface DiscoverQuizzesViewProps {
-	compact?: boolean;
 	quizzes: QuizSummaryResponse[];
 	isLoading: boolean;
 	isError: boolean;
 	onRetry: () => void;
 }
 
-export function DiscoverQuizzesView({
-	compact,
-	quizzes,
-	isLoading,
-	isError,
-	onRetry,
-}: DiscoverQuizzesViewProps) {
+function QuizFeedback({ quizzes, isLoading, isError, onRetry }: DiscoverQuizzesViewProps) {
 	if (isError) {
 		return (
 			<LoadError
@@ -65,21 +54,7 @@ export function DiscoverQuizzesView({
 		);
 	}
 
-	if (compact)
-		return (
-			<div className="grid gap-3">
-				{quizzes.map((quiz) => (
-					<QuizRow key={quiz.id} quiz={quiz} />
-				))}
-			</div>
-		);
-	return (
-		<div className="quiz-grid">
-			{quizzes.map((quiz) => (
-				<BrowseQuizCardContainer key={quiz.id} quiz={quiz} />
-			))}
-		</div>
-	);
+	return null;
 }
 
 export function QuizRow({ quiz }: { quiz: QuizSummaryResponse }) {
@@ -131,5 +106,63 @@ export function QuizRow({ quiz }: { quiz: QuizSummaryResponse }) {
 				)}
 			</div>
 		</article>
+	);
+}
+
+export function DiscoverQuizzesView(props: DiscoverQuizzesViewProps) {
+	const [selected, setSelected] = useState<number | null>(null);
+	const { quizzes, isError, isLoading } = props;
+	const featured = quizzes.slice(0, 6);
+	const subjects = new Map(featured.map((quiz) => [quiz.subjectId, quiz.subjectName] as const));
+	const active = selected !== null && subjects.has(selected) ? selected : null;
+	const visible =
+		active === null ? featured : featured.filter((quiz) => quiz.subjectId === active);
+	const filters = [[null, t('All', 'Tất cả')] as const, ...subjects];
+	return (
+		<section className="mt-2 min-w-0 space-y-4">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<h2 className="type-h3 md:type-h2">
+					{t('Explore featured quizzes', 'Bộ đề gợi ý')}
+				</h2>
+				{subjects.size > 1 && (
+					<details className="relative">
+						<summary className="cursor-pointer type-small font-semibold text-brand-default">
+							{active === null
+								? t('Filter by subject', 'Lọc theo môn')
+								: subjects.get(active)}
+						</summary>
+						<div
+							role="group"
+							aria-label={t('Subject', 'Môn học')}
+							className="absolute right-0 z-10 mt-2 grid w-56 gap-2 rounded-container border bg-surface-default p-3 shadow-overlay"
+						>
+							{filters.map(([id, name]) => (
+								<button
+									key={id ?? 'all'}
+									type="button"
+									aria-pressed={active === id}
+									onClick={(e) => {
+										setSelected(id);
+										e.currentTarget.closest('details')?.removeAttribute('open');
+									}}
+									className="min-h-11 max-w-full rounded-control border border-border-control bg-surface px-4 text-sm font-semibold wrap-anywhere hover:border-brand aria-pressed:border-brand-strong aria-pressed:bg-brand-strong aria-pressed:text-surface md:min-h-9"
+								>
+									{name}
+								</button>
+							))}
+						</div>
+					</details>
+				)}
+			</div>
+			{isError || isLoading || !visible.length ? (
+				<QuizFeedback {...props} />
+			) : (
+				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+					{visible.map((quiz) => (
+						<CatalogCard featured key={quiz.id} quiz={quiz} />
+					))}
+				</div>
+			)}
+		</section>
 	);
 }

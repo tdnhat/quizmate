@@ -148,7 +148,7 @@ export const quizStudioSchema = z.object({
 		.min(0, validation.scoreRange)
 		.max(100, validation.scoreRange)
 		.default(70),
-	isPublic: z.boolean().default(true),
+	isPublic: z.boolean().default(false),
 	examSettings: examSchema.nullish(),
 	tags: z.array(z.string()).default([]),
 	questions: z

@@ -11,9 +11,9 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 	const total = summary.reviewCount;
 
 	return (
-		<div className="flex flex-wrap items-center gap-4 border-b border-border-default pb-4">
+		<div className="flex flex-wrap items-center gap-5 md:flex-1 lg:flex-col lg:items-stretch">
 			<div className="mx-auto flex flex-col items-center justify-center">
-				<div className="font-display text-3xl font-extrabold tabular-nums text-text-primary">
+				<div className="font-display text-4xl font-extrabold tabular-nums text-brand-default">
 					{total > 0 ? summary.averageRating.toFixed(1) : REVIEWS_MESSAGES.emptyTitle}
 				</div>
 				<div className="mt-1 flex items-center gap-0.5 text-brand-on-subtle">
@@ -34,7 +34,7 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 				</div>
 			</div>
 
-			<div className="min-w-0 flex-1 basis-40 space-y-1.5">
+			<div className="hidden md:block min-w-0 flex-1 basis-40 lg:basis-auto space-y-1.5">
 				{[5, 4, 3, 2, 1].map((rating) => {
 					const count =
 						summary.ratingCounts.find((item) => item.rating === rating)?.count ?? 0;

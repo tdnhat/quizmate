@@ -1,3 +1,5 @@
+import { StudioSelect } from './studio-select.view';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { StudioSchedule } from './studio-schedule.view';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { localize as t } from '@/lib/language';
@@ -17,6 +19,9 @@ export function ExamControls({
 		name: ['examSettings', 'timeMinutes'],
 	});
 	const exam = settings ?? examDefaults;
+	const desktop = useMediaQuery('(min-width: 64rem)');
+	const tablet = useMediaQuery('(min-width: 40rem) and (max-width: 63.999rem)');
+	const mobile = useMediaQuery('(max-width: 39.999rem)');
 	const scheduled = exam.opensAt !== null || exam.closesAt !== null;
 	const change = (next: Partial<Exam>) =>
 		form.setValue(
@@ -46,7 +51,11 @@ export function ExamControls({
 	return (
 		<>
 			<section id="studio-settings-general" tabIndex={-1}>
-				<h3>{t('Time & attempts', 'Thời gian & Lượt làm bài')}</h3>
+				<h3>
+					{desktop
+						? t('Exam settings', 'Thiết lập thi')
+						: t('Time & attempts', 'Thời gian & Lượt làm bài')}
+				</h3>
 				<fieldset className="exam-rows" disabled={disabled}>
 					<div>
 						{toggle(t('Time limit', 'Giới hạn thời gian làm bài'), !!minutes, (on) =>
@@ -75,7 +84,9 @@ export function ExamControls({
 					</div>
 					<div>
 						{toggle(
-							t('Attempt limit', 'Giới hạn số lượt làm bài'),
+							tablet
+								? 'MaxAttempts'
+								: t('Attempt limit', 'Số lượt tối đa (MaxAttempts, 1–1000)'),
 							exam.maxAttempts !== null,
 							(on) =>
 								change({
@@ -159,36 +170,57 @@ export function ExamControls({
 				<h3>{t('Exam security', 'Bảo mật & Phòng chống gian lận')}</h3>
 				<fieldset className="exam-rows" disabled={disabled}>
 					{toggle(
-						t(
-							'Students must sign in',
-							'Bắt buộc đăng nhập tài khoản học viên để làm bài',
-						),
+						mobile
+							? 'RequireLogin'
+							: t(
+									'Students must sign in',
+									'Bắt buộc đăng nhập tài khoản học viên để làm bài',
+								),
 						exam.requireLogin,
 						(on) => change({ requireLogin: on }),
 						exam.maxAttempts !== null,
 					)}
 					{toggle(
-						t(
-							'Require full screen and warn when leaving the tab',
-							'Chế độ chống gian lận (Yêu cầu toàn màn hình, cảnh báo khi rời tab)',
-						),
+						mobile
+							? 'MonitorFocus'
+							: t(
+									'Require full screen and warn when leaving the tab',
+									'Chế độ chống gian lận (Yêu cầu toàn màn hình, cảnh báo khi rời tab)',
+								),
 						exam.monitorFocus,
 						(on) => change({ monitorFocus: on }),
 					)}
-					<div id="studio-settings-shuffle" tabIndex={-1}>
-						{toggle(
-							t(
-								'Shuffle questions',
-								'Xáo trộn ngẫu nhiên thứ tự câu hỏi khi phát đề',
-							),
-							exam.shuffleQuestions,
-							(on) => change({ shuffleQuestions: on }),
-						)}
-					</div>
-					{toggle(
-						t('Shuffle answers', 'Xáo trộn ngẫu nhiên thứ tự phương án trả lời'),
-						exam.shuffleAnswers,
-						(on) => change({ shuffleAnswers: on }),
+					{mobile && exam.shuffleQuestions === exam.shuffleAnswers ? (
+						<div id="studio-settings-shuffle" tabIndex={-1}>
+							{toggle('ShuffleQuestions & Answers', exam.shuffleQuestions, (on) =>
+								change({ shuffleQuestions: on, shuffleAnswers: on }),
+							)}
+						</div>
+					) : (
+						<>
+							<div id="studio-settings-shuffle" tabIndex={-1}>
+								{toggle(
+									mobile
+										? 'ShuffleQuestions'
+										: t(
+												'Shuffle questions',
+												'Xáo trộn ngẫu nhiên thứ tự câu hỏi khi phát đề',
+											),
+									exam.shuffleQuestions,
+									(on) => change({ shuffleQuestions: on }),
+								)}
+							</div>
+							{toggle(
+								mobile
+									? 'ShuffleAnswers'
+									: t(
+											'Shuffle answers',
+											'Xáo trộn ngẫu nhiên thứ tự phương án trả lời',
+										),
+								exam.shuffleAnswers,
+								(on) => change({ shuffleAnswers: on }),
+							)}
+						</>
 					)}
 				</fieldset>
 			</section>
@@ -211,42 +243,74 @@ export function ExamControls({
 										: 'never',
 							}),
 					)}
-					{toggle(
-						scheduled
-							? t(
-									'Release answers and explanations after closing',
-									'Hiển thị đáp án đúng & lời giải chi tiết sau khi kết thúc đợt thi',
-								)
-							: t(
-									'Show answers after submission',
-									'Hiển thị đáp án đúng & lời giải sau khi nộp bài',
+					{tablet || desktop ? (
+						<div className="studio-release-field">
+							<strong>
+								{desktop
+									? t('Answer release', 'Công bố đáp án (AnswerRelease)')
+									: 'AnswerRelease'}
+							</strong>
+							<StudioSelect
+								aria-label="AnswerRelease"
+								value={exam.answerRelease}
+								disabled={disabled}
+								options={[scheduled ? 'afterClose' : 'immediate', 'never'].map(
+									(value) => ({ value, label: value }),
+								)}
+								onValueChange={(value) => {
+									if (
+										value !== 'immediate' &&
+										value !== 'afterClose' &&
+										value !== 'never'
+									)
+										return;
+									change({
+										answerRelease: value,
+										showScore: exam.showScore || value === 'immediate',
+									});
+								}}
+							/>
+						</div>
+					) : (
+						<>
+							{toggle(
+								scheduled
+									? t(
+											'Release answers and explanations after closing',
+											'Hiển thị đáp án đúng & lời giải chi tiết sau khi kết thúc đợt thi',
+										)
+									: t(
+											'Show answers after submission',
+											'Hiển thị đáp án đúng & lời giải sau khi nộp bài',
+										),
+								exam.answerRelease === (scheduled ? 'afterClose' : 'immediate'),
+								(on) =>
+									change({
+										answerRelease: on
+											? scheduled
+												? 'afterClose'
+												: 'immediate'
+											: 'never',
+										showScore: exam.showScore || (on && !scheduled),
+									}),
+							)}
+							{toggle(
+								t(
+									'Hide answers, show total only',
+									'Ẩn hoàn toàn đáp án, chỉ công bố điểm tổng',
 								),
-						exam.answerRelease === (scheduled ? 'afterClose' : 'immediate'),
-						(on) =>
-							change({
-								answerRelease: on
-									? scheduled
-										? 'afterClose'
-										: 'immediate'
-									: 'never',
-								showScore: exam.showScore || (on && !scheduled),
-							}),
-					)}
-					{toggle(
-						t(
-							'Hide answers, show total only',
-							'Ẩn hoàn toàn đáp án, chỉ công bố điểm tổng',
-						),
-						exam.answerRelease === 'never' && exam.showScore,
-						(on) =>
-							change({
-								answerRelease: on
-									? 'never'
-									: scheduled
-										? 'afterClose'
-										: 'immediate',
-								showScore: true,
-							}),
+								exam.answerRelease === 'never' && exam.showScore,
+								(on) =>
+									change({
+										answerRelease: on
+											? 'never'
+											: scheduled
+												? 'afterClose'
+												: 'immediate',
+										showScore: true,
+									}),
+							)}
+						</>
 					)}
 					{!exam.showScore && (
 						<p>

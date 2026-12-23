@@ -8,6 +8,7 @@ export interface ListQuizzesRequest extends PagingParams {
 	subjectId?: number;
 	topicId?: number;
 	duration?: number;
+	practiceOnly?: boolean;
 	isPublic?: boolean;
 	difficulty?: QuizDifficulty;
 	status?: QuizStatus;

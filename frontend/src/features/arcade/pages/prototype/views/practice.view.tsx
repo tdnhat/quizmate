@@ -37,7 +37,7 @@ export function PracticeView({ run, item, onExit, onCheck, onNext, onFinish }: P
 		<div className="mx-auto max-w-3xl space-y-5">
 			<header className="space-y-3">
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<Button variant="ghost" className="min-h-11" onClick={() => setExit(true)}>
+					<Button variant="secondary" className="min-h-11" onClick={() => setExit(true)}>
 						<ChevronLeft aria-hidden="true" />
 						Exit
 					</Button>

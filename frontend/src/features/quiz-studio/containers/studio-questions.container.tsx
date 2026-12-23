@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { localize } from '@/lib/language';
 import {
 	answerFieldIssues,
@@ -23,6 +24,7 @@ import { QuestionEditorContainer } from './question-editor.container';
 type StudioQuestionType = StudioQuestionValues['questionType'];
 
 interface Props {
+	copilot?: ReactNode;
 	overview: boolean;
 	onToggleOverview: () => void;
 	onDuplicate: (index: number) => void;
@@ -65,6 +67,7 @@ export function StudioQuestionsContainer({
 	subjectName,
 	onOpenCommand,
 	onOpenSettings,
+	copilot,
 	form,
 	fields,
 	serverCheck,
@@ -220,6 +223,7 @@ export function StudioQuestionsContainer({
 						{fields.map((field, index) =>
 							index !== active ? null : (
 								<QuestionEditorContainer
+									copilotOpen={!!copilot}
 									key={field.id + '-' + index}
 									questionIndex={index}
 									studioActions={studioActions}
@@ -243,13 +247,15 @@ export function StudioQuestionsContainer({
 						)}
 					</div>
 
-					<StudioLivePreviewView
-						quizTitle={quizTitle}
-						timeMinutes={timeMinutes}
-						questions={questions}
-						active={active}
-						onSelect={onSelect}
-					/>
+					{copilot ?? (
+						<StudioLivePreviewView
+							quizTitle={quizTitle}
+							timeMinutes={timeMinutes}
+							questions={questions}
+							active={active}
+							onSelect={onSelect}
+						/>
+					)}
 				</div>
 			)}
 		</section>

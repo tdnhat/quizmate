@@ -33,3 +33,11 @@ export {
 export { QuizStatusBadge } from './views/quiz-status-badge.view';
 export { BrowseQuizCardContainer, SaveQuiz } from './containers/browse-quiz-card.container';
 export { ResumePracticeContainer } from './containers/resume-practice.container';
+
+export { CatalogCard } from './views/quiz-grid.view';
+
+export { AdminRecent } from './views/admin-recent.view';
+export { useQuizById } from './hooks/quizzes.queries';
+
+export { useResultById } from './hooks/quizzes.queries';
+export { ResultQuestionReviewView } from './views/result-question-review.view';

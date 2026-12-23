@@ -11,14 +11,13 @@ export interface HostLobbyActionsViewProps {
 	onStart: () => void;
 }
 
-/** Sticky on tall screens so Start stays in reach under a long participant list. */
 export function HostLobbyActionsView({ canStart, isBusy, onStart }: HostLobbyActionsViewProps) {
 	return (
-		<div className="host-lobby-actions min-h-16 [@media(min-height:32rem)]:sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border-default bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+		<div className="host-lobby-actions flex flex-wrap items-center justify-end gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:border-t max-sm:border-border-default max-sm:bg-surface max-sm:p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
 			{!canStart && (
 				<p
 					id={START_HINT_ID}
-					className="w-full text-center font-medium text-text-primary sm:w-auto"
+					className="text-center text-sm font-medium text-text-primary sm:w-auto"
 				>
 					{M.startNeedsParticipants}
 				</p>

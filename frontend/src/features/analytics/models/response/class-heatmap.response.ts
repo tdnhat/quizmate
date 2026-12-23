@@ -7,6 +7,7 @@ export interface HeatmapTopicResponse {
 /** Topic mastery per student of one classroom (`GET /api/classrooms/{id}/heatmap`). */
 export interface ClassHeatmapResponse {
 	classroomId: number;
+	hasPendingAnalytics?: boolean;
 	topics: HeatmapTopicResponse[];
 	weakestTopics: HeatmapTopicResponse[];
 	students: {

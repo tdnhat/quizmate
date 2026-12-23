@@ -26,6 +26,12 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher = queryDispatcher;
         }
 
+        [HttpGet("submissions")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<PagingResult<ManagedSubmissionResponse>> GetManagedSubmissions(
+            [FromQuery] ListManagedSubmissionsRequest request, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetManagedSubmissionsQuery(request), cancellationToken);
+
         [HttpGet("mine")]
         public Task<PagingResult<AssignmentResponse>> GetMyAssignments([FromQuery] ListMyAssignmentsRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyAssignmentsQuery(request), cancellationToken);

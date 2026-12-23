@@ -1,12 +1,31 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 
-function Card({ className, ...props }: React.ComponentProps<'div'>) {
+function Card({
+	className,
+	layout = 'stack',
+	density = 'normal',
+	tone = 'default',
+	...props
+}: React.ComponentProps<'div'> & {
+	density?: 'normal' | 'compact';
+	layout?: 'stack' | 'panel' | 'flush' | 'row';
+	tone?: 'default' | 'highlight';
+}) {
 	return (
 		<div
 			data-slot="card"
 			className={cn(
-				'bg-card text-card-foreground min-w-0 flex flex-col gap-6 rounded-lg border py-6',
+				'flex min-w-0 rounded-container border text-text-default',
+				tone === 'highlight'
+					? 'bg-brand-subtle border-brand-default'
+					: 'bg-surface-default border-border-control',
+				{
+					stack: 'flex-col gap-4 py-6',
+					panel: density === 'compact' ? 'flex-col gap-3 p-6' : 'flex-col gap-4 p-6',
+					flush: 'flex-col overflow-hidden',
+					row: 'items-center gap-3 p-4',
+				}[layout],
 				className,
 			)}
 			{...props}
@@ -25,20 +44,14 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="card-title"
-			className={cn('text-lg leading-snug font-semibold', className)}
-			{...props}
-		/>
-	);
+	return <div data-slot="card-title" className={cn('type-h3', className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
 		<div
 			data-slot="card-description"
-			className={cn('text-muted-foreground text-sm', className)}
+			className={cn('type-small text-text-subtle', className)}
 			{...props}
 		/>
 	);

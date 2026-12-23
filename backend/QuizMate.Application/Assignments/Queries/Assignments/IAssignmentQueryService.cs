@@ -8,6 +8,9 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 {
     internal interface IAssignmentQueryService : IFeatureService
     {
+        Task<PagingResult<ManagedSubmissionResponse>> ListManagedSubmissionsAsync(
+            ListManagedSubmissionsRequest request, CancellationToken cancellationToken);
+
         Task<PagingResult<AssignmentResponse>> ListByClassroomAsync(int classroomId, ListAssignmentsRequest request, CancellationToken cancellationToken);
 
         Task<PagingResult<AssignmentResponse>> ListMineAsync(ListMyAssignmentsRequest request, CancellationToken cancellationToken);

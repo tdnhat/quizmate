@@ -5,10 +5,10 @@ import { QuestionContent } from '@/shared/ui/question-content';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
 
 export function LiveSessionPreview() {
-	const [answer, setAnswer] = useState<number>();
+	const [answer, setAnswer] = useState(0);
 	return (
 		<fieldset className="min-w-0 space-y-4">
-			<legend className="text-sm font-semibold text-brand-default">{M.tryQuestion}</legend>
+			<legend className="sr-only">{M.tryQuestion}</legend>
 			<div className="text-lg font-semibold">
 				<QuestionContent
 					question={{ text: M.previewQuestionText, contentFormat: 'PlainText' }}
@@ -25,13 +25,11 @@ export function LiveSessionPreview() {
 					/>
 				))}
 			</div>
-			<div className="min-h-16">
-				{answer !== undefined && (
-					<AnswerFeedbackBanner
-						verdict={answer === 0 ? 'correct' : 'wrong'}
-						title={answer === 0 ? M.correct : M.wrong}
-					/>
-				)}
+			<div className="min-h-10">
+				<AnswerFeedbackBanner
+					verdict={answer === 0 ? 'correct' : 'wrong'}
+					title={answer === 0 ? M.correct : M.wrong}
+				/>
 			</div>
 		</fieldset>
 	);

@@ -28,36 +28,27 @@ export function QuestionMapView({
 	onShortcutsChange,
 	disabled,
 }: MapProps) {
-	const summary = M.answeredCount(items.filter((item) => item.answered).length, items.length);
+	const answered = items.filter((item) => item.answered).length;
+	const summary = M.answeredCount(answered, items.length);
+	const percent = Math.round((answered / Math.max(items.length, 1)) * 100);
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetTrigger
-				className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-			>
+			<SheetTrigger className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
 				<span className="sr-only">{M.mapLabel}</span>
-				<span className="flex w-full flex-wrap justify-between gap-x-2 text-xs font-medium text-text-secondary sm:text-sm">
+				<span className="flex w-full justify-center sm:justify-between gap-x-2 text-xs font-medium text-text-secondary sm:text-sm">
 					<span>{M.questionProgress(current + 1, items.length)}</span>
-					<span aria-live="polite" aria-atomic="true">
-						{summary}
+					<span className="max-sm:sr-only" aria-live="polite" aria-atomic="true">
+						{summary} · {percent}%
 					</span>
 				</span>
 				<span
 					aria-hidden="true"
-					className={cn(
-						'flex h-2 w-full overflow-hidden rounded-full bg-surface-muted',
-						items.length <= 60 ? 'gap-0.5' : items.length <= 120 && 'gap-px',
-					)}
+					className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
 				>
-					{items.map((item, i) => (
-						<span
-							key={item.id}
-							className={cn(
-								'min-w-0 flex-1',
-								item.answered ? 'bg-brand-default' : 'bg-border-default',
-								i === current && 'bg-text-primary',
-							)}
-						/>
-					))}
+					<span
+						className="block h-full rounded-full bg-brand-strong motion-safe:transition-[width]"
+						style={{ width: percent + '%' }}
+					/>
 				</span>
 			</SheetTrigger>
 			<SheetContent side="right" className="w-full gap-4 bg-surface p-5 sm:max-w-md">

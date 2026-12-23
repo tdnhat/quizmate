@@ -16,6 +16,9 @@ namespace QuizMate.Infrastructure.Repositories.Curriculum
             _dbFactory = dbFactory;
         }
 
+        public Task<int> CountBySubjectAsync(int subjectId, CancellationToken cancellationToken) =>
+            DbSet.CountAsync(topic => topic.SubjectId == subjectId, cancellationToken);
+
         public IQueryable<Topic> GetActiveOfficialQuery() =>
             DbSet.Where(topic => topic.IsOfficial && topic.IsActive && topic.Subject.IsActive
                 && topic.Subject.Grade.IsActive && topic.Subject.Grade.Curriculum.IsActive);

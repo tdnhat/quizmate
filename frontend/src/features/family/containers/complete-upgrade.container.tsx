@@ -1,3 +1,5 @@
+import { ShieldCheck } from 'lucide-react';
+import { localize as t } from '@/lib/language';
 import { useLayoutEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -9,7 +11,7 @@ import { FormField } from '@/shared/forms/form-field';
 import { Button } from '@/shared/ui/button';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import { Brand } from '@/shared/ui/brand';
+
 import { completionSchema, upgradeToken } from '../configurations/family.schema';
 import { M } from '../configurations/messages.const';
 import { useCompleteUpgrade } from '../hooks/family.queries';
@@ -42,17 +44,22 @@ export default function CompleteUpgradeContainer() {
 			});
 	});
 	return (
-		<main className="space-y-5 rounded-lg border border-border-default bg-surface p-5">
-			<Link className="block text-center" to={APP_ROUTES.landing}>
-				<Brand />
-			</Link>
-			<h1 className="text-center text-2xl font-bold">{M.complete}</h1>
+		<section className="space-y-4 p-5 text-center md:p-8">
+			<ShieldCheck className="mx-auto size-14 rounded-full bg-brand-subtle p-4 text-brand-default" />
+			<h1 className="type-h1">
+				{t('Confirm account upgrade', 'Xác nhận nâng cấp tài khoản')}
+			</h1>
 			{done ? (
 				<p role="status">{M.done}</p>
 			) : !token ? (
-				<p role="alert">{M.missing}</p>
+				<p
+					role="alert"
+					className="rounded-control border border-danger-default bg-danger-subtle p-4 type-small text-danger-hover"
+				>
+					{M.missing}
+				</p>
 			) : (
-				<form className="space-y-4" onSubmit={submit}>
+				<form className="space-y-4 text-left" onSubmit={submit}>
 					<p>{M.hint}</p>
 					{(['newPassword', 'confirm'] as const).map((name) => (
 						<FormField
@@ -80,7 +87,10 @@ export default function CompleteUpgradeContainer() {
 						</FormField>
 					))}
 					{complete.error && (
-						<p role="alert">
+						<p
+							role="alert"
+							className="rounded-control border border-danger-default bg-danger-subtle p-4 type-small text-danger-hover"
+						>
 							{isApiError(complete.error) &&
 							complete.error.status === 400 &&
 							complete.error.message.toLowerCase().includes('token')
@@ -89,7 +99,7 @@ export default function CompleteUpgradeContainer() {
 						</p>
 					)}
 					<Button
-						className="min-h-11 w-full"
+						className="min-h-11 w-full rounded-control"
 						type="submit"
 						disabled={complete.isPending || !form.formState.isValid}
 					>
@@ -97,23 +107,27 @@ export default function CompleteUpgradeContainer() {
 					</Button>
 				</form>
 			)}
-			<Link
-				className="flex min-h-11 items-center justify-center text-brand underline"
-				to={isAuthenticated ? APP_ROUTES.family : APP_ROUTES.login}
-			>
-				{isAuthenticated ? M.back : M.login}
-			</Link>
-			{!isAuthenticated && !done && (
-				<Button asChild variant="outline" className="min-h-11 w-full">
-					<Link
-						to={
-							APP_ROUTES.login + '?returnUrl=' + encodeURIComponent(APP_ROUTES.family)
-						}
-					>
-						{M.back}
-					</Link>
-				</Button>
-			)}
-		</main>
+			<div className="grid gap-2 sm:grid-cols-2">
+				<Link
+					className="flex min-h-11 items-center justify-center rounded-control border border-border-control text-brand-strong font-semibold"
+					to={isAuthenticated ? APP_ROUTES.family : APP_ROUTES.login}
+				>
+					{isAuthenticated ? M.back : M.login}
+				</Link>
+				{!isAuthenticated && !done && (
+					<Button asChild variant="outline" className="min-h-11 w-full rounded-control">
+						<Link
+							to={
+								APP_ROUTES.login +
+								'?returnUrl=' +
+								encodeURIComponent(APP_ROUTES.family)
+							}
+						>
+							{M.back}
+						</Link>
+					</Button>
+				)}
+			</div>
+		</section>
 	);
 }

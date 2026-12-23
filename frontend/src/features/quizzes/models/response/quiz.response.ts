@@ -121,6 +121,6 @@ export interface TakeQuizQuestionResponse {
 }
 
 export interface TakeQuizResponse extends QuizSummaryResponse {
-	accessBlock?: 'login' | 'schedule' | 'attempts' | null;
+	accessBlock?: 'login' | 'schedule' | 'attempts' | 'assignment' | null;
 	questions: TakeQuizQuestionResponse[];
 }

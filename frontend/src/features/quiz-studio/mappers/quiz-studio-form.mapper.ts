@@ -209,7 +209,7 @@ export function toFormValues(quiz?: QuizResponse): QuizStudioFormValues {
 			timeMinutes: 10,
 			difficulty: 'Beginner',
 			passingScore: 70,
-			isPublic: true,
+			isPublic: false,
 			tags: [],
 			questions: [createEmptyQuestion()],
 		};
@@ -320,7 +320,7 @@ export function fromGeneratedDraft(
 		timeMinutes: generated.timeMinutes,
 		difficulty: toDifficulty(generated.difficulty),
 		passingScore: generated.passingScore,
-		isPublic: generated.isPublic,
+		isPublic: false,
 		tags: generated.tags,
 		questions: generated.questions.map((q) => ({
 			...createEmptyQuestion(toQuestionType(q.questionType)),

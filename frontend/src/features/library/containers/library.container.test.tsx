@@ -10,6 +10,10 @@ import { libraryApi } from '../api/library.api';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import { LibraryContainer } from './library.container';
 
+function tabName(label: string) {
+	return (name: string) => name.replace(/ \(\d+\)$/, '') === label;
+}
+
 function LocationPreview() {
 	const { search } = useLocation();
 	return <output aria-label="Query">{search}</output>;
@@ -147,15 +151,15 @@ describe('LibraryContainer', () => {
 	it('opens a linked tab and keeps unrelated query parameters during keyboard navigation', async () => {
 		const user = userEvent.setup();
 		renderLibrary('/library?tab=sessions&source=home');
-		const sessions = await screen.findByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions });
+		const sessions = await screen.findByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) });
 		expect(sessions).toHaveAttribute('aria-selected', 'true');
 		sessions.focus();
 		await user.keyboard('{Home}');
-		expect(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.mine })).toHaveAttribute(
+		expect(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.saved) })).toHaveAttribute(
 			'aria-selected',
 			'true',
 		);
-		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=mine&source=home');
+		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=saved&source=home');
 		await user.keyboard('{End}');
 		expect(sessions).toHaveFocus();
 		expect(sessions).toHaveAttribute('aria-selected', 'true');
@@ -167,7 +171,7 @@ describe('LibraryContainer', () => {
 
 		expect(await screen.findByText('TypeScript Quiz')).toBeInTheDocument();
 
-		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
 		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
 		expect(screen.getByText('ABC 123')).toBeInTheDocument();
 	});
@@ -205,7 +209,7 @@ describe('LibraryContainer', () => {
 				})),
 			);
 		renderLibrary();
-		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
 		expect(await screen.findByText('Session 20')).toBeInTheDocument();
 		expect(screen.queryByText('Session 21')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Next page' }));
@@ -217,7 +221,7 @@ describe('LibraryContainer', () => {
 		vi.mocked(quizSessionsApi.listMine).mockResolvedValue([]);
 		const user = userEvent.setup();
 		renderLibrary();
-		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
 		expect(await screen.findByText(LIBRARY_MESSAGES.sessions.emptyTitle)).toBeInTheDocument();
 		expect(screen.queryByText(/NaN|undefined/)).not.toBeInTheDocument();
 		expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();

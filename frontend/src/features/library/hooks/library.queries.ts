@@ -1,8 +1,9 @@
+import { curriculumKeys } from '@/features/curriculum';
 import { useRef, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizSessionsApi } from '@/features/quiz-sessions';
-import { quizStudioApi } from '@/features/quiz-studio';
-import { type ListQuizzesRequest, quizzesApi } from '@/features/quizzes';
+import { quizStudioApi, quizStudioKeys } from '@/features/quiz-studio';
+import { type ListQuizzesRequest, quizzesApi, quizzesKeys } from '@/features/quizzes';
 import { notify } from '@/shared/notify';
 import { libraryApi } from '../api/library.api';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
@@ -32,6 +33,18 @@ export function useMyResults(page = 1, pageSize = 10) {
 		queryKey: libraryKeys.results(page, pageSize),
 		queryFn: () => quizzesApi.listMyResults({ page, pageSize }),
 		placeholderData: keepPreviousData,
+	});
+}
+
+export function useRecentHostedSessions() {
+	return useQuery({
+		meta: { skipGlobalError: true },
+		queryKey: libraryKeys.sessions(),
+		queryFn: () => quizSessionsApi.listMine(),
+		select: (sessions) =>
+			[...sessions]
+				.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+				.slice(0, 2),
 	});
 }
 
@@ -99,7 +112,9 @@ export function useToggleSavedStatus(desired?: boolean) {
 			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
 			return queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
-		onSettled: () => { busy.current = false; },
+		onSettled: () => {
+			busy.current = false;
+		},
 	});
 
 	// Two activations can arrive before React renders the pending state.
@@ -139,16 +154,23 @@ export function useSavedQuizActions() {
 	function change(quiz: { id: number; title: string }, save: boolean) {
 		if (busy.current) return;
 		busy.current = true;
-		mutation.mutate({ id: quiz.id, title: quiz.title, save }, {
-			onSettled: () => { busy.current = false; },
-		});
+		mutation.mutate(
+			{ id: quiz.id, title: quiz.title, save },
+			{
+				onSettled: () => {
+					busy.current = false;
+				},
+			},
+		);
 	}
 
 	return {
 		removed,
 		pending: mutation.isPending,
 		remove: (quiz: { id: number; title: string }) => change(quiz, false),
-		undo: () => { if (removed) change(removed, true); },
+		undo: () => {
+			if (removed) change(removed, true);
+		},
 	};
 }
 
@@ -197,6 +219,13 @@ export function useToggleQuizVisibility() {
 			quizStudioApi.updateVisibility(quizId, { isPublic }),
 		onSuccess: (_data, variables) => {
 			notify.success(LIBRARY_MESSAGES.toasts.visibilityUpdated(variables.isPublic));
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(variables.quizId) });
+			void queryClient.invalidateQueries({
+				queryKey: quizStudioKeys.draft(variables.quizId),
+			});
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+			void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjects() });
+			void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjectSlugs() });
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
 	});

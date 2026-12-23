@@ -5,22 +5,19 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
 
 const badgeVariants = cva(
-	'inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden',
+	'inline-flex w-fit shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 type-caption whitespace-nowrap [&>svg]:size-3',
 	{
 		variants: {
 			variant: {
-				default:
-					'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
-				secondary:
-					'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
-				destructive:
-					'border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-				outline: 'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+				default: 'bg-brand-subtle text-brand-on-subtle',
+				secondary: 'bg-background-sunken text-text-subtle',
+				success: 'bg-success-subtle text-(--success-on-subtle)',
+				warning: 'bg-warning-subtle text-(--warning-on-subtle)',
+				destructive: 'bg-danger-subtle text-danger-hover',
+				outline: 'border border-border-control text-text-default',
 			},
 		},
-		defaultVariants: {
-			variant: 'default',
-		},
+		defaultVariants: { variant: 'default' },
 	},
 );
 
@@ -35,16 +32,7 @@ function Badge({
 	return (
 		<Component
 			data-slot="badge"
-			className={cn(
-				badgeVariants({ variant }),
-				'max-w-full',
-				variant === 'outline' &&
-					'border border-border-default bg-transparent text-text-primary',
-				variant === 'secondary' && 'bg-surface-muted text-text-primary',
-				variant === 'default' && 'bg-brand-subtle text-brand',
-				variant === 'destructive' && 'bg-danger-subtle text-danger-foreground',
-				className,
-			)}
+			className={cn(badgeVariants({ variant }), 'max-w-full', className)}
 			{...props}
 		>
 			{children}

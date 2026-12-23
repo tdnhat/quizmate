@@ -23,11 +23,11 @@ function Metrics({
 		[M.average, quizzes ? formatPoints(rate) + '%' : '—'],
 	] as const;
 	return (
-		<dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+		<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
 			{metrics.map(([label, value]) => (
-				<div key={label}>
-					<dt className="text-sm text-text-secondary">{label}</dt>
-					<dd className="text-lg font-semibold">{value}</dd>
+				<div key={label} className="rounded-control bg-surface-subtle p-3">
+					<dt className="type-caption text-text-secondary">{label}</dt>
+					<dd className="type-h3 text-brand-strong">{value}</dd>
 				</div>
 			))}
 		</dl>
@@ -49,24 +49,43 @@ export function ProgressView({ data }: { data: ChildDashboardResponse }) {
 				{M.pending} {data.pendingAssignmentsCount}
 			</p>
 			{data.skillMap.hasPendingAnalytics && <p role="status">{M.processing}</p>}
-			<SkillsView data={data.skillMap} />
+			<details>
+				<summary className="cursor-pointer font-semibold text-brand-strong">
+					{M.dashboard} · {data.displayName}
+				</summary>
+				<SkillsView data={data.skillMap} />
+			</details>
 		</div>
 	);
 }
-export function DigestView({ entry: d }: { entry: WeeklyDigestResponse }) {
+export function DigestView({
+	entry: d,
+	compact,
+}: {
+	entry: WeeklyDigestResponse;
+	compact?: boolean;
+}) {
 	const topics = readTopics(d.summaryJson);
 	return (
-		<div className="space-y-3">
+		<div className="space-y-2 min-w-0 flex-1 basis-72 type-small">
 			<h4 className="font-semibold">
 				{d.studentDisplayName} · {formatDate(d.weekStartUtc)} – {formatDate(d.weekEndUtc)} ·{' '}
 				{d.isRead ? M.read : M.new}
 			</h4>
-			<Metrics
-				seconds={d.totalStudySeconds}
-				quizzes={d.quizzesCompleted}
-				assignments={d.assignmentsCompleted}
-				rate={d.averagePassRate}
-			/>
+			{compact ? (
+				<p className="text-text-secondary">
+					{M.study} · {formatDuration(d.totalStudySeconds)} · {M.quizzes} ·{' '}
+					{d.quizzesCompleted} ·{' '}
+					{d.quizzesCompleted ? formatPoints(d.averagePassRate) + '%' : '—'}
+				</p>
+			) : (
+				<Metrics
+					seconds={d.totalStudySeconds}
+					quizzes={d.quizzesCompleted}
+					assignments={d.assignmentsCompleted}
+					rate={d.averagePassRate}
+				/>
+			)}
 			{topics === null ? (
 				<p>{M.summaryError}</p>
 			) : (

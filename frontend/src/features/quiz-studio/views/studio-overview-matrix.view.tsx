@@ -1,4 +1,6 @@
-import { Shuffle, Scale, Download } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
+import { buildMatrix } from '../utils/matrix-export.utility';
+import { Shuffle, Scale } from '@/shared/icons';
 import { Popover, PopoverTrigger, PopoverContent } from '@/shared/ui/popover';
 import { useMemo, useState } from 'react';
 import type { FieldArrayWithId } from 'react-hook-form';
@@ -59,61 +61,11 @@ export function StudioOverviewMatrixView({
 	onGoEditor,
 	onGoSettings,
 }: Props) {
-	const totalPoints = useMemo(
-		() => questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0),
-		[questions],
+	const { matrixRows, levelTotals, levelLabels, totalPoints } = useMemo(
+		() => buildMatrix(questions, topics),
+		[questions, topics],
 	);
 	const avgPoints = questions.length ? Math.round((totalPoints / questions.length) * 10) / 10 : 0;
-
-	const topicNameMap = useMemo(() => {
-		const map = new Map<number, string>();
-		for (const topic of topics) map.set(topic.id, topic.name);
-		return map;
-	}, [topics]);
-
-	const matrixRows = useMemo(() => {
-		const groups = new Map<
-			number | 'none',
-			{
-				key: number | 'none';
-				label: string;
-				firstIndex: number;
-				count: number;
-				points: number;
-				byLevel: Record<CognitiveLevel, { count: number; points: number }>;
-			}
-		>();
-		questions.forEach((q, index) => {
-			const key = q.topicId ?? 'none';
-			let row = groups.get(key);
-			if (!row) {
-				row = {
-					key,
-					label:
-						key === 'none'
-							? localize('Unassigned topic', 'Chưa gán chủ đề')
-							: (topicNameMap.get(key) ??
-								localize(`Topic #${key}`, `Chủ đề #${key}`)),
-					firstIndex: index,
-					count: 0,
-					points: 0,
-					byLevel: {
-						Remember: { count: 0, points: 0 },
-						Understand: { count: 0, points: 0 },
-						Apply: { count: 0, points: 0 },
-						Analyze: { count: 0, points: 0 },
-					},
-				};
-				groups.set(key, row);
-			}
-			const pts = Number(q.points) || 0;
-			row.count += 1;
-			row.points += pts;
-			row.byLevel[q.cognitiveLevel].count += 1;
-			row.byLevel[q.cognitiveLevel].points += pts;
-		});
-		return Array.from(groups.values());
-	}, [questions, topicNameMap]);
 
 	const sections = useMemo(() => {
 		const groups = new Map<
@@ -163,36 +115,16 @@ export function StudioOverviewMatrixView({
 		onOrder(ordered);
 	};
 	const shuffle = (
-		<button
+		<Button
+			variant="outline"
 			type="button"
 			disabled={disabled || questions.length < 2}
-			className="studio-select"
 			onClick={() => reorder(false)}
 		>
 			<Shuffle aria-hidden="true" />
 			{localize('Shuffle questions', 'Xáo trộn thứ tự đề')}
-		</button>
+		</Button>
 	);
-	const levelTotals = useMemo(() => {
-		const totals: Record<CognitiveLevel, { count: number; points: number }> = {
-			Remember: { count: 0, points: 0 },
-			Understand: { count: 0, points: 0 },
-			Apply: { count: 0, points: 0 },
-			Analyze: { count: 0, points: 0 },
-		};
-		for (const q of questions) {
-			totals[q.cognitiveLevel].count += 1;
-			totals[q.cognitiveLevel].points += Number(q.points) || 0;
-		}
-		return totals;
-	}, [questions]);
-
-	const levelLabels = {
-		...M.cognitiveLevelLabels,
-		Remember: localize('Remember', 'Nhận biết'),
-		Understand: localize('Understand', 'Thông hiểu'),
-		Analyze: localize('Analyze', 'Vận dụng cao'),
-	};
 	const typeDistribution = useMemo(() => {
 		const counts = new Map<StudioQuestionType | 'Code' | 'Choice', number>();
 		for (const q of questions) {
@@ -222,49 +154,6 @@ export function StudioOverviewMatrixView({
 			}))
 			.sort((a, b) => b.count - a.count);
 	}, [questions]);
-
-	const exportMatrix = () => {
-		const rows = [
-			[
-				localize('Topic', 'Chủ đề'),
-				...COGNITIVE_LEVEL_VALUES.map((level) => levelLabels[level]),
-				M.totalPoints,
-			],
-			...matrixRows.map((row) => [
-				row.label,
-				...COGNITIVE_LEVEL_VALUES.map((level) => {
-					const cell = row.byLevel[level];
-					return cell.count + ' (' + cell.points + 'đ)';
-				}),
-				String(row.points),
-			]),
-			[
-				localize('Total', 'Tổng cộng'),
-				...COGNITIVE_LEVEL_VALUES.map(
-					(level) => levelTotals[level].count + ' (' + levelTotals[level].points + 'đ)',
-				),
-				String(totalPoints),
-			],
-		];
-		const csv = rows
-			.map((row) =>
-				row
-					.map((text) => {
-						const safe = /^\s*[=+@-]/.test(text) ? "'" + text : text;
-						return '"' + safe.replace(/"/g, '""') + '"';
-					})
-					.join(','),
-			)
-			.join('\r\n');
-		const url = URL.createObjectURL(
-			new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
-		);
-		const link = document.createElement('a');
-		link.href = url;
-		link.download = 'quizmate-matrix.csv';
-		link.click();
-		window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-	};
 
 	const passPoints = Math.round(((totalPoints * passingScore) / 100) * 10) / 10;
 
@@ -366,26 +255,40 @@ export function StudioOverviewMatrixView({
 						type="button"
 						disabled={disabled}
 						onClick={() => onAdd()}
-						className="studio-btn min-h-8 gap-1.5 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[13px] shadow-none lg:hidden"
+						className="studio-btn min-h-8 gap-1.5 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[13px] shadow-none "
 					>
 						<Plus className="size-3.5" aria-hidden="true" />
 						{M.addQuestionButton}
 					</button>
 				</div>
-				<div className="studio-matrix-body min-h-0 flex-1 space-y-[18px] px-4 pt-[18px] pb-5 md:px-[22px] lg:overflow-y-auto">
+				<div className="studio-matrix-body mx-auto w-full max-w-7xl min-h-0 flex-1 space-y-[18px] px-4 pt-[18px] pb-5 md:px-[22px] lg:overflow-y-auto">
 					<div className="space-y-4">
-						<h3 className="text-lg font-semibold text-[var(--studio-ink)]">
+						<h3 className="text-2xl font-bold text-[var(--studio-ink)]">
 							{localize(
 								'Question & cognitive distribution matrix',
 								'Ma trận phân bổ câu hỏi & độ khó',
 							)}
 						</h3>
 
-						{/* 4 Real Stat Cards */}
-						<div className="grid grid-cols-2 gap-[15px] sm:grid-cols-4">
+						<details className="text-sm text-[var(--studio-ink-muted)]">
+							<summary className="cursor-pointer py-2">
+								{localize('Read the matrix', 'Cách đọc ma trận')}
+							</summary>
+							<p>
+								{localize(
+									'Compare question counts and points by topic and cognitive level. Adjust questions in the editor to rebalance the quiz. Export data downloads this table as CSV.',
+									'So sánh số câu và điểm theo chủ đề và mức độ nhận thức. Chỉnh câu hỏi trong trình soạn thảo để cân đối đề. Chọn Xuất dữ liệu để tải bảng CSV.',
+								)}
+							</p>
+						</details>
+						<div className="grid grid-cols-2 gap-[15px] sm:grid-cols-3 lg:grid-cols-5">
 							<StatCard
 								label={M.questionsSectionTitle}
 								value={String(questions.length)}
+							/>
+							<StatCard
+								label={localize('Pass mark', 'Điểm đạt')}
+								value={String(passPoints)}
 							/>
 							<StatCard label={M.totalPoints} value={String(totalPoints)} />
 							<StatCard
@@ -521,12 +424,8 @@ export function StudioOverviewMatrixView({
 
 					<div className="flex flex-wrap gap-3">
 						{shuffle}
-						<button className="studio-select" type="button" onClick={exportMatrix}>
-							<Download aria-hidden="true" />
-							{localize('Export matrix CSV', 'Xuất file ma trận đề')}
-						</button>
-						<button
-							className="studio-select"
+						<Button
+							variant="outline"
 							type="button"
 							disabled={disabled || questions.length < 2}
 							onClick={() => reorder(true)}
@@ -537,21 +436,23 @@ export function StudioOverviewMatrixView({
 						>
 							<Scale aria-hidden="true" />
 							{localize('Balance distribution', 'Tối ưu hóa phân phối')}
-						</button>
-						<button
-							className="studio-select xl:hidden"
+						</Button>
+						<Button
+							variant="outline"
+							className="xl:hidden"
 							type="button"
 							onClick={onGoEditor}
 						>
 							{M.studioEditor}
-						</button>
-						<button
-							className="studio-select xl:hidden"
+						</Button>
+						<Button
+							variant="outline"
+							className="xl:hidden"
 							type="button"
 							onClick={onGoSettings}
 						>
 							{M.settings}
-						</button>
+						</Button>
 					</div>
 
 					{/* Question cards grid for quick jump / duplicate / delete */}
@@ -621,7 +522,6 @@ export function StudioOverviewMatrixView({
 												</button>
 											</div>
 											<RowActions
-												variant="secondary"
 												ariaLabel={M.cardActions(index + 1)}
 												disabled={disabled}
 												className="size-11 md:size-11 lg:pointer-fine:size-8"
@@ -714,23 +614,26 @@ export function StudioOverviewMatrixView({
 					</div>
 
 					<div className="mt-[18px] space-y-[9px]">
-						<button
-							className="studio-select w-full !bg-[var(--studio-accent)] !text-white"
+						<Button
+							variant="outline"
+							className="w-full whitespace-normal h-auto min-h-11"
 							type="button"
 							onClick={onCheck}
 						>
 							{localize('Check structure', '✓ Xác nhận cấu trúc đề')}
-						</button>
-						<button
-							className="studio-select w-full"
+						</Button>
+						<Button
+							variant="outline"
+							className="w-full whitespace-normal h-auto min-h-11"
 							disabled={disabled || questions.length < 2}
 							type="button"
 							onClick={() => reorder(false)}
 						>
 							{localize('Shuffle exam', 'Xáo trộn đề ngẫu nhiên')}
-						</button>
-						<button
-							className="studio-select w-full"
+						</Button>
+						<Button
+							variant="outline"
+							className="w-full whitespace-normal h-auto min-h-11"
 							type="button"
 							onClick={() => {
 								const list = document.getElementById('studio-question-list');
@@ -739,7 +642,7 @@ export function StudioOverviewMatrixView({
 							}}
 						>
 							{localize('Classification details', 'Xem chi tiết phân loại')}
-						</button>
+						</Button>
 					</div>
 				</div>
 			</aside>

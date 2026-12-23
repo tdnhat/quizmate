@@ -71,6 +71,18 @@ namespace QuizMate.Api.Infrastructure
             {
                 problem.Extensions["code"] = accountConflict.Code;
             }
+            else if (exception is MatrixShortageException shortage)
+            {
+                problem.Extensions["code"] = "MatrixShortage";
+                problem.Extensions["ruleIndex"] = shortage.RuleIndex;
+                problem.Extensions["requested"] = shortage.Requested;
+                problem.Extensions["available"] = shortage.Available;
+            }
+            else if (exception is SubjectHasTopicsException blocked)
+            {
+                problem.Extensions["code"] = "SubjectHasTopics";
+                problem.Extensions["topicCount"] = blocked.TopicCount;
+            }
             else if (exception is QuizPublishValidationException publishValidation)
             {
                 // The Studio shows every problem at once, keyed by question index and field.

@@ -4,7 +4,6 @@ import { RouterProvider } from 'react-router-dom';
 import { subscribeToOtherSessions } from '@/shared/auth/token-storage';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { AppToaster } from '@/shared/notify';
-import { useThemePreference } from '@/shared/theme';
 import { AppErrorBoundary } from './app-error-boundary';
 import { createQueryClient } from './query-client';
 import { router } from './router';
@@ -24,13 +23,6 @@ export function App() {
 
 function SessionApp() {
 	const [queryClient] = useState(() => createQueryClient());
-	const [themePreference] = useThemePreference();
-
-	useLayoutEffect(() => {
-		const root = document.documentElement;
-		if (themePreference === 'system') root.removeAttribute('data-theme');
-		else root.dataset.theme = themePreference;
-	}, [themePreference]);
 
 	return (
 		<AppErrorBoundary>

@@ -33,6 +33,7 @@ Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructur
 
 ## Permissions
 
+- A teacher can read an assignment result by ID for an active student in their own classroom when the quiz and assignment match.
 - All `ResultController` routes require `[Authorize]`. `GET /api/results` requires `[Authorize(Roles = RoleNames.Admin)]`.
 - A student reading their own result of an `Exam` assignment gets it with `answersRevealed = false` and no correctness, points per answer or explanations until `Assignment.AreAnswersRevealed` (see [Assignments area](assignments.md)).
 - `GET /api/results/mine` filters to `ICurrentUser.Id`. Both lists return `ResultSummaryResponse` (totals, `quizId`, `quizTitle`; no quiz content or answers); the same hiding rule zeroes the totals of the caller's unreleased exam attempts.
@@ -54,3 +55,9 @@ Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructur
 - [Domain event pattern](../patterns/domain-event.md)
 - [Leaderboards area](leaderboards.md)
 - [Background job pattern](../patterns/background-job.md)
+
+## Review order
+
+ResultQueryService replays the seeded permutation against the frozen publication before restricting a retry to missed questions. Use the learner ID even when an administrator reads the result. If an assignment policy was edited after submission or cannot be verified, keep publication order and report attemptOrderKnown as false.
+
+Owned result details include attemptsUsed, attemptLimit and canRetake. Count classroom attempts by assignment and solo attempts by publication. Recheck current publication access, schedule, attempt cap and unreleased assignments before offering another attempt.

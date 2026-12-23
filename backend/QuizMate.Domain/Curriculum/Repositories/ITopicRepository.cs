@@ -5,6 +5,8 @@ namespace QuizMate.Domain.Curriculum.Repositories
 {
     public interface ITopicRepository : IRepository<Topic>
     {
+        Task<int> CountBySubjectAsync(int subjectId, CancellationToken cancellationToken);
+
         IQueryable<Topic> GetActiveOfficialQuery();
 
         Task<Topic?> FindByIdAsync(int id, CancellationToken cancellationToken);

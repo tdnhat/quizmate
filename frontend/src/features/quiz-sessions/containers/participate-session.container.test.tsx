@@ -1,3 +1,4 @@
+import * as viewport from '@/shared/hooks/use-media-query';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,6 +12,7 @@ import { notify } from '@/shared/notify';
 import { quizSessionsApi } from '../api/quiz-sessions.api';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
 import type {
+	QuizSessionDetailsResponse,
 	CurrentQuestionSubmissionResponse,
 	JoinQuizSessionResponse,
 	LiveQuestionResponse,
@@ -148,6 +150,45 @@ describe('ParticipateSessionContainer', () => {
 		);
 	});
 
+	it('submits a single choice once on compact screens without an extra confirmation', async () => {
+		vi.spyOn(viewport, 'useMediaQuery').mockImplementation(
+			(query) => query === '(max-width: 63.999rem)',
+		);
+		const user = userEvent.setup();
+		const player = joinResponse(question(0), 12).participant;
+		vi.spyOn(quizSessionsApi, 'getById').mockResolvedValue({
+			hostId: 123,
+			questionCount: 15,
+			participants: [
+				player,
+				{ ...player, participantId: 12, userId: 6, score: 16 },
+				{ ...player, participantId: 13, userId: 123, score: 99 },
+			],
+		} as unknown as QuizSessionDetailsResponse);
+		vi.spyOn(quizSessionsApi, 'join').mockResolvedValue(joinResponse(question(0), 12));
+		const submit = vi.spyOn(quizSessionsApi, 'submitAnswer').mockResolvedValue({
+			isCorrect: true,
+			points: 18,
+			basePoints: 10,
+			timeBonus: 8,
+			timeTaken: 2,
+			newScore: 18,
+		});
+		renderParticipate();
+		const option = await screen.findByRole('button', { name: /Beta/ });
+		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).toBeNull();
+		expect(await screen.findByText(/#2/)).toBeInTheDocument();
+		await user.dblClick(option);
+		expect(await screen.findByText(/#1/)).toBeInTheDocument();
+		expect(await screen.findByText(M.correctFeedback(18))).toBeInTheDocument();
+		expect(submit).toHaveBeenCalledTimes(1);
+		expect(submit).toHaveBeenCalledWith(
+			7,
+			expect.objectContaining({ questionId: 100, answerId: 2 }),
+			undefined,
+		);
+	});
+
 	it('shows the open question again after a reconnect re-join', async () => {
 		const join = vi
 			.spyOn(quizSessionsApi, 'join')
@@ -232,7 +273,9 @@ describe('ParticipateSessionContainer', () => {
 		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
 		expect(screen.getByText(M.correctFeedback(14))).toBeInTheDocument();
 		expect(screen.getByText(M.yourScore(14))).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: M.submitAnswerButton }),
+		).not.toBeInTheDocument();
 	});
 
 	it('restores an unsubmitted draft selection from sessionStorage across reload', async () => {
@@ -272,7 +315,9 @@ describe('ParticipateSessionContainer', () => {
 
 		await waitFor(() => expect(notifyError).toHaveBeenCalledWith(M.alreadyAnswered));
 		expect(screen.getByText(M.answerSubmitted)).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: M.submitAnswerButton }),
+		).not.toBeInTheDocument();
 	});
 
 	it('handles duplicate join, question, score and completed pushes without resetting state or duplicating toasts', async () => {
@@ -314,7 +359,9 @@ describe('ParticipateSessionContainer', () => {
 
 		push(MessageContentType.QuizSessionQuestionStarted, question(0));
 		expect(screen.getByText(M.correctFeedback(18))).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: M.submitAnswerButton }),
+		).not.toBeInTheDocument();
 
 		const scoreUpdate = {
 			participantId: 11,

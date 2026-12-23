@@ -1,3 +1,7 @@
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
+import { StudioSelect } from '../views/studio-select.view';
+import { COGNITIVE_LEVEL_VALUES } from '../configurations/quiz-studio.schema';
+import '../styles/studio-theme.css';
 import { StudioFormatBar } from '../views/studio-format-bar.view';
 import { StudioContent } from '../views/studio-content.view';
 import { studioFieldStyles } from '../configurations/studio-field-styles';
@@ -63,6 +67,7 @@ export interface QuestionEditorContainerProps {
 	onChoiceChange?: () => void;
 	onValidateKey?: () => void;
 	initiallyExpanded?: boolean;
+	copilotOpen?: boolean;
 	advancedErrors?: Record<string, string>;
 	form: UseFormReturn<QuizStudioFormValues>;
 	topics: TopicResponse[];
@@ -97,6 +102,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	disabled,
 	subjectName,
 	difficultyLabel,
+	copilotOpen,
 	studioActions,
 	canRemove,
 	onRemove,
@@ -105,6 +111,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const base = `questions.${questionIndex}` as const;
 	const answersArray = useFieldArray({ control, name: `${base}.answers` });
 	const questionType = useWatch({ control, name: `${base}.questionType` });
+	const cognitiveLevel = useWatch({ control, name: `${base}.cognitiveLevel` });
 	const contentFormat = useWatch({ control, name: `${base}.contentFormat` });
 	const points = useWatch({ control, name: `${base}.points` });
 	const isFill = questionType === 'FillInTheBlank';
@@ -141,6 +148,21 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const [isAdvancedOpen, setIsAdvancedOpen] = useState(initiallyExpanded);
 	const showAdvanced = isAdvancedOpen || hasAdvancedError;
 	const advancedRegionId = `${idPrefix}-more-options`;
+	const desktop = useMediaQuery('(min-width: 64rem)');
+	const phone = useMediaQuery('(max-width: 39.999rem)');
+	const copilotDesktop = desktop && !!copilotOpen;
+	const desktopBank = !studioActions && desktop;
+
+	const settingsProps = {
+		levelInHeader: copilotDesktop || (!studioActions && !phone),
+		desktopBank,
+		issues: advancedErrors,
+		id: `${advancedRegionId}-fields`,
+		form,
+		questionIndex,
+		topics,
+		disabled,
+	};
 
 	const isExclusive = EXCLUSIVE_CORRECT_TYPES.includes(questionType);
 	const isOrdering = questionType === 'Ordering';
@@ -446,7 +468,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 			className={
 				studioActions
 					? 'flex min-h-0 min-w-0 flex-1 flex-col lg:h-full ' + studioFieldStyles
-					: 'min-w-0'
+					: 'studio-workbench-overlay min-w-0'
 			}
 		>
 			{isChoice && removalIndex >= 0 && (
@@ -506,28 +528,60 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 						setPending(undefined);
 						window.requestAnimationFrame(() => {
 							typePicker.current
-								?.querySelector<HTMLElement>('[role="combobox"],select')
+								?.querySelector<HTMLElement>(
+									'[role="combobox"],select,button[aria-pressed="true"]',
+								)
 								?.focus();
 						});
 					}}
 				/>
 			)}
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-				<div className="studio-question-scroll min-h-0 flex-1 space-y-5 px-4 py-4 md:px-[22px] lg:overflow-y-auto scroll-py-6">
-					<div className="mx-auto w-full max-w-[680px] space-y-5">
-						<header className="studio-question-head">
+				<div
+					className={
+						studioActions
+							? 'studio-question-scroll min-h-0 flex-1 px-3 py-4 md:px-5 lg:overflow-y-auto scroll-py-6'
+							: 'min-w-0'
+					}
+				>
+					<div className="mx-auto w-full max-w-[960px] space-y-5 rounded-container bg-surface p-4 sm:p-6">
+						<header
+							className={
+								studioActions
+									? 'studio-question-head space-y-3'
+									: 'studio-question-head bank-editor-head'
+							}
+						>
+							<p className="studio-copilot-question hidden text-xs font-semibold text-brand-strong">
+								<span className="max-sm:hidden">
+									{localize('Question', 'Câu')}{' '}
+									{String(questionIndex + 1).padStart(2, '0')} ·{' '}
+								</span>
+								{questionType}
+								{cognitiveLevel && ' · ' + cognitiveLevel}
+							</p>
 							<div className="flex flex-wrap items-center gap-2.5">
 								<span
 									aria-hidden="true"
 									data-qtype={questionType}
 									className="studio-type-dot shrink-0"
 								/>
-								<h2 className="font-mono text-xs uppercase tracking-wide text-[var(--studio-ink-muted)]">
-									{localize(
-										`Question ${questionIndex + 1}`,
-										`Câu ${questionIndex + 1}`,
-									)}{' '}
-									· {QUIZ_STUDIO_MESSAGES.questionTypeLabels[questionType]}
+								<h2 className="type-h3 text-text-default">
+									{copilotDesktop ? (
+										localize(
+											`Question ${String(questionIndex + 1).padStart(2, '0')}`,
+											`Câu ${String(questionIndex + 1).padStart(2, '0')}`,
+										)
+									) : (
+										<>
+											{localize(
+												`Question ${questionIndex + 1}`,
+												`Câu ${questionIndex + 1}`,
+											)}{' '}
+											·{' '}
+											{QUIZ_STUDIO_MESSAGES.questionTypeLabels[questionType]}
+										</>
+									)}
 								</h2>
 							</div>
 							<div className="flex flex-wrap items-center gap-2">
@@ -535,11 +589,28 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									<FormField
 										control={control}
 										name={`${base}.questionType`}
-										className="space-y-0 [&>label]:sr-only"
-										label={QUIZ_STUDIO_MESSAGES.fields.questionType}
+										className={
+											studioActions
+												? 'space-y-0 [&>label]:sr-only'
+												: phone
+													? 'space-y-0 [&>label]:sr-only'
+													: 'space-y-1'
+										}
+										label={
+											studioActions
+												? QUIZ_STUDIO_MESSAGES.fields.questionType
+												: localize(
+														'Question type (6 types)',
+														desktop
+															? 'Loại câu hỏi (6 loại BE)'
+															: 'Loại câu (6 loại BE)',
+													)
+										}
 									>
 										{(field, fieldProps) => (
 											<QuestionTypePicker
+												copilot={copilotDesktop}
+												bank={!studioActions}
 												{...fieldProps}
 												value={field.value}
 												onChange={changeType}
@@ -548,7 +619,42 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 										)}
 									</FormField>
 								</div>
-								<div className="studio-metadata">
+								{(copilotDesktop || (!studioActions && !phone)) && (
+									<div className="min-w-0">
+										<FormField
+											control={control}
+											name={`${base}.cognitiveLevel`}
+											className={
+												copilotDesktop
+													? 'space-y-0 [&>label]:sr-only'
+													: undefined
+											}
+											label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
+										>
+											{(field, fieldProps) => (
+												<StudioSelect
+													{...fieldProps}
+													value={field.value}
+													onValueChange={field.onChange}
+													disabled={disabled}
+													aria-label={
+														QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel
+													}
+													options={COGNITIVE_LEVEL_VALUES.map(
+														(level) => ({ value: level, label: level }),
+													)}
+												/>
+											)}
+										</FormField>
+									</div>
+								)}
+								{desktopBank && (
+									<QuestionAdvancedOptionsContainer
+										{...settingsProps}
+										fieldOnly="topic"
+									/>
+								)}
+								<div className={copilotDesktop ? 'hidden' : 'studio-metadata'}>
 									<span>Q-{questionIndex + 1}</span>
 									<span>
 										{points ?? 0} {localize('pts', 'điểm')}
@@ -563,9 +669,18 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 							<section className="space-y-2">
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<p className="text-[13px] font-semibold text-[var(--studio-ink)]">
-										1. {QUIZ_STUDIO_MESSAGES.fields.questionText}
+										{copilotDesktop ? null : studioActions ? (
+											<>1. {QUIZ_STUDIO_MESSAGES.fields.questionText}</>
+										) : (
+											<span className="hidden lg:inline">
+												{localize(
+													'Question content (supports PlainText / MarkdownLatex)',
+													'Nội dung câu hỏi (hỗ trợ PlainText / MarkdownLatex)',
+												)}
+											</span>
+										)}
 									</p>
-									{!isFill && (
+									{studioActions && !copilotDesktop && !isFill && (
 										<StudioFormatBar
 											disabled={disabled}
 											insert={insertFormat}
@@ -648,6 +763,12 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									</FormField>
 								</div>
 							</section>
+							{desktopBank && (
+								<QuestionAdvancedOptionsContainer
+									{...settingsProps}
+									fieldOnly="explanation"
+								/>
+							)}
 
 							<section className="space-y-2">
 								<p className="text-[13px] font-semibold text-[var(--studio-ink)]">
@@ -1058,14 +1179,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									onFocusCapture={() => setIsAdvancedOpen(true)}
 									className="pt-2"
 								>
-									<QuestionAdvancedOptionsContainer
-										issues={advancedErrors}
-										id={`${advancedRegionId}-fields`}
-										form={form}
-										questionIndex={questionIndex}
-										topics={topics}
-										disabled={disabled}
-									/>
+									<QuestionAdvancedOptionsContainer {...settingsProps} />
 								</div>
 							</section>
 						</div>
@@ -1077,7 +1191,6 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 							{studioActions.count > 1 && (
 								<div className="lg:hidden lg:pointer-coarse:block">
 									<RowActions
-										variant="secondary"
 										ariaLabel={QUIZ_STUDIO_MESSAGES.questionActions}
 										disabled={disabled}
 										className="size-11 md:size-11"

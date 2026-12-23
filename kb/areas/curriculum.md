@@ -51,3 +51,5 @@ Reads are anonymous. Writes require `Admin`, except custom topics (`api/topics/c
 
 - [Quizzes area](quizzes.md)
 - [Question bank area](question-bank.md)
+
+- ListAsync adds publicQuizCount from published subject revisions in a separate grouped query for the current page. Keep counts out of the curriculum cache.

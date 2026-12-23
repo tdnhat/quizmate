@@ -1,3 +1,4 @@
+import { LearningProgress } from '@/features/analytics';
 import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { Link } from 'react-router-dom';
 import { hasRole } from '@/shared/auth/permissions';
@@ -14,8 +15,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { notify } from '@/shared/notify';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-import { PageHeader } from '@/shared/ui/page-header';
-import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
+
 import {
 	type ChangePasswordFormValues,
 	changePasswordSchema,
@@ -145,19 +145,16 @@ function SettingsContent() {
 	};
 
 	return (
-		<div className="page-reading space-y-6">
-			<PageHeader
-				title={ACCOUNT_SETTINGS_MESSAGES.title}
-				subtitle={ACCOUNT_SETTINGS_MESSAGES.subtitle}
-				breadcrumbs={[
-					{ label: ACCOUNT_SETTINGS_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
-					{ label: ACCOUNT_SETTINGS_MESSAGES.breadcrumbCurrent },
-				]}
-			/>
-
-			<div className="space-y-6">
+		<div className="mx-auto max-w-5xl space-y-7">
+			<header className="space-y-1">
+				<h1 className="type-h1">{ACCOUNT_SETTINGS_MESSAGES.title}</h1>
+				<p className="type-small text-text-secondary max-md:hidden">
+					{ACCOUNT_SETTINGS_MESSAGES.subtitle}
+				</p>
+			</header>
+			<section className="max-lg:space-y-4 lg:divide-y lg:rounded-container lg:border lg:bg-surface lg:px-2 lg:[&>[data-slot=card]]:rounded-none lg:[&>[data-slot=card]]:border-0 [&_[data-slot=card-content]]:max-sm:px-4 [&_[data-slot=card-header]]:max-sm:px-4 [&>[data-slot=card]]:py-5">
 				<Card>
-					<CardHeader>
+					<CardHeader className="sr-only">
 						<CardTitle role="heading" aria-level={2}>
 							{ACCOUNT_SETTINGS_MESSAGES.profileTitle}
 						</CardTitle>
@@ -197,20 +194,8 @@ function SettingsContent() {
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardHeader>
-						<CardTitle role="heading" aria-level={2}>
-							{ACCOUNT_SETTINGS_MESSAGES.appearanceTitle}
-						</CardTitle>
-						<CardDescription>
-							{ACCOUNT_SETTINGS_MESSAGES.appearanceDescription}
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<ThemeModeControl className="gap-2 rounded-none bg-transparent p-0" />
-					</CardContent>
-				</Card>
-				{hasRole(user, 'Student') && (
+				{user && hasRole(user, 'Student') && <LearningProgress user={user.id} />}
+				{import.meta.env.DEV && hasRole(user, 'Student') && (
 					<Card>
 						<CardHeader>
 							<div className="flex items-center justify-between gap-4">
@@ -239,7 +224,7 @@ function SettingsContent() {
 						)}
 					</Card>
 				)}
-			</div>
+			</section>
 		</div>
 	);
 }

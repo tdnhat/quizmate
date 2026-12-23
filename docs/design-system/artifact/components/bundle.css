@@ -14,10 +14,8 @@ body { margin: 0; font-family: var(--font-sans); background: var(--background-de
 .qm-btn-lg { min-height: 48px; font-size: 16px; padding: 0 var(--space-6); }
 .qm-btn-primary { background: var(--brand-default); color: var(--text-on-brand); }
 .qm-btn-primary:hover { background: var(--brand-strong); }
-.qm-btn-secondary { background: var(--surface-default); color: var(--text-default); border-color: var(--border-control); }
-.qm-btn-secondary:hover { background: var(--surface-muted); }
-.qm-btn-ghost { background: transparent; color: var(--text-subtle); }
-.qm-btn-ghost:hover { background: var(--surface-muted); color: var(--text-default); }
+.qm-btn-secondary { background: var(--surface-muted); color: var(--text-default); border-color: var(--border-control); }
+.qm-btn-secondary:hover { background: var(--brand-subtle); }
 .qm-btn-danger { background: var(--danger-default); color: var(--background-default); }
 .qm-btn[disabled] { opacity: .5; cursor: not-allowed; }
 .qm-icon-btn { width: 40px; padding: 0; }

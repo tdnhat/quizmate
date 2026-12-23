@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Assignments;
 using QuizMate.Application.Assignments.Queries.Assignments;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
@@ -17,15 +18,17 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _clock;
+        private readonly IUnrevealedExamProvider _hidden;
 
         public QuizQueryService(IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissionChecker
-            , ICurrentUser currentUser, TimeProvider clock)
+            , ICurrentUser currentUser, TimeProvider clock, IUnrevealedExamProvider hidden)
         {
             _quizRepo = quizRepo;
             _quizPermissionChecker = quizPermissionChecker;
             _currentUser = currentUser;
             _clock = clock;
+            _hidden = hidden;
         }
 
         public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken) =>
@@ -82,6 +85,13 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                     return takeQuiz;
                 }
             }
+            if (_currentUser.IsAuthenticated &&
+                (await _hidden.GetQuizIdsAsync(callerId, cancellationToken)).Contains(takeQuiz.Id))
+            {
+                takeQuiz.AccessBlock = "assignment";
+                takeQuiz.Questions.Clear();
+                return takeQuiz;
+            }
             AssignmentQuizPreparer.Prepare(takeQuiz, takeQuiz.PublishedId ?? takeQuiz.Id,
                 callerId, policy?.ShuffleAnswers == true, policy?.ShuffleQuestions == true);
             return takeQuiz;
@@ -110,16 +120,22 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             throw new NotFoundException("Quiz not found.");
         }
 
-        private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
-            filter.IsPublic == false
-                ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
-                : _quizRepo.GetQuery(quiz => quiz.PublishedId != null)
-                    .Where(quiz => quiz.PublishedCopy!.Subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code)
-                    .AsNoTracking()
-                    .ListPageAsync(filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
-                        , QuizSummaryResponse.GetSelection(published: true)
-                        , cancellationToken
-                        , published: true);
+        private async Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken)
+        {
+            if (filter.IsPublic == false) return new([], 0, filter.Page, filter.PageSize);
+            var query = _quizRepo.GetQuery(quiz => quiz.PublishedId != null)
+                .Where(quiz => quiz.PublishedCopy!.Subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code)
+                .AsNoTracking();
+            if (filter.PracticeOnly && _currentUser.IsAuthenticated)
+            {
+                var blocked = await _hidden.GetQuizIdsAsync(_currentUser.Id, cancellationToken);
+                if (blocked.Count > 0) query = query.Where(quiz => !blocked.Contains(quiz.Id));
+            }
+            return await query.ListPageAsync(filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
+                , QuizSummaryResponse.GetSelection(published: true)
+                , cancellationToken
+                , published: true);
+        }
 
         private Task<PagingResult<QuizSummaryResponse>> ListFilteredAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {

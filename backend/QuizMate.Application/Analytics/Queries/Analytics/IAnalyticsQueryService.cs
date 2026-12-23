@@ -7,9 +7,11 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 {
     internal interface IAnalyticsQueryService : IFeatureService
     {
+        Task<LearningProgressResponse> GetMyProgressAsync(CancellationToken cancellationToken);
+
         Task<StudentSkillMapResponse> GetMySkillMapAsync(int? subjectId, CancellationToken cancellationToken);
 
-        Task<PagingResult<MistakeEntryResponse>> ListMyMistakesAsync(ListMistakesRequest request, CancellationToken cancellationToken);
+        Task<PagingResult<MistakeEntryResponse>> ListMyMistakesAsync(ListMistakesRequest request, CancellationToken cancellationToken, int? entryId = null);
 
         Task<ClassKnowledgeHeatmapResponse> GetClassroomHeatmapAsync(int classroomId, int? subjectId, CancellationToken cancellationToken);
 

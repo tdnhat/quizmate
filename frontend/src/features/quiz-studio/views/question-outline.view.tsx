@@ -79,7 +79,7 @@ export function QuestionOutline({
 			className="studio-outline min-w-0 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-2 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:border-b-0 lg:border-r lg:px-3 lg:py-3"
 		>
 			<div className="mb-2 hidden items-center justify-between lg:flex">
-				<h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-ink-muted)]">
+				<h2 className="type-h3">
 					{M.questionsSectionTitle} ({items.length})
 				</h2>
 			</div>
@@ -127,7 +127,7 @@ export function QuestionOutline({
 				/>
 			)}
 
-			<ol className="flex min-w-0 gap-1.5 overflow-x-auto py-1 lg:-mx-3 lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-t lg:border-[var(--studio-border)] lg:py-0">
+			<ol className="flex min-w-0 gap-1.5 overflow-x-auto py-1 lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto">
 				{visibleItems.map(({ item, index: i }) => (
 					<li
 						key={item.id}
@@ -158,7 +158,7 @@ export function QuestionOutline({
 							if (!disabled && from >= 0 && from !== i) move(from, i);
 						}}
 						data-drop={dropTarget === item.id || undefined}
-						className="group/row flex shrink-0 items-center rounded-[var(--studio-radius-md)] data-[drop]:bg-[var(--studio-accent-soft)] data-[drop]:ring-1 data-[drop]:ring-inset data-[drop]:ring-[var(--studio-accent)] lg:min-w-0"
+						className="group/row flex shrink-0 items-center rounded-control border border-border-control bg-surface has-[[aria-current=step]]:border-brand-default has-[[aria-current=step]]:bg-brand-subtle data-[drop]:bg-[var(--studio-accent-soft)] data-[drop]:ring-1 data-[drop]:ring-inset data-[drop]:ring-[var(--studio-accent)] lg:min-w-0"
 					>
 						<span
 							aria-hidden="true"
@@ -193,7 +193,7 @@ export function QuestionOutline({
 									move(i, to);
 								}
 							}}
-							className="group flex h-auto min-h-11 min-w-11 flex-1 flex-col items-start justify-center gap-0.5 rounded-[var(--studio-radius-md)] border border-transparent bg-transparent px-2.5 py-2.5 text-left text-[13px] font-medium text-[var(--studio-ink-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent-bright)] aria-[current=step]:bg-[var(--studio-accent-soft)] aria-[current=step]:text-[var(--studio-ink)] lg:min-w-0 lg:rounded-none lg:border-0 lg:border-l-2 lg:border-l-transparent lg:px-2 lg:aria-[current=step]:border-l-[var(--studio-accent)]"
+							className="group flex h-auto min-h-11 min-w-11 flex-1 flex-col items-start justify-center gap-0.5 rounded-[var(--studio-radius-md)] border border-transparent bg-transparent px-2.5 py-2.5 text-left text-[13px] font-medium text-[var(--studio-ink-muted)] transition-colors hover:bg-[var(--studio-hover)] hover:text-[var(--studio-ink)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent-bright)] aria-[current=step]:bg-[var(--studio-accent-soft)] aria-[current=step]:text-[var(--studio-ink)] lg:min-w-0 lg:px-2"
 						>
 							<span className="flex w-full items-center gap-1.5">
 								<span
@@ -247,7 +247,7 @@ export function QuestionOutline({
 					type="button"
 					disabled={disabled}
 					onClick={add}
-					className="inline-flex items-center min-h-11 flex-1 justify-start gap-1.5 rounded-[var(--studio-radius-sm)] px-2.5 text-xs font-medium text-[var(--studio-accent-bright)] shadow-none hover:bg-[var(--studio-hover)] lg:pointer-fine:min-h-9"
+					className="inline-flex items-center min-h-11 flex-1 justify-center border border-border-control bg-surface gap-1.5 rounded-[var(--studio-radius-sm)] px-2.5 text-xs font-medium text-[var(--studio-accent-bright)] shadow-none hover:bg-[var(--studio-hover)] lg:pointer-fine:min-h-9"
 				>
 					<Plus className="size-3.5" aria-hidden="true" />
 					{M.addQuestionButton}

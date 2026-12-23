@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router-dom';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -144,7 +144,7 @@ describe('TakeQuizContainer', () => {
 				name: [
 					TAKE_QUIZ_MESSAGES.mapLabel,
 					TAKE_QUIZ_MESSAGES.questionProgress(1, 1),
-					TAKE_QUIZ_MESSAGES.answeredCount(1, 1),
+					TAKE_QUIZ_MESSAGES.answeredCount(1, 1), '· 100%',
 				].join(' '),
 			}),
 		).toBeInTheDocument();
@@ -152,7 +152,7 @@ describe('TakeQuizContainer', () => {
 		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
 		expect(submitSpy).not.toHaveBeenCalled();
 		await user.click(
-			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
+			within(await screen.findByRole('dialog', {name: TAKE_QUIZ_MESSAGES.navigatorTitle})).getByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
 		);
 
 		await waitFor(() => {
@@ -175,7 +175,7 @@ describe('TakeQuizContainer', () => {
 
 		await user.click(await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
 		await user.click(
-			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
+			within(await screen.findByRole('dialog', {name: TAKE_QUIZ_MESSAGES.navigatorTitle})).getByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
 		);
 		expect(
 			await screen.findByText(TAKE_QUIZ_MESSAGES.confirmMessageUnanswered(1)),

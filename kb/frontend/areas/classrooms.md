@@ -12,6 +12,8 @@ updated: 2026-12-15
 
 ## Owns
 
+Class detail prioritizes pending requests. Managers can switch between the roster and groups or open the gradebook on the class assignment URL with book=1. Archived classrooms retain their action restrictions.
+
 Authenticated classroom navigation, teaching and enrollment lists, membership approval, groups and starting a live quiz from a classroom. The list uses the caller's membershipStatus to keep pending enrollments out of the active-only detail route.
 
 ## Layout

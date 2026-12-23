@@ -1,9 +1,13 @@
+import { questionLabel } from '@/shared/question-labels';
+import { QuizCoverView } from '../views/quiz-cover.view';
+import { CatalogPage } from '@/shared/ui/catalog-page';
+import { localize as t } from '@/lib/language';
 import { subjectLabel } from '@/features/curriculum';
 import { difficultyLabel } from '@/lib/language';
 import { getDetailFailure } from '@/shared/api/api-error';
-import { PageHeader } from '@/shared/ui/page-header';
+
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { QuizLeaderboardContainer } from '@/features/leaderboards';
@@ -12,20 +16,20 @@ import { QuizReviewsContainer } from '@/features/reviews';
 import { cn } from '@/lib/cn';
 import { hasRole } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import { BookOpen, Bookmark, Clock, Pencil, Play, Radio, Star, Users } from '@/shared/icons';
+import { Bookmark, Pencil, Play, Radio } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { DetailError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { StatusBadge } from '@/shared/ui/status-badge';
-import { QUIZ_DETAIL_MESSAGES, QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
+
+import { QUIZ_DETAIL_MESSAGES } from '../configurations/messages.const';
 import { useQuizById } from '../hooks/quizzes.queries';
 
 export function QuizDetailContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
+	const { hash } = useLocation();
 	const { user, isAuthenticated } = useSession();
 
 	const quizQuery = useQuizById(quizId);
@@ -46,7 +50,7 @@ export function QuizDetailContainer() {
 	if (quizId && quizQuery.isLoading) return <PageLoader />;
 	if (!quizId || quizQuery.isError || !quiz) {
 		return (
-			<div className="page-reading">
+			<div className="page-reading space-y-4 p-6">
 				<DetailError
 					failure={getDetailFailure(quizQuery.error)}
 					missing={{
@@ -68,189 +72,211 @@ export function QuizDetailContainer() {
 	const isPlayable = quiz.status === 'Published';
 	const statusLabel = QUIZ_DETAIL_MESSAGES.statusBadge[quiz.status];
 
+	const counts = new Map<string, number>();
+	for (const q of quiz.questions) {
+		if (q.questionType) counts.set(q.questionType, (counts.get(q.questionType) ?? 0) + 1);
+	}
+	const title = t('Quiz details', 'Chi tiết bộ đề');
+	if (hash === '#reviews')
+		return (
+			<CatalogPage
+				title={t('Reviews and feedback', 'Đánh giá & phản hồi')}
+				back={APP_ROUTES.quizDetail(quiz.id)}
+				backLabel={title}
+			>
+				<QuizReviewsContainer key={quiz.id} quizId={quiz.id} canReview={!isOwner} />
+			</CatalogPage>
+		);
 	return (
-		<div className="page-data space-y-6">
-			<PageHeader
-				actions={
-					<div className="flex flex-wrap items-center gap-3">
-						{isPlayable ? (
-							<>
-								<Button
-									type="button"
-									variant={hostFirst ? 'outline' : 'default'}
-									onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
-								>
-									<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.startQuizButton}
-								</Button>
-
-								<Button
-									type="button"
-									variant={hostFirst ? 'default' : 'outline'}
-									onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
-								>
-									<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.hostSessionButton}
-								</Button>
-							</>
-						) : (
-							<p className="w-full text-sm text-text-secondary">
-								{QUIZ_DETAIL_MESSAGES.notPlayableHint}
-							</p>
-						)}
-
-						{isAuthenticated && (
-							<Button
-								type="button"
-								variant="outline"
-								disabled={toggleSavedMutation.isPending}
-								onClick={() => toggleSaved(quiz.id)}
-							>
-								<Bookmark
-									className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}
-									aria-hidden="true"
-								/>
-								{isSaved
-									? QUIZ_DETAIL_MESSAGES.savedButton
-									: QUIZ_DETAIL_MESSAGES.saveButton}
-							</Button>
-						)}
-
-						{isOwner && (
-							<Button
-								type="button"
-								variant={isPlayable ? 'ghost' : 'default'}
-								onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
-							>
-								<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
-								{QUIZ_DETAIL_MESSAGES.editQuizButton}
-							</Button>
-						)}
-					</div>
+		<CatalogPage
+			title={title}
+			back={APP_ROUTES.quizzesAll}
+			backLabel={t('All quizzes', 'Tất cả bộ đề')}
+		>
+			<div
+				className={
+					isAuthenticated
+						? 'grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]'
+						: 'mx-auto max-w-3xl'
 				}
-				title={quiz.title}
-				breadcrumbs={[
-					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
-					{ label: quiz.title },
-				]}
-				icon={
-					!quiz.thumbnail && <BookOpen className="size-5 shrink-0" aria-hidden="true" />
-				}
-			/>
-
-			<Card className="py-0">
-				<CardContent
-					className={cn(
-						'grid gap-5 p-4 sm:p-6',
-						quiz.thumbnail && 'md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]',
-					)}
-				>
-					{quiz.thumbnail && (
-						<img
-							src={quiz.thumbnail}
-							alt=""
-							className="aspect-video w-full rounded-md object-cover"
-						/>
-					)}
-
-					<div className="flex min-w-0 flex-col justify-between gap-5">
-						<div className="space-y-2.5">
-							<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-text-secondary">
-								{statusLabel && (
-									<StatusBadge
-										tone={quiz.status === 'Draft' ? 'warning' : 'neutral'}
+			>
+				<div className="min-w-0 space-y-4">
+					<section className="overflow-hidden rounded-(--radius-hero) border bg-surface-default">
+						<div className="relative flex min-h-36 flex-col justify-between gap-6 p-4 md:min-h-48 md:p-6 lg:min-h-56">
+							<QuizCoverView illustrated quiz={quiz} />
+							<div className="absolute inset-0 bg-linear-to-t from-brand-on-subtle/95 via-brand-on-subtle/30 to-transparent" />
+							<div className="relative flex flex-wrap gap-2 type-caption">
+								{[
+									subjectLabel(quiz.subjectName, quiz.gradeName),
+									quiz.difficulty && difficultyLabel(quiz.difficulty),
+									quiz.rating > 0 && '★ ' + quiz.rating.toFixed(1),
+									!isPlayable && statusLabel,
+								]
+									.filter(Boolean)
+									.map((v, i) => (
+										<span
+											key={i}
+											className="rounded-full bg-surface-default px-3 py-1 text-brand-strong"
+										>
+											{v}
+										</span>
+									))}
+							</div>
+							<h2 className="relative type-h1 text-text-on-brand">{quiz.title}</h2>
+						</div>
+						<div className="space-y-4 p-4 md:p-6">
+							{quiz.description && (
+								<p className="text-text-subtle">{quiz.description}</p>
+							)}
+							<div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+								{[
+									QUIZ_DETAIL_MESSAGES.questionsCount(quiz.questionCount),
+									quiz.timeMinutes
+										? QUIZ_DETAIL_MESSAGES.timeLimit(quiz.timeMinutes)
+										: QUIZ_DETAIL_MESSAGES.noTimeLimit,
+									QUIZ_DETAIL_MESSAGES.completions(quiz.completions),
+									QUIZ_DETAIL_MESSAGES.passingScore(quiz.passingScore),
+								].map((v, i) => (
+									<span
+										key={i}
+										className="rounded-control bg-surface-subtle p-3 type-small font-semibold tabular-nums"
 									>
-										{statusLabel}
-									</StatusBadge>
-								)}
-								<span className="[overflow-wrap:anywhere]">{subjectLabel(quiz.subjectName)}</span>
-								{quiz.primaryTopicName && (
-									<span className="[overflow-wrap:anywhere]">
-										· {quiz.primaryTopicName}
+										{v}
 									</span>
+								))}
+							</div>
+							<div className="hidden grid-cols-2 gap-4 border-t pt-4 lg:grid">
+								{counts.size > 0 && (
+									<div>
+										<h3 className="mb-2 type-caption">
+											{t('Question types', 'Phân bổ dạng câu hỏi')}
+										</h3>
+										<div className="flex flex-wrap gap-2">
+											{[...counts].map(([type, count]) => (
+												<span
+													key={type}
+													className="rounded-full bg-surface-subtle px-3 py-1 type-caption"
+												>
+													{questionLabel(type)} ({count})
+												</span>
+											))}
+										</div>
+									</div>
 								)}
-								{quiz.difficulty && (
-									<span>· {difficultyLabel(quiz.difficulty)}</span>
+								<div>
+									<h3 className="mb-2 type-caption">
+										{t('Practice rules', 'Quy chế làm bài')}
+									</h3>
+									<p className="type-small">
+										{QUIZ_DETAIL_MESSAGES.passingScore(quiz.passingScore)}
+									</p>
+									<p className="type-small">
+										{quiz.timeMinutes
+											? QUIZ_DETAIL_MESSAGES.timeLimit(quiz.timeMinutes)
+											: QUIZ_DETAIL_MESSAGES.noTimeLimit}
+									</p>
+								</div>
+							</div>
+							{quiz.primaryTopicName && (
+								<p className="type-small">{quiz.primaryTopicName}</p>
+							)}
+							<div className="grid grid-cols-2 gap-2 border-t pt-4 md:flex md:flex-wrap">
+								{isPlayable ? (
+									<>
+										<Button
+											type="button"
+											className={hostFirst ? '' : 'col-span-full'}
+											variant={hostFirst ? 'outline' : 'default'}
+											onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
+										>
+											<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+											{QUIZ_DETAIL_MESSAGES.startQuizButton}
+										</Button>
+
+										<Button
+											type="button"
+											variant={hostFirst ? 'default' : 'outline'}
+											onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
+										>
+											<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
+											{QUIZ_DETAIL_MESSAGES.hostSessionButton}
+										</Button>
+									</>
+								) : (
+									<p className="w-full text-sm text-text-secondary">
+										{QUIZ_DETAIL_MESSAGES.notPlayableHint}
+									</p>
 								)}
-								{quiz.rating > 0 && (
-									<span className="inline-flex items-center gap-1">
-										<Star
-											className="size-3.5 text-warning"
+
+								{isAuthenticated && (
+									<Button
+										type="button"
+										variant="outline"
+										disabled={toggleSavedMutation.isPending}
+										onClick={() => toggleSaved(quiz.id)}
+									>
+										<Bookmark
+											className={cn(
+												'mr-1.5 h-4 w-4',
+												isSaved && 'fill-current',
+											)}
 											aria-hidden="true"
 										/>
-										<span className="sr-only">
-											{QUIZZES_BROWSE_MESSAGES.ratingLabel}
-										</span>{' '}
-										{quiz.rating.toFixed(1)}
-									</span>
+										{isSaved
+											? QUIZ_DETAIL_MESSAGES.savedButton
+											: QUIZ_DETAIL_MESSAGES.saveButton}
+									</Button>
 								)}
-							</div>
-							{quiz.description && (
-								<p className="text-sm text-text-secondary">{quiz.description}</p>
-							)}
 
-							<div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
-								<span className="flex items-center gap-1">
-									<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.questionsCount(quiz.questionCount)}
-								</span>
-								<span className="flex items-center gap-1">
-									<Clock className="h-3.5 w-3.5" aria-hidden="true" />
-									{quiz.timeMinutes
-										? QUIZ_DETAIL_MESSAGES.timeLimit(quiz.timeMinutes)
-										: QUIZ_DETAIL_MESSAGES.noTimeLimit}
-								</span>
-								<span className="flex items-center gap-1">
-									<Users className="h-3.5 w-3.5" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.completions(quiz.completions)}
-								</span>
-								<span>{QUIZ_DETAIL_MESSAGES.passingScore(quiz.passingScore)}</span>
-							</div>
-
-							<p className="text-xs text-text-muted">
-								{QUIZ_DETAIL_MESSAGES.createdBy(
-									quiz.owner.displayName || quiz.owner.userName || '',
+								{isOwner && (
+									<Button
+										type="button"
+										variant={isPlayable ? 'secondary' : 'default'}
+										onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
+									>
+										<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
+										{QUIZ_DETAIL_MESSAGES.editQuizButton}
+									</Button>
 								)}
-							</p>
+								<Button asChild variant="outline" className="col-span-full">
+									<Link to="#reviews">{t('View reviews', 'Xem đánh giá')}</Link>
+								</Button>
+							</div>
 						</div>
+					</section>
+					<div className="flex items-center gap-3 rounded-container border bg-surface-default p-5">
+						<span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-subtle font-semibold text-brand-strong">
+							{(quiz.owner.displayName || quiz.owner.userName || '').slice(0, 1)}
+						</span>
+						{QUIZ_DETAIL_MESSAGES.createdBy(
+							quiz.owner.displayName || quiz.owner.userName || '',
+						)}
 					</div>
-				</CardContent>
-			</Card>
-
-			<div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
-				<Card className="min-w-0 gap-2">
-					<CardHeader className="px-4 sm:px-6">
-						<h2 className="text-lg font-semibold text-text-primary">
-							{QUIZ_DETAIL_MESSAGES.questionsPreviewTitle}
-						</h2>
-					</CardHeader>
-					<CardContent className="px-4 sm:px-6">
-						<ol className="divide-y divide-border-default">
-							{quiz.questions.map((q, index) => (
-								<li
-									key={q.id}
-									className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2.5 text-sm"
-								>
-									<div className="min-w-0 space-y-2">
-										<QuestionContent question={q} number={index + 1} />
-										<QuestionMedia question={q} />
-									</div>
-									<span className="whitespace-nowrap text-text-secondary tabular-nums">
-										{QUIZ_DETAIL_MESSAGES.pointsLabel(q.points)}
-									</span>
-								</li>
-							))}
-						</ol>
-					</CardContent>
-				</Card>
-
-				<aside className="min-w-0 space-y-6">
-					<QuizLeaderboardContainer quizId={quiz.id} />
-					<QuizReviewsContainer quizId={quiz.id} canReview={!isOwner} />
-				</aside>
+				</div>
+				<QuizLeaderboardContainer quizId={quiz.id} />
 			</div>
-		</div>
+			<details className="rounded-container border bg-surface-default p-5">
+				<summary className="cursor-pointer type-h3">
+					{QUIZ_DETAIL_MESSAGES.questionsPreviewTitle}
+				</summary>
+				<ol className="divide-y divide-border-default">
+					{quiz.questions.map((q, index) => (
+						<li
+							key={q.id}
+							className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2.5 text-sm"
+						>
+							<div className="min-w-0 space-y-2">
+								<QuestionContent question={q} number={index + 1} />
+								<QuestionMedia question={q} />
+							</div>
+							<span className="whitespace-nowrap text-text-secondary tabular-nums">
+								{QUIZ_DETAIL_MESSAGES.pointsLabel(q.points)}
+							</span>
+						</li>
+					))}
+				</ol>
+			</details>
+		</CatalogPage>
 	);
 }
-
 export default QuizDetailContainer;

@@ -133,13 +133,16 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 
 	const quiz = quizQuery.data;
 	if (quiz?.accessBlock) {
+		const assigned = quiz.accessBlock === 'assignment';
 		const login = quiz.accessBlock === 'login';
 		return <section className="page-reading space-y-4">
 			<h1 className="type-h2">{quiz.title}</h1>
 			<p>{login ? localize('Sign in to take this exam.', 'Đăng nhập để làm bài thi.')
+				: assigned ? localize('Open this exam from Assignments until answers are released.', 'Hãy làm đề này trong Bài tập cho đến khi đáp án được công bố.')
 				: quiz.accessBlock === 'attempts' ? localize('No attempts remaining.', 'Bạn đã hết lượt làm bài.')
 				: localize('This exam is not open.', 'Hiện chưa trong thời gian mở đề.')}</p>
-			{login ? <Link to={APP_ROUTES.login}>{localize('Sign in', 'Đăng nhập')}</Link>
+			{assigned ? <Link to={APP_ROUTES.assignments}>{localize('Assignments', 'Bài tập')}</Link>
+				: login ? <Link to={APP_ROUTES.login}>{localize('Sign in', 'Đăng nhập')}</Link>
 				: <Button onClick={() => void quizQuery.refetch()}>{localize('Refresh', 'Tải lại')}</Button>}
 		</section>;
 	}

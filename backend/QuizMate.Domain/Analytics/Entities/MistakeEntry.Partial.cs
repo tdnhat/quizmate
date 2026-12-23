@@ -32,6 +32,12 @@ namespace QuizMate.Domain.Analytics.Entities
             };
         }
 
+        public bool CheckPracticeAnswer(QuizMate.Domain.Quizzes.Grading.SubmittedAnswerInput answer)
+        {
+            if (answer.QuestionId != QuestionId) throw new BadRequestException("Question mismatch.");
+            return QuizMate.Domain.Quizzes.Grading.QuestionGrader.Grade(Question, answer).IsCorrect;
+        }
+
         public void RecordWrong(DateTime now)
         {
             WrongCount++;

@@ -1,9 +1,10 @@
+import { localize } from '@/lib/language';
 import { subjectLabel } from '@/features/curriculum';
 import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { useState } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { Link, useParams, Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { ClassroomHeader, useClassroom, type Classroom } from '@/features/classrooms';
+import { useClassroom, type Classroom } from '@/features/classrooms';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -39,25 +40,46 @@ function ClassTopics({ room }: { room: Classroom }) {
 	const subject = filter.subjectId;
 	return (
 		<div className="page-data space-y-5">
-			<ClassroomHeader room={room} manager section={M.heatmap} />
-			<SubjectPickerContainer
-				optional
-				followSubject
-				idPrefix="heatmap"
-				subjectId={subject}
-				initialCurriculumId={subject ? undefined : room.curriculumId}
-				initialGradeId={subject ? undefined : room.gradeId}
-				savedSubjectName={
-					subject === room.subjectId ? (room.subjectName ?? undefined) : undefined
-				}
-				onSubjectChange={(s) => update({ subjectId: s?.id })}
-			/>
-			{!subject && room.subjectName && (
-				<p>
-					{M.roomDefault} · {subjectLabel(room.subjectName)}
-				</p>
-			)}
-			<HeatmapResults key={subject ?? 'default'} room={room} subject={subject} />
+			<div className="min-w-0 space-y-4">
+				<header className="flex items-center gap-3">
+					<Link
+						to={APP_ROUTES.classroom(room.id)}
+						className="shrink-0 font-semibold text-brand-strong"
+					>
+						←{' '}
+						<span className="max-sm:sr-only">
+							{localize('Class details', 'Chi tiết lớp')}
+						</span>
+					</Link>
+					<h1 className="type-h2 max-sm:text-base">
+						<span className="sm:hidden">Heatmap </span>
+						<span className="max-sm:hidden">{M.heatmap} — </span>
+						{room.name}
+					</h1>
+				</header>
+				<details className="max-sm:hidden">
+					<summary className="w-fit cursor-pointer rounded-control border bg-surface px-4 py-2 type-small">
+						{subject === room.subjectId && room.subjectName
+							? subjectLabel(room.subjectName)
+							: M.roomDefault}
+					</summary>
+					<SubjectPickerContainer
+						optional
+						followSubject
+						idPrefix="heatmap"
+						subjectId={subject}
+						initialCurriculumId={subject ? undefined : room.curriculumId}
+						initialGradeId={subject ? undefined : room.gradeId}
+						savedSubjectName={
+							subject === room.subjectId ? (room.subjectName ?? undefined) : undefined
+						}
+						onSubjectChange={(s) => update({ subjectId: s?.id })}
+					/>
+				</details>
+			</div>
+			<section className="min-w-0 space-y-4">
+				<HeatmapResults key={subject ?? 'default'} room={room} subject={subject} />
+			</section>
 		</div>
 	);
 }
@@ -74,7 +96,15 @@ function HeatmapResults({ room, subject }: { room: Classroom; subject?: number }
 					onRetry={() => void q.refetch()}
 				/>
 			) : q.data ? (
-				<HeatmapView data={q.data} assign={room.isArchived ? undefined : setTopic} />
+				<>
+					{q.data.hasPendingAnalytics && <p role="status">{M.pending}</p>}
+					{(!q.data.hasPendingAnalytics || q.data.topics.length > 0) && (
+						<HeatmapView
+							data={q.data}
+							assign={room.isArchived ? undefined : setTopic}
+						/>
+					)}
+				</>
 			) : (
 				<Skeleton className="h-40" />
 			)}

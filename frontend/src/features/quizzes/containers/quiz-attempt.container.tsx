@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { localize } from '@/lib/language';
 import { clearPractice, type restorePractice, savePractice } from '../utils/practice-draft.utility';
 import { QuestionMapView } from '../views/question-map.view';
@@ -16,7 +17,7 @@ import { ChevronLeft, ChevronRight, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
-import { TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
+import { ANSWER_INPUT_MESSAGES, TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
 import { useTakeQuizState } from '../hooks/use-take-quiz-state';
 import type { SubmitResultAnswerRequest } from '../models/request/submit-result.request';
 import { isAnswered, prepareQuestions, toAnswerFields } from '../utils/answer-input.utility';
@@ -38,6 +39,7 @@ export function QuizAttempt({
 	retryOfResultId?: number;
 }) {
 	const navigate = useNavigate();
+	const desktop = useMediaQuery('(min-width: 1024px)');
 	const [mapOpen, setMapOpen] = useState(false);
 	const [shortcuts, setShortcuts] = useState(true);
 	const heading = useRef<HTMLDivElement>(null);
@@ -107,6 +109,22 @@ export function QuizAttempt({
 	}));
 	const unansweredCount = items.filter((item) => !item.answered).length;
 	const isLastQuestion = safeIndex === total - 1;
+	const [offline, setOffline] = useState(() => !navigator.onLine);
+	const verify = attempt.checkSubmission;
+	useEffect(() => {
+		const disconnect = () => setOffline(true);
+		const reconnect = () => {
+			setOffline(false);
+			// A paused mutation resumes with the same key. Never start a second write.
+			if (uncertain && !checking && !aborting && !attempt.isPending) void verify();
+		};
+		window.addEventListener('offline', disconnect);
+		window.addEventListener('online', reconnect);
+		return () => {
+			window.removeEventListener('offline', disconnect);
+			window.removeEventListener('online', reconnect);
+		};
+	}, [uncertain, checking, aborting, attempt.isPending, verify]);
 	const busy = attempt.isPending || checking || aborting || uncertain;
 	const sixth = useAttemptShortcuts(
 		answerable,
@@ -137,46 +155,26 @@ export function QuizAttempt({
 		dispatch({ type: 'setConfirmOpen', open: true });
 	};
 
-	return (
-		<div className="flex h-dvh flex-col bg-surface-subtle text-text-primary">
-			<header className="shrink-0 border-b border-border-subtle bg-surface">
-				<div className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6">
-					<div className="flex items-center gap-2 sm:gap-4">
-						<Button
-							variant="ghost"
-							className="min-h-11 px-2"
-							disabled={attempt.isPending}
-							onClick={() =>
-								navigate(
-									assignment
-										? APP_ROUTES.assignment(assignment.id)
-										: retryOfResultId
-											? APP_ROUTES.quizResults(quiz.id, retryOfResultId)
-											: APP_ROUTES.quizDetail(quiz.id),
-								)
-							}
+	const navigation = (
+		<footer className="sticky bottom-0 shrink-0 border-t border-border-default bg-surface pb-[env(safe-area-inset-bottom)]">
+			<div className="mx-auto flex w-full justify-between items-center gap-2 px-3 py-3 sm:px-6">
+				<Button
+					variant="outline"
+					className="min-h-11 px-2 sm:px-4"
+					aria-label={M.previousButton}
+					disabled={safeIndex === 0 || busy}
+					onClick={() => jump(safeIndex - 1)}
+				>
+					<ChevronLeft aria-hidden="true" />
+					<span className="inline">{M.previousButton}</span>
+				</Button>
+				<div className="min-w-0 flex-1 max-w-xs">
+					{saved && (
+						<p
+							role="status"
+							className="hidden text-center type-caption text-text-secondary lg:block"
 						>
-							<ChevronLeft aria-hidden="true" />
-							{M.exit}
-						</Button>
-						<h1
-							className="min-w-0 flex-1 line-clamp-2 wrap-anywhere py-0.5 font-semibold leading-snug"
-							title={quiz.title}
-						>
-							{quiz.title}
-						</h1>
-						<AttemptTimerView
-							startedAtRef={startedAtRef}
-							timeLimitSeconds={timeLimitSeconds}
-							onTimeUp={handleTimeUp}
-						/>
-					</div>
-					{assignment && (
-						<p className="mb-2 flex flex-wrap justify-between gap-x-3 text-sm text-text-secondary">
-							<span className="min-w-0 flex-1 truncate" title={assignment.title}>
-								{assignment.title}
-							</span>
-							<span>{assignment.deadline}</span>
+							{localize('Saved on this device', 'Đã lưu trên thiết bị này')}
 						</p>
 					)}
 					<QuestionMapView
@@ -194,142 +192,295 @@ export function QuizAttempt({
 						disabled={busy}
 					/>
 				</div>
-			</header>
-			<div className="min-h-0 flex-1 overflow-y-auto">
-				<div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-9">
-					{attempt.storageUnavailable && (
-						<div
-							role="alert"
-							className="rounded-lg border border-warning bg-surface p-4 text-sm text-text-primary"
-						>
-							{M.submissionStorageUnavailable}
-						</div>
-					)}
-					{uncertain && (
-						<div
-							role="alert"
-							className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4"
-						>
-							<p className="w-full text-sm text-text-primary">{M.verifySubmission}</p>
-							<Button
-								disabled={checking || aborting || attempt.isPending}
-								loading={checking}
-								onClick={() => void attempt.checkSubmission()}
-							>
-								{M.checkSubmission}
-							</Button>
-							{attempt.hasFrozenPayload && (
-								<Button
-									variant="outline"
-									disabled={checking || aborting || attempt.isPending}
-									loading={attempt.isPending}
-									onClick={() => void attempt.resendSubmission()}
-								>
-									{M.retrySubmission}
-								</Button>
-							)}
-							<Button
-								variant="ghost"
-								disabled={checking || aborting || attempt.isPending}
-								loading={aborting}
-								onClick={() => void attempt.abortPendingSubmission()}
-							>
-								{M.cancelPendingSubmission}
-							</Button>
-						</div>
-					)}
-					<div className="flex items-start gap-3">
-						<div
-							ref={heading}
-							tabIndex={-1}
-							role="heading"
-							aria-level={2}
-							className="min-w-0 flex-1 scroll-mt-9 text-xl leading-snug font-semibold wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:text-2xl"
-						>
-							<QuestionContent question={question} number={safeIndex + 1} />
-						</div>
+				{!isLastQuestion && (
+					<Button
+						className="min-h-11 px-3 sm:px-5"
+						disabled={busy}
+						onClick={() => jump(safeIndex + 1)}
+					>
+						{M.nextButton}
+						<ChevronRight aria-hidden="true" />
+					</Button>
+				)}
+				{isLastQuestion && (
+					<Button disabled={busy} onClick={() => setMapOpen(true)}>
+						{M.review}
+					</Button>
+				)}
+			</div>
+		</footer>
+	);
+	return (
+		<div className="flex h-dvh flex-col bg-background-default text-text-primary">
+			<header className="shrink-0 border-b border-border-subtle bg-surface">
+				<div className="mx-auto w-full max-w-[1440px] px-3 py-2 sm:px-6">
+					<div className="flex items-center gap-2 sm:gap-4">
 						<Button
-							type="button"
-							disabled={busy}
-							variant={isFlagged ? 'secondary' : 'ghost'}
-							aria-pressed={isFlagged}
-							className="min-h-11 shrink-0 px-2"
+							variant="secondary"
+							className="min-h-11 px-2"
+							disabled={attempt.isPending}
 							onClick={() =>
-								dispatch({ type: 'toggleFlag', questionId: question.id })
+								navigate(
+									assignment
+										? APP_ROUTES.assignment(assignment.id)
+										: retryOfResultId
+											? APP_ROUTES.quizResults(quiz.id, retryOfResultId)
+											: APP_ROUTES.quizDetail(quiz.id),
+								)
 							}
 						>
-							<Flag
-								className={cn('size-4', isFlagged && 'fill-current text-warning')}
-								aria-hidden="true"
-							/>
-							{isFlagged ? M.unflagButton : M.flagButton}
-							{shortcuts && (
-								<kbd
-									aria-hidden="true"
-									className="hidden text-xs text-text-secondary sm:block"
-								>
-									{sixth ? M.alternateFlagKey : M.flagKey}
-								</kbd>
-							)}
+							<ChevronLeft aria-hidden="true" />
+							<span className="max-sm:sr-only">{M.exit}</span>
+						</Button>
+						<h1
+							className="max-sm:sr-only min-w-0 flex-1 line-clamp-2 wrap-anywhere py-0.5 font-semibold leading-snug"
+							title={quiz.title}
+						>
+							{quiz.title}
+						</h1>
+						<span className="flex-1 text-sm font-semibold sm:hidden">
+							{M.questionProgress(safeIndex + 1, total)}
+						</span>
+						<AttemptTimerView
+							startedAtRef={startedAtRef}
+							timeLimitSeconds={timeLimitSeconds}
+							onTimeUp={handleTimeUp}
+						/>
+						<Button
+							className={cn('ml-auto min-h-11 px-3', assignment && 'lg:hidden')}
+							disabled={busy}
+							onClick={handleSubmitClick}
+						>
+							{attempt.isPending ? M.submittingButton : M.submitButton}
 						</Button>
 					</div>
-					<QuestionMedia question={question} />
-					<AttemptAnswerView
-						key={question.id}
-						disabled={busy}
-						shortcuts={shortcuts}
-						question={answerable}
-						value={state.answers[question.id]}
-						onChange={(value) =>
-							dispatch({ type: 'setAnswer', questionId: question.id, value })
-						}
-					/>
-				</div>
-			</div>
-			<footer className="shrink-0 border-t border-border-default bg-surface pb-[env(safe-area-inset-bottom)]">
-				<div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-3 py-3 sm:px-6">
-					<Button
-						variant="outline"
-						className="min-h-11 px-2 sm:px-4"
-						aria-label={M.previousButton}
-						disabled={safeIndex === 0 || busy}
-						onClick={() => jump(safeIndex - 1)}
-					>
-						<ChevronLeft aria-hidden="true" />
-						<span className="hidden sm:inline">{M.previousButton}</span>
-					</Button>
-					<Button
-						className="ml-auto min-h-11 px-3"
-						variant={isLastQuestion ? 'default' : 'ghost'}
-						disabled={busy}
-						onClick={() => (isLastQuestion ? setMapOpen(true) : handleSubmitClick())}
-					>
-						{attempt.isPending
-							? M.submittingButton
-							: isLastQuestion
-								? M.review
-								: M.submitButton}
-					</Button>
-					{!isLastQuestion && (
-						<Button
-							className="min-h-11 px-3 sm:px-5"
-							disabled={busy}
-							onClick={() => jump(safeIndex + 1)}
-						>
-							{M.nextButton}
-							<ChevronRight aria-hidden="true" />
-						</Button>
+					{assignment && (
+						<p className="col-span-full row-start-2 flex flex-wrap justify-between gap-x-3 text-sm text-text-secondary">
+							<span className="min-w-0 flex-1 truncate" title={assignment.title}>
+								{assignment.title}
+							</span>
+							<span>{assignment.deadline}</span>
+						</p>
 					)}
 				</div>
-			</footer>
+				<div aria-hidden="true" className="h-1 bg-surface-muted">
+					<div
+						className="h-full bg-brand-strong"
+						style={{ width: ((total - unansweredCount) / total) * 100 + '%' }}
+					/>
+				</div>
+			</header>
+			{offline && (
+				<p
+					role="status"
+					className="bg-warning-subtle px-4 py-2 text-center text-sm text-warning-foreground"
+				>
+					{attempt.isPending || uncertain
+						? localize(
+								'Offline. Keep this tab open while submission is pending.',
+								'Mất kết nối. Hãy giữ tab này mở trong khi chờ xác nhận nộp bài.',
+							)
+						: localize(
+								'Offline. Reconnect to submit your answers.',
+								'Mất kết nối. Hãy kết nối lại để nộp bài.',
+							)}
+				</p>
+			)}
+			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto py-5">
+				<div
+					className={cn(
+						'mx-auto grid w-full max-w-[1360px] flex-1 items-start gap-5 px-3 sm:px-5 lg:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]',
+						!assignment && 'sm:max-lg:grid-rows-[auto_1fr]',
+					)}
+				>
+					<div className="min-w-0 rounded-container border bg-surface lg:overflow-clip">
+						<div className="space-y-5 p-4 sm:p-7">
+							{attempt.storageUnavailable && (
+								<div
+									role="alert"
+									className="rounded-lg border border-warning bg-surface p-4 text-sm text-text-primary"
+								>
+									{M.submissionStorageUnavailable}
+								</div>
+							)}
+							{uncertain && (
+								<div
+									role="alert"
+									className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4"
+								>
+									<p className="w-full text-sm text-text-primary">
+										{checking
+											? localize(
+													'Checking submission status…',
+													'Đang xác minh trạng thái nộp bài…',
+												)
+											: M.verifySubmission}
+									</p>
+									<Button
+										disabled={
+											offline || checking || aborting || attempt.isPending
+										}
+										loading={checking}
+										onClick={() => void attempt.checkSubmission()}
+									>
+										{M.checkSubmission}
+									</Button>
+									{attempt.hasFrozenPayload && (
+										<Button
+											variant="outline"
+											disabled={
+												offline || checking || aborting || attempt.isPending
+											}
+											loading={attempt.isPending}
+											onClick={() => void attempt.resendSubmission()}
+										>
+											{M.retrySubmission}
+										</Button>
+									)}
+									<Button
+										variant="secondary"
+										disabled={
+											offline || checking || aborting || attempt.isPending
+										}
+										loading={aborting}
+										onClick={() => void attempt.abortPendingSubmission()}
+									>
+										{M.cancelPendingSubmission}
+									</Button>
+								</div>
+							)}
+							<div className="grid grid-cols-[1fr_auto] items-center gap-3">
+								<div className="flex flex-wrap gap-2">
+									<span className="hidden sm:inline type-caption rounded-full bg-brand-subtle px-3 py-1 text-brand-on-subtle">
+										{M.questionProgress(safeIndex + 1, total)}
+									</span>
+									<span className="col-start-1 w-fit rounded-full bg-brand-subtle px-3 py-1 type-caption font-semibold text-brand-on-subtle">
+										{
+											ANSWER_INPUT_MESSAGES.questionTypeLabel[
+												answerable.questionType
+											]
+										}
+									</span>
+								</div>
+								<Button
+									type="button"
+									disabled={busy}
+									variant="secondary"
+									aria-pressed={isFlagged}
+									className="min-h-11 shrink-0 px-2 aria-pressed:border-brand-default aria-pressed:bg-brand-subtle"
+									onClick={() =>
+										dispatch({ type: 'toggleFlag', questionId: question.id })
+									}
+								>
+									<Flag
+										className={cn(
+											'size-4',
+											isFlagged && 'fill-current text-warning',
+										)}
+										aria-hidden="true"
+									/>
+									<span className="max-sm:sr-only">
+										{isFlagged ? M.unflagButton : M.flagButton}
+									</span>
+									{shortcuts && (
+										<kbd
+											aria-hidden="true"
+											className="hidden text-xs text-text-secondary sm:block"
+										>
+											{sixth ? M.alternateFlagKey : M.flagKey}
+										</kbd>
+									)}
+								</Button>
+
+								<div
+									ref={heading}
+									tabIndex={-1}
+									role="heading"
+									aria-level={2}
+									className="col-span-full min-w-0 scroll-mt-9 type-question wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+								>
+									<QuestionContent question={question} number={safeIndex + 1} />
+								</div>
+							</div>
+							<QuestionMedia question={question} />
+							<AttemptAnswerView
+								key={question.id}
+								disabled={busy}
+								shortcuts={shortcuts}
+								question={answerable}
+								value={state.answers[question.id]}
+								onChange={(value) =>
+									dispatch({ type: 'setAnswer', questionId: question.id, value })
+								}
+							/>
+						</div>
+						{desktop && navigation}
+					</div>
+					<aside
+						className={cn(
+							'order-first hidden min-w-0 rounded-container border bg-surface p-3 sm:block lg:order-last lg:p-5 lg:sticky lg:top-0 lg:block lg:max-h-[60dvh] lg:overflow-y-auto',
+							assignment && 'sm:max-lg:hidden',
+						)}
+					>
+						<h2 className="mb-4 type-h3 max-lg:sr-only">{M.navigatorTitle}</h2>
+						<div className="flex gap-2 overflow-auto p-1 lg:grid lg:grid-cols-5">
+							{items.map((item, i) => (
+								<button
+									type="button"
+									key={item.id}
+									disabled={busy}
+									aria-current={i === safeIndex ? 'step' : undefined}
+									aria-label={
+										M.questionProgress(i + 1, total) +
+										(item.flagged ? ' · ' + M.flagButton : '')
+									}
+									onClick={() => jump(i)}
+									className={
+										'min-h-10 min-w-10 rounded-control border font-semibold aria-[current=step]:ring-2 aria-[current=step]:ring-brand-default ' +
+										(item.flagged
+											? 'bg-warning-subtle border-warning text-warning-foreground'
+											: item.answered
+												? 'border-brand-default bg-brand-strong text-white'
+												: 'border-border-control bg-surface')
+									}
+								>
+									{i + 1}
+									{item.flagged && ' ⚑'}
+								</button>
+							))}
+						</div>
+						<p className="mt-4 hidden border-t pt-3 type-small text-text-secondary lg:block">
+							{total - unansweredCount}/{total} {localize('answered', 'đã làm')} ·{' '}
+							{M.flaggedCount(state.flaggedQuestionIds.length)}
+						</p>
+						{assignment && (
+							<Button
+								className="mt-4 w-full"
+								disabled={busy}
+								onClick={handleSubmitClick}
+							>
+								{attempt.isPending ? M.submittingButton : M.submitButton}
+							</Button>
+						)}
+					</aside>
+				</div>
+			</div>
+
+			{!desktop && navigation}
 			<ConfirmDialog
 				open={state.confirmOpen}
 				onOpenChange={(open) => dispatch({ type: 'setConfirmOpen', open })}
 				title={M.confirmTitle}
 				message={
-					unansweredCount === 0
+					(unansweredCount === 0
 						? M.confirmMessageFlagged(state.flaggedQuestionIds.length)
-						: M.confirmMessageUnanswered(unansweredCount)
+						: M.confirmMessageUnanswered(unansweredCount)) +
+					(offline
+						? localize(
+								' Offline. Keep this tab open until submission is confirmed.',
+								' Mất kết nối. Giữ tab này mở đến khi bài nộp được xác nhận.',
+							)
+						: '')
 				}
 				confirmText={M.confirmSubmit}
 				onConfirm={async () => {
