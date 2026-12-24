@@ -102,63 +102,88 @@ export function QuizResultsContainer({
 				})
 				.sort((a, b) => (prioritize ? a.rank - b.rank : 0) || a.index - b.index);
 
-	if (admin && !embedded && !totalsHidden) {
+	if (admin && !embedded) {
 		const auto = examText('Automatically graded', 'Tự động chấm');
 		return (
-			<section className="mx-auto max-w-[960px] space-y-5 pb-8">
-				<header className="flex min-h-16 items-center justify-between gap-3 border-b bg-surface px-4">
-					<Link to={back} className="rounded-control border px-3 py-2 font-semibold">
-						←{' '}
-						<span className="max-lg:sr-only">
-							{examText('Manage results', 'Quản trị kết quả')}
+			<section className="space-y-5 pb-8">
+				<header className="sticky top-0 z-30 -mx-4 border-b border-border-control bg-surface sm:-mx-6">
+					<div className="mx-auto flex min-h-16 max-w-[960px] items-center justify-between gap-3 px-4 sm:px-6">
+						<Link
+							to={back}
+							className="rounded-control border border-border-control px-3 py-2 font-semibold"
+						>
+							←{' '}
+							<span className="max-lg:sr-only">
+								{examText('Manage results', 'Quản trị kết quả')}
+							</span>
+						</Link>
+						<h1 className="flex-1 font-bold lg:sr-only">
+							<span className="sm:hidden">ResultId</span>
+							<span className="max-sm:hidden">
+								{examText('Result details', 'Chi tiết kết quả')}
+							</span>{' '}
+							#{result.id}
+						</h1>
+						<span className="text-sm font-semibold text-brand-strong sm:rounded-full sm:bg-brand-subtle sm:px-3 sm:py-1">
+							<span className="sm:max-lg:hidden">Admin</span>
+							<span className="hidden lg:inline"> · </span>
+							<span className="max-sm:hidden">{auto}</span>
 						</span>
-					</Link>
-					<h1 className="flex-1 font-bold lg:sr-only">
-						<span className="sm:hidden">ResultId</span>
-						<span className="max-sm:hidden">
-							{examText('Result details', 'Chi tiết kết quả')}
-						</span>{' '}
-						#{result.id}
-					</h1>
-					<span className="text-sm font-semibold text-brand-strong">
-						<span className="sm:max-lg:hidden">Admin</span>
-						<span className="hidden lg:inline"> · </span>
-						<span className="max-sm:hidden">{auto}</span>
-					</span>
+					</div>
 				</header>
-				<div className="grid items-center gap-2 rounded-container border bg-surface p-5 text-center sm:grid-cols-[1fr_auto] sm:text-left">
-					<h2 className="text-lg font-bold">
-						{studentName}
-						<span className="max-lg:hidden"> — {result.quiz.title}</span>
-					</h2>
-					<strong
-						className={
-							'font-mono text-4xl sm:col-start-2 sm:row-span-2 sm:row-start-1 ' +
-							(result.isPassed ? 'text-success-foreground' : 'text-danger-foreground')
-						}
-					>
-						{result.score.toFixed(1)}
-						<span className="max-sm:hidden"> / {formatPoints(result.maxScore)}</span>
-					</strong>
-					<p className="text-sm text-text-secondary">
-						<span className="max-lg:hidden">ResultId #{result.id} · </span>
-						<span className="max-sm:hidden">Source: </span>
-						{result.source} · <span className="sm:hidden">{auto}</span>
-						<span className="max-sm:hidden">
-							TimeTaken: {formatDuration(result.timeTaken)}
-						</span>
-					</p>
+				<div className="mx-auto max-w-[960px] space-y-5">
+					<div className="grid items-center gap-2 rounded-container border bg-surface p-5 text-center sm:grid-cols-[1fr_auto] sm:text-left">
+						<h2 className="text-lg font-bold">
+							{studentName}
+							<span className="max-lg:hidden"> — {result.quiz.title}</span>
+						</h2>
+						{!totalsHidden || result.scoreOnly ? (
+							<strong
+								className={
+									'font-mono text-4xl sm:col-start-2 sm:row-span-2 sm:row-start-1 ' +
+									(result.isPassed
+										? 'text-success-foreground'
+										: 'text-danger-foreground')
+								}
+							>
+								{result.score.toFixed(1)}
+								<span className="max-sm:hidden">
+									{' '}
+									/ {formatPoints(result.maxScore)}
+								</span>
+							</strong>
+						) : (
+							<span className="rounded-full bg-surface-subtle px-3 py-1 text-sm font-medium text-text-secondary sm:col-start-2 sm:row-span-2 sm:row-start-1">
+								{ADMIN_MESSAGES.hidden}
+							</span>
+						)}
+						<p className="text-sm text-text-secondary">
+							<span className="max-lg:hidden">ResultId #{result.id} · </span>
+							<span className="max-sm:hidden">Source: </span>
+							{result.source} · <span className="sm:hidden">{auto}</span>
+							<span className="max-sm:hidden">
+								TimeTaken: {formatDuration(result.timeTaken)}
+							</span>
+						</p>
+					</div>
+					{totalsHidden && !result.scoreOnly ? (
+						<p className="rounded-container border border-border-default bg-surface p-5 text-sm text-text-secondary">
+							{ADMIN_MESSAGES.hidden}
+						</p>
+					) : (
+						!result.scoreOnly &&
+						review.map(({ question, index, answer }) => (
+							<ResultQuestionReviewView
+								key={question.id}
+								studentName={studentName}
+								adminView
+								index={index}
+								question={question}
+								resultAnswer={answer}
+							/>
+						))
+					)}
 				</div>
-				{!result.scoreOnly &&
-					review.map(({ question, index, answer }) => (
-						<ResultQuestionReviewView
-							key={question.id}
-							studentName={studentName}
-							index={index}
-							question={question}
-							resultAnswer={answer}
-						/>
-					))}
 			</section>
 		);
 	}

@@ -19,6 +19,7 @@ export interface FormDialogProps {
 	description?: string;
 	submitText?: string;
 	headerSubmit?: boolean;
+	backLabel?: string;
 	singleSubmit?: boolean;
 	cancelText?: string;
 	onSubmit: () => void | Promise<void>;
@@ -44,6 +45,7 @@ export function FormDialog({
 	description,
 	submitText = UI_MESSAGES.common.save,
 	headerSubmit = false,
+	backLabel,
 	singleSubmit = false,
 	cancelText = UI_MESSAGES.common.cancel,
 	onSubmit,
@@ -100,7 +102,21 @@ export function FormDialog({
 									: undefined
 							}
 						>
-							<DialogTitle>{title}</DialogTitle>
+							<div className="flex min-w-0 items-center gap-3">
+								{headerSubmit && backLabel && (
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										className="hidden shrink-0 lg:inline-flex"
+										disabled={isSubmitting}
+										onClick={handleRequestClose}
+									>
+										{backLabel}
+									</Button>
+								)}
+								<DialogTitle>{title}</DialogTitle>
+							</div>
 							{headerSubmit && (
 								<Button
 									form={formId}
@@ -118,9 +134,16 @@ export function FormDialog({
 					<form
 						id={formId}
 						onSubmit={handleFormSubmit}
-						className={scrollBody ? 'flex min-h-0 flex-col gap-2' : 'space-y-4'}
+						className={
+							scrollBody ? 'flex min-h-0 min-w-0 flex-col gap-2' : 'min-w-0 space-y-4'
+						}
 					>
-						<div className={cn('space-y-4', scrollBody && 'min-h-0 overflow-y-auto')}>
+						<div
+							className={cn(
+								'min-w-0 space-y-4',
+								scrollBody && 'min-h-0 overflow-y-auto overflow-x-hidden',
+							)}
+						>
 							{children}
 						</div>
 

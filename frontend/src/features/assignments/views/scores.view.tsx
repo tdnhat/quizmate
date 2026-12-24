@@ -21,11 +21,22 @@ function score(cell: Cell) {
 function gradingStatus(row: Submission) {
 	if (row.isPassed == null) return <SubmissionStatus status={row.submissionStatus} />;
 	return (
-		<span className={row.isPassed ? 'text-success-foreground' : 'text-danger-foreground'}>
+		<span
+			className={
+				row.isPassed
+					? 'inline-flex items-center rounded-full bg-success-subtle px-3 py-1 text-xs font-semibold text-success-foreground'
+					: 'inline-flex items-center rounded-full bg-danger-subtle px-3 py-1 text-xs font-semibold text-danger-foreground'
+			}
+		>
 			{localize('Automatically graded', 'Tự động chấm')} ·{' '}
 			{row.isPassed ? localize('Passed', 'Đạt') : localize('Failed', 'Chưa đạt')}
 		</span>
 	);
+}
+function scoreTone(row: Submission) {
+	if (row.isPassed === true) return 'text-success-foreground';
+	if (row.isPassed === false) return 'text-danger-foreground';
+	return 'text-brand-strong';
 }
 function SubmissionReview({ row, assignmentId }: { row: Submission; assignmentId: number }) {
 	const query = useResultById(row.bestResultId ?? undefined);
@@ -44,7 +55,15 @@ function SubmissionReview({ row, assignmentId }: { row: Submission; assignmentId
 		<div className="space-y-5 wrap-anywhere">
 			<section className="grid grid-cols-1 items-center gap-2 rounded-container border bg-surface p-4 text-center sm:grid-cols-[1fr_auto] sm:text-left lg:p-6">
 				<div className="contents sm:block sm:space-y-1">
-					<p className="hidden lg:inline-flex rounded-full bg-brand-subtle px-2 py-1 type-caption font-semibold text-brand-strong">
+					<p
+						className={
+							row.isPassed === false
+								? 'hidden lg:inline-flex rounded-full bg-danger-subtle px-2.5 py-1 type-caption font-semibold text-danger-foreground'
+								: row.isPassed === true
+									? 'hidden lg:inline-flex rounded-full bg-success-subtle px-2.5 py-1 type-caption font-semibold text-success-foreground'
+									: 'hidden lg:inline-flex rounded-full bg-brand-subtle px-2.5 py-1 type-caption font-semibold text-brand-strong'
+						}
+					>
 						{row.isPassed == null ? (
 							gradingStatus(row)
 						) : (
@@ -63,19 +82,19 @@ function SubmissionReview({ row, assignmentId }: { row: Submission; assignmentId
 						<span className="lg:hidden">{row.displayName || row.userName}</span>
 						<span className="hidden lg:inline">{result.quiz.title}</span>
 					</h2>
-					<p className="max-sm:order-last type-small text-text-secondary">
-						{localize('Correct', 'Đúng')} {result.correctAnswersCount} ·{' '}
-						{localize('Incorrect', 'Sai')} {result.incorrectAnswersCount} ·{' '}
-						{localize('Blank', 'Bỏ trống')} {result.unansweredCount}
+					<p className="max-sm:order-last font-mono type-small text-text-secondary">
+						{localize('Correct', 'Đúng')}: {result.correctAnswersCount} ·{' '}
+						{localize('Incorrect', 'Sai')}: {result.incorrectAnswersCount} ·{' '}
+						{localize('Blank', 'Bỏ trống')}: {result.unansweredCount}
 						<span className="hidden lg:inline">
 							{' '}
-							· {localize('Time', 'Thời gian')} {formatDuration(result.timeTaken)}
+							· {localize('Time', 'Thời gian')}: {formatDuration(result.timeTaken)}
 						</span>
 					</p>
 				</div>
 				<strong
 					className={
-						'font-mono text-5xl sm:text-3xl lg:text-5xl tabular-nums ' +
+						'font-mono text-5xl sm:text-right sm:text-3xl lg:text-5xl tabular-nums ' +
 						(row.isPassed === false
 							? 'text-danger-foreground'
 							: 'text-success-foreground')
@@ -89,7 +108,7 @@ function SubmissionReview({ row, assignmentId }: { row: Submission; assignmentId
 				</strong>
 			</section>
 			{result.answersRevealed && !result.scoreOnly && (
-				<section className="space-y-3 max-lg:hidden">
+				<section className="space-y-3">
 					<h2 className="type-h3">
 						{localize('Question details (read only)', 'Chi tiết từng câu (chỉ đọc)')}
 					</h2>
@@ -159,7 +178,8 @@ type SubmissionListProps = {
 
 export function SubmissionsView({ rows, detailUrl, emptyMessage }: SubmissionListProps) {
 	const navigate = useNavigate();
-	const compact = useMediaQuery('(max-width: 63.999rem)');
+	const tablet = useMediaQuery('(min-width: 40rem) and (max-width: 63.999rem)');
+	const compact = useMediaQuery('(max-width: 39.999rem)');
 	const state = (row: Submission) =>
 		row.bestResultId ? undefined : { submissionOrigin: row.studentId };
 	if (!rows.length)
@@ -169,6 +189,42 @@ export function SubmissionsView({ rows, detailUrl, emptyMessage }: SubmissionLis
 				title={emptyMessage ?? M.emptySubmissions}
 				layout="inline"
 			/>
+		);
+	if (tablet)
+		return (
+			<ul
+				aria-label={M.submissions}
+				className="divide-y divide-border-subtle overflow-hidden rounded-container border border-border-control bg-surface"
+			>
+				{rows.map((row) => (
+					<li key={row.studentId} className="flex items-center justify-between gap-3 p-4">
+						<div className="min-w-0">
+							<strong className="block truncate">
+								{row.displayName || row.userName}
+							</strong>
+							<span className="font-mono text-xs text-text-muted">
+								{row.lastSubmittedAt ? formatDateTime(row.lastSubmittedAt) : '—'} ·{' '}
+								{localize('Automatically graded', 'Tự động chấm')}
+							</span>
+						</div>
+						<div className="flex shrink-0 items-center gap-3">
+							<strong
+								className={`font-mono font-semibold tabular-nums ${scoreTone(row)}`}
+							>
+								{score(row)}
+							</strong>
+							<Link
+								id={'submission-' + row.studentId}
+								to={detailUrl(row.studentId)}
+								state={state(row)}
+								className="inline-flex h-8 items-center rounded-control border border-border-control bg-surface px-3 text-xs font-medium text-text-default hover:bg-surface-subtle"
+							>
+								{localize('Details', 'Chi tiết')}
+							</Link>
+						</div>
+					</li>
+				))}
+			</ul>
 		);
 	if (compact)
 		return (
@@ -187,7 +243,11 @@ export function SubmissionsView({ rows, detailUrl, emptyMessage }: SubmissionLis
 									{gradingStatus(row)}
 								</span>
 							</span>
-							<strong className="shrink-0 text-brand-strong">{score(row)}</strong>
+							<strong
+								className={`shrink-0 font-mono font-bold tabular-nums ${scoreTone(row)}`}
+							>
+								{score(row)}
+							</strong>
 						</Link>
 					</li>
 				))}
@@ -218,22 +278,46 @@ export function SubmissionsView({ rows, detailUrl, emptyMessage }: SubmissionLis
 						),
 					},
 					{
+						key: 'lastSubmittedAt',
+						header: localize('Submitted at', 'Thời gian nộp'),
+						cell: (r) => (
+							<span className="font-mono text-sm tabular-nums text-text-secondary">
+								{r.lastSubmittedAt ? formatDateTime(r.lastSubmittedAt) : '\u2014'}
+							</span>
+						),
+					},
+					{
 						key: 'submissionStatus',
-						header: M.state,
+						header: localize('Grading status', 'Trạng thái chấm'),
 						cardRole: 'status',
 						cell: gradingStatus,
 					},
-					{ key: 'attemptCount', header: M.attempts },
 					{
 						key: 'bestScore',
-						header: M.best,
-						cell: (r) => <strong className="text-brand-strong">{score(r)}</strong>,
+						header: localize('Score', 'Điểm'),
+						cell: (r) => (
+							<strong
+								className={`font-mono font-semibold tabular-nums ${scoreTone(r)}`}
+							>
+								{score(r)}
+							</strong>
+						),
 					},
 					{
-						key: 'lastSubmittedAt',
-						header: M.last,
-						cell: (r) =>
-							r.lastSubmittedAt ? formatDateTime(r.lastSubmittedAt) : '\u2014',
+						key: 'attemptCount',
+						header: localize('Action', 'Thao tác'),
+						cell: (r) => (
+							<div className="flex justify-end">
+								<Link
+									to={detailUrl(r.studentId)}
+									state={state(r)}
+									onClick={(e) => e.stopPropagation()}
+									className="inline-flex items-center rounded-control border border-border-control bg-surface px-3.5 py-2 text-sm font-medium text-text-default hover:bg-surface-subtle"
+								>
+									{localize('View details', 'Xem chi tiết')}
+								</Link>
+							</div>
+						),
 					},
 				]}
 			/>

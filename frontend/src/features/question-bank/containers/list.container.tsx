@@ -80,18 +80,53 @@ export function BankList(props: Props) {
 			{'filter' in props && props.detail?.(q.data?.items ?? [], q.data?.totalCount ?? 0)}
 			<section className="flex min-w-0 flex-col-reverse gap-4">
 				{!subjectId && (
-					<details className="min-w-0 rounded-container border border-brand-border bg-brand-subtle px-4 py-2 open:pb-4">
-						<summary className="min-h-11 cursor-pointer py-2 font-semibold">
-							{selected
-								? M.context
-								: localize(
-										'My custom topics',
-										'Chủ đề tùy chỉnh của giáo viên (api/topics/custom)',
+					<div className="min-w-0 space-y-3 rounded-container border border-brand-default/25 bg-brand-subtle/40 p-4 sm:p-5">
+						<div className="flex flex-wrap items-start justify-between gap-3">
+							<div className="min-w-0 space-y-1">
+								<h3 className="font-semibold text-text-default">
+									{selected ? (
+										M.context
+									) : (
+										<>
+											<span className="sm:hidden">
+												{localize('Custom topics', 'Chủ đề riêng')}
+											</span>
+											<span className="hidden sm:inline">
+												{localize(
+													'My custom topics',
+													'Chủ đề tùy chỉnh của giáo viên',
+												)}
+											</span>
+										</>
 									)}
-							{filter.subjectId
-								? ` · ${M.activeFilters(filter.topicId ? 2 : 1)}`
-								: ''}
-						</summary>
+									{filter.subjectId
+										? ` · ${M.activeFilters(filter.topicId ? 2 : 1)}`
+										: ''}
+								</h3>
+								{!selected && (
+									<p className="hidden text-sm text-text-secondary sm:block">
+										{localize(
+											'Create, edit or delete personal topics outside the official curriculum to classify questions.',
+											'Tạo, sửa hoặc xóa chủ đề riêng ngoài chương trình chính thức để phân loại câu hỏi.',
+										)}
+									</p>
+								)}
+							</div>
+							{user && !selected && (
+								<Button
+									size="sm"
+									disabled={!filter.subjectId}
+									onClick={() => setTopicsOpen(true)}
+								>
+									<span className="hidden lg:inline">
+										{localize('+ Create custom topic', '+ Tạo chủ đề riêng')}
+									</span>
+									<span className="lg:hidden">
+										{localize('+ New', '+ Tạo mới')}
+									</span>
+								</Button>
+							)}
+						</div>
 						<SubjectPickerContainer
 							key={pickerKey}
 							optional
@@ -103,11 +138,6 @@ export function BankList(props: Props) {
 							}}
 							onTopicChange={(v) => update({ topicId: v ?? undefined })}
 						/>
-						{user && !selected && filter.subjectId && (
-							<Button className="mt-2" onClick={() => setTopicsOpen(true)}>
-								＋ {localize('Manage custom topics', 'Chủ đề tùy chỉnh')}
-							</Button>
-						)}
 						{topicsOpen && subject.isError && (
 							<LoadError mode="inline" onRetry={() => void subject.refetch()} />
 						)}
@@ -121,14 +151,15 @@ export function BankList(props: Props) {
 							</Suspense>
 						)}
 						{!filter.subjectId && (
-							<p className="mt-2 text-xs text-text-muted">{M.gradeRequiresSubject}</p>
+							<p className="text-xs text-text-muted">{M.gradeRequiresSubject}</p>
 						)}
-					</details>
+					</div>
 				)}
 				<div className="flex flex-wrap items-end gap-3">
 					<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
 					<div className="min-w-0 grow basis-80">
 						<ListToolbar
+							inline
 							searchLabel={M.search}
 							search={[
 								filter.search,
@@ -204,11 +235,18 @@ export function BankList(props: Props) {
 					<ul className="min-w-0 space-y-3 [&>li]:rounded-container [&>li]:border [&>li]:border-border-default [&>li]:bg-surface">
 						{q.data.items.map((item) => {
 							const content = (
-								<span className="grid min-w-0 gap-2">
-									<span className="flex flex-wrap items-center gap-3 text-xs font-bold text-brand-strong">
-										<span className="font-medium">{item.questionType}</span>
+								<span className="grid min-w-0 flex-1 gap-2">
+									<span className="flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-strong">
 										<span className="rounded-full bg-brand-subtle px-3 py-1 text-brand-on-subtle">
-											{item.cognitiveLevel}
+											<span className="hidden lg:inline">
+												{questionLabel(item.cognitiveLevel)} (
+												{item.cognitiveLevel}) ·{' '}
+												{questionLabel(item.questionType)} (
+												{item.questionType})
+											</span>
+											<span className="lg:hidden">
+												{item.questionType} · {item.cognitiveLevel}
+											</span>
 										</span>
 									</span>
 									<span className="line-clamp-2 break-words text-base font-semibold">
@@ -242,10 +280,18 @@ export function BankList(props: Props) {
 										<button
 											id={'bank-item-' + item.id}
 											type="button"
-											className="block w-full min-w-0 p-4 text-left hover:bg-brand-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
+											className="flex w-full min-w-0 items-center justify-between gap-4 p-4 text-left hover:bg-brand-subtle/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
 											onClick={() => open(item.id)}
 										>
 											{content}
+											<span className="hidden shrink-0 rounded-control border border-border-control bg-surface px-3.5 py-2 text-sm font-medium text-text-default sm:inline-flex">
+												<span className="hidden lg:inline">
+													{localize('Edit', 'Chỉnh sửa')}
+												</span>
+												<span className="lg:hidden">
+													{localize('Edit', 'Sửa')}
+												</span>
+											</span>
 										</button>
 									)}
 								</li>

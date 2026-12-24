@@ -10,6 +10,7 @@ import { formatAnswerText, parseSubmittedPayload } from '../utils/answer-input.u
 
 export interface ResultQuestionReviewViewProps {
 	studentName?: string;
+	adminView?: boolean;
 	onAsk?: () => void;
 	index: number;
 	question: QuestionResponse;
@@ -19,6 +20,7 @@ export interface ResultQuestionReviewViewProps {
 /** One graded question: what the taker sent, the correct answer, and the points earned. */
 export function ResultQuestionReviewView({
 	studentName,
+	adminView,
 	onAsk,
 	index,
 	question,
@@ -36,38 +38,74 @@ export function ResultQuestionReviewView({
 				? 'correct'
 				: 'wrong';
 	const labels = QUIZ_RESULTS_MESSAGES;
+	const outcomeLabel = !outcome
+		? labels.unansweredTag
+		: outcome === 'partial'
+			? labels.partialCreditTag
+			: outcome === 'correct'
+				? labels.correctAnswerTag
+				: labels.wrongAnswerTag;
+	const outcomePill = cn(
+		'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+		outcome === 'correct' && 'bg-success-subtle text-success-foreground',
+		outcome === 'wrong' && 'bg-danger-subtle text-danger-foreground',
+		outcome === 'partial' && 'bg-warning-subtle text-warning-foreground',
+		!outcome && 'bg-surface-subtle text-text-secondary',
+	);
 	return (
-		<article className="space-y-3 rounded-container border bg-surface p-5">
+		<article
+			className={cn(
+				'space-y-3 rounded-container border bg-surface p-5',
+				outcome === 'wrong' && 'border-danger/30',
+			)}
+		>
 			<header className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
-				<span
-					className={cn(
-						'inline-flex items-center gap-2',
-						outcome === 'correct' && 'text-success-foreground',
-						outcome === 'wrong' && 'text-danger-foreground',
-						outcome === 'partial' && 'text-warning-foreground',
-					)}
-				>
-					{studentName && (
-						<>
-							{localize('Question', 'Câu')} {String(index + 1).padStart(2, '0')}{' '}
-							·{' '}
-						</>
-					)}
-					{!studentName && outcome && <StudyMark kind={outcome} className="size-5" />}
-					{!outcome
-						? labels.unansweredTag
-						: outcome === 'partial'
-							? labels.partialCreditTag
-							: outcome === 'correct'
-								? labels.correctAnswerTag
-								: labels.wrongAnswerTag}
-					{studentName && <> ({labels.earnedPoints(earned, question.points)})</>}
-				</span>
-				<span className="tabular-nums text-text-secondary">
-					{studentName
-						? question.questionType
-						: labels.earnedPoints(earned, question.points)}
-				</span>
+				{adminView ? (
+					<>
+						<span className="font-semibold text-brand-strong">
+							{localize('Question', 'Câu')} {String(index + 1).padStart(2, '0')} ·{' '}
+							<span className="font-mono">{question.questionType}</span>
+						</span>
+						<span className={outcomePill}>{outcomeLabel}</span>
+					</>
+				) : (
+					<>
+						<span
+							className={
+								studentName
+									? outcomePill
+									: cn(
+											'inline-flex items-center gap-2',
+											outcome === 'correct' && 'text-success-foreground',
+											outcome === 'wrong' && 'text-danger-foreground',
+											outcome === 'partial' && 'text-warning-foreground',
+										)
+							}
+						>
+							{studentName && (
+								<>
+									{localize('Question', 'Câu')}{' '}
+									{String(index + 1).padStart(2, '0')} ·{' '}
+								</>
+							)}
+							{!studentName && outcome && (
+								<StudyMark kind={outcome} className="size-5" />
+							)}
+							{outcomeLabel}
+							{studentName && <> ({labels.earnedPoints(earned, question.points)})</>}
+						</span>
+						<span
+							className={cn(
+								'tabular-nums text-text-secondary',
+								studentName && 'font-mono text-xs',
+							)}
+						>
+							{studentName
+								? question.questionType
+								: labels.earnedPoints(earned, question.points)}
+						</span>
+					</>
+				)}
 				{onAsk && (
 					<button
 						type="button"
@@ -79,7 +117,10 @@ export function ResultQuestionReviewView({
 				)}
 			</header>
 			<div className="space-y-2 font-semibold wrap-anywhere">
-				<QuestionContent question={question} number={index + 1} />
+				<QuestionContent
+					question={question}
+					number={studentName || adminView ? undefined : index + 1}
+				/>
 				<QuestionMedia question={question} />
 			</div>
 			<QuestionReviewBody

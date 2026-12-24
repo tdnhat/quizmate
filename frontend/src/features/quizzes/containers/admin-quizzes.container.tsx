@@ -95,30 +95,20 @@ export default function AdminQuizzesContainer() {
 						<QuizCount status="Archived" />
 					</div>
 				)}
-				<details open={showCounts} className="max-lg:hidden">
-					<summary className="cursor-pointer font-semibold text-brand-strong lg:hidden">
-						{t('Filters', 'Bộ lọc')}
-					</summary>
-					<section className="grid items-center gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
-						<AdminFilters
-							field={fields.find((f) => f.key === 'status')!}
-							change={change}
-							total={
-								q.isPlaceholderData || q.isError ? undefined : q.data?.totalCount
-							}
-						/>
-						<ListToolbar
-							searchLabel={t(
-								'Search by title or author…',
-								'Tìm tên đề hoặc tác giả…',
-							)}
-							search={params.get('search') ?? ''}
-							fields={fields.filter((f) => f.key !== 'status')}
-							onChange={change}
-							onClear={clearFilters}
-						/>
-					</section>
-				</details>
+				<section className="hidden items-center gap-3 lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+					<AdminFilters
+						field={fields.find((f) => f.key === 'status')!}
+						change={change}
+						total={q.isPlaceholderData || q.isError ? undefined : q.data?.totalCount}
+					/>
+					<ListToolbar
+						searchLabel={t('Search by title or author…', 'Tìm tên đề hoặc tác giả…')}
+						search={params.get('search') ?? ''}
+						fields={fields.filter((f) => f.key !== 'status')}
+						onChange={change}
+						onClear={clearFilters}
+					/>
+				</section>
 				{!showCounts && (
 					<SearchBox
 						ariaLabel={M.search}

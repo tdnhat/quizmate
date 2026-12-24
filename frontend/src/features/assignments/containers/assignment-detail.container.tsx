@@ -5,7 +5,7 @@ import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { localize } from '@/lib/language';
 import { parseEntityId } from '@/lib/entity-id';
-import { formatPoints, formatDateTime } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Trash2 } from '@/shared/icons';
 import { RowActions } from '@/shared/ui/row-actions';
@@ -38,7 +38,10 @@ function Detail({ id }: { id: number }) {
 	const compact = useMediaQuery('(max-width: 39.999rem)');
 	const search = params.get('search') ?? '';
 	const status = params.get('status') ?? '';
-	const activeStatus = Object.keys(M.statuses).includes(status) ? status : '';
+	const activeStatus =
+		Object.keys(M.statuses).includes(status) || status === 'Passed' || status === 'Failed'
+			? status
+			: '';
 	const a = q.isFetchedAfterMount ? q.data : undefined;
 	const submissions = useSubmissions(id, !!a?.canManage && !q.isError);
 	const rows =
@@ -48,7 +51,12 @@ function Detail({ id }: { id: number }) {
 	const term = search.trim().toLowerCase();
 	const filtered = (rows ?? []).filter(
 		(row) =>
-			(!activeStatus || row.submissionStatus === activeStatus) &&
+			(!activeStatus ||
+				(activeStatus === 'Passed'
+					? row.isPassed === true
+					: activeStatus === 'Failed'
+						? row.isPassed === false
+						: row.submissionStatus === activeStatus)) &&
 			(!term ||
 				row.displayName.toLowerCase().includes(term) ||
 				row.userName.toLowerCase().includes(term)),
@@ -105,7 +113,7 @@ function Detail({ id }: { id: number }) {
 			<div className="mx-auto max-w-[960px] space-y-4">
 				<header className="flex items-center justify-between gap-3 border-b bg-surface px-4 py-3">
 					<Link
-						className="shrink-0 text-sm font-semibold"
+						className="shrink-0 text-sm font-semibold lg:rounded-control lg:border lg:border-border-control lg:px-3.5 lg:py-2"
 						to={R.assignment(id) + location.search}
 					>
 						←{' '}
@@ -136,7 +144,7 @@ function Detail({ id }: { id: number }) {
 									)}
 								</p>
 							</div>
-							<span className="hidden sm:inline rounded-full bg-brand-subtle px-3 py-1 type-caption text-brand-strong">
+							<span className="inline-flex shrink-0 rounded-full bg-brand-subtle px-3 py-1 type-caption text-brand-strong">
 								{tablet
 									? localize('Automatically graded', 'Tự động chấm')
 									: localize('Read only', 'Chỉ đọc')}
@@ -159,7 +167,9 @@ function Detail({ id }: { id: number }) {
 	}
 	const assigned = (rows ?? []).filter((r) => r.submissionStatus !== 'NotAssigned');
 	const submitted = assigned.filter((r) => r.attemptCount > 0);
-	const scored = submitted.flatMap((r) => (r.bestPassRate == null ? [] : [r.bestPassRate]));
+	const bestScores = submitted.flatMap((r) => (r.bestScore == null ? [] : [r.bestScore]));
+	const passedCount = submitted.filter((r) => r.isPassed === true).length;
+	const failedCount = submitted.filter((r) => r.isPassed === false).length;
 	const back = R.classAssignments(a.classroomId);
 	const toggle = a.status === 'Closed' ? 'reopen' : 'close';
 	return (
@@ -177,11 +187,21 @@ function Detail({ id }: { id: number }) {
 							←
 						</Link>
 						<h1 className="flex-1 text-base font-semibold">
-							{localize('Submissions', 'Bài nộp')} {a.title}
+							<span className="sm:hidden">
+								{localize('Submissions', 'Bài nộp')} {a.title}
+							</span>
+							<span className="hidden sm:inline">
+								{localize('Submissions — ', 'Bài nộp — ')}
+								{a.title}
+							</span>
 						</h1>
 						{rows && (
-							<strong>
+							<strong className="shrink-0 font-mono text-xs text-success-foreground sm:text-sm">
 								{submitted.length}/{assigned.length}
+								<span className="hidden sm:inline">
+									{' '}
+									{localize('auto-graded', 'đã tự động chấm')}
+								</span>
 							</strong>
 						)}
 					</header>
@@ -204,7 +224,7 @@ function Detail({ id }: { id: number }) {
 								'rounded-control border bg-surface px-3 py-2 type-small font-semibold'
 							}
 						>
-							← {a.canManage ? M.title : M.mine}
+							← {a.canManage ? localize('Class assignments', 'Bài tập lớp') : M.mine}
 						</Link>
 						<AssignmentStatus assignment={a} />
 						<span className="type-small text-brand-strong max-lg:hidden">
@@ -309,66 +329,94 @@ function Detail({ id }: { id: number }) {
 					{submissionError ??
 						(rows ? (
 							<>
-								<dl className="hidden lg:grid lg:grid-cols-4 gap-2">
+								<dl className="hidden lg:grid lg:grid-cols-4 gap-4">
 									{[
-										[M.submissions, submitted.length + ' / ' + assigned.length],
-										[
-											M.statuses.Submitted,
-											assigned.filter(
-												(r) => r.submissionStatus === 'Submitted',
-											).length,
-										],
-										[
-											localize(
-												'Average best score',
-												'Trung bình điểm tốt nhất',
+										{
+											label: localize('Total submissions', 'Tổng bài nộp'),
+											value: `${submitted.length}/${assigned.length}`,
+											tone: 'text-brand-strong',
+										},
+										{
+											label: localize(
+												'Automatically graded',
+												'Đã tự động chấm',
 											),
-											scored.length
-												? formatPoints(
-														(100 * scored.reduce((x, y) => x + y, 0)) /
-															scored.length,
-													) + '%'
+											value: String(submitted.length),
+											tone: 'text-success-foreground',
+										},
+										{
+											label: localize('Average score', 'Điểm trung bình'),
+											value: bestScores.length
+												? (
+														bestScores.reduce((x, y) => x + y, 0) /
+														bestScores.length
+													).toFixed(1)
 												: '—',
-										],
-										[
-											M.statuses.NotStarted,
-											assigned.filter(
-												(r) => r.submissionStatus === 'NotStarted',
-											).length,
-										],
-									].map(([label, value]) => (
+											tone: 'text-text-default',
+										},
+										{
+											label: localize('Not submitted', 'Chưa nộp'),
+											value: String(
+												assigned.filter(
+													(r) => r.submissionStatus === 'NotStarted',
+												).length,
+											),
+											tone: 'text-warning-foreground',
+										},
+									].map(({ label, value, tone }) => (
 										<div
 											key={label}
-											className="rounded-container border bg-surface p-3"
+											className="rounded-container border bg-surface p-5"
 										>
 											<dt className="type-small text-text-secondary">
 												{label}
 											</dt>
-											<dd className="type-h2 text-brand-strong">{value}</dd>
+											<dd
+												className={`type-h1 font-mono tabular-nums ${tone}`}
+											>
+												{value}
+											</dd>
 										</div>
 									))}
 								</dl>
 								<div className="flex flex-wrap gap-2 max-lg:hidden">
 									{[
-										'',
-										'Submitted',
-										'Late',
-										'NotStarted',
+										{
+											value: '',
+											label: `${localize('All', 'Tất cả')} (${submitted.length})`,
+										},
+										{
+											value: 'Passed',
+											label: `${localize('Passed', 'Đạt')} (${passedCount})`,
+										},
+										{
+											value: 'Failed',
+											label: `${localize('Failed', 'Chưa đạt')} (${failedCount})`,
+										},
+										{
+											value: 'NotStarted',
+											label: `${M.statuses.NotStarted} (${assigned.filter((r) => r.submissionStatus === 'NotStarted').length})`,
+										},
 										...(rows.some((r) => r.submissionStatus === 'NotAssigned')
-											? ['NotAssigned']
+											? [
+													{
+														value: 'NotAssigned',
+														label: M.statuses.NotAssigned,
+													},
+												]
 											: []),
-									].map((v) => (
+									].map((item) => (
 										<Button
 											size="sm"
 											className="rounded-full"
-											key={v}
-											variant={activeStatus === v ? 'default' : 'outline'}
-											aria-pressed={activeStatus === v}
-											onClick={() => change('status', v)}
+											key={item.value}
+											variant={
+												activeStatus === item.value ? 'default' : 'outline'
+											}
+											aria-pressed={activeStatus === item.value}
+											onClick={() => change('status', item.value)}
 										>
-											{v
-												? M.statuses[v as keyof typeof M.statuses]
-												: M.allStatuses}
+											{item.label}
 										</Button>
 									))}
 								</div>

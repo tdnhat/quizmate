@@ -54,6 +54,7 @@ export {
 	Inbox,
 	KeyRound,
 	Layers,
+	LayoutGrid,
 	LibraryBig,
 	List,
 	ListChecks,

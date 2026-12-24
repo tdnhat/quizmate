@@ -15,7 +15,7 @@ export function readBankFilters(params: URLSearchParams): Filters {
 	const subjectId = parseEntityId(params.get('subjectId') ?? undefined);
 	return {
 		...listPaging(params),
-		scope: scope === 'public' || scope === 'all' ? scope : 'mine',
+		scope: scope === 'public' || scope === 'mine' ? scope : 'all',
 		subjectId,
 		topicId: subjectId ? parseEntityId(params.get('topicId') ?? undefined) : undefined,
 		search: params.get('search') || undefined,

@@ -7,7 +7,6 @@ import type { SaveQuizDraftResponse } from '@/features/quiz-studio';
 import { localize } from '@/lib/language';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Textarea } from '@/shared/ui/textarea';
@@ -52,12 +51,11 @@ export function AiChatPanel({
 	const isCopilot = mode === 'StudioCopilot';
 	const [input, setInput] = useState(initialPrompt ?? '');
 	const [sourceText, setSourceText] = useState('');
-	const [showSource, setShowSource] = useState(isCopilot);
 	const proposalLabel = localize('Generate question suggestions', 'Tạo đề xuất câu hỏi');
-	const [requestProposal, setRequestProposal] = useState(isCopilot);
-	const sourceProposal = isCopilot && requestProposal && !!sourceText.trim();
 	const [questionCount, setQuestionCount] = useState(5);
+	const [includeExplanations, setIncludeExplanations] = useState(true);
 	const [busyMessageId, setBusyMessageId] = useState<number | null>(null);
+	const sourceProposal = isCopilot && !!sourceText.trim();
 
 	const chat = useAiConversation({
 		mode,
@@ -77,9 +75,9 @@ export function AiChatPanel({
 		await chat.sendMessage({
 			content: trimmed,
 			sourceText: sourceText.trim() || null,
-			requestProposal: isCopilot && requestProposal,
-			questionCount: isCopilot && requestProposal ? questionCount : null,
-			includeExplanations: true,
+			requestProposal: isCopilot,
+			questionCount: isCopilot ? questionCount : null,
+			includeExplanations: isCopilot ? includeExplanations : true,
 		});
 		if (!isCopilot) void history.refetch();
 	};
@@ -397,65 +395,80 @@ export function AiChatPanel({
 					</div>
 				)}
 				{isCopilot ? (
-					<div className="flex flex-wrap items-center justify-between gap-2 text-xs max-lg:order-last">
-						<div className="flex items-center gap-3">
-							<label className="flex items-center gap-1.5 font-medium text-text-primary">
-								<Checkbox
-									checked={requestProposal}
-									onCheckedChange={(checked) =>
-										setRequestProposal(checked === true)
-									}
-								/>
-								{localize('Return question proposal', 'Xuất thẻ câu hỏi đề xuất')}
-							</label>
-							{requestProposal ? (
-								<div className="flex items-center gap-1.5">
-									<Label htmlFor="ai-question-count" className="text-xs">
-										{localize('Count', 'Số câu')}
-									</Label>
-									<Input
-										id="ai-question-count"
-										type="number"
-										min={1}
-										max={20}
-										value={questionCount}
-										onChange={(event) => {
-											const val = Number(event.target.value);
-											if (Number.isFinite(val)) {
-												setQuestionCount(Math.min(20, Math.max(1, val)));
-											}
-										}}
-										className="h-7 w-16 text-xs"
-									/>
-								</div>
-							) : null}
+					<div className="space-y-3">
+						<div className="space-y-1.5">
+							<div className="flex items-center justify-between gap-2">
+								<Label
+									htmlFor="ai-source-text"
+									className="text-xs font-semibold text-text-default"
+								>
+									{localize(
+										'Source text (SourceText)',
+										'Văn bản nguồn (SourceText)',
+									)}
+								</Label>
+								<span className="font-mono text-[11px] text-text-muted">
+									{sourceText.length.toLocaleString('vi-VN')} / 12.000
+								</span>
+							</div>
+							<Textarea
+								id="ai-source-text"
+								aria-label="SourceText"
+								value={sourceText}
+								onChange={(event) => setSourceText(event.target.value)}
+								placeholder={localize(
+									'Paste lesson text, outline, or reading passage (max 12,000 chars)...',
+									'Dán nội dung bài học, đề cương hoặc đoạn văn tham khảo (tối đa 12.000 ký tự)...',
+								)}
+								maxLength={12000}
+								rows={5}
+								className="text-sm"
+							/>
 						</div>
-						<Button
-							type="button"
-							variant="secondary"
-							size="sm"
-							onClick={() => setShowSource((prev) => !prev)}
-						>
-							{showSource
-								? localize('Hide source text', 'Ẩn tài liệu nguồn')
-								: localize('Add source text', 'Thêm tài liệu nguồn')}
-						</Button>
+						<div className="grid grid-cols-2 gap-3">
+							<div className="space-y-1">
+								<Label
+									htmlFor="ai-question-count"
+									className="text-xs font-medium text-text-default"
+								>
+									{localize('Count (1–20)', 'Số câu (1–20)')}
+								</Label>
+								<Input
+									id="ai-question-count"
+									type="number"
+									min={1}
+									max={20}
+									value={questionCount}
+									onChange={(event) => {
+										const val = Number(event.target.value);
+										if (Number.isFinite(val)) {
+											setQuestionCount(Math.min(20, Math.max(1, val)));
+										}
+									}}
+									className="h-9 text-sm"
+								/>
+							</div>
+							<div className="space-y-1">
+								<Label
+									htmlFor="ai-include-explanations"
+									className="text-xs font-medium text-text-default"
+								>
+									{localize('Include explanations', 'Kèm lời giải')}
+								</Label>
+								<select
+									id="ai-include-explanations"
+									value={includeExplanations ? 'yes' : 'no'}
+									onChange={(event) =>
+										setIncludeExplanations(event.target.value === 'yes')
+									}
+									className="h-9 w-full rounded-control border border-border-control bg-surface px-2.5 text-sm text-text-default"
+								>
+									<option value="yes">{localize('Yes', 'Có')}</option>
+									<option value="no">{localize('No', 'Không')}</option>
+								</select>
+							</div>
+						</div>
 					</div>
-				) : null}
-
-				{isCopilot && showSource ? (
-					<Textarea
-						aria-label="SourceText"
-						value={sourceText}
-						onChange={(event) => setSourceText(event.target.value)}
-						placeholder={localize(
-							'Paste lesson text, outline, or reading passage (max 12,000 chars)...',
-							'Dán nội dung bài học, đề cương hoặc đoạn văn tham khảo (tối đa 12.000 ký tự)...',
-						)}
-						maxLength={12000}
-						rows={6}
-						className="text-sm"
-					/>
 				) : null}
 
 				<div className={isCopilot ? 'grid gap-3' : 'flex items-end gap-2'}>
@@ -464,7 +477,10 @@ export function AiChatPanel({
 						onChange={(event) => setInput(event.target.value)}
 						placeholder={
 							isCopilot
-								? localize('Ask Studio Copilot...', 'Nhắn cho Studio Copilot...')
+								? localize(
+										'Ask AI Copilot (e.g. Create 5 Apply questions on algebraic identities)...',
+										'Yêu cầu cho AI Copilot (VD: Sinh 5 câu Apply về hằng đẳng thức)...',
+									)
 								: localize('Ask your tutor...', 'Nhắn cho gia sư AI...')
 						}
 						rows={2}
@@ -485,7 +501,19 @@ export function AiChatPanel({
 							}
 						>
 							<Send aria-hidden="true" className="h-4 w-4" />
-							{isCopilot && requestProposal ? proposalLabel : localize('Send', 'Gửi')}
+							{isCopilot ? (
+								<>
+									<span className="hidden lg:inline">
+										{localize(
+											'Send & Generate suggestions',
+											'Gửi & Tạo đề xuất câu hỏi',
+										)}
+									</span>
+									<span className="lg:hidden">{proposalLabel}</span>
+								</>
+							) : (
+								localize('Send', 'Gửi')
+							)}
 						</Button>
 					)}
 				</div>

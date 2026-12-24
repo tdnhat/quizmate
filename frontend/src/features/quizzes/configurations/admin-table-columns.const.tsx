@@ -119,7 +119,16 @@ export function resultColumns(
 			cardRole: 'actions',
 			cell: (item) =>
 				item.grade ? (
-					<strong className="whitespace-nowrap font-mono text-brand-strong">
+					<strong
+						className={
+							'whitespace-nowrap font-mono ' +
+							(item.isPassed === true
+								? 'text-success-foreground'
+								: item.isPassed === false
+									? 'text-danger-foreground'
+									: 'text-brand-strong')
+						}
+					>
 						{item.grade.score.toFixed(1)}
 						<span className="max-sm:hidden">
 							{' '}
@@ -140,7 +149,9 @@ export function resultColumns(
 				) : (
 					<span
 						className={
-							item.isPassed ? 'text-success-foreground' : 'text-danger-foreground'
+							item.isPassed
+								? 'inline-flex items-center rounded-full bg-success-subtle px-2.5 py-0.5 text-[11px] font-semibold text-success-foreground'
+								: 'inline-flex items-center rounded-full bg-danger-subtle px-2.5 py-0.5 text-[11px] font-semibold text-danger-foreground'
 						}
 					>
 						{item.isPassed ? M.passed : M.failed}

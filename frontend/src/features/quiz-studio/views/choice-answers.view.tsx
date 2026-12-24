@@ -31,7 +31,7 @@ export function ChoiceAnswersView({ rows, disabled, onMove, onRemove }: Props) {
 									{row.control}
 								</label>
 							}
-							className="studio-choice group/option grid min-h-12 min-w-0 grid-cols-[2.5rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1 rounded-[var(--studio-radius-md)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1 text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-accent-bright)] has-checked:border-success-default has-checked:bg-success-subtle has-checked:text-[var(--studio-ink)] has-checked:hover:border-[var(--studio-accent-bright)] has-[input[aria-invalid=true][type=text]]:border-[var(--studio-error)]"
+							className="studio-choice group/option grid min-h-12 min-w-0 grid-cols-[2.5rem_2.25rem_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1 rounded-[var(--studio-radius-md)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1 text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-accent-bright)] has-checked:border-2 has-checked:border-brand-default has-checked:bg-brand-subtle/30 has-checked:text-[var(--studio-ink)] has-checked:hover:border-[var(--studio-accent-bright)] has-[input[aria-invalid=true][type=text]]:border-[var(--studio-error)]"
 						>
 							{row.text}
 							<span className="mr-2 hidden items-center gap-1 rounded-full bg-[var(--studio-success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--studio-success)] group-has-checked/option:inline-flex">

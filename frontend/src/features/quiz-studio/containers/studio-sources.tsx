@@ -305,8 +305,8 @@ export function StudioSources({
 				}
 			}}
 		>
-			<aside className="source-filters">
-				<div className="flex w-full flex-wrap items-center justify-between gap-2">
+			<header className="source-header sticky top-0 z-30 w-full border-b border-border-control bg-surface">
+				<div className="mx-auto flex h-14 max-w-[76rem] flex-wrap items-center justify-between gap-2 px-4 sm:h-16">
 					<button
 						type="button"
 						onClick={onBack}
@@ -317,7 +317,7 @@ export function StudioSources({
 							{t('Back to Studio', 'Quay lại Studio')}
 						</span>
 					</button>
-					<h2 className="max-sm:text-base!">
+					<h2 className="type-h3 max-sm:text-base!">
 						{templates ? (
 							templatesLabel
 						) : (
@@ -350,6 +350,8 @@ export function StudioSources({
 						</Button>
 					)}
 				</div>
+			</header>
+			<aside className="source-filters">
 				{!templates && canImport && (
 					<>
 						<p className="hidden lg:block w-full text-sm text-text-secondary">
@@ -436,9 +438,6 @@ export function StudioSources({
 							>
 								{M.clear}
 							</button>
-							<Button variant="outline" onClick={() => switchMode(true)}>
-								{templatesLabel}
-							</Button>
 							<Button variant="outline" onClick={() => setCreating(true)}>
 								＋ {M.new}
 							</Button>
@@ -620,10 +619,15 @@ export function StudioSources({
 															: add([row])
 													}
 												/>
-												<div className="flex min-w-0 flex-1 flex-col gap-1">
-													<span className="text-xs text-brand-strong max-sm:hidden">
-														{row.questionType} · {row.cognitiveLevel}
-													</span>
+												<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+													<div className="flex flex-wrap items-center gap-1.5 max-sm:hidden">
+														<span className="inline-flex items-center rounded-full bg-brand-subtle px-2.5 py-0.5 text-[11px] font-semibold text-brand-strong">
+															{row.questionType}
+														</span>
+														<span className="inline-flex items-center rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
+															{row.cognitiveLevel}
+														</span>
+													</div>
 													<StudioContent question={row} />
 												</div>
 												<div

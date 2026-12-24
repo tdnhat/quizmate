@@ -123,20 +123,25 @@ describe('QuizStudioContainer', () => {
 		});
 	});
 
-	it.each(['Matching', 'Ordering'] as const)('explains partial credit before and after enabling it for %s', async (type) => {
-		const m = QUIZ_STUDIO_MESSAGES;
-		const draft = await quizStudioApi.getDraft(15);
-		draft.questions[0].questionType = type;
-		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
-		renderEditStudio();
-		const checkbox = await screen.findByRole('checkbox', { name: m.fields.allowPartialCredit });
-		const hint = type === 'Matching' ? m.matching.partialHint : m.ordering.partialHint;
-		expect(checkbox).not.toBeChecked();
-		expect(checkbox).toHaveAccessibleDescription(hint);
-		fireEvent.click(checkbox);
-		expect(checkbox).toBeChecked();
-		expect(checkbox).toHaveAccessibleDescription(hint);
-	});
+	it.each(['Matching', 'Ordering'] as const)(
+		'explains partial credit before and after enabling it for %s',
+		async (type) => {
+			const m = QUIZ_STUDIO_MESSAGES;
+			const draft = await quizStudioApi.getDraft(15);
+			draft.questions[0].questionType = type;
+			vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
+			renderEditStudio();
+			const checkbox = await screen.findByRole('checkbox', {
+				name: m.fields.allowPartialCredit,
+			});
+			const hint = type === 'Matching' ? m.matching.partialHint : m.ordering.partialHint;
+			expect(checkbox).not.toBeChecked();
+			expect(checkbox).toHaveAccessibleDescription(hint);
+			fireEvent.click(checkbox);
+			expect(checkbox).toBeChecked();
+			expect(checkbox).toHaveAccessibleDescription(hint);
+		},
+	);
 
 	it('targets the requested overview card for duplicate, delete and undo', async () => {
 		const m = QUIZ_STUDIO_MESSAGES;
@@ -154,7 +159,11 @@ describe('QuizStudioContainer', () => {
 		await user.click(screen.getByRole('radio', { name: m.studioOverview }));
 		await user.click(screen.getByRole('button', { name: m.cardActions(1) }));
 		await user.click(await screen.findByRole('menuitem', { name: m.removeQuestionButton }));
-		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: m.removeQuestionButton }));
+		await user.click(
+			within(await screen.findByRole('alertdialog')).getByRole('button', {
+				name: m.removeQuestionButton,
+			}),
+		);
 		expect(screen.queryByText('Q1')).toBeNull();
 		expect(screen.getAllByText('Second prompt')).toHaveLength(2);
 		await user.click(screen.getByRole('button', { name: m.undo }));
@@ -187,11 +196,14 @@ describe('QuizStudioContainer', () => {
 		const m = QUIZ_STUDIO_MESSAGES;
 		const user = userEvent.setup();
 		const draft = await quizStudioApi.getDraft(15);
-		draft.questions.push(...[2, 3].map((id) => ({ ...draft.questions[0], id, text: 'Q' + id })));
+		draft.questions.push(
+			...[2, 3].map((id) => ({ ...draft.questions[0], id, text: 'Q' + id })),
+		);
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		renderEditStudio();
 		await screen.findByDisplayValue('Q1');
-		const remove = () => user.click(screen.getByRole('button', { name: m.removeQuestionButton }));
+		const remove = () =>
+			user.click(screen.getByRole('button', { name: m.removeQuestionButton }));
 		await remove();
 		await user.keyboard('{Escape}');
 		expect(screen.getByDisplayValue('Q1')).toBeVisible();
@@ -211,7 +223,9 @@ describe('QuizStudioContainer', () => {
 	it('shows unsaved edits in overview and opens the selected question', async () => {
 		const m = QUIZ_STUDIO_MESSAGES;
 		renderEditStudio();
-		fireEvent.change(await screen.findByDisplayValue('Q1'), { target: { value: 'Updated prompt' } });
+		fireEvent.change(await screen.findByDisplayValue('Q1'), {
+			target: { value: 'Updated prompt' },
+		});
 		const modes = within(screen.getByRole('radiogroup', { name: m.studioMode }));
 		fireEvent.click(modes.getByRole('radio', { name: m.studioOverview }));
 		expect(modes.getByRole('radio', { name: m.studioOverview })).toBeChecked();
@@ -233,7 +247,10 @@ describe('QuizStudioContainer', () => {
 		await user.click(toggle());
 		const time = screen.getByRole('spinbutton', { name: m.fields.timeLimitSeconds });
 		await user.type(time, '35');
-		await user.type(screen.getByRole('textbox', { name: m.fields.audioUrl }), 'https://example.org/a.mp3');
+		await user.type(
+			screen.getByRole('textbox', { name: m.fields.audioUrl }),
+			'https://example.org/a.mp3',
+		);
 		await user.click(toggle());
 		expect(toggle()).toHaveAttribute('aria-expanded', 'false');
 		await user.click(outline.getByRole('button', { name: m.addQuestionButton }));
@@ -242,7 +259,9 @@ describe('QuizStudioContainer', () => {
 		expect(toggle()).toHaveAttribute('aria-expanded', 'false');
 		await user.click(toggle());
 		expect(screen.getByRole('spinbutton', { name: m.fields.timeLimitSeconds })).toHaveValue(35);
-		expect(screen.getByRole('textbox', { name: m.fields.audioUrl })).toHaveValue('https://example.org/a.mp3');
+		expect(screen.getByRole('textbox', { name: m.fields.audioUrl })).toHaveValue(
+			'https://example.org/a.mp3',
+		);
 	});
 
 	it('opens advanced options and focuses a time error on a different question', async () => {
@@ -255,7 +274,10 @@ describe('QuizStudioContainer', () => {
 		await screen.findByDisplayValue('Q1');
 		await user.click(screen.getByRole('button', { name: m.publishButton }));
 		expect(await screen.findByDisplayValue('Q2')).toBeVisible();
-		expect(screen.getByRole('button', { name: m.questionSettings })).toHaveAttribute('aria-expanded', 'true');
+		expect(screen.getByRole('button', { name: m.questionSettings })).toHaveAttribute(
+			'aria-expanded',
+			'true',
+		);
 		const time = screen.getByRole('spinbutton', { name: m.fields.timeLimitSeconds });
 		await waitFor(() => expect(time).toHaveFocus());
 		await user.clear(time);
@@ -273,9 +295,13 @@ describe('QuizStudioContainer', () => {
 		renderEditStudio();
 		const correct = await screen.findByRole('radio', { name: 'Correct option A' });
 		for (let attempt = 0; attempt < 2; attempt++) {
-			await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
+			await user.click(
+				screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }),
+			);
 			await waitFor(() => expect(correct).toHaveFocus());
-			expect(correct.closest('fieldset')).toHaveAccessibleDescription(/exactly one correct answer/);
+			expect(correct.closest('fieldset')).toHaveAccessibleDescription(
+				/exactly one correct answer/,
+			);
 		}
 		expect(save).not.toHaveBeenCalled();
 		await user.keyboard(' ');
@@ -308,8 +334,12 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		const m = QUIZ_STUDIO_MESSAGES;
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [12, 11] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [12, 11] }],
 		});
 		renderEditStudio();
 		const first = await screen.findByRole('radio', { name: m.choice.correct('A') });
@@ -331,7 +361,8 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByRole('radio', { name: m.choice.correct('A') })).toBeChecked();
 		await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3500 });
 		expect(save.mock.calls[0][1].questions[0].answers).toMatchObject([
-			{ id: 12, text: 'B', isCorrect: true }, { id: 11, text: 'A', isCorrect: false },
+			{ id: 12, text: 'B', isCorrect: true },
+			{ id: 11, text: 'A', isCorrect: false },
 		]);
 	});
 
@@ -339,11 +370,20 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		const m = QUIZ_STUDIO_MESSAGES;
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [11, 12] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
 		});
 		renderEditStudio();
-		{const item=await screen.findByRole('option', { name: m.questionTypeLabels.MultipleChoice });await user.click(item);}
+		{
+			const item = await screen.findByRole('option', {
+				name: m.questionTypeLabels.MultipleChoice,
+			});
+			await user.click(item);
+		}
 		const first = screen.getByRole('checkbox', { name: m.choice.correct('A') });
 		const second = screen.getByRole('checkbox', { name: m.choice.correct('B') });
 		second.focus();
@@ -353,7 +393,9 @@ describe('QuizStudioContainer', () => {
 		await user.click(first);
 		expect(first).not.toBeChecked();
 		expect(second).toBeChecked();
-		expect(screen.getByRole('checkbox', { name: m.fields.allowPartialCredit })).toHaveAccessibleDescription(m.choice.partialHint);
+		expect(
+			screen.getByRole('checkbox', { name: m.fields.allowPartialCredit }),
+		).toHaveAccessibleDescription(m.choice.partialHint);
 		await user.click(screen.getByRole('checkbox', { name: m.fields.allowPartialCredit }));
 		expect(screen.getByText(m.choice.partialHint)).toBeVisible();
 		await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3500 });
@@ -371,12 +413,18 @@ describe('QuizStudioContainer', () => {
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		// The confirmation dialog can stay open past the autosave delay.
 		vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async (_, request) => ({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
 			questions: [{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) }],
 		}));
 		renderEditStudio();
 		await user.click(await screen.findByRole('button', { name: m.choice.add }));
-		await waitFor(() => expect(screen.getByRole('textbox', { name: m.choice.text('C') })).toHaveFocus());
+		await waitFor(() =>
+			expect(screen.getByRole('textbox', { name: m.choice.text('C') })).toHaveFocus(),
+		);
 		await user.type(screen.getByRole('textbox', { name: m.choice.text('C') }), 'C');
 		await user.click(screen.getByRole('button', { name: m.choice.actions('A') }));
 		await user.click(await screen.findByRole('button', { name: m.choice.remove('A') }));
@@ -417,8 +465,12 @@ describe('QuizStudioContainer', () => {
 		q.answers[1].explanation = 'Keep me';
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [11, 12] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
 		});
 		renderEditStudio();
 		const no = await screen.findByRole('radio', { name: m.choice.falseLabel });
@@ -459,8 +511,12 @@ describe('QuizStudioContainer', () => {
 	it('keeps answers on Escape and replaces them only after confirmation', async () => {
 		const user = userEvent.setup();
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [31, 32] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [31, 32] }],
 		});
 		renderEditStudio();
 		const m = QUIZ_STUDIO_MESSAGES;
@@ -475,14 +531,29 @@ describe('QuizStudioContainer', () => {
 		await user.click(option);
 		await user.click(await screen.findByRole('button', { name: m.typeChange.confirm }));
 		expect(await screen.findByRole('radio', { name: m.choice.trueLabel })).not.toBeChecked();
-		await waitFor(() => expect(save).toHaveBeenCalledWith(15, expect.objectContaining({
-			questions: [expect.objectContaining({
-				id: 1, text: 'Q1', questionType: 'TrueFalse',
-				answers: ['True', 'False'].map((text) => expect.objectContaining({
-					id: null, text, isCorrect: false,
-				})),
-			})],
-		})), { timeout: 3500 });
+		await waitFor(
+			() =>
+				expect(save).toHaveBeenCalledWith(
+					15,
+					expect.objectContaining({
+						questions: [
+							expect.objectContaining({
+								id: 1,
+								text: 'Q1',
+								questionType: 'TrueFalse',
+								answers: ['True', 'False'].map((text) =>
+									expect.objectContaining({
+										id: null,
+										text,
+										isCorrect: false,
+									}),
+								),
+							}),
+						],
+					}),
+				),
+			{ timeout: 3500 },
+		);
 	});
 
 	it('keeps an explained ordering item on cancel and focuses its neighbour after confirmed removal', async () => {
@@ -529,14 +600,21 @@ describe('QuizStudioContainer', () => {
 		q.answers[1].orderIndex = 1;
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [12, 11] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [12, 11] }],
 		});
 		const studio = renderEditStudio();
 		const item = (n: number) => screen.getByRole('textbox', { name: m.fields.orderItem(n) });
 		await user.click(await screen.findByRole('button', { name: m.ordering.actions(1) }));
 		const down = await screen.findByRole('menuitem', { name: m.ordering.down(1) });
-		expect(screen.getByRole('menuitem', { name: /Move item 1 up/i })).toHaveAttribute('aria-disabled', 'true');
+		expect(screen.getByRole('menuitem', { name: /Move item 1 up/i })).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		);
 		expect(screen.queryByRole('menuitem', { name: m.ordering.remove(1) })).toBeNull();
 		await user.click(down);
 		await waitFor(() => expect(item(2)).toHaveFocus());
@@ -551,7 +629,8 @@ describe('QuizStudioContainer', () => {
 		expect(JSON.parse(sent.gradingConfig!)).toEqual(JSON.parse(q.gradingConfig));
 		studio.unmount();
 		for (const answer of q.answers) {
-			answer.orderIndex = sent.answers.find((row) => row.id === answer.id)?.orderIndex ?? null;
+			answer.orderIndex =
+				sent.answers.find((row) => row.id === answer.id)?.orderIndex ?? null;
 		}
 		renderEditStudio();
 		await screen.findByRole('list', { name: m.ordering.title });
@@ -574,14 +653,22 @@ describe('QuizStudioContainer', () => {
 		const draft = await quizStudioApi.getDraft(15);
 		const q = draft.questions[0];
 		q.questionType = 'Matching';
-		q.gradingConfig = JSON.stringify({ AllowPartialCredit: true, CaseSensitive: true, custom: 7 });
+		q.gradingConfig = JSON.stringify({
+			AllowPartialCredit: true,
+			CaseSensitive: true,
+			custom: 7,
+		});
 		q.answers[0].matchText = 'Alpha';
 		q.answers[0].explanation = 'Note A';
 		q.answers[1].matchText = 'Beta';
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [11, 12] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
 		});
 		const studio = renderEditStudio();
 		const right = await screen.findByRole('textbox', { name: m.right(1) });
@@ -597,7 +684,9 @@ describe('QuizStudioContainer', () => {
 		]);
 		expect(JSON.parse(sent.gradingConfig!)).toEqual(JSON.parse(q.gradingConfig));
 		studio.unmount();
-		q.answers.forEach((answer, i) => { answer.matchText = sent.answers[i].matchText ?? null; });
+		q.answers.forEach((answer, i) => {
+			answer.matchText = sent.answers[i].matchText ?? null;
+		});
 		renderEditStudio();
 		expect(await screen.findByRole('textbox', { name: m.right(1) })).toHaveValue('Gamma');
 		expect(screen.getByRole('textbox', { name: m.right(2) })).toHaveValue('Beta');
@@ -634,7 +723,9 @@ describe('QuizStudioContainer', () => {
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		renderEditStudio();
 		await user.click(await screen.findByRole('button', { name: m.actions(1) }));
-		await user.click(await screen.findByRole('menuitem', { name: QUIZ_STUDIO_MESSAGES.fields.moveDown }));
+		await user.click(
+			await screen.findByRole('menuitem', { name: QUIZ_STUDIO_MESSAGES.fields.moveDown }),
+		);
 		expect(screen.getByRole('textbox', { name: m.left(1) })).toHaveValue('B');
 		expect(screen.getByRole('textbox', { name: m.right(1) })).toHaveValue('Beta');
 		expect(screen.getByRole('textbox', { name: m.left(2) })).toHaveValue('A');
@@ -665,8 +756,12 @@ describe('QuizStudioContainer', () => {
 		q.answers = [];
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null,
-			hasUnpublishedChanges: true, questions: [{ id: 1, answerIds: [51] }],
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [51] }],
 		});
 		renderEditStudio();
 		const prompt = await screen.findByDisplayValue<HTMLTextAreaElement>(q.text);
@@ -690,7 +785,10 @@ describe('QuizStudioContainer', () => {
 		await user.click(screen.getByRole('checkbox', { name: m.fields.caseSensitive }));
 		await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3500 });
 		const sent = save.mock.calls[0][1].questions[0];
-		expect(sent).toMatchObject({ text: 'Thủ đô là ⟦①⟧.', answers: [{ text: 'Hà Nội', isCorrect: true }] });
+		expect(sent).toMatchObject({
+			text: 'Thủ đô là ⟦①⟧.',
+			answers: [{ text: 'Hà Nội', isCorrect: true }],
+		});
 		expect(JSON.parse(sent.gradingConfig!)).toMatchObject({ caseSensitive: true });
 		await user.click(screen.getByRole('button', { name: m.previewButton }));
 		const preview = await screen.findByRole('dialog');
@@ -735,18 +833,30 @@ describe('QuizStudioContainer', () => {
 		const draft = await quizStudioApi.getDraft(15);
 		draft.questions[0].questionType = 'FillInTheBlank';
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
-		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async (_, request) => ({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
-			questions: [{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) }],
-		}));
+		const save = vi
+			.spyOn(quizStudioApi, 'saveDraft')
+			.mockImplementation(async (_, request) => ({
+				id: 15,
+				draftVersion: 42,
+				status: 'Draft',
+				publishedId: null,
+				hasUnpublishedChanges: true,
+				questions: [
+					{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) },
+				],
+			}));
 		renderEditStudio();
 		await user.clear(await screen.findByDisplayValue('B'));
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
 		expect(save.mock.calls[0][1].questions[0].answers).toHaveLength(1);
-		await user.type(screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.blank.variant(2) }), 'other');
+		await user.type(
+			screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.blank.variant(2) }),
+			'other',
+		);
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(2), { timeout: 3500 });
 		expect(save.mock.calls[1][1].questions[0].answers).toMatchObject([
-			{ id: 11, text: 'A', isCorrect: true }, { id: null, text: 'other', isCorrect: false },
+			{ id: 11, text: 'A', isCorrect: true },
+			{ id: null, text: 'other', isCorrect: false },
 		]);
 		expect(screen.getByText(QUIZ_STUDIO_MESSAGES.blank.inactive)).toBeVisible();
 	});
@@ -755,12 +865,23 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		const m = QUIZ_STUDIO_MESSAGES;
 		let finish!: () => void;
-		const delay = new Promise<void>((resolve) => { finish = resolve; });
+		const delay = new Promise<void>((resolve) => {
+			finish = resolve;
+		});
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async (_, request) => {
 			await delay;
 			return {
-				id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
-				questions: [{ id: 1, answerIds: request.questions[0].answers.map((a, i) => a.id ?? 20 + i) }],
+				id: 15,
+				draftVersion: 42,
+				status: 'Draft',
+				publishedId: null,
+				hasUnpublishedChanges: true,
+				questions: [
+					{
+						id: 1,
+						answerIds: request.questions[0].answers.map((a, i) => a.id ?? 20 + i),
+					},
+				],
 			};
 		});
 		renderEditStudio();
@@ -778,8 +899,10 @@ describe('QuizStudioContainer', () => {
 		const second = save.mock.calls[1][1];
 		expect(second.expectedDraftVersion).toBe(42);
 		expect(second.questions[0].answers).toMatchObject([
-			{ id: 11, text: 'A' }, { id: 22, text: 'new edit' },
-			{ id: 12, text: 'B' }, { id: null, text: 'new' },
+			{ id: 11, text: 'A' },
+			{ id: 22, text: 'new edit' },
+			{ id: 12, text: 'B' },
+			{ id: null, text: 'new' },
 		]);
 		expect(JSON.stringify(second)).not.toContain('clientKey');
 	}, 10_000); // Two autosave cycles, each with a 3.5s wait budget.
@@ -790,10 +913,18 @@ describe('QuizStudioContainer', () => {
 		draft.questions[0].questionType = 'FillInTheBlank';
 		draft.questions[0].answers[1].isCorrect = true;
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
-		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async (_, request) => ({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
-			questions: [{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) }],
-		}));
+		const save = vi
+			.spyOn(quizStudioApi, 'saveDraft')
+			.mockImplementation(async (_, request) => ({
+				id: 15,
+				draftVersion: 42,
+				status: 'Draft',
+				publishedId: null,
+				hasUnpublishedChanges: true,
+				questions: [
+					{ id: 1, answerIds: request.questions[0].answers.map((a) => a.id ?? 13) },
+				],
+			}));
 		renderEditStudio();
 		await user.click(await screen.findByDisplayValue('A'));
 		await user.keyboard('{Enter}');
@@ -804,7 +935,9 @@ describe('QuizStudioContainer', () => {
 		await user.type(spare as HTMLInputElement, 'C');
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(2), { timeout: 3500 });
 		expect(save.mock.calls[1][1].questions[0].answers.map((a) => [a.id, a.text])).toEqual([
-			[11, 'A'], [null, 'C'], [12, 'B'],
+			[11, 'A'],
+			[null, 'C'],
+			[12, 'B'],
 		]);
 	});
 
@@ -814,7 +947,10 @@ describe('QuizStudioContainer', () => {
 		const draft = await quizStudioApi.getDraft(15);
 		const first = draft.questions[0];
 		draft.questions.push({
-			...first, id: 2, text: 'Fill this gap', questionType: 'FillInTheBlank',
+			...first,
+			id: 2,
+			text: 'Fill this gap',
+			questionType: 'FillInTheBlank',
 			answers: [{ ...first.answers[0], id: 21, text: 'Private variant' }],
 		});
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
@@ -851,10 +987,15 @@ describe('QuizStudioContainer', () => {
 		expect(option).toHaveAttribute('aria-pressed', 'true');
 		await user.click(within(dialog).getByText('Close preview'));
 		await waitFor(() => expect(dialog).not.toBeInTheDocument());
-		expect(screen.getByRole('radio', { name: QUIZ_STUDIO_MESSAGES.choice.correct('A') })).toBeChecked();
+		expect(
+			screen.getByRole('radio', { name: QUIZ_STUDIO_MESSAGES.choice.correct('A') }),
+		).toBeChecked();
 		await user.click(open);
 		const reopened = await screen.findByRole('dialog');
-		expect(within(reopened).getByText('B').closest('button')).toHaveAttribute('aria-pressed', 'false');
+		expect(within(reopened).getByText('B').closest('button')).toHaveAttribute(
+			'aria-pressed',
+			'false',
+		);
 	});
 
 	it('does not re-render the studio container for each keystroke', async () => {
@@ -881,23 +1022,27 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByDisplayValue('B')).toBeInTheDocument();
 	});
 
-	it('cancels exam changes without rolling back the question or header',async()=>{
- const user=userEvent.setup();
- renderEditStudio();
- const m=QUIZ_STUDIO_MESSAGES;
- fireEvent.change(await screen.findByDisplayValue('Q1'),{target:{value:'Keep this question'}});
- const open=()=>user.click(screen.getByRole('radio',{name:m.settings}));
- await open();
- await user.click(screen.getByRole('checkbox',{name:'Attempt limit'}));
- expect(screen.getByRole('checkbox',{name:'Students must sign in'})).toBeChecked();
- fireEvent.change(screen.getByDisplayValue('Draft Quiz'),{target:{value:'Updated title'}});
- await user.click(screen.getByRole('button',{name:'Cancel'}));
- expect(screen.getByDisplayValue('Keep this question')).toBeVisible();
- expect(screen.getByDisplayValue('Updated title')).toBeVisible();
- await open();
- expect(screen.getByRole('checkbox',{name:'Attempt limit'})).not.toBeChecked();
- expect(screen.getByRole('checkbox',{name:'Students must sign in'})).not.toBeChecked();
- });
+	it('cancels exam changes without rolling back the question or header', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		const m = QUIZ_STUDIO_MESSAGES;
+		fireEvent.change(await screen.findByDisplayValue('Q1'), {
+			target: { value: 'Keep this question' },
+		});
+		const open = () => user.click(screen.getByRole('radio', { name: m.settings }));
+		await open();
+		await user.click(screen.getByRole('checkbox', { name: 'Max attempts (1–1000)' }));
+		expect(screen.getByRole('checkbox', { name: 'Require sign-in' })).toBeChecked();
+		fireEvent.change(screen.getByDisplayValue('Draft Quiz'), {
+			target: { value: 'Updated title' },
+		});
+		await user.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(screen.getByDisplayValue('Keep this question')).toBeVisible();
+		expect(screen.getByDisplayValue('Updated title')).toBeVisible();
+		await open();
+		expect(screen.getByRole('checkbox', { name: 'Max attempts (1–1000)' })).not.toBeChecked();
+		expect(screen.getByRole('checkbox', { name: 'Require sign-in' })).not.toBeChecked();
+	});
 	it('attaches the uploaded cover to a draft and removes it without deleting the published asset', async () => {
 		const upload = vi.spyOn(quizStudioApi, 'uploadThumbnail').mockResolvedValue({
 			thumbnailUrl: 'https://example.test/cover.png',
@@ -917,42 +1062,72 @@ describe('QuizStudioContainer', () => {
 		expect(button).toBeDisabled();
 		expect(remove).not.toHaveBeenCalled();
 	});
- it('saves attempt and authentication rules together with Ctrl+S',async()=>{
- const save=vi.spyOn(quizStudioApi,'saveDraft').mockResolvedValue({
- id:15,draftVersion:42,status:'Draft',publishedId:null,hasUnpublishedChanges:true,questions:[{id:1,answerIds:[11,12]}]
- });
- const user=userEvent.setup();
- renderEditStudio();
- await user.click(await screen.findByRole('radio',{name:QUIZ_STUDIO_MESSAGES.settings}));
- await user.click(screen.getByRole('checkbox',{name:'Attempt limit'}));
- await user.keyboard('{Control>}s{/Control}');
- await waitFor(()=>expect(save).toHaveBeenCalledWith(15,expect.objectContaining({examSettings:expect.objectContaining({maxAttempts:1,requireLogin:true})})));
- });
- it('opens quiz settings on demand and returns to the same question', async () => {
+	it('saves attempt and authentication rules together with Ctrl+S', async () => {
+		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
+		});
+		const user = userEvent.setup();
+		renderEditStudio();
+		await user.click(await screen.findByRole('radio', { name: QUIZ_STUDIO_MESSAGES.settings }));
+		await user.click(screen.getByRole('checkbox', { name: 'Max attempts (1–1000)' }));
+		await user.keyboard('{Control>}s{/Control}');
+		await waitFor(() =>
+			expect(save).toHaveBeenCalledWith(
+				15,
+				expect.objectContaining({
+					examSettings: expect.objectContaining({ maxAttempts: 1, requireLogin: true }),
+				}),
+			),
+		);
+	});
+	it('opens quiz settings on demand and returns to the same question', async () => {
 		const user = userEvent.setup();
 		renderEditStudio();
 		const question = await screen.findByDisplayValue('Q1');
 		const name = QUIZ_STUDIO_MESSAGES.settings;
-		expect(screen.queryByRole('navigation', { name })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('heading', { name: /Quiz settings & publishing/i }),
+		).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.actions })).toBeNull();
-		await user.click(screen.getByRole('button',{name:QUIZ_STUDIO_MESSAGES.checkBeforePublish}));
- expect(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.aiGenerateButton })).toBeVisible();
- await user.keyboard('{Escape}');
- await waitFor(()=>expect(screen.queryByRole('button',{name:QUIZ_STUDIO_MESSAGES.aiGenerateButton})).toBeNull());
-		const visibility = screen.getByRole('checkbox', { name: QUIZ_STUDIO_MESSAGES.fields.visibility });
+		await user.click(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
+		);
+		expect(
+			await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.aiGenerateButton }),
+		).toBeVisible();
+		await user.keyboard('{Escape}');
+		await waitFor(() =>
+			expect(
+				screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.aiGenerateButton }),
+			).toBeNull(),
+		);
+		const visibility = screen.getByRole('checkbox', {
+			name: QUIZ_STUDIO_MESSAGES.fields.visibility,
+		});
 		expect(visibility).toBeChecked();
 		await user.click(visibility);
 		expect(visibility).toBeChecked();
-		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', {
-			name: /Make private|Đặt riêng tư/i,
-		}));
+		await user.click(
+			within(await screen.findByRole('alertdialog')).getByRole('button', {
+				name: /Make private|Đặt riêng tư/i,
+			}),
+		);
 		await waitFor(() => expect(visibility).not.toBeChecked());
 		await user.click(screen.getByRole('radio', { name }));
-		const settings = within(await screen.findByRole('navigation', { name }));
-		expect(settings.getByRole('button',{current:'location'})).toBeVisible();
-		expect(settings.queryByRole('checkbox', { name: QUIZ_STUDIO_MESSAGES.fields.visibility })).toBeNull();
-		await user.click(screen.getByRole('radio',{name: QUIZ_STUDIO_MESSAGES.studioEditor}));
-		await waitFor(() => expect(screen.queryByRole('navigation', { name })).not.toBeInTheDocument());
+		expect(
+			await screen.findByRole('heading', { name: /Quiz settings & publishing/i }),
+		).toBeInTheDocument();
+		await user.click(screen.getByRole('radio', { name: QUIZ_STUDIO_MESSAGES.studioEditor }));
+		await waitFor(() =>
+			expect(
+				screen.queryByRole('heading', { name: /Quiz settings & publishing/i }),
+			).not.toBeInTheDocument(),
+		);
 		expect(screen.getByDisplayValue('Q1')).toHaveValue((question as HTMLTextAreaElement).value);
 	});
 
@@ -960,11 +1135,21 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		renderEditStudio();
 		await screen.findByDisplayValue('Q1');
-		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.addQuestionButton }));
+		await user.click(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.addQuestionButton }),
+		);
 		await user.click(screen.getByRole('button', { name: /1.*Q1/ }));
-		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }));
-		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }));
-		await waitFor(() => expect(screen.getByRole('textbox', { name: 'Question' })).toHaveFocus());
+		await user.click(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }),
+		);
+		await user.click(
+			within(await screen.findByRole('alertdialog')).getByRole('button', {
+				name: QUIZ_STUDIO_MESSAGES.removeQuestionButton,
+			}),
+		);
+		await waitFor(() =>
+			expect(screen.getByRole('textbox', { name: 'Question' })).toHaveFocus(),
+		);
 		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.undo }));
 		await waitFor(() => expect(screen.getByDisplayValue('Q1')).toHaveFocus());
 		expect(screen.getByDisplayValue('Q1')).toBeInTheDocument();
@@ -990,14 +1175,19 @@ describe('QuizStudioContainer', () => {
 		draft.timeMinutes = 0;
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
 			questions: [{ id: 1, answerIds: [11, 12] }],
 		});
 		renderEditStudio();
 		await user.type(await screen.findByDisplayValue('Q1'), ' edited');
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
 		expect(save.mock.calls[0][1]).toMatchObject({
-			timeMinutes: 0, questions: [{ id: 1, text: 'Q1 edited' }],
+			timeMinutes: 0,
+			questions: [{ id: 1, text: 'Q1 edited' }],
 		});
 	});
 
@@ -1025,10 +1215,13 @@ describe('QuizStudioContainer', () => {
 		await user.type(title, ' B');
 		finish();
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(2), { timeout: 3500 });
-		expect(save).toHaveBeenLastCalledWith(15, expect.objectContaining({
-			title: 'Draft Quiz A B',
-			expectedDraftVersion: 42,
-		}));
+		expect(save).toHaveBeenLastCalledWith(
+			15,
+			expect.objectContaining({
+				title: 'Draft Quiz A B',
+				expectedDraftVersion: 42,
+			}),
+		);
 		expect(title).toHaveValue('Draft Quiz A B');
 		expect(quizStudioApi.getDraft).toHaveBeenCalledTimes(1);
 	});
@@ -1036,17 +1229,23 @@ describe('QuizStudioContainer', () => {
 		const draft = await quizStudioApi.getDraft(15);
 		draft.questions[0].questionType = 'FillInTheBlank';
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue(draft);
-		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(new ApiError({
-			status: 400, title: 'Validation', message: 'Invalid draft',
-			fieldErrors: { 'Questions[0].Answers[1].Text': ['Review this variant'] },
-		}));
+		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(
+			new ApiError({
+				status: 400,
+				title: 'Validation',
+				message: 'Invalid draft',
+				fieldErrors: { 'Questions[0].Answers[1].Text': ['Review this variant'] },
+			}),
+		);
 		const user = userEvent.setup();
 		renderEditStudio();
 		await user.click(await screen.findByDisplayValue('A'));
 		await user.keyboard('{Enter}');
 		const spare = document.activeElement;
 		const third = screen.getByDisplayValue('B');
-		await waitFor(() => expect(third).toHaveAccessibleDescription('Review this variant'), { timeout: 3500 });
+		await waitFor(() => expect(third).toHaveAccessibleDescription('Review this variant'), {
+			timeout: 3500,
+		});
 		expect(spare).toHaveFocus();
 		expect(spare).not.toHaveAttribute('aria-invalid');
 		await user.type(third, ' corrected');
@@ -1055,29 +1254,40 @@ describe('QuizStudioContainer', () => {
 
 	it('reveals an advanced autosave error without stealing focus from the author', async () => {
 		const user = userEvent.setup();
-		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(new ApiError({
-			status: 400, title: 'Validation', message: 'Invalid draft',
-			fieldErrors: { 'Questions[0].AudioUrl': ['Invalid audio link'] },
-		}));
+		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(
+			new ApiError({
+				status: 400,
+				title: 'Validation',
+				message: 'Invalid draft',
+				fieldErrors: { 'Questions[0].AudioUrl': ['Invalid audio link'] },
+			}),
+		);
 		renderEditStudio();
 		const question = await screen.findByDisplayValue('Q1');
 		await user.type(question, ' edit');
 		expect(await screen.findByText('Invalid audio link', {}, { timeout: 3500 })).toBeVisible();
 		expect(question).toHaveFocus();
-		expect(screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.fields.audioUrl }))
-			.toHaveAccessibleDescription('Invalid audio link');
+		expect(
+			screen.getByRole('textbox', { name: QUIZ_STUDIO_MESSAGES.fields.audioUrl }),
+		).toHaveAccessibleDescription('Invalid audio link');
 	});
 
 	it('keeps edits and asks before reloading after the server swaps existing IDs', async () => {
 		const user = userEvent.setup();
 		const m = QUIZ_STUDIO_MESSAGES;
 		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
-			id: 15, draftVersion: 42, status: 'Draft', publishedId: null, hasUnpublishedChanges: true,
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
 			questions: [{ id: 1, answerIds: [12, 11] }],
 		});
 		renderEditStudio();
 		await user.type(await screen.findByDisplayValue('Q1'), ' edited');
-		expect(await screen.findByRole('alert', {}, { timeout: 3500 })).toHaveTextContent(m.inconsistentIds);
+		expect(await screen.findByRole('alert', {}, { timeout: 3500 })).toHaveTextContent(
+			m.inconsistentIds,
+		);
 		await user.click(screen.getByRole('button', { name: m.reloadDraftButton }));
 		expect(await screen.findByRole('alertdialog')).toHaveTextContent(m.reloadWarning);
 		await user.keyboard('{Escape}');
@@ -1100,8 +1310,9 @@ describe('QuizStudioContainer', () => {
 		renderEditStudio();
 
 		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' changed');
-		expect(await screen.findByRole('alert', {}, { timeout: 3500 }))
-			.toHaveTextContent(QUIZ_STUDIO_MESSAGES.staleDraftBanner);
+		expect(await screen.findByRole('alert', {}, { timeout: 3500 })).toHaveTextContent(
+			QUIZ_STUDIO_MESSAGES.staleDraftBanner,
+		);
 		const m = QUIZ_STUDIO_MESSAGES;
 		const reload = screen.getByRole('button', { name: m.reloadDraftButton });
 		await user.click(reload);
@@ -1159,7 +1370,10 @@ describe('QuizStudioContainer', () => {
 		const m = QUIZ_STUDIO_MESSAGES;
 		const draft = await quizStudioApi.getDraft(15);
 		vi.mocked(quizStudioApi.getDraft).mockResolvedValue({
-			...draft, status: 'Published', publishedId: 23, hasUnpublishedChanges: false,
+			...draft,
+			status: 'Published',
+			publishedId: 23,
+			hasUnpublishedChanges: false,
 			publishedAt: '2026-12-13T00:00:01Z',
 		});
 		renderEditStudio();
@@ -1200,7 +1414,9 @@ describe('QuizStudioContainer', () => {
 		});
 		await user.click(publishButton);
 
-		expect(await screen.findByRole('navigation', { name: QUIZ_STUDIO_MESSAGES.settings })).toBeVisible();
+		expect(
+			await screen.findByRole('heading', { name: /Quiz settings & publishing/i }),
+		).toBeInTheDocument();
 		expect(screen.getByText(/The quiz subject is inactive\./)).toBeInTheDocument();
 		expect(publish).not.toHaveBeenCalled();
 	});
@@ -1222,7 +1438,9 @@ describe('QuizStudioContainer', () => {
 		expect(
 			await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
 		).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) }),
+		).not.toBeInTheDocument();
 		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
 
 		const user = userEvent.setup();
@@ -1242,89 +1460,112 @@ describe('QuizStudioContainer', () => {
 		expect(first).not.toHaveAttribute('aria-invalid');
 	});
 
-	it.each(['checklist', 'group', 'shortcut', 'tab away'])('handles delayed grade focus via %s', async (scenario) => {
-		const user = userEvent.setup();
-		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
-			{
-				id: 1,
-				code: 'VN-MOET',
-				name: 'VN MOET',
-				countryCode: 'VN',
-				description: null,
-				displayOrder: 1,
-				isActive: true,
-				gradeCount: 1,
-				createdAt: '2026-12-01T00:00:00Z',
-			},
-		]);
-		let releaseGrades!: () => void;
-		const loading = new Promise<void>((resolve) => { releaseGrades = resolve; });
-		const gradesSpy = vi.spyOn(curriculumApi, 'listGrades').mockImplementation(async () => {
-			await loading;
-			return grades;
-		});
-		const grades: Awaited<ReturnType<typeof curriculumApi.listGrades>> = [
-			{
-				id: 10,
-				curriculumId: 1,
-				curriculumCode: 'VN-MOET',
-				educationStage: 'Primary',
-				code: 'G1',
-				name: 'Grade 1',
-				slug: 'grade-1',
-				displayOrder: 1,
-				isActive: true,
-				subjectCount: 1,
-				createdAt: '2026-12-01T00:00:00Z',
-			},
-		];
+	it.each(['checklist', 'group', 'shortcut', 'tab away'])(
+		'handles delayed grade focus via %s',
+		async (scenario) => {
+			const user = userEvent.setup();
+			vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
+				{
+					id: 1,
+					code: 'VN-MOET',
+					name: 'VN MOET',
+					countryCode: 'VN',
+					description: null,
+					displayOrder: 1,
+					isActive: true,
+					gradeCount: 1,
+					createdAt: '2026-12-01T00:00:00Z',
+				},
+			]);
+			let releaseGrades!: () => void;
+			const loading = new Promise<void>((resolve) => {
+				releaseGrades = resolve;
+			});
+			const gradesSpy = vi.spyOn(curriculumApi, 'listGrades').mockImplementation(async () => {
+				await loading;
+				return grades;
+			});
+			const grades: Awaited<ReturnType<typeof curriculumApi.listGrades>> = [
+				{
+					id: 10,
+					curriculumId: 1,
+					curriculumCode: 'VN-MOET',
+					educationStage: 'Primary',
+					code: 'G1',
+					name: 'Grade 1',
+					slug: 'grade-1',
+					displayOrder: 1,
+					isActive: true,
+					subjectCount: 1,
+					createdAt: '2026-12-01T00:00:00Z',
+				},
+			];
 
-		const queryClient = new QueryClient({
-			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-		});
-		const router = createMemoryRouter(
-			[{ path: '/quizzes/create', element: <QuizStudioContainer mode="create" /> }],
-			{ initialEntries: ['/quizzes/create'] },
-		);
-		render(
-			<QueryClientProvider client={queryClient}>
-				<RouterProvider router={router} />
-			</QueryClientProvider>,
-		);
+			const queryClient = new QueryClient({
+				defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+			});
+			const router = createMemoryRouter(
+				[{ path: '/quizzes/create', element: <QuizStudioContainer mode="create" /> }],
+				{ initialEntries: ['/quizzes/create'] },
+			);
+			render(
+				<QueryClientProvider client={queryClient}>
+					<RouterProvider router={router} />
+				</QueryClientProvider>,
+			);
 
-		if (scenario === 'checklist' || scenario === 'group') {
-			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
-			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) }));
-			const name = scenario === 'group' ? QUIZ_STUDIO_MESSAGES.publishErrorGroup(null) : /Select a subject|Chọn môn học/i;
-			await user.click(await screen.findByRole('button', { name }));
-		} else {
-			await user.keyboard('{Control>}k{/Control}');
-			await user.click(within(await screen.findByRole('listbox')).getByText(QUIZ_STUDIO_MESSAGES.settings));
-		}
-		await waitFor(() => expect(document.getElementById('studio-settings-heading')).toHaveFocus());
-		await waitFor(() => expect(gradesSpy).toHaveBeenCalled());
-		const grade = document.getElementById('studio-grade');
-		expect(grade).toBeDisabled();
-		if (scenario === 'tab away') await user.tab();
-		const expected = scenario === 'tab away' ? document.activeElement : grade;
-		releaseGrades();
-		await waitFor(() => expect(grade).toBeEnabled());
-		expect(expected).toHaveFocus();
-	});
+			if (scenario === 'checklist' || scenario === 'group') {
+				await user.click(
+					await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }),
+				);
+				await user.click(
+					await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) }),
+				);
+				const name =
+					scenario === 'group'
+						? QUIZ_STUDIO_MESSAGES.publishErrorGroup(null)
+						: /Select a subject|Chọn môn học/i;
+				await user.click(await screen.findByRole('button', { name }));
+			} else {
+				await user.keyboard('{Control>}k{/Control}');
+				await user.click(
+					within(await screen.findByRole('listbox')).getByText(
+						QUIZ_STUDIO_MESSAGES.settings,
+					),
+				);
+			}
+			await waitFor(() =>
+				expect(document.getElementById('studio-settings-heading')).toHaveFocus(),
+			);
+			await waitFor(() => expect(gradesSpy).toHaveBeenCalled());
+			const grade = document.getElementById('studio-grade');
+			expect(grade).toBeDisabled();
+			if (scenario === 'tab away') await user.tab();
+			const expected = scenario === 'tab away' ? document.activeElement : grade;
+			releaseGrades();
+			await waitFor(() => expect(grade).toBeEnabled());
+			expect(expected).toHaveFocus();
+		},
+	);
 
 	it('only reports saved after the latest edited content is confirmed by the server', async () => {
 		const user = userEvent.setup();
-		const resolvers: Array<(value: {
-			id: number;
-			draftVersion: number;
-			status: 'Draft';
-			publishedId: null;
-			hasUnpublishedChanges: boolean;
-			questions: Array<{ id: number; answerIds: number[] }>;
-		}) => void> = [];
+		const resolvers: Array<
+			(value: {
+				id: number;
+				draftVersion: number;
+				status: 'Draft';
+				publishedId: null;
+				hasUnpublishedChanges: boolean;
+				questions: Array<{ id: number; answerIds: number[] }>;
+			}) => void
+		> = [];
 
 		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
-			() => new Promise((resolve) => { resolvers.push(resolve); }),
+			() =>
+				new Promise((resolve) => {
+					resolvers.push(resolve);
+				}),
 		);
 
 		renderEditStudio();
@@ -1377,7 +1618,10 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		let rejectSave!: (err: unknown) => void;
 		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
-			() => new Promise((_, reject) => { rejectSave = reject; }),
+			() =>
+				new Promise((_, reject) => {
+					rejectSave = reject;
+				}),
 		);
 
 		renderEditStudio();
@@ -1409,7 +1653,10 @@ describe('QuizStudioContainer', () => {
 		const user = userEvent.setup();
 		let rejectSave!: (err: unknown) => void;
 		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
-			() => new Promise((_, reject) => { rejectSave = reject; }),
+			() =>
+				new Promise((_, reject) => {
+					rejectSave = reject;
+				}),
 		);
 
 		renderEditStudio();
@@ -1536,15 +1783,23 @@ describe('QuizStudioContainer', () => {
 
 		await user.type(screen.getByLabelText(QUIZ_STUDIO_MESSAGES.fields.title), 'New Quiz');
 		await user.click(screen.getByRole('radio', { name: QUIZ_STUDIO_MESSAGES.settings }));
-		{const item=await screen.findByRole('option', { name: /Grade 1|Lớp 1/i });await user.click(item);}
-		{const item=await screen.findByRole('option', { name: /Mathematics|Toán/i });await user.click(item);}
+		{
+			const item = await screen.findByRole('option', { name: /Grade 1|Lớp 1/i });
+			await user.click(item);
+		}
+		{
+			const item = await screen.findByRole('option', { name: /Mathematics|Toán/i });
+			await user.click(item);
+		}
 
 		// Autosave completes and resets form.isDirty to false, but Question 1 still has 3 issues.
 		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
 		await waitFor(() => {
 			expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).toBeInTheDocument();
 		});
-		expect(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish })).toBeVisible();
+		expect(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
+		).toBeVisible();
 		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(3) })).toBeNull();
 	});
 });

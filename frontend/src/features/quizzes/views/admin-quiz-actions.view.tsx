@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { APP_ROUTES } from '@/config/app-routes';
 import { useArchiveQuiz, useDeleteQuiz, LIBRARY_MESSAGES } from '@/features/library';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -18,6 +20,9 @@ export function QuizActions({ item }: { item: QuizSummaryResponse }) {
 	const copy = deleting ? LIBRARY_MESSAGES.deleteDialog : LIBRARY_MESSAGES.archiveDialog;
 	return (
 		<div className="relative flex flex-wrap gap-2 max-sm:[&>button]:flex-1">
+			<Button asChild variant="outline" size="sm" className="hidden lg:inline-flex">
+				<Link to={APP_ROUTES.quizDetail(item.id)}>{localize('View', 'Xem')}</Link>
+			</Button>
 			{item.status !== 'Archived' && (
 				<Button variant="outline" size="sm" onClick={() => setAction('archive')}>
 					{localize('Archive', 'Lưu trữ')}

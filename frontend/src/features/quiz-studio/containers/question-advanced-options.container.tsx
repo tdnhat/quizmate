@@ -14,6 +14,7 @@ const NO_TOPIC = 'none';
 export interface QuestionAdvancedOptionsContainerProps {
 	levelInHeader?: boolean;
 	desktopBank?: boolean;
+	inlineExplanation?: boolean;
 
 	fieldOnly?: 'topic' | 'explanation';
 	id: string;
@@ -27,6 +28,7 @@ export interface QuestionAdvancedOptionsContainerProps {
 export function QuestionAdvancedOptionsContainer({
 	levelInHeader,
 	desktopBank,
+	inlineExplanation,
 	fieldOnly,
 	id,
 	issues,
@@ -109,6 +111,8 @@ export function QuestionAdvancedOptionsContainer({
 					{...field}
 					{...fieldProps}
 					{...issueProps('explanation', fieldProps['aria-describedby'])}
+					rows={2}
+					placeholder={localize('Answer explanation...', 'Giải thích đáp án...')}
 					value={field.value ?? ''}
 					disabled={disabled}
 				/>
@@ -237,7 +241,7 @@ export function QuestionAdvancedOptionsContainer({
 					/>
 				)}
 			</FormField>
-			{!desktopBank && explanationField}
+			{!desktopBank && !inlineExplanation && explanationField}
 		</aside>
 	);
 }

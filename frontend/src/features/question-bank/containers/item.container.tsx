@@ -226,6 +226,7 @@ function Editor({
 	return (
 		<FormDialog
 			headerSubmit
+			backLabel={`← ${localize('Question bank', 'Ngân hàng câu hỏi')}`}
 			className={
 				(studio ? 'studio-workbench-overlay ' : '') +
 				'h-dvh max-h-dvh w-full max-w-full rounded-none bg-background-default md:max-w-full sm:px-[max(1.5rem,calc((100vw-60rem)/2))]'
@@ -260,9 +261,41 @@ function Editor({
 						: getApiErrorMessage(save.error)}
 				</p>
 			)}
+			{error && (
+				<p
+					role="alert"
+					className="mb-3 rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground"
+				>
+					{error}
+				</p>
+			)}
+			{!error && generalIssues.length > 0 && (
+				<p
+					role="alert"
+					className="mb-3 rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground"
+				>
+					{generalIssues.map((issue) => publishErrorLabel(issue.message)).join(' ')}
+				</p>
+			)}
 			<div className="space-y-4 p-1">
 				<div className="grid items-start gap-5 rounded-container border border-border-default bg-surface p-4 sm:p-6">
 					<div className="min-w-0 space-y-4">
+						<SubjectPickerContainer
+							idPrefix="bank-edit"
+							subjectId={subjectId}
+							savedSubjectName={original?.subjectName}
+							subjectError={form.formState.errors.subjectId?.message}
+							onSubjectChange={(s) => {
+								if (subjectId !== s?.id)
+									form.setValue('questions.0.topicId', null, {
+										shouldDirty: true,
+									});
+								form.setValue('subjectId', s?.id ?? 0, { shouldDirty: true });
+							}}
+						/>
+						{topics.isError && (
+							<LoadError mode="inline" onRetry={() => void topics.refetch()} />
+						)}
 						<QuestionEditorContainer
 							questionIndex={0}
 							initiallyExpanded={false}
@@ -292,22 +325,6 @@ function Editor({
 						</FormField>
 					</div>
 					<aside className="min-w-0 grid gap-4 sm:grid-cols-2">
-						<SubjectPickerContainer
-							idPrefix="bank-edit"
-							subjectId={subjectId}
-							savedSubjectName={original?.subjectName}
-							subjectError={form.formState.errors.subjectId?.message}
-							onSubjectChange={(s) => {
-								if (subjectId !== s?.id)
-									form.setValue('questions.0.topicId', null, {
-										shouldDirty: true,
-									});
-								form.setValue('subjectId', s?.id ?? 0, { shouldDirty: true });
-							}}
-						/>
-						{topics.isError && (
-							<LoadError mode="inline" onRetry={() => void topics.refetch()} />
-						)}
 						<FormField control={control} name="tags" label={M.tags}>
 							{(f, p) => (
 								<Input
@@ -332,12 +349,6 @@ function Editor({
 					</aside>
 				</div>
 			</div>
-			{error && <p role="alert">{error}</p>}
-			{!error && generalIssues.length > 0 && (
-				<p role="alert">
-					{generalIssues.map((issue) => publishErrorLabel(issue.message)).join(' ')}
-				</p>
-			)}
 		</FormDialog>
 	);
 }

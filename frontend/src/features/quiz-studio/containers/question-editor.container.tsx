@@ -156,6 +156,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const settingsProps = {
 		levelInHeader: copilotDesktop || (!studioActions && !phone),
 		desktopBank,
+		inlineExplanation: desktopBank || (!studioActions && phone),
 		issues: advancedErrors,
 		id: `${advancedRegionId}-fields`,
 		form,
@@ -219,7 +220,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 
 	const answerPlaceholder =
 		questionType === 'FillInTheBlank'
-			? QUIZ_STUDIO_MESSAGES.fields.acceptedAnswerPlaceholder
+			? codeInput
+				? localize('Enter code answer snippet...', 'Nhập đoạn mã đáp án...')
+				: QUIZ_STUDIO_MESSAGES.fields.acceptedAnswerPlaceholder
 			: questionType === 'Matching'
 				? QUIZ_STUDIO_MESSAGES.fields.matchLeftPlaceholder
 				: questionType === 'Ordering'
@@ -315,7 +318,9 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 							className={
 								isChoice
 									? 'w-full min-h-9 min-w-0 border-0 bg-transparent px-1 text-[13px] text-inherit shadow-none focus-visible:-outline-offset-2 group-has-checked/option:placeholder:text-[var(--studio-accent-bright)]'
-									: 'w-full min-h-11 min-w-0 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 text-sm shadow-none'
+									: isFill && codeInput
+										? 'w-full min-h-11 min-w-0 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-surface-subtle px-2.5 py-2 font-mono text-sm shadow-none'
+										: 'w-full min-h-11 min-w-0 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 text-sm shadow-none'
 							}
 							aria-invalid={orphan || !!description || undefined}
 							aria-describedby={
@@ -560,75 +565,38 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 								{questionType}
 								{cognitiveLevel && ' · ' + cognitiveLevel}
 							</p>
-							<div className="flex flex-wrap items-center gap-2.5">
-								<span
-									aria-hidden="true"
-									data-qtype={questionType}
-									className="studio-type-dot shrink-0"
-								/>
-								<h2 className="type-h3 text-text-default">
-									{copilotDesktop ? (
-										localize(
+							{copilotDesktop ? (
+								<div className="flex flex-wrap items-center gap-2">
+									<span className="inline-flex shrink-0 items-center rounded-full bg-brand-subtle px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-strong">
+										{localize(
 											`Question ${String(questionIndex + 1).padStart(2, '0')}`,
 											`Câu ${String(questionIndex + 1).padStart(2, '0')}`,
-										)
-									) : (
-										<>
-											{localize(
-												`Question ${questionIndex + 1}`,
-												`Câu ${questionIndex + 1}`,
-											)}{' '}
-											·{' '}
-											{QUIZ_STUDIO_MESSAGES.questionTypeLabels[questionType]}
-										</>
-									)}
-								</h2>
-							</div>
-							<div className="flex flex-wrap items-center gap-2">
-								<div ref={typePicker} data-question-type="" className="mr-auto">
-									<FormField
-										control={control}
-										name={`${base}.questionType`}
-										className={
-											studioActions
-												? 'space-y-0 [&>label]:sr-only'
-												: phone
-													? 'space-y-0 [&>label]:sr-only'
-													: 'space-y-1'
-										}
-										label={
-											studioActions
-												? QUIZ_STUDIO_MESSAGES.fields.questionType
-												: localize(
-														'Question type (6 types)',
-														desktop
-															? 'Loại câu hỏi (6 loại BE)'
-															: 'Loại câu (6 loại BE)',
-													)
-										}
-									>
-										{(field, fieldProps) => (
-											<QuestionTypePicker
-												copilot={copilotDesktop}
-												bank={!studioActions}
-												{...fieldProps}
-												value={field.value}
-												onChange={changeType}
-												disabled={disabled}
-											/>
 										)}
-									</FormField>
-								</div>
-								{(copilotDesktop || (!studioActions && !phone)) && (
+									</span>
+									<div ref={typePicker} data-question-type="">
+										<FormField
+											control={control}
+											name={`${base}.questionType`}
+											className="space-y-0 [&>label]:sr-only"
+											label={QUIZ_STUDIO_MESSAGES.fields.questionType}
+										>
+											{(field, fieldProps) => (
+												<QuestionTypePicker
+													copilot={copilotDesktop}
+													bank={!studioActions}
+													{...fieldProps}
+													value={field.value}
+													onChange={changeType}
+													disabled={disabled}
+												/>
+											)}
+										</FormField>
+									</div>
 									<div className="min-w-0">
 										<FormField
 											control={control}
 											name={`${base}.cognitiveLevel`}
-											className={
-												copilotDesktop
-													? 'space-y-0 [&>label]:sr-only'
-													: undefined
-											}
+											className="space-y-0 [&>label]:sr-only"
 											label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
 										>
 											{(field, fieldProps) => (
@@ -647,22 +615,112 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 											)}
 										</FormField>
 									</div>
-								)}
-								{desktopBank && (
-									<QuestionAdvancedOptionsContainer
-										{...settingsProps}
-										fieldOnly="topic"
-									/>
-								)}
-								<div className={copilotDesktop ? 'hidden' : 'studio-metadata'}>
-									<span>Q-{questionIndex + 1}</span>
-									<span>
-										{points ?? 0} {localize('pts', 'điểm')}
-									</span>
-									{difficultyLabel && <span>{difficultyLabel}</span>}
-									{subjectName && <span className="sr-only">{subjectName}</span>}
 								</div>
-							</div>
+							) : (
+								<>
+									<div className="flex flex-wrap items-center gap-2.5">
+										<span
+											aria-hidden="true"
+											data-qtype={questionType}
+											className="studio-type-dot shrink-0"
+										/>
+										<h2 className="type-h3 text-text-default">
+											{localize(
+												`Question ${questionIndex + 1}`,
+												`Câu ${questionIndex + 1}`,
+											)}{' '}
+											·{' '}
+											{QUIZ_STUDIO_MESSAGES.questionTypeLabels[questionType]}
+										</h2>
+									</div>
+									<div className="flex flex-wrap items-center gap-2">
+										<div
+											ref={typePicker}
+											data-question-type=""
+											className="mr-auto"
+										>
+											<FormField
+												control={control}
+												name={`${base}.questionType`}
+												className={
+													studioActions
+														? 'space-y-0 [&>label]:sr-only'
+														: phone
+															? 'space-y-0 [&>label]:sr-only'
+															: 'space-y-1'
+												}
+												label={
+													studioActions
+														? QUIZ_STUDIO_MESSAGES.fields.questionType
+														: localize(
+																'Question type (6 types)',
+																desktop
+																	? 'Loại câu hỏi (6 loại BE)'
+																	: 'Loại câu (6 loại BE)',
+															)
+												}
+											>
+												{(field, fieldProps) => (
+													<QuestionTypePicker
+														copilot={false}
+														bank={!studioActions}
+														{...fieldProps}
+														value={field.value}
+														onChange={changeType}
+														disabled={disabled}
+													/>
+												)}
+											</FormField>
+										</div>
+										{!studioActions && !phone && (
+											<div className="min-w-0">
+												<FormField
+													control={control}
+													name={`${base}.cognitiveLevel`}
+													label={
+														QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel
+													}
+												>
+													{(field, fieldProps) => (
+														<StudioSelect
+															{...fieldProps}
+															value={field.value}
+															onValueChange={field.onChange}
+															disabled={disabled}
+															aria-label={
+																QUIZ_STUDIO_MESSAGES.fields
+																	.cognitiveLevel
+															}
+															options={COGNITIVE_LEVEL_VALUES.map(
+																(level) => ({
+																	value: level,
+																	label: level,
+																}),
+															)}
+														/>
+													)}
+												</FormField>
+											</div>
+										)}
+										{desktopBank && (
+											<QuestionAdvancedOptionsContainer
+												{...settingsProps}
+												fieldOnly="topic"
+											/>
+										)}
+										<div className="studio-metadata">
+											<span>Q-{questionIndex + 1}</span>
+											<span>
+												{points ?? 0} {localize('pts', 'điểm')}
+											</span>
+											{difficultyLabel && <span>{difficultyLabel}</span>}
+											{subjectName && (
+												<span className="sr-only">{subjectName}</span>
+											)}
+										</div>
+									</div>
+								</>
+							)}
 						</header>
 
 						<div className="@container min-w-0 space-y-5">
@@ -763,7 +821,7 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 									</FormField>
 								</div>
 							</section>
-							{desktopBank && (
+							{(desktopBank || (!studioActions && phone)) && (
 								<QuestionAdvancedOptionsContainer
 									{...settingsProps}
 									fieldOnly="explanation"

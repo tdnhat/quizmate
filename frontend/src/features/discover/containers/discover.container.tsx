@@ -105,6 +105,9 @@ export function DiscoverContainer() {
 							<span className="sm:hidden">
 								{t('Admin overview', 'Tổng quan quản trị')}
 							</span>
+							<span className="hidden sm:max-lg:inline">
+								{t('System administration', 'Quản trị hệ thống')}
+							</span>
 							<span className="max-lg:hidden">
 								{t('System overview', 'Tổng quan quản trị hệ thống')}
 							</span>

@@ -1,6 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
-
-import { BookOpen, Layers } from '@/shared/icons';
+import { BookOpen, CheckCircle2, LayoutGrid, Loader2 } from '@/shared/icons';
 import { downloadMatrix } from '../utils/matrix-export.utility';
 import {
 	DropdownMenu,
@@ -211,6 +209,9 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	const [prepareImport, setPrepareImport] = useState<(() => void) | undefined>();
 	const importOpen = !!prepareImport;
 	const [aiOpen, setAiOpen] = useState(Boolean(startWithAi));
+	const [mobileCopilotTab, setMobileCopilotTab] = useState<'editor' | 'copilot'>(
+		startWithAi ? 'copilot' : 'editor',
+	);
 	const [visibility, setVisibility] = useState<boolean>();
 	const entry = mode === 'create' ? new URLSearchParams(search).get('tab') : null;
 	const [activeTab, setActiveTab] = useState<'editor' | 'sources' | 'overview' | 'settings'>(
@@ -231,6 +232,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 	const openCopilot = () => {
 		setActiveTab('editor');
 		setAiOpen(true);
+		setMobileCopilotTab('copilot');
 		requestAnimationFrame(() =>
 			document.getElementById('studio-copilot')?.scrollIntoView({ block: 'nearest' }),
 		);
@@ -1271,7 +1273,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 			<header
 				className="studio-topbar"
 				data-mode={activeTab}
-				data-copilot={aiOpen && !quizId && activeTab === 'editor'}
+				data-copilot={aiOpen && activeTab === 'editor'}
 			>
 				{activeTab === 'settings' && (
 					<div className="flex items-center gap-2" data-settings-title="">
@@ -1297,7 +1299,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						</strong>
 					</div>
 				)}
-				{aiOpen && !quizId && activeTab === 'editor' && (
+				{aiOpen && activeTab === 'editor' && (
 					<div
 						className="hidden w-full items-center gap-4 lg:flex"
 						data-copilot-header=""
@@ -1308,6 +1310,16 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 							</Link>
 						</Button>
 						<div className="ml-auto flex items-center gap-3">
+							{quizId && hasPublishedVersion && hasUnpublishedChanges && (
+								<Button
+									variant="outline"
+									type="button"
+									disabled={Boolean(managementBlocked)}
+									onClick={() => management.open('discard')}
+								>
+									{QUIZ_STUDIO_MESSAGES.management.discardAction}
+								</Button>
+							)}
 							{canImport && (
 								<Button
 									variant="outline"
@@ -1371,7 +1383,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								</span>
 							)}
 						</div>
-						{aiOpen && !quizId && (
+						{aiOpen && (
 							<p className="hidden lg:block type-caption text-text-secondary">
 								{draftVersion != null &&
 									localize('Draft', 'Bản nháp') + ' v' + draftVersion + ' · '}
@@ -1437,16 +1449,22 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 							: 'flex flex-wrap items-center justify-end gap-1.5 max-sm:justify-start'
 					}
 				>
-					{aiOpen && !quizId && activeTab === 'editor' && (
-						<Button
-							type="button"
-							variant="outline"
-							className="sm:hidden"
-							onClick={() => setAiOpen(false)}
-						>
-							{localize('Edit questions', 'Soạn câu hỏi')}
-						</Button>
-					)}
+					{quizId &&
+						hasPublishedVersion &&
+						hasUnpublishedChanges &&
+						activeTab === 'editor' &&
+						!aiOpen && (
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								className="hidden lg:inline-flex"
+								disabled={Boolean(managementBlocked)}
+								onClick={() => management.open('discard')}
+							>
+								{QUIZ_STUDIO_MESSAGES.management.discardAction}
+							</Button>
+						)}
 					{user && activeTab === 'editor' && (
 						<Button
 							type="button"
@@ -1651,39 +1669,34 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 					</Button>
 				</div>
 			)}
+			{isStaleDraft && (
+				<div
+					role="alert"
+					className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-danger/30 bg-danger-subtle px-6 py-3 text-danger-foreground"
+				>
+					<div className="flex min-w-0 items-center gap-3">
+						<AlertCircle className="size-5 shrink-0 text-danger" aria-hidden="true" />
+						<p className="min-w-0 text-sm font-medium wrap-anywhere leading-relaxed">
+							{staleMessage}
+						</p>
+					</div>
+					<Button
+						type="button"
+						size="sm"
+						className="h-auto min-h-10 shrink-0 whitespace-normal rounded-control bg-danger px-4 text-white hover:bg-danger/90"
+						disabled={!quizId}
+						onClick={() => setConfirmReload(true)}
+					>
+						<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+						{QUIZ_STUDIO_MESSAGES.reloadDraftButton}
+					</Button>
+				</div>
+			)}
 			<div className="flex min-h-0 flex-1 flex-col lg:overflow-hidden">
 				<div
 					ref={publishFeedbackRef}
 					className="shrink-0 space-y-2 px-3 pt-3 empty:hidden md:px-5"
 				>
-					{isStaleDraft && (
-						<Alert
-							variant="destructive"
-							className="rounded-[var(--studio-radius-md)] border border-[var(--studio-error-border)] bg-[var(--studio-error-soft)]"
-						>
-							<AlertCircle
-								className="h-4 w-4 text-[var(--studio-error)]"
-								aria-hidden="true"
-							/>
-							<AlertTitle className="whitespace-normal wrap-anywhere leading-relaxed">
-								{staleMessage}
-							</AlertTitle>
-							<AlertDescription className="pt-2">
-								<Button
-									type="button"
-									size="sm"
-									variant="secondary"
-									className="h-auto min-h-11 max-w-full whitespace-normal rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none"
-									disabled={!quizId}
-									onClick={() => setConfirmReload(true)}
-								>
-									<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-									{QUIZ_STUDIO_MESSAGES.reloadDraftButton}
-								</Button>
-							</AlertDescription>
-						</Alert>
-					)}
-
 					{confirmReload && quizId && (
 						<ConfirmDialog
 							open
@@ -1811,50 +1824,107 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 							setActiveTab('editor');
 						}}
 					>
-						<div className="mb-5 hidden items-center justify-between gap-3 lg:flex">
-							<strong>
-								{localize('Publication status', 'Trạng thái tiến trình xuất bản')}
-							</strong>
-							<span className="rounded-control border bg-surface px-4 py-2">
-								{isPublishing
-									? QUIZ_STUDIO_MESSAGES.publishingButton
-									: publishFailure
-										? localize('Failed', 'Thất bại')
-										: publicationStatus ||
-											localize('Not published', 'Chưa xuất bản')}
-							</span>
-						</div>
-						<fieldset className="mb-5 grid grid-cols-2 gap-3 rounded-container border border-border-default bg-surface p-4">
+						{(isPublishing ||
+							publishFailure ||
+							(publishState === 'published' && !dirty)) && (
+							<div
+								role="status"
+								aria-live="polite"
+								className={
+									isPublishing
+										? 'mb-5 flex flex-wrap items-center justify-between gap-3 rounded-container border border-brand-default/30 bg-brand-subtle px-4 py-3 text-sm text-brand-strong'
+										: publishFailure
+											? 'mb-5 flex flex-wrap items-center justify-between gap-3 rounded-container border border-danger/30 bg-danger-subtle px-4 py-3 text-sm text-danger-foreground'
+											: 'mb-5 flex flex-wrap items-center justify-between gap-3 rounded-container border border-success-default/30 bg-success-subtle px-4 py-3 text-sm text-success-foreground'
+								}
+							>
+								<div className="flex min-w-0 items-center gap-2.5">
+									{isPublishing ? (
+										<Loader2
+											className="size-4 shrink-0 animate-spin"
+											aria-hidden="true"
+										/>
+									) : publishFailure ? (
+										<AlertCircle
+											className="size-4 shrink-0 text-danger"
+											aria-hidden="true"
+										/>
+									) : (
+										<CheckCircle2
+											className="size-4 shrink-0"
+											aria-hidden="true"
+										/>
+									)}
+									<span className="font-medium">
+										{isPublishing
+											? QUIZ_STUDIO_MESSAGES.publishingButton
+											: publishFailure
+												? publishFailure
+												: publicationStatus ||
+													localize('Published', 'Đã xuất bản thành công')}
+									</span>
+								</div>
+								{publishFailure && (
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										className="border-danger/40 bg-surface text-danger"
+										disabled={busy || saveMutation.isPending || isStaleDraft}
+										onClick={() => void handlePublish()}
+									>
+										{QUIZ_STUDIO_MESSAGES.retryPublishButton}
+									</Button>
+								)}
+							</div>
+						)}
+						<fieldset className="mb-5 grid grid-cols-1 gap-3 rounded-container border border-border-control bg-surface p-4 sm:grid-cols-2">
 							<legend className="max-lg:sr-only px-1 font-semibold">
 								{localize('Visibility', 'Hiển thị')}
 							</legend>
 							{[true, false].map((value) => (
 								<label
 									key={String(value)}
-									className="flex cursor-pointer items-center gap-2 rounded-control border border-border-control p-3 text-sm has-checked:border-brand-default has-checked:bg-brand-subtle"
+									className="flex cursor-pointer items-start gap-2.5 rounded-control border border-border-control p-3 text-sm has-checked:border-2 has-checked:border-brand-default has-checked:bg-brand-subtle/30"
 								>
 									<input
 										type="radio"
 										name="studio-visibility"
+										className="mt-0.5 shrink-0"
 										disabled={busy || isStaleDraft}
 										checked={isPublic === value}
 										onChange={() => setVisibility(value)}
 									/>
-									{value
-										? localize('Public', 'Công khai')
-										: localize('Private', 'Riêng tư')}
-									<span className="hidden sm:max-lg:inline">
-										{value ? '(IsPublic=true)' : '(IsPublic=false)'}
+									<span className="space-y-0.5">
+										<span className="block font-medium text-text-default">
+											{value
+												? localize('Public', 'Công khai')
+												: localize('Private', 'Riêng tư')}{' '}
+											<span className="hidden sm:max-lg:inline">
+												{value ? '(IsPublic=true)' : '(IsPublic=false)'}
+											</span>
+										</span>
+										<span className="hidden text-xs text-text-secondary lg:block">
+											{value
+												? localize(
+														'Visible on the discovery catalog to all students.',
+														'Hiển thị trên danh mục khám phá cho mọi học sinh.',
+													)
+												: localize(
+														'Visible only to the owner (or assigned in class).',
+														'Chỉ chủ sở hữu xem được (hoặc giao trong lớp qua bài tập).',
+													)}
+										</span>
 									</span>
 								</label>
 							))}
 						</fieldset>
-						<section className="mb-5 hidden items-center gap-3 rounded-container border bg-surface p-4 lg:flex">
+						<section className="mb-5 hidden items-center gap-4 rounded-container border border-border-control bg-surface p-6 lg:flex">
 							{coverUrl && (
 								<img
 									src={coverUrl}
 									alt=""
-									className="h-14 w-24 rounded-control object-cover"
+									className="h-16 w-28 rounded-control object-cover"
 								/>
 							)}
 							<div className="flex-1">
@@ -1913,7 +1983,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 							<Button
 								type="button"
 								variant="outline"
-								className="text-danger"
+								className="border-danger/40 text-danger"
 								disabled={!coverUrl || busy || isStaleDraft}
 								onClick={() =>
 									form.setValue('thumbnailUrl', null, {
@@ -1935,100 +2005,143 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 						/>
 					</StudioSettingsWorkspaceView>
 				) : (
-					<StudioQuestionsContainer
-						copilot={
-							aiOpen && !quizId && activeTab === 'editor' ? (
-								<aside
-									id="studio-copilot"
-									aria-label={QUIZ_STUDIO_MESSAGES.aiDialog.title}
-									className="min-w-0 space-y-3 rounded-container border border-border-default bg-surface p-4 lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-r-0"
+					<div
+						className={
+							aiOpen && activeTab === 'editor'
+								? 'flex min-h-0 flex-1 flex-col'
+								: 'contents'
+						}
+						data-mobile-copilot-tab={
+							aiOpen && activeTab === 'editor' ? mobileCopilotTab : undefined
+						}
+					>
+						{aiOpen && activeTab === 'editor' && (
+							<div
+								role="tablist"
+								aria-label={localize('Editor mode', 'Chế độ soạn')}
+								className="mx-3 mt-2 grid grid-cols-2 gap-1 rounded-full border border-border-control bg-surface p-1 sm:hidden"
+							>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={mobileCopilotTab === 'editor'}
+									onClick={() => setMobileCopilotTab('editor')}
+									className={
+										mobileCopilotTab === 'editor'
+											? 'rounded-full bg-brand-strong px-3 py-1.5 text-sm font-semibold text-white'
+											: 'rounded-full px-3 py-1.5 text-sm font-medium text-text-secondary'
+									}
 								>
-									<header className="flex items-center justify-between gap-2">
-										<h2 className="type-h3">
-											AI Copilot
-											<span className="hidden sm:inline">
-												{' '}
-												· SourceText (≤ 12.000)
-											</span>
-										</h2>
-										<Button
-											type="button"
-											variant="outline"
-											onClick={() => setAiOpen(false)}
-										>
-											{localize('Close', 'Đóng')}
-										</Button>
-									</header>
-									{copilotPanel}
-								</aside>
-							) : null
-						}
-						quizTitle={quizTitle}
-						timeMinutes={timeMinutes ?? null}
-						passingScore={passingScore}
-						difficultyLabel={
-							difficulty
-								? QUIZ_STUDIO_MESSAGES.difficultyLabels[difficulty]
-								: undefined
-						}
-						subjectName={savedDraft?.subjectName}
-						onOpenCommand={() => setCommandOpen(true)}
-						onOpenSettings={() => revealField(null, 'gradeId')}
-						onValidateKey={() => {
-							if (hasAttemptedSubmit)
-								setValidationPath(`questions.${active}.answers.0.isCorrect`);
-						}}
-						validationPath={validationPath}
-						overview={overview}
-						onToggleOverview={() =>
-							setActiveTab((prev) => (prev === 'overview' ? 'editor' : 'overview'))
-						}
-						onDuplicate={(sourceIndex) => {
-							const index = sourceIndex + 1;
-							questionsArray.insert(
-								index,
-								duplicateQuestion(form.getValues(`questions.${sourceIndex}`)),
-								{
-									focusName: `questions.${index}.text`,
-								},
-							);
-							selectQuestion(index);
-						}}
-						form={form}
-						fields={questionsArray.fields}
-						serverCheck={serverCheck}
-						suppressErrors={!hasAttemptedSubmit}
-						active={active}
-						topics={topics}
-						disabled={busy}
-						canRemove={questionsArray.fields.length > 1 && !saveMutation.isPending}
-						onSelect={selectQuestion}
-						onMove={moveQuestion}
-						onRemove={requestRemoval}
-						onCheck={() => setChecklistOpen(true)}
-						onAdd={(sectionName?: string) => {
-							const index = questionsArray.fields.length;
-							questionsArray.append(
-								{ ...createEmptyQuestion(), sectionName },
-								{
-									focusName: `questions.${index}.text`,
-								},
-							);
-							selectQuestion(index);
-						}}
-					/>
+									{localize('Edit questions', 'Soạn câu hỏi')}
+								</button>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={mobileCopilotTab === 'copilot'}
+									onClick={() => setMobileCopilotTab('copilot')}
+									className={
+										mobileCopilotTab === 'copilot'
+											? 'rounded-full bg-brand-strong px-3 py-1.5 text-sm font-semibold text-white'
+											: 'rounded-full px-3 py-1.5 text-sm font-medium text-text-secondary'
+									}
+								>
+									AI Copilot
+								</button>
+							</div>
+						)}
+						<StudioQuestionsContainer
+							copilot={
+								aiOpen && activeTab === 'editor' ? (
+									<aside
+										id="studio-copilot"
+										aria-label={QUIZ_STUDIO_MESSAGES.aiDialog.title}
+										className="min-w-0 space-y-3 rounded-container border border-border-default bg-surface p-4 lg:w-96 lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-r-0"
+									>
+										<header className="flex items-start justify-between gap-2">
+											<div className="min-w-0">
+												<h2 className="type-h3">
+													AI Copilot
+													<span className="hidden sm:max-lg:inline">
+														{' '}
+														· SourceText (≤ 12.000)
+													</span>
+												</h2>
+												<p className="hidden font-mono text-[11px] text-text-muted lg:block">
+													Mode: StudioCopilot
+												</p>
+											</div>
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												onClick={() => setAiOpen(false)}
+											>
+												{localize('Close', 'Đóng')}
+											</Button>
+										</header>
+										{copilotPanel}
+									</aside>
+								) : null
+							}
+							quizTitle={quizTitle}
+							timeMinutes={timeMinutes ?? null}
+							passingScore={passingScore}
+							difficultyLabel={
+								difficulty
+									? QUIZ_STUDIO_MESSAGES.difficultyLabels[difficulty]
+									: undefined
+							}
+							subjectName={savedDraft?.subjectName}
+							onOpenCommand={() => setCommandOpen(true)}
+							onOpenSettings={() => revealField(null, 'gradeId')}
+							onValidateKey={() => {
+								if (hasAttemptedSubmit)
+									setValidationPath(`questions.${active}.answers.0.isCorrect`);
+							}}
+							validationPath={validationPath}
+							overview={overview}
+							onToggleOverview={() =>
+								setActiveTab((prev) =>
+									prev === 'overview' ? 'editor' : 'overview',
+								)
+							}
+							onDuplicate={(sourceIndex) => {
+								const index = sourceIndex + 1;
+								questionsArray.insert(
+									index,
+									duplicateQuestion(form.getValues(`questions.${sourceIndex}`)),
+									{
+										focusName: `questions.${index}.text`,
+									},
+								);
+								selectQuestion(index);
+							}}
+							form={form}
+							fields={questionsArray.fields}
+							serverCheck={serverCheck}
+							suppressErrors={!hasAttemptedSubmit}
+							active={active}
+							topics={topics}
+							disabled={busy}
+							canRemove={questionsArray.fields.length > 1 && !saveMutation.isPending}
+							onSelect={selectQuestion}
+							onMove={moveQuestion}
+							onRemove={requestRemoval}
+							onCheck={() => setChecklistOpen(true)}
+							onAdd={(sectionName?: string) => {
+								const index = questionsArray.fields.length;
+								questionsArray.append(
+									{ ...createEmptyQuestion(), sectionName },
+									{
+										focusName: `questions.${index}.text`,
+									},
+								);
+								selectQuestion(index);
+							}}
+						/>
+					</div>
 				)}
 			</div>
-			{aiOpen && !!quizId && (
-				<Dialog open onOpenChange={setAiOpen}>
-					<DialogContent className="md:max-w-2xl xl:inset-y-0 xl:right-0 xl:left-auto xl:h-dvh xl:max-h-dvh xl:max-w-[max(28rem,34vw)] xl:translate-x-0 xl:translate-y-0 xl:rounded-none">
-						<DialogHeader>
-							<DialogTitle>{QUIZ_STUDIO_MESSAGES.aiDialog.title}</DialogTitle>
-						</DialogHeader>
-						{copilotPanel}
-					</DialogContent>
-				</Dialog>
-			)}
 			{importOpen && canImport && (
 				<ImportDialog
 					ids={pendingBank.map((q) => q.id)}
@@ -2071,9 +2184,9 @@ export function CreateQuizPage() {
 	if (method || direct)
 		return <QuizStudioContainer mode="create" startWithAi={method === 'ai'} />;
 	return (
-		<main className="min-h-dvh bg-background-default pb-10">
-			<header className="border-b border-border-default bg-surface">
-				<div className="mx-auto flex max-w-[1264px] items-center gap-4 px-4 py-4">
+		<div className="min-h-dvh bg-background-default pb-10">
+			<header className="sticky top-0 z-30 border-b border-border-control bg-surface">
+				<div className="mx-auto flex h-14 max-w-[1264px] items-center gap-4 px-4 sm:h-16 lg:h-20">
 					<Button asChild variant="outline" className="max-lg:hidden">
 						<Link to={APP_ROUTES.home}>
 							← {localize('Teacher home', 'Trang chủ GV')}
@@ -2085,7 +2198,7 @@ export function CreateQuizPage() {
 							{localize('New quiz', 'Tạo bộ đề mới')}
 						</span>
 					</h1>
-					<span className="hidden sm:inline text-xs text-text-secondary">
+					<span className="hidden sm:inline font-mono text-xs text-text-muted">
 						<span className="lg:hidden">Studio AI</span>
 						<span className="hidden lg:inline">POST /api/quizzes/drafts</span>
 					</span>
@@ -2104,7 +2217,7 @@ export function CreateQuizPage() {
 					</p>
 				</div>
 				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-					<section className="relative flex flex-col items-start gap-2 rounded-container border-2 border-brand-default bg-surface p-4 sm:col-span-2 lg:col-span-1 lg:gap-5 lg:p-6">
+					<section className="relative flex flex-col items-start gap-2 rounded-container border-2 border-brand-default bg-surface p-4 shadow-card transition hover:shadow-card-hover sm:col-span-2 lg:col-span-1 lg:gap-5 lg:rounded-hero lg:p-7">
 						<Sparkles
 							className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong sm:block sm:max-lg:absolute sm:max-lg:left-4 sm:max-lg:top-4"
 							aria-hidden="true"
@@ -2114,7 +2227,9 @@ export function CreateQuizPage() {
 								{localize('Write a quiz', 'Soạn đề')}
 								{user && ' ' + localize('with AI Copilot', 'với AI Copilot')}
 							</span>
-							{user && <span className="sm:hidden">AI Copilot</span>}
+							{user && (
+								<span className="text-brand-strong sm:hidden">AI Copilot</span>
+							)}
 						</h2>
 						{user && (
 							<p className="text-sm text-text-secondary sm:max-lg:ml-14">
@@ -2166,9 +2281,9 @@ export function CreateQuizPage() {
 					</section>
 					{teacher && (
 						<>
-							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-default bg-surface p-4 lg:gap-5 lg:p-6">
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:p-6">
 								<BookOpen
-									className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong lg:block"
+									className="hidden size-11 rounded-control bg-surface-subtle p-2 text-brand-strong lg:block"
 									aria-hidden="true"
 								/>
 								<h2 className="type-h2 max-lg:text-base">
@@ -2196,9 +2311,9 @@ export function CreateQuizPage() {
 									{localize('Choose questions', 'Chọn câu hỏi')} →
 								</Link>
 							</section>
-							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-default bg-surface p-4 lg:gap-5 lg:p-6">
-								<Layers
-									className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong lg:block"
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:p-6">
+								<LayoutGrid
+									className="hidden size-11 rounded-control bg-surface-subtle p-2 text-brand-strong lg:block"
 									aria-hidden="true"
 								/>
 								<h2 className="type-h2 max-lg:text-base">
@@ -2209,7 +2324,13 @@ export function CreateQuizPage() {
 										{localize('Quiz matrix', 'Ma trận đề thi')}
 									</span>
 								</h2>
-								<p className="text-sm text-text-secondary lg:hidden">
+								<p className="text-sm text-text-secondary sm:hidden">
+									{localize(
+										'Auto-generate by 4 cognitive levels',
+										'Tự sinh theo 4 mức nhận thức',
+									)}
+								</p>
+								<p className="hidden text-sm text-text-secondary sm:max-lg:block">
 									{localize(
 										'Build by cognitive level',
 										'Sinh theo CognitiveLevel',
@@ -2217,8 +2338,8 @@ export function CreateQuizPage() {
 								</p>
 								<p className="text-sm text-text-secondary max-lg:hidden">
 									{localize(
-										'Set question counts by topic and cognitive level.',
-										'Phân bổ tỷ lệ câu hỏi theo chủ đề và 4 mức độ nhận thức (CognitiveLevel).',
+										'Set question counts by topic and cognitive level to auto-generate a quiz.',
+										'Phân bổ tỷ lệ câu hỏi theo chủ đề và 4 mức độ nhận thức (CognitiveLevel), tự động sinh bộ đề.',
 									)}
 								</p>
 								<Link
@@ -2232,7 +2353,7 @@ export function CreateQuizPage() {
 					)}
 				</div>
 			</div>
-		</main>
+		</div>
 	);
 }
 

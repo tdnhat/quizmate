@@ -9,6 +9,7 @@ import { SubjectPickerContainer, useTopics, type SubjectResponse } from '@/featu
 import { toEducationStageName } from '@/features/quiz-studio';
 import { EDUCATION_STAGE_VALUES } from '@/shared/types/enums';
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { AlertCircle } from '@/shared/icons';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
@@ -105,6 +106,7 @@ export function MatrixDialog({
 	return (
 		<FormDialog
 			headerSubmit={!phone}
+			backLabel={`← ${t('Create quiz', 'Tạo đề')}`}
 			singleSubmit={phone}
 			open
 			title={
@@ -112,14 +114,14 @@ export function MatrixDialog({
 					? t('Quiz matrix', 'Ma trận đề thi')
 					: t('Generate quiz from matrix', 'Sinh bộ đề từ ma trận')
 			}
-			className={`${onGenerated ? 'studio-workbench-overlay' : ''} h-dvh max-h-dvh w-full max-w-full rounded-none bg-background-default md:max-w-full sm:px-[max(1.5rem,calc((100vw-68rem)/2))]`}
+			className={`${onGenerated ? 'studio-workbench-overlay' : ''} h-dvh max-h-dvh w-full max-w-full min-w-0 rounded-none bg-background-default md:max-w-full max-sm:inset-0 max-sm:left-0 max-sm:right-0 max-sm:top-0 max-sm:bottom-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:px-3 sm:px-[max(1.5rem,calc((100vw-68rem)/2))]`}
 			scrollBody
 			submitText={
 				phone
 					? t('Generate quiz', 'Sinh bộ đề')
 					: compact
 						? t('Generate', 'Sinh đề')
-						: t('Generate quiz', 'Sinh bộ đề (`generate-from-matrix`)')
+						: t('Generate quiz', 'Sinh bộ đề')
 			}
 			submitDisabled={!valid}
 			isDirty={
@@ -161,49 +163,54 @@ export function MatrixDialog({
 					role="alert"
 					tabIndex={-1}
 					ref={errorRef}
-					className="rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground wrap-anywhere"
+					className="flex items-start gap-3 rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground wrap-anywhere"
 				>
-					{shortage ? (
-						<>
-							<strong className="hidden lg:block">
-								{t(
-									'Not enough questions in the question bank (400 Bad Request)',
-									'Không đủ câu hỏi trong Ngân hàng (400 Bad Request)',
-								)}
-							</strong>
-							<span className="hidden sm:max-lg:inline">
-								{t('Error 400: ', 'Trạng thái lỗi `400`: ')}
-							</span>
-							<span className="sm:hidden">400: </span>
-							{topicName && (
+					<AlertCircle
+						className="mt-0.5 size-5 shrink-0 text-danger"
+						aria-hidden="true"
+					/>
+					<div className="min-w-0">
+						{shortage ? (
+							<>
+								<strong className="hidden lg:block">
+									{t(
+										'Not enough questions in the question bank (400 Bad Request)',
+										'Không đủ câu hỏi trong Ngân hàng (400 Bad Request)',
+									)}
+								</strong>
+								<span className="hidden sm:max-lg:inline">
+									{t('Error 400: ', 'Trạng thái lỗi 400: ')}
+								</span>
+								<span className="sm:hidden">400: </span>
 								<span className="max-sm:hidden">
 									{t('Topic', 'Chủ đề')}{' '}
 									<span className="hidden lg:inline">“</span>
-									{topicName}
+									{topicName || M.any}
 									<span className="hidden lg:inline">”</span>{' '}
 								</span>
-							)}
-							{levelName && (
-								<>
-									<span className="max-sm:hidden">{t('level', 'mức')} </span>
-									{levelName}{' '}
-								</>
-							)}
-							<span className="lg:hidden">
-								{t('only has', 'chỉ còn')} {shortage.available}/{shortage.requested}{' '}
-								{t('questions', 'câu')}
-								<span className="sm:hidden"> {t('available', 'khả dụng')}</span>.
-							</span>
-							<span className="hidden lg:inline">
-								{t(
-									`requires ${shortage.requested} questions but only ${shortage.available} are available. Reduce the count or add more questions.`,
-									`yêu cầu ${shortage.requested} câu nhưng chỉ còn ${shortage.available} câu khả dụng. Vui lòng giảm số lượng hoặc bổ sung thêm câu hỏi.`,
+								{levelName && (
+									<>
+										<span className="max-sm:hidden">{t('level', 'mức')} </span>
+										<strong>{levelName}</strong>{' '}
+									</>
 								)}
-							</span>
-						</>
-					) : (
-						matrixError
-					)}
+								<span className="lg:hidden">
+									{t('only has', 'chỉ còn')} {shortage.available}/
+									{shortage.requested} {t('questions', 'câu')}
+									<span className="sm:hidden"> {t('available', 'khả dụng')}</span>
+									.
+								</span>
+								<span className="hidden lg:inline">
+									{t(
+										`requires ${shortage.requested} questions but only ${shortage.available} are available. Reduce the count or add more questions.`,
+										`yêu cầu ${shortage.requested} câu nhưng chỉ còn ${shortage.available} câu khả dụng. Vui lòng giảm số lượng hoặc bổ sung thêm câu hỏi.`,
+									)}
+								</span>
+							</>
+						) : (
+							matrixError
+						)}
+					</div>
 				</div>
 			)}
 			<fieldset disabled={generate.isPending} className="min-w-0 space-y-4 p-1">
@@ -266,7 +273,7 @@ export function MatrixDialog({
 						<div className="divide-y divide-border-default overflow-hidden rounded-container border border-border-default bg-surface">
 							<div
 								aria-hidden="true"
-								className="hidden sm:grid grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_4rem] items-center gap-3 bg-surface-subtle px-4 py-3 text-xs font-bold text-text-secondary lg:uppercase"
+								className="hidden sm:grid grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_minmax(6rem,auto)] items-center gap-3 bg-surface-subtle px-4 py-3 text-xs font-bold text-text-secondary lg:uppercase"
 							>
 								<span>{M.topic}</span>
 								{levels.map((level, index) => (
@@ -278,7 +285,7 @@ export function MatrixDialog({
 							{grid.map((row, i) => (
 								<div
 									key={i}
-									className="grid grid-cols-2 items-start gap-3 p-4 sm:grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_4rem]"
+									className="grid grid-cols-2 items-center gap-3 p-4 sm:grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_minmax(6rem,auto)]"
 								>
 									<label className="col-span-2 min-w-0 text-sm font-medium sm:col-span-1">
 										<span className="sr-only">{M.topic}</span>
@@ -308,10 +315,10 @@ export function MatrixDialog({
 									</label>
 									{levels.map((level, j) => (
 										<div key={level} className="min-w-0">
-											<label className="flex min-w-0 items-center justify-between gap-1 text-xs font-medium max-sm:rounded-control max-sm:bg-surface-subtle max-sm:p-2 max-sm:flex-wrap sm:justify-center">
-												<span className="sm:sr-only">{level}</span>
+											<label className="flex min-w-0 items-center justify-between gap-1 text-xs font-medium max-sm:rounded-control max-sm:bg-surface-subtle max-sm:p-2 max-sm:flex-col max-sm:items-stretch sm:justify-center">
+												<span className="truncate sm:sr-only">{level}</span>
 												<Input
-													className="w-full max-w-20 text-center tabular-nums max-sm:w-12 max-sm:px-0 aria-invalid:border-danger aria-invalid:bg-danger-subtle aria-invalid:text-danger-foreground"
+													className="w-full max-w-20 text-center tabular-nums max-sm:max-w-none max-sm:px-1 aria-invalid:border-2 aria-invalid:border-danger aria-invalid:bg-danger-subtle aria-invalid:font-bold aria-invalid:text-danger-foreground"
 													aria-invalid={
 														failedCell?.rowIndex === i &&
 														failedCell.column === j
@@ -368,8 +375,9 @@ export function MatrixDialog({
 									))}
 									{grid.length > 1 && (
 										<Button
-											className="sm:mt-5"
+											className="justify-self-end whitespace-nowrap"
 											type="button"
+											size="sm"
 											variant="outline"
 											onClick={() => {
 												generate.reset();

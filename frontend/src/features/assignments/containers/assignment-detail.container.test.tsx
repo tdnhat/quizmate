@@ -105,7 +105,7 @@ describe('Assignment actions', () => {
 				submissionStatus: 'Submitted',
 			},
 		]);
-		expect(await screen.findByText(/Correct 12/)).toBeInTheDocument();
+		expect(await screen.findByText(/Correct: 12/)).toBeInTheDocument();
 		expect(load).toHaveBeenCalledWith(482);
 		expect(screen.getByText(/Question details/)).toBeInTheDocument();
 	});
@@ -142,12 +142,14 @@ describe('Assignment actions', () => {
 			submission(2, 'Kim'),
 			{ ...submission(3, 'Lee'), submissionStatus: 'NotAssigned' },
 		]);
-		expect(await screen.findByText('1 / 2')).toBeInTheDocument();
-		expect(screen.getByText('80%')).toBeInTheDocument();
-		await userEvent.setup().click(screen.getByRole('button', { name: M.statuses.NotStarted }));
+		expect((await screen.findAllByText('1/2')).length).toBeGreaterThanOrEqual(1);
+		expect(screen.getByText('8.0')).toBeInTheDocument();
+		await userEvent
+			.setup()
+			.click(screen.getByRole('button', { name: /Not started|Chưa bắt đầu/i }));
 		await waitFor(() => expect(screen.queryByText('Alex')).not.toBeInTheDocument());
 		expect(screen.getByText('Kim')).toBeInTheDocument();
-		expect(screen.getByText('1 / 2')).toBeInTheDocument();
+		expect(screen.getAllByText('1/2').length).toBeGreaterThanOrEqual(1);
 	});
 
 	it('opens the permitted summary directly without inventing a score', async () => {

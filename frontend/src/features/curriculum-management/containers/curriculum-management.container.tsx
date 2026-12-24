@@ -7,7 +7,7 @@ import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
 import { useCallback, useMemo, useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCurriculums, useGrades } from '@/features/curriculum';
-import { Plus } from '@/shared/icons';
+import { AlertCircle, Plus } from '@/shared/icons';
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
@@ -50,9 +50,9 @@ export function CurriculumManagementContainer() {
 	const tab = params.get('tab');
 	const selected = tab === 'grades' || tab === 'curriculums' ? tab : 'subjects';
 	return (
-		<div className="mx-auto max-w-[1216px] space-y-4 [&>div]:flex [&>div]:flex-col">
+		<div className="space-y-4 [&>div]:flex [&>div]:flex-col">
 			<Tabs
-				listClassName="order-last"
+				listClassName="order-last mx-auto w-full max-w-[1216px]"
 				label={M.nav}
 				value={selected}
 				onValueChange={(key) => {
@@ -104,6 +104,7 @@ function SubjectManagement() {
 
 	const updateFilter = useCallback(
 		(patch: Partial<SubjectFilterState>, resetPage = true) => {
+			setBlocked(null);
 			const next: SubjectFilterState = {
 				...filter,
 				...patch,
@@ -117,6 +118,7 @@ function SubjectManagement() {
 	);
 
 	const clearAllFilters = useCallback(() => {
+		setBlocked(null);
 		setSearchParams({ tab: 'subjects' });
 	}, [setSearchParams]);
 
@@ -230,36 +232,52 @@ function SubjectManagement() {
 					role="alert"
 					ref={conflictRef}
 					tabIndex={-1}
-					className="flex items-center justify-between gap-3 rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground wrap-anywhere"
+					className="mx-auto flex w-full max-w-[1216px] items-start justify-between gap-3 rounded-container border border-danger bg-danger-subtle p-4 text-sm text-danger-foreground wrap-anywhere sm:items-center"
 				>
-					<span className="hidden lg:inline">
-						{localize(
-							`Cannot delete subject (409 Conflict): “${blocked.name}” still has ${blocked.count} topics. Delete or move them first, or hide the subject (toggle-active).`,
-							`Không thể xóa môn học (409 Conflict): Môn “${blocked.name}” vẫn còn ${blocked.count} chủ đề trực thuộc. Vui lòng xóa/chuyển hết chủ đề hoặc dùng Ẩn (\`toggle-active\`).`,
-						)}
-					</span>
-					<span className="hidden sm:max-lg:inline">
-						{localize(
-							'409 Conflict: Cannot delete a subject with topics — use toggle-active.',
-							'409 Conflict: Không thể xóa môn học còn chủ đề — dùng `toggle-active`.',
-						)}
-					</span>
-					<span className="sm:hidden">
-						{localize(
-							'409: Cannot delete a subject with topics.',
-							'409: Không xóa được môn còn chủ đề.',
-						)}
-					</span>
+					<div className="flex min-w-0 items-start gap-2.5 sm:items-center">
+						<AlertCircle
+							className="mt-0.5 size-5 shrink-0 text-danger sm:mt-0"
+							aria-hidden="true"
+						/>
+						<span className="hidden lg:inline">
+							<strong>
+								{localize(
+									'Cannot delete subject (409 Conflict): ',
+									'Không thể xóa môn học (409 Conflict): ',
+								)}
+							</strong>
+							{localize(
+								`“${blocked.name}” still has ${blocked.count} topics. Delete or move them first, or hide the subject (`,
+								`Môn “${blocked.name}” vẫn còn ${blocked.count} chủ đề trực thuộc. Vui lòng xóa/chuyển hết chủ đề hoặc dùng Ẩn (`,
+							)}
+							<code className="font-mono text-xs">toggle-active</code>
+							{localize(').', ').')}
+						</span>
+						<span className="hidden sm:max-lg:inline">
+							{localize(
+								'409 Conflict: Cannot delete a subject with topics — use ',
+								'409 Conflict: Không thể xóa môn học còn chủ đề — dùng ',
+							)}
+							<code className="font-mono text-xs">toggle-active</code>.
+						</span>
+						<span className="sm:hidden">
+							{localize(
+								'409: Cannot delete a subject with topics.',
+								'409: Không xóa được môn còn chủ đề.',
+							)}
+						</span>
+					</div>
 					<Button
+						size="sm"
 						variant="outline"
-						className="max-lg:sr-only max-lg:focus:not-sr-only"
+						className="shrink-0 border-danger/40 bg-surface text-danger hover:bg-danger-subtle"
 						onClick={() => setBlocked(null)}
 					>
 						{localize('Close', 'Đóng')}
 					</Button>
 				</div>
 			)}
-			<div className="space-y-4">
+			<div className="mx-auto w-full max-w-[1216px] space-y-4">
 				<div className="min-w-0 space-y-4">
 					{curriculums.isError && (
 						<LoadError mode="inline" onRetry={() => void curriculums.refetch()} />
@@ -268,7 +286,9 @@ function SubjectManagement() {
 						<LoadError mode="inline" onRetry={() => void grades.refetch()} />
 					)}
 					{!canReorder && (subjectPage?.items.length ?? 0) > 1 && (
-						<p className="sr-only">{SUBJECT_LIST_MESSAGES.reorderHint}</p>
+						<p className="text-sm text-text-secondary">
+							{SUBJECT_LIST_MESSAGES.reorderHint}
+						</p>
 					)}
 
 					<SubjectTableView
@@ -396,7 +416,10 @@ function SubjectManagement() {
 						toggleActiveMutation.reset();
 						closeDialog(false);
 					}}
-					onConfirm={() => toggleActiveMutation.mutateAsync({ subject: dialog.subject })}
+					onConfirm={async () => {
+						await toggleActiveMutation.mutateAsync({ subject: dialog.subject });
+						setBlocked((prev) => (prev?.name === dialog.subject.name ? null : prev));
+					}}
 				/>
 			)}
 			{dialog?.kind === 'delete' && (

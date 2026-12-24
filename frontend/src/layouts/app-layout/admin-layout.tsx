@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { localize as t } from '@/lib/language';
-import { House, BookOpen, BarChart3, GraduationCap } from '@/shared/icons';
+import { House, BookOpen, BarChart3, GraduationCap, ShieldCheck } from '@/shared/icons';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { AccountMenu } from './app-header';
 const links = [
@@ -23,13 +23,13 @@ export function AdminLayout() {
 		);
 	}
 	return (
-		<div className="min-h-dvh bg-background-default text-text-default sm:max-lg:pl-16">
-			<header className="border-b border-border-default bg-surface">
+		<div className="min-h-dvh bg-background-default text-text-default sm:max-lg:pl-[72px]">
+			<header className="sticky top-0 z-30 border-b border-border-control bg-surface">
 				<div className="mx-auto flex min-h-16 max-w-[1264px] items-center gap-5 px-4 sm:px-6 lg:min-h-20">
 					<Link to={R.home} className="flex items-center gap-2 text-lg font-bold">
-						<span className="hidden sm:grid size-10 place-items-center rounded-control bg-brand-strong text-white sm:max-lg:fixed sm:max-lg:z-40 sm:max-lg:top-3 sm:max-lg:left-3">
+						<span className="hidden sm:grid size-10 place-items-center rounded-control bg-brand-strong text-white sm:max-lg:fixed sm:max-lg:z-40 sm:max-lg:top-3 sm:max-lg:left-4">
 							<span className="lg:hidden">A</span>
-							<span className="max-lg:hidden">Q</span>
+							<ShieldCheck className="size-5 max-lg:hidden" aria-hidden="true" />
 						</span>
 						<span className="sm:max-lg:hidden">QuizMate Admin</span>
 						<span className="hidden sm:max-lg:inline">
@@ -38,7 +38,7 @@ export function AdminLayout() {
 					</Link>
 					<nav
 						aria-label={t('Administration', 'Quản trị')}
-						className="flex bg-surface max-lg:fixed max-lg:z-30 max-lg:border-border-default max-sm:inset-x-0 max-sm:bottom-0 max-sm:justify-around max-sm:border-t max-sm:py-2 max-sm:pb-[max(.5rem,env(safe-area-inset-bottom))] sm:max-lg:inset-y-0 sm:max-lg:left-0 sm:max-lg:w-16 sm:max-lg:flex-col sm:max-lg:items-center sm:max-lg:gap-3 sm:max-lg:border-r sm:max-lg:pt-20 lg:gap-2"
+						className="flex bg-surface max-lg:fixed max-lg:z-30 max-lg:border-border-default max-sm:inset-x-0 max-sm:bottom-0 max-sm:justify-around max-sm:border-t max-sm:py-2 max-sm:pb-[max(.5rem,env(safe-area-inset-bottom))] sm:max-lg:inset-y-0 sm:max-lg:left-0 sm:max-lg:w-[72px] sm:max-lg:flex-col sm:max-lg:items-center sm:max-lg:gap-3 sm:max-lg:border-r sm:max-lg:pt-20 lg:gap-2"
 					>
 						{links.map(([url, label, Icon]) => (
 							<Link

@@ -1,18 +1,6 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { localize } from '@/lib/language';
-import {
-	Clock,
-	Eye,
-	FileCog,
-	Settings,
-	Lock,
-	Users,
-	RotateCcw,
-	GraduationCap,
-	Shuffle,
-	BarChart3,
-} from '@/shared/icons';
+import { Clock, Eye, FileCog, Lock, Users, RotateCcw, Shuffle } from '@/shared/icons';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
 interface ManagementAction {
@@ -49,26 +37,8 @@ export function StudioSettingsWorkspaceView({
 	onBackToEditor,
 	children,
 }: Props) {
-	const [section, setSection] = useState('general');
-	const sections = [
-		{ key: 'general', icon: Settings, label: localize('General', 'Cấu hình chung') },
-		{ key: 'access', icon: Lock, label: localize('Exam security', 'Bảo mật & Giám sát thi') },
-		{ key: 'shuffle', icon: Shuffle, label: localize('Shuffle', 'Xáo trộn đề thi') },
-		{
-			key: 'grading',
-			icon: GraduationCap,
-			label: localize('Grading & answers', 'Quy tắc chấm điểm & Đáp án'),
-		},
-		{
-			key: 'results',
-			icon: BarChart3,
-			label: localize('Results & review', 'Hiển thị & Xem lại kết quả'),
-		},
-	];
 	return (
 		<div className="studio-layout studio-settings">
-			{/* Left Column — Section Nav */}
-
 			{/* Center Column — Settings Form */}
 			<div className="studio-settings-body flex min-h-0 min-w-0 flex-col bg-[var(--studio-bg-deep)] lg:overflow-y-auto">
 				<div className="mx-auto w-full max-w-[58rem] px-4 py-6 md:px-[22px]">
@@ -90,56 +60,30 @@ export function StudioSettingsWorkspaceView({
 							{localize('Quiz configuration', 'Cấu hình chi tiết kỳ thi')}
 						</p>
 					</header>
-					<nav
-						aria-label={M.settings}
-						className="mb-5 hidden flex-wrap items-center gap-2 lg:flex [&_.studio-section-links]:flex [&_.studio-section-links]:flex-wrap"
-					>
-						<h2 className="sr-only">{localize('Quiz settings', 'Cài đặt đề thi')}</h2>
-						<div className="studio-section-links">
-							{sections.map(({ key, icon: Icon, label }) => (
-								<button
-									key={key}
-									type="button"
-									aria-current={section === key ? 'location' : undefined}
-									onClick={() => {
-										setSection(key);
-										const target = document.getElementById(
-											'studio-settings-' + key,
-										);
-										target?.focus({ preventScroll: true });
-										target?.scrollIntoView({ block: 'start' });
-									}}
-								>
-									<Icon aria-hidden="true" />
-									{label}
-								</button>
-							))}
-						</div>
-
-						<div className="studio-section-links">
-							<button type="button" disabled={isSaving} onClick={onReset}>
-								<RotateCcw aria-hidden="true" />
-								{localize('Reset defaults', 'Đặt lại mặc định')}
-							</button>
-						</div>
-						{managementActions.length > 0 && (
-							<div className="mt-4 space-y-1 border-t border-[var(--studio-border)] pt-3">
-								{managementActions.map((action) => (
-									<button
-										key={action.key}
-										type="button"
-										disabled={action.disabled}
-										onClick={action.onSelect}
-										className="flex min-h-9 w-full items-center gap-2 rounded-[var(--studio-radius-sm)] px-2.5 text-left text-[13px] font-medium text-[var(--studio-error)] hover:bg-[var(--studio-error-soft)] disabled:opacity-45"
-									>
-										<FileCog className="size-3.5" aria-hidden="true" />
-										{action.label}
-									</button>
-								))}
-							</div>
-						)}
-					</nav>
 					{children}
+					<div className="mt-5 hidden flex-wrap items-center gap-3 border-t border-[var(--studio-border)] pt-4 lg:flex">
+						<button
+							type="button"
+							disabled={isSaving}
+							onClick={onReset}
+							className="inline-flex min-h-9 items-center gap-2 rounded-[var(--studio-radius-sm)] border border-border-control bg-surface px-3 text-[13px] font-medium text-text-secondary hover:bg-[var(--studio-hover)] hover:text-text-default disabled:opacity-45"
+						>
+							<RotateCcw className="size-3.5" aria-hidden="true" />
+							{localize('Reset defaults', 'Đặt lại mặc định')}
+						</button>
+						{managementActions.map((action) => (
+							<button
+								key={action.key}
+								type="button"
+								disabled={action.disabled}
+								onClick={action.onSelect}
+								className="inline-flex min-h-9 items-center gap-2 rounded-[var(--studio-radius-sm)] px-3 text-[13px] font-medium text-[var(--studio-error)] hover:bg-[var(--studio-error-soft)] disabled:opacity-45"
+							>
+								<FileCog className="size-3.5" aria-hidden="true" />
+								{action.label}
+							</button>
+						))}
+					</div>
 				</div>
 			</div>
 
