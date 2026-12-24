@@ -33,8 +33,13 @@ export function useAiConversation({
 	const [isStreaming, setIsStreaming] = useState(false);
 	const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [errorStatus, setErrorStatus] = useState<number | null>(null);
 	const [conflictMessage, setConflictMessage] = useState<string | null>(null);
+	const [canRetry, setCanRetry] = useState(false);
 	const abortRef = useRef<AbortController | null>(null);
+	const lastFailedRef = useRef<{ request: SendAiMessageRequest; tempUserId: number } | null>(
+		null,
+	);
 
 	useEffect(() => {
 		return () => {
@@ -45,11 +50,15 @@ export function useAiConversation({
 	const loadExisting = useCallback(async (id: number) => {
 		setIsLoadingHistory(true);
 		setError(null);
+		setErrorStatus(null);
+		setCanRetry(false);
+		lastFailedRef.current = null;
 		try {
 			const details = await aiChatApi.getById(id);
 			setConversationId(details.id);
 			setMessages(details.messages);
 		} catch (err) {
+			setErrorStatus(isApiError(err) ? err.status : null);
 			setError(err instanceof Error ? err.message : 'Unable to load conversation.');
 		} finally {
 			setIsLoadingHistory(false);
@@ -106,6 +115,9 @@ export function useAiConversation({
 		setMessages([]);
 		setStreamingText('');
 		setError(null);
+		setErrorStatus(null);
+		setCanRetry(false);
+		lastFailedRef.current = null;
 		setConflictMessage(null);
 		setIsStreaming(false);
 	}, []);
@@ -120,6 +132,9 @@ export function useAiConversation({
 		async (request: SendAiMessageRequest) => {
 			if (isStreaming) return;
 			setError(null);
+			setErrorStatus(null);
+			setCanRetry(false);
+			lastFailedRef.current = null;
 			setConflictMessage(null);
 			setStreamingText('');
 			setIsStreaming(true);
@@ -183,6 +198,9 @@ export function useAiConversation({
 							});
 							setStreamingText('');
 						} else if (event.type === 'error') {
+							lastFailedRef.current = { request, tempUserId };
+							setCanRetry(true);
+							setErrorStatus(null);
 							setError(event.errorMessage || 'AI failed to generate a response.');
 							setStreamingText('');
 						}
@@ -191,6 +209,10 @@ export function useAiConversation({
 				);
 			} catch (err) {
 				if (!controller.signal.aborted) {
+					const status = isApiError(err) ? err.status : null;
+					lastFailedRef.current = { request, tempUserId };
+					setErrorStatus(status);
+					setCanRetry(status !== 403 && status !== 404);
 					setError(err instanceof Error ? err.message : 'Unable to send message.');
 					setStreamingText('');
 				}
@@ -204,6 +226,14 @@ export function useAiConversation({
 		[ensureConversation, isStreaming],
 	);
 
+	const retryLastMessage = useCallback(async () => {
+		const failed = lastFailedRef.current;
+		if (!failed || isStreaming) return;
+		lastFailedRef.current = null;
+		setMessages((prev) => prev.filter((msg) => msg.id !== failed.tempUserId));
+		await sendMessage(failed.request);
+	}, [isStreaming, sendMessage]);
+
 	const applyProposal = useCallback(
 		async (
 			messageId: number,
@@ -215,6 +245,7 @@ export function useAiConversation({
 		) => {
 			if (conversationId === null) return null;
 			setError(null);
+			setErrorStatus(null);
 			setConflictMessage(null);
 			try {
 				const result = await aiChatApi.applyProposal(conversationId, messageId, options);
@@ -228,6 +259,7 @@ export function useAiConversation({
 				if (isApiError(err) && err.status === 409) {
 					setConflictMessage(err.message);
 				} else {
+					setErrorStatus(isApiError(err) ? err.status : null);
 					setError(err instanceof Error ? err.message : 'Failed to apply proposal.');
 				}
 				return null;
@@ -240,6 +272,7 @@ export function useAiConversation({
 		async (messageId: number) => {
 			if (conversationId === null) return;
 			setError(null);
+			setErrorStatus(null);
 			try {
 				await aiChatApi.dismissProposal(conversationId, messageId);
 				setMessages((prev) =>
@@ -248,6 +281,7 @@ export function useAiConversation({
 					),
 				);
 			} catch (err) {
+				setErrorStatus(isApiError(err) ? err.status : null);
 				setError(err instanceof Error ? err.message : 'Failed to dismiss proposal.');
 			}
 		},
@@ -267,11 +301,14 @@ export function useAiConversation({
 		isStreaming,
 		isLoadingHistory,
 		error,
+		errorStatus,
+		canRetry,
 		conflictMessage,
 		loadExisting,
 		startNewConversation,
 		stopStreaming,
 		sendMessage,
+		retryLastMessage,
 		applyProposal,
 		dismissProposal,
 		markLocalProposalApplied,

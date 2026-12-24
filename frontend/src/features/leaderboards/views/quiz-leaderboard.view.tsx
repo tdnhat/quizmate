@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn';
 import { formatDuration } from '@/lib/format';
+import { localize as t } from '@/lib/language';
 import { Trophy } from '@/shared/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
@@ -84,12 +85,20 @@ export function QuizLeaderboardView({
 	onRetry,
 }: QuizLeaderboardViewProps) {
 	return (
-		<Card className="border-border-default bg-surface">
+		<Card className="border-border-subtle bg-surface lg:sticky lg:top-24">
 			<CardHeader className="min-w-0 gap-1.5">
-				<h2 className="flex items-center gap-2 text-lg font-semibold text-text-primary">
-					<Trophy className="size-5 shrink-0 text-brand" aria-hidden="true" />
-					{LEADERBOARD_MESSAGES.title}
-				</h2>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<h2 className="flex items-center gap-2 text-lg font-semibold text-text-primary">
+						<Trophy className="size-5 shrink-0 text-brand" aria-hidden="true" />
+						{LEADERBOARD_MESSAGES.title}
+					</h2>
+					{isLive && (
+						<span className="inline-flex items-center gap-1.5 rounded-full bg-success-subtle px-2.5 py-0.5 type-caption text-success-foreground">
+							<span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+							{t('Live', 'Trực tiếp')}
+						</span>
+					)}
+				</div>
 				{data && data.totalRankedUsers > 0 && (
 					<p className="text-sm leading-relaxed text-text-secondary">
 						{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
@@ -134,7 +143,7 @@ export function QuizLeaderboardView({
 										entry.rank === 1 && 'border-brand-default bg-brand-subtle',
 										entry.userId === currentUserId &&
 											'ring-2 ring-brand-default',
-										entry.rank === 2 && 'lg:order-first',
+										entry.rank === 2 && 'md:order-first',
 									)}
 								>
 									<span className="rounded-full bg-surface-subtle px-2 py-1">
@@ -169,7 +178,10 @@ export function QuizLeaderboardView({
 							!data.entries.some(
 								(e) => e.userId === data.currentUserEntry?.userId,
 							) && (
-								<div className="pt-2">
+								<div className="space-y-1.5 pt-3">
+									<span className="inline-flex rounded-full bg-brand-subtle px-2.5 py-0.5 type-caption text-brand-on-subtle">
+										{LEADERBOARD_MESSAGES.yourRank(data.currentUserEntry.rank)}
+									</span>
 									<LeaderboardRow entry={data.currentUserEntry} isCurrentUser />
 								</div>
 							)}

@@ -47,7 +47,7 @@
 	--success: var(--success-default);
 	--success-foreground: var(--success-on-subtle);
 	--danger: var(--danger-default);
-	--danger-foreground: var(--danger-default);
+	--danger-foreground: var(--danger-hover);
 	--warning: var(--attention-default);
 	--warning-foreground: var(--attention-default);
 	--info: var(--brand-default);
@@ -151,9 +151,9 @@
 	--color-input: var(--input);
 	--color-ring: var(--ring);
 	--radius-sm: 8px;
-	--radius-md: var(--radius-control);
+	--radius-md: var(--radius-overlay);
 	--radius-lg: var(--radius);
-	--radius-xl: 12px;
+	--radius-xl: var(--radius-hero);
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar-primary: var(--sidebar-primary);
@@ -246,10 +246,15 @@
 
 @utility type-h1 {
 	font: var(--type-h1);
+	letter-spacing: -0.4px;
+	@media (max-width: 47.99rem) {
+		letter-spacing: -0.2px;
+	}
 }
 
 @utility type-h2 {
 	font: var(--type-h2);
+	letter-spacing: -0.2px;
 }
 
 @utility type-h3 {
@@ -258,6 +263,7 @@
 
 @utility type-question {
 	font: var(--type-question);
+	letter-spacing: -0.1px;
 }
 
 @utility type-body {
@@ -270,11 +276,18 @@
 
 @utility type-caption {
 	font: var(--type-caption);
+	letter-spacing: 0.15px;
 }
 
 @utility type-numeric {
 	font: var(--type-numeric);
+	letter-spacing: 0.25px;
 	font-variant-numeric: tabular-nums;
+}
+
+.mastery-missing {
+	background-color: var(--surface-subtle);
+	color: var(--text-muted);
 }
 
 /* Page canvas and notebook panels share the same 20px grid. */

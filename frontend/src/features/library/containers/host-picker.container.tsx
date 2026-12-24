@@ -64,7 +64,10 @@ export default function HostPickerPage() {
 											<div className="flex flex-wrap items-center gap-2">
 												<SessionStatus status={room.status} />
 												<span className="font-mono text-sm">
-													{room.joinCode}
+													{room.joinCode.replace(
+														/^(.{3})(.{3})$/,
+														'$1 $2',
+													)}
 												</span>
 											</div>
 											<h3 className="font-bold wrap-anywhere">

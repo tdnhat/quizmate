@@ -34,8 +34,8 @@ import { SavedQuizzesTabView } from '../views/saved-quizzes-tab.view';
 type LibraryTab = 'mine' | 'saved' | 'results' | 'sessions';
 
 function parseTab(raw: string | null): LibraryTab {
-	if (raw === 'saved' || raw === 'results' || raw === 'sessions') return raw;
-	return 'mine';
+	if (raw === 'mine' || raw === 'results' || raw === 'sessions') return raw;
+	return 'saved';
 }
 
 export function LibraryContainer() {
@@ -141,7 +141,7 @@ export function LibraryContainer() {
 				</Button>
 			</header>
 			<Tabs
-				listClassName="flex-wrap gap-2 rounded-none border-b border-border-default bg-transparent pb-3 [&_button]:rounded-full [&_button]:border [&_button]:border-border-control [&_button[aria-selected=true]]:bg-brand-strong [&_button[aria-selected=true]]:text-surface max-sm:gap-1 max-sm:[&_button]:px-3 max-sm:[&_button]:text-xs"
+				listClassName="flex-nowrap overflow-x-auto gap-2 rounded-none border-b border-border-default bg-transparent pb-3 [&_button]:rounded-full [&_button]:border [&_button]:border-border-control [&_button[aria-selected=true]]:bg-brand-strong [&_button[aria-selected=true]]:text-surface max-sm:gap-1 max-sm:[&_button]:px-3 max-sm:[&_button]:text-xs"
 				label={LIBRARY_MESSAGES.title}
 				value={activeTab}
 				onValueChange={handleTabChange}

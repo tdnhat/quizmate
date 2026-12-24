@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { useIsMobile } from '@/shared/hooks/use-media-query';
 import { Check, Flag } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -28,6 +29,7 @@ export function QuestionMapView({
 	onShortcutsChange,
 	disabled,
 }: MapProps) {
+	const isMobile = useIsMobile();
 	const answered = items.filter((item) => item.answered).length;
 	const summary = M.answeredCount(answered, items.length);
 	const percent = Math.round((answered / Math.max(items.length, 1)) * 100);
@@ -51,7 +53,13 @@ export function QuestionMapView({
 					/>
 				</span>
 			</SheetTrigger>
-			<SheetContent side="right" className="w-full gap-4 bg-surface p-5 sm:max-w-md">
+			<SheetContent
+				side={isMobile ? 'bottom' : 'right'}
+				className={cn(
+					'w-full gap-4 bg-surface p-5',
+					isMobile ? 'max-h-[85dvh] rounded-t-container' : 'sm:max-w-md',
+				)}
+			>
 				<SheetTitle className="pr-12 text-xl">{M.navigatorTitle}</SheetTitle>
 				<div className="flex flex-wrap justify-between gap-2 text-sm text-text-secondary">
 					<span>{summary}</span>

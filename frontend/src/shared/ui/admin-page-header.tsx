@@ -15,7 +15,7 @@ export function AdminPageHeader({
 }) {
 	return (
 		<header className="sticky top-0 z-30 -mx-4 mb-5 border-b border-border-control bg-surface sm:-mx-6">
-			<div className="mx-auto flex min-h-16 max-w-[1264px] items-center gap-3 px-4 py-2 sm:px-6 lg:min-h-[72px] lg:gap-5">
+			<div className="mx-auto flex min-h-14 max-w-[1264px] items-center gap-3 px-4 py-2 sm:px-6 md:min-h-16 lg:min-h-[72px] lg:gap-5">
 				<Link
 					to={APP_ROUTES.home}
 					aria-label={localize('Admin home', 'Trang quản trị')}

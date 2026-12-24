@@ -58,10 +58,10 @@ function SubmissionReview({ row, assignmentId }: { row: Submission; assignmentId
 					<p
 						className={
 							row.isPassed === false
-								? 'hidden lg:inline-flex rounded-full bg-danger-subtle px-2.5 py-1 type-caption font-semibold text-danger-foreground'
+								? 'inline-flex w-fit justify-self-center items-center rounded-full bg-danger-subtle px-2.5 py-1 type-caption font-semibold text-danger-foreground'
 								: row.isPassed === true
-									? 'hidden lg:inline-flex rounded-full bg-success-subtle px-2.5 py-1 type-caption font-semibold text-success-foreground'
-									: 'hidden lg:inline-flex rounded-full bg-brand-subtle px-2.5 py-1 type-caption font-semibold text-brand-strong'
+									? 'inline-flex w-fit justify-self-center items-center rounded-full bg-success-subtle px-2.5 py-1 type-caption font-semibold text-success-foreground'
+									: 'inline-flex w-fit justify-self-center items-center rounded-full bg-brand-subtle px-2.5 py-1 type-caption font-semibold text-brand-strong'
 						}
 					>
 						{row.isPassed == null ? (
@@ -151,7 +151,7 @@ export function SubmissionSummary({
 						{score(row)}
 					</span>
 				</p>
-				<dl className="max-lg:sr-only divide-y divide-border-default @lg:col-start-1 @lg:row-start-1">
+				<dl className="divide-y divide-border-default @lg:col-start-1 @lg:row-start-1">
 					<div className="flex flex-wrap justify-between gap-2 py-3">
 						<dt className="text-text-secondary">{M.state}</dt>
 						<dd>

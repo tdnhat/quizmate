@@ -47,6 +47,21 @@ export function SubjectDetailContainer() {
 	const subjectQuery = useSubjectBySlug(slug);
 	const topicsQuery = useTopics(subjectQuery.data?.id);
 	const quizzesQuery = useSubjectQuizzes(slug, requestFilter);
+	const topics = useMemo(() => topicsQuery.data ?? [], [topicsQuery.data]);
+	const hasParentGroups = useMemo(
+		() => topics.some((topic) => Boolean(topic.parentTopicName?.trim())),
+		[topics],
+	);
+	const topicGroups = useMemo(() => {
+		const groups = new Map<string, typeof topics>();
+		for (const topic of topics) {
+			const groupKey = topic.parentTopicName?.trim() ?? '';
+			const list = groups.get(groupKey);
+			if (list) list.push(topic);
+			else groups.set(groupKey, [topic]);
+		}
+		return [...groups.entries()];
+	}, [topics]);
 
 	const updateFilter = useCallback(
 		(patch: Partial<SubjectQuizzesFilterState>, resetPage = true) => {
@@ -84,7 +99,6 @@ export function SubjectDetailContainer() {
 	}
 
 	const subject = subjectQuery.data;
-	const topics = topicsQuery.data ?? [];
 	const quizzesPage = quizzesQuery.data;
 	const quizzes = quizzesPage?.items ?? [];
 
@@ -115,8 +129,12 @@ export function SubjectDetailContainer() {
 						}}
 					/>
 					<div className="absolute inset-0 bg-linear-to-r from-brand-on-subtle/95 via-brand-on-subtle/75 to-brand-on-subtle/15" />
-					<p className="relative type-caption">{subject.gradeName}</p>
-					<h2 className="relative type-h1">{title}</h2>
+					{subject.gradeName && (
+						<p className="relative self-start rounded-full border border-text-on-brand/25 bg-surface-default/20 px-3 py-1 type-caption text-text-on-brand backdrop-blur-sm">
+							{subject.gradeName}
+						</p>
+					)}
+					<h1 className="relative type-h1">{title}</h1>
 					<p className="relative type-small">
 						{SUBJECTS_BROWSE_MESSAGES.topicCountLabel(subject.topicCount)}{' '}
 						{subject.publicQuizCount != null &&
@@ -161,10 +179,7 @@ export function SubjectDetailContainer() {
 								))}
 							</SelectField>
 						</div>
-						<div className="hidden gap-2 md:flex md:overflow-x-auto lg:grid lg:rounded-container lg:border lg:bg-surface lg:p-4">
-							<h2 className="mb-2 hidden type-h3 lg:block">
-								{SUBJECT_DETAIL_MESSAGES.topicsLabel}
-							</h2>
+						<div className="hidden flex-wrap gap-2 md:flex lg:hidden">
 							{[
 								{ id: undefined, name: SUBJECT_DETAIL_MESSAGES.topicAll },
 								...topics,
@@ -172,14 +187,64 @@ export function SubjectDetailContainer() {
 								<button
 									key={topic.id ?? 'all'}
 									type="button"
-									className="flex min-h-10 shrink-0 items-center justify-between gap-2 rounded-control border border-border-default px-3 py-3 text-start font-semibold wrap-anywhere aria-pressed:border-brand-default aria-pressed:bg-brand-subtle"
+									className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-border-default bg-surface-default px-3.5 py-2 text-start type-small font-semibold wrap-anywhere aria-pressed:border-brand-default aria-pressed:bg-brand-subtle aria-pressed:text-brand-on-subtle"
 									aria-pressed={filter.topicId === topic.id}
 									onClick={() => updateFilter({ topicId: topic.id })}
 								>
 									{topic.name}
-									<span aria-hidden="true">›</span>
 								</button>
 							))}
+						</div>
+						<div className="hidden gap-2 rounded-container border border-border-subtle bg-surface p-4 lg:grid">
+							<h2 className="mb-1 type-h3">{SUBJECT_DETAIL_MESSAGES.topicsLabel}</h2>
+							<button
+								type="button"
+								className="flex min-h-10 items-center justify-between gap-2 rounded-control border border-border-default px-3 py-2.5 text-start font-semibold wrap-anywhere aria-pressed:border-brand-default aria-pressed:bg-brand-subtle"
+								aria-pressed={filter.topicId === undefined}
+								onClick={() => updateFilter({ topicId: undefined })}
+							>
+								{SUBJECT_DETAIL_MESSAGES.topicAll}
+								<span aria-hidden="true">›</span>
+							</button>
+							{hasParentGroups
+								? topicGroups.map(([groupName, groupTopics]) => (
+										<div
+											key={groupName || 'ungrouped'}
+											className="mt-2 grid gap-1.5"
+										>
+											{groupName && (
+												<p className="px-1 type-caption text-text-muted">
+													{groupName}
+												</p>
+											)}
+											{groupTopics.map((topic) => (
+												<button
+													key={topic.id}
+													type="button"
+													className="flex min-h-10 items-center justify-between gap-2 rounded-control border border-border-default px-3 py-2.5 text-start font-semibold wrap-anywhere aria-pressed:border-brand-default aria-pressed:bg-brand-subtle"
+													aria-pressed={filter.topicId === topic.id}
+													onClick={() =>
+														updateFilter({ topicId: topic.id })
+													}
+												>
+													{topic.name}
+													<span aria-hidden="true">›</span>
+												</button>
+											))}
+										</div>
+									))
+								: topics.map((topic) => (
+										<button
+											key={topic.id}
+											type="button"
+											className="flex min-h-10 items-center justify-between gap-2 rounded-control border border-border-default px-3 py-2.5 text-start font-semibold wrap-anywhere aria-pressed:border-brand-default aria-pressed:bg-brand-subtle"
+											aria-pressed={filter.topicId === topic.id}
+											onClick={() => updateFilter({ topicId: topic.id })}
+										>
+											{topic.name}
+											<span aria-hidden="true">›</span>
+										</button>
+									))}
 						</div>
 					</aside>
 				)}

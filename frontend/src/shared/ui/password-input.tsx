@@ -28,7 +28,7 @@ export function PasswordInput({
 				id={id}
 				disabled={disabled}
 				type={visible ? 'text' : 'password'}
-				className={cn('h-11 pr-12 text-base', className)}
+				className={cn('h-11 pr-12', className)}
 			/>
 			<Tooltip delay={300}>
 				<TooltipTrigger>

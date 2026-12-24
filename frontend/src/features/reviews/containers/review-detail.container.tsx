@@ -30,7 +30,10 @@ export default function ReviewDetailContainer() {
 			<PageHeader
 				title={M.detail}
 				breadcrumbs={[
-					{ label: UI_MESSAGES.breadcrumb.quizzes, to: APP_ROUTES.quizzes },
+					{
+						label: quizId ? M.back : UI_MESSAGES.breadcrumb.quizzes,
+						to: quizId ? APP_ROUTES.quizDetail(quizId) : APP_ROUTES.quizzes,
+					},
 					{ label: M.detail },
 				]}
 			/>
@@ -48,14 +51,25 @@ export default function ReviewDetailContainer() {
 					<header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-4">
 						<div className="flex min-w-0 items-center gap-3">
 							<Avatar className="size-10">
-								{review.authorAvatarUrl && <AvatarImage src={review.authorAvatarUrl} alt="" />}
+								{review.authorAvatarUrl && (
+									<AvatarImage src={review.authorAvatarUrl} alt="" />
+								)}
 								<AvatarFallback>
-									{review.authorDisplayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+									{review.authorDisplayName
+										.trim()
+										.split(/\s+/)
+										.slice(0, 2)
+										.map((part) => part[0])
+										.join('')
+										.toUpperCase()}
 								</AvatarFallback>
 							</Avatar>
 							<h2 className="font-semibold">{review.authorDisplayName}</h2>
 						</div>
-						<time dateTime={review.createdAt} className="flex items-center gap-2 text-sm text-text-secondary">
+						<time
+							dateTime={review.createdAt}
+							className="flex items-center gap-2 font-mono text-sm tabular-nums text-text-secondary"
+						>
 							<Clock aria-hidden="true" className="size-4" />
 							{formatDateTime(review.createdAt)}
 						</time>
@@ -65,26 +79,46 @@ export default function ReviewDetailContainer() {
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<span aria-hidden="true" className="flex gap-1">
 								{[1, 2, 3, 4, 5].map((star) => (
-									<Star key={star} className={star <= review.rating ? 'size-5 fill-current text-warning' : 'size-5 text-text-muted'} />
+									<Star
+										key={star}
+										className={
+											star <= review.rating
+												? 'size-5 fill-current text-warning'
+												: 'size-5 text-text-muted'
+										}
+									/>
 								))}
 							</span>
-							<span className="rounded-full bg-brand-subtle px-3 py-1 text-sm font-semibold text-brand-on-subtle">
+							<span className="rounded-full bg-brand-subtle px-3 py-1 font-mono text-sm font-semibold tabular-nums text-brand-on-subtle">
 								{review.rating} / {M.ratingOptionLabel(5)}
 							</span>
 						</div>
 					</div>
 					<div className="space-y-2">
 						<h3 className="text-sm font-semibold">{M.feedback}</h3>
-						<div className="flex items-start gap-3 rounded-control bg-surface-muted p-4">
-							<MessageSquare aria-hidden="true" className="mt-1 size-4 shrink-0" />
-							<p className="min-w-0 whitespace-pre-wrap">{review.comment?.trim() || M.starsOnly}</p>
-						</div>
+						{review.comment?.trim() ? (
+							<div className="flex items-start gap-3 rounded-control bg-surface-muted p-4">
+								<MessageSquare
+									aria-hidden="true"
+									className="mt-1 size-4 shrink-0"
+								/>
+								<p className="min-w-0 whitespace-pre-wrap">{review.comment}</p>
+							</div>
+						) : (
+							<div className="flex items-start gap-3 rounded-control border border-dashed border-border-default bg-surface-muted/50 p-4 text-text-muted">
+								<MessageSquare
+									aria-hidden="true"
+									className="mt-1 size-4 shrink-0"
+								/>
+								<p className="min-w-0 italic">{M.starsOnly}</p>
+							</div>
+						)}
 					</div>
 				</article>
 			)}
 			{!unavailable && (
 				<Link
-					className="inline-flex min-h-11 items-center rounded-full border border-border-control bg-surface px-4 font-semibold"
+					className="inline-flex min-h-11 items-center rounded-control border border-border-control bg-surface px-4 font-semibold"
 					to={back.to}
 				>
 					{back.label}

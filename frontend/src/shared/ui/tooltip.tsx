@@ -13,7 +13,7 @@ export function TooltipContent({
 		<SDK.TooltipContent
 			sideOffset={6}
 			className={cn(
-				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-lg text-sm shadow-lg bg-foreground px-3 py-1.5 text-background',
+				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-(--radius-overlay) text-sm shadow-overlay bg-foreground px-3 py-1.5 text-background',
 				className,
 			)}
 			{...props}

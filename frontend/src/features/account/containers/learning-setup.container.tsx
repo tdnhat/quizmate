@@ -74,31 +74,43 @@ export function LearningSetupContainer({
 			id="setup-form"
 			className="mx-auto w-full max-w-xl space-y-5 rounded-(--radius-hero) border border-border-subtle bg-surface-default p-5 shadow-overlay md:p-7 lg:max-w-3xl lg:p-8"
 		>
-			<p className="sm:hidden type-caption text-text-subtle">
-				<strong className="text-brand-strong">{localize('Step 1/2', 'Bước 1/2')}</strong> ·{' '}
-				{localize('Learning preferences (optional)', 'Sở thích học tập (tùy chọn)')}
+			<p className="sm:hidden flex flex-wrap items-center gap-2 type-caption text-text-subtle">
+				<strong className="inline-flex items-center rounded-full bg-brand-subtle px-2.5 py-0.5 text-brand-strong">
+					{localize('Step 1/2', 'Bước 1/2')}
+				</strong>
+				<span>
+					{localize('Learning preferences (optional)', 'Sở thích học tập (tùy chọn)')}
+				</span>
 			</p>
 			<ol className="hidden sm:flex items-center gap-1 type-caption md:gap-2">
 				{[
 					localize('Grade', 'Cấp học & Khối'),
 					localize('Subjects', 'Môn yêu thích'),
 					localize('Goal', 'Mục tiêu'),
-				].map((label, i) => (
-					<li
-						key={label}
-						className={
-							'flex items-center gap-2 whitespace-nowrap max-[370px]:whitespace-normal not-last:flex-1 not-last:after:h-px not-last:after:flex-1 not-last:after:bg-border-control ' +
-							(i === 0 || (grade && (i === 1 || goal.trim()))
-								? 'text-brand-default'
-								: 'text-text-subtle')
-						}
-					>
-						<span className="grid size-5 place-items-center rounded-full bg-brand-subtle">
-							{i + 1}
-						</span>
-						{label}
-					</li>
-				))}
+				].map((label, i) => {
+					const active = i === 0 || (grade && (i === 1 || goal.trim()));
+					return (
+						<li
+							key={label}
+							className={
+								'flex items-center gap-2 whitespace-nowrap max-[370px]:whitespace-normal not-last:flex-1 not-last:after:h-px not-last:after:flex-1 not-last:after:bg-border-control ' +
+								(active ? 'text-brand-default' : 'text-text-subtle')
+							}
+						>
+							<span
+								className={
+									'grid size-5 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold tabular-nums ' +
+									(active
+										? 'bg-brand-default text-white'
+										: 'bg-brand-subtle text-brand-strong')
+								}
+							>
+								{i + 1}
+							</span>
+							{label}
+						</li>
+					);
+				})}
 			</ol>
 			<div>
 				<Heading className="type-h2 lg:type-h1">
@@ -115,7 +127,7 @@ export function LearningSetupContainer({
 						)}
 					</span>
 				</Heading>
-				<p className="mt-1 hidden type-small text-text-subtle lg:block">
+				<p className="mt-1 type-small text-text-subtle">
 					{localize(
 						'Choose a grade for practice suggestions. Change it later in Settings.',
 						'Thông tin này giúp QuizMate gợi ý đúng bộ đề VN-MOET trên trang chủ. Bạn có thể bỏ qua bất cứ lúc nào.',
@@ -151,7 +163,7 @@ export function LearningSetupContainer({
 								</Button>
 							))}
 						</div>
-						<div className="grid lg:grid-cols-2 gap-3 max-sm:gap-0 max-sm:overflow-hidden max-sm:rounded-control max-sm:border max-sm:[&_button]:rounded-none max-sm:[&_button]:border-0 max-sm:[&>div+div]:border-l">
+						<div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-2 sm:gap-3">
 							<div className="grid min-w-0 gap-1">
 								<span className="type-caption max-lg:sr-only">
 									{localize('Curriculum', 'Chương trình học')}
@@ -223,7 +235,7 @@ export function LearningSetupContainer({
 						onChange={setFavorites}
 					/>
 				)}
-				<label className="hidden lg:grid gap-2 type-caption">
+				<label className="grid gap-2 type-caption">
 					{localize('Learning goal (optional)', 'Mục tiêu học tập (tùy chọn)')}
 					<Input
 						value={goal}

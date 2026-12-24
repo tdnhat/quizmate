@@ -72,12 +72,12 @@ export function HeatmapView({
 				role="region"
 				aria-label={M.heatmap}
 				tabIndex={0}
-				className="max-h-[65dvh] max-w-full overflow-auto scroll-pl-36 rounded-container border border-border-control bg-surface"
+				className="max-h-[65dvh] max-w-full overflow-auto scroll-pl-36 rounded-container border border-border-control bg-surface max-sm:max-h-none max-sm:overflow-visible max-sm:border-0 max-sm:bg-transparent"
 			>
 				<table
 					className={
 						tableStyle +
-						' max-sm:block max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-3 max-sm:[&_th]:min-w-0 max-sm:[&_td]:p-1 max-sm:[&_td]:min-w-0 max-sm:[&_td]:wrap-anywhere max-sm:[&_th]:p-2 max-sm:[&_th]:text-xs max-sm:[&_th]:wrap-anywhere'
+						' max-sm:block max-sm:[&_th]:min-w-0 max-sm:[&_td]:p-0 max-sm:[&_td]:min-w-0 max-sm:[&_td]:wrap-anywhere max-sm:[&_th]:p-0 max-sm:[&_th]:wrap-anywhere'
 					}
 				>
 					<caption className="sr-only">{M.legend}</caption>
@@ -93,7 +93,7 @@ export function HeatmapView({
 										<p
 											className={
 												tone(t.averageMastery) +
-												' max-sm:hidden rounded-control px-2 py-1 font-semibold tabular-nums'
+												' max-sm:hidden rounded-control px-2 py-1 font-mono font-semibold tabular-nums'
 											}
 										>
 											{M.average} {formatPoints(t.averageMastery)}%
@@ -107,9 +107,12 @@ export function HeatmapView({
 						{data.students.map((s) => {
 							const cells = new Map(s.cells.map((c) => [c.topicId, c]));
 							return (
-								<tr key={s.studentId}>
+								<tr
+									key={s.studentId}
+									className="max-sm:mb-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:rounded-container max-sm:border max-sm:border-border-control max-sm:bg-surface-default max-sm:p-4 max-sm:last:mb-0"
+								>
 									<th
-										className="sticky left-0 sm:min-w-24 sm:max-w-32 max-sm:col-span-full wrap-anywhere bg-surface"
+										className="sticky left-0 sm:min-w-24 sm:max-w-32 max-sm:static max-sm:col-span-full max-sm:pb-1 max-sm:text-sm max-sm:font-semibold wrap-anywhere bg-surface max-sm:bg-transparent"
 										scope="row"
 									>
 										{s.displayName || s.userName}
@@ -119,25 +122,22 @@ export function HeatmapView({
 										return !cell || cell.masteryScore === null ? (
 											<td
 												key={t.topicId}
-												className="mastery-missing text-text-secondary"
+												className="mastery-missing text-text-secondary max-sm:flex max-sm:min-h-11 max-sm:flex-col max-sm:justify-between max-sm:gap-1 max-sm:rounded-control max-sm:!p-2.5 max-sm:text-left"
 											>
-												<span className="block type-caption sm:hidden">
-													{t.topicName}
-												</span>
-												{M.noData}
-											</td>
-										) : (
-											<td key={t.topicId} className="text-center">
 												<span className="block type-caption wrap-anywhere sm:hidden">
 													{t.topicName}
 												</span>
+												<span className="max-sm:text-xs">{M.noData}</span>
+											</td>
+										) : (
+											<td key={t.topicId} className="text-center">
 												<Tooltip toggleable delay={250}>
 													<TooltipTrigger>
 														<button
 															type="button"
 															className={
 																tone(cell.masteryScore) +
-																' min-h-11 cursor-pointer rounded-control px-3 py-1 tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-current max-sm:w-full max-sm:px-1 max-sm:text-xs'
+																' min-h-11 cursor-pointer rounded-control px-3 py-1 font-mono tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-current max-sm:flex max-sm:h-full max-sm:w-full max-sm:flex-col max-sm:items-start max-sm:justify-between max-sm:gap-1 max-sm:p-2.5 max-sm:text-left max-sm:text-xs'
 															}
 															aria-label={[
 																s.displayName || s.userName,
@@ -149,7 +149,10 @@ export function HeatmapView({
 																	cell.totalAttempted,
 															].join(' · ')}
 														>
-															<strong>
+															<span className="block font-sans type-caption font-normal wrap-anywhere sm:hidden">
+																{t.topicName}
+															</span>
+															<strong className="font-mono tabular-nums">
 																{formatPoints(cell.masteryScore)}%
 															</strong>
 															<span className="sr-only">

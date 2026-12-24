@@ -1,23 +1,46 @@
 import { StudyMark } from '@/shared/icons/study-mark';
 import { cn } from '@/lib/cn';
+import { localize } from '@/lib/language';
 import { formatPoints, formatDuration } from '@/lib/format';
 import { QUIZ_RESULTS_MESSAGES as M } from '../configurations/messages.const';
 import type { ResultResponse } from '../models/response/result.response';
 
 export function ResultBandView({ result }: { result: ResultResponse }) {
 	const time = (
-		<span className="text-sm tabular-nums text-text-secondary">
+		<span className="font-mono text-sm tabular-nums text-text-secondary">
 			{M.timeTakenLabel(formatDuration(result.timeTaken))}
 		</span>
 	);
 	if (result.scoreOnly)
 		return (
 			<div className="grid gap-2">
-				<strong>{M.scoreSummary(result.score, result.maxScore)}</strong>
+				<strong className="font-mono tabular-nums">
+					{M.scoreSummary(result.score, result.maxScore)}
+				</strong>
 				{time}
+				<p
+					role="status"
+					className="w-fit rounded-control bg-brand-subtle px-3 py-1.5 text-xs font-medium text-brand-on-subtle"
+				>
+					{localize(
+						'Only your total score is shown for this attempt.',
+						'Lượt làm này chỉ hiển thị tổng điểm.',
+					)}
+				</p>
 			</div>
 		);
-	if (result.answersRevealed !== true) return time;
+	if (result.answersRevealed !== true)
+		return (
+			<div className="grid gap-2">
+				{time}
+				<span
+					role="status"
+					className="inline-flex w-fit items-center rounded-full border border-attention-default/30 bg-warning-subtle px-3 py-1 text-xs font-semibold text-warning-foreground"
+				>
+					{M.answersHiddenTitle}
+				</span>
+			</div>
+		);
 	const threshold = result.quiz.passingScore;
 	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;
 	const percent = Math.max(0, Math.min(result.passRate * 100, 100));
@@ -41,8 +64,10 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 				}}
 			>
 				<div className="flex size-[84%] flex-col items-center justify-center rounded-full bg-surface">
-					<strong className="type-h1">{formatPoints(result.score)}</strong>
-					<span className="type-caption text-text-secondary">
+					<strong className="type-h1 font-mono tabular-nums">
+						{formatPoints(result.score)}
+					</strong>
+					<span className="type-caption font-mono tabular-nums text-text-secondary">
 						/ {formatPoints(result.maxScore)}
 					</span>
 				</div>

@@ -4,9 +4,12 @@ import { aiChatApi } from '../api/ai-chat.api';
 import { type FormEvent, useState } from 'react';
 import { Loader2, RefreshCw, Send, Sparkles, Square } from 'lucide-react';
 import type { SaveQuizDraftResponse } from '@/features/quiz-studio';
+import { cn } from '@/lib/cn';
+import { formatPoints } from '@/lib/format';
 import { localize } from '@/lib/language';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Button } from '@/shared/ui/button';
+import { fieldStyles } from '@/shared/ui/control-styles';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Textarea } from '@/shared/ui/textarea';
@@ -66,10 +69,14 @@ export function AiChatPanel({
 		title,
 	});
 
+	const isComposerBlocked =
+		chat.errorStatus === 403 || chat.errorStatus === 404 || chat.errorStatus === 429;
+
 	const handleSubmit = async (event: FormEvent) => {
 		event.preventDefault();
 		const trimmed = input.trim() || (sourceProposal ? proposalLabel : '');
-		if (!trimmed || chat.isStreaming || chat.isLoadingHistory || editing) return;
+		if (!trimmed || chat.isStreaming || chat.isLoadingHistory || editing || isComposerBlocked)
+			return;
 
 		setInput('');
 		await chat.sendMessage({
@@ -239,7 +246,7 @@ export function AiChatPanel({
 			) : (
 				<div className={chat.messages.length ? 'flex items-center justify-end' : 'hidden'}>
 					<div className="sr-only">
-						<Sparkles aria-hidden="true" className="h-4 w-4 text-brand-primary" />
+						<Sparkles aria-hidden="true" className="h-4 w-4 text-brand-default" />
 						<span>
 							{isCopilot
 								? localize(
@@ -309,8 +316,8 @@ export function AiChatPanel({
 												: 'rounded-container rounded-tl-sm bg-surface border') +
 											' max-w-[85%] px-5 py-4 whitespace-pre-wrap wrap-anywhere'
 										: isUser
-											? 'max-w-[85%] rounded-lg bg-brand-primary px-3 py-2 text-sm text-white whitespace-pre-wrap'
-											: 'max-w-[95%] rounded-lg border border-border-subtle bg-surface-secondary px-3 py-2 text-sm text-text-primary whitespace-pre-wrap'
+											? 'max-w-[85%] rounded-lg bg-brand-default px-3 py-2 text-sm text-white whitespace-pre-wrap'
+											: 'max-w-[95%] rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2 text-sm text-text-primary whitespace-pre-wrap'
 								}
 							>
 								{message.content}
@@ -332,7 +339,7 @@ export function AiChatPanel({
 
 				{chat.streamingText ? (
 					<div className="flex flex-col items-start">
-						<div className="max-w-[95%] rounded-lg border border-border-subtle bg-surface-secondary px-3 py-2 text-sm text-text-primary whitespace-pre-wrap">
+						<div className="max-w-[95%] rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2 text-sm text-text-primary whitespace-pre-wrap">
 							{chat.streamingText}
 						</div>
 					</div>
@@ -340,7 +347,7 @@ export function AiChatPanel({
 			</div>
 
 			{chat.conflictMessage ? (
-				<div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning-300 bg-warning-50 px-3 py-2 text-sm text-warning-800">
+				<div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-attention-default/30 bg-warning-subtle px-3 py-2 text-sm text-warning-foreground">
 					<span>{chat.conflictMessage}</span>
 					{onReloadDraft ? (
 						<Button type="button" size="sm" variant="outline" onClick={onReloadDraft}>
@@ -351,8 +358,23 @@ export function AiChatPanel({
 			) : null}
 
 			{chat.error ? (
-				<div className="rounded-md border border-danger-300 bg-danger-50 px-3 py-2 text-sm text-danger-800">
-					{chat.error}
+				<div
+					role="alert"
+					className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-foreground"
+				>
+					<span>{chat.error}</span>
+					{chat.canRetry ? (
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							disabled={chat.isStreaming}
+							onClick={() => void chat.retryLastMessage()}
+						>
+							<RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+							{localize('Retry', 'Thử lại')}
+						</Button>
+					) : null}
 				</div>
 			) : null}
 
@@ -365,7 +387,7 @@ export function AiChatPanel({
 				}
 			>
 				{!isCopilot && (
-					<div className="flex gap-2">
+					<div className="flex gap-2 overflow-x-auto pb-1">
 						{[
 							localize('Similar example', 'Ví dụ tương tự'),
 							localize('Quick tip', 'Mẹo ghi nhớ'),
@@ -375,6 +397,8 @@ export function AiChatPanel({
 								size="sm"
 								variant="secondary"
 								type="button"
+								disabled={isComposerBlocked}
+								className="shrink-0 rounded-full"
 								onClick={() =>
 									setInput(
 										i
@@ -407,8 +431,8 @@ export function AiChatPanel({
 										'Văn bản nguồn (SourceText)',
 									)}
 								</Label>
-								<span className="font-mono text-[11px] text-text-muted">
-									{sourceText.length.toLocaleString('vi-VN')} / 12.000
+								<span className="font-mono text-[11px] tabular-nums text-text-muted">
+									{formatPoints(sourceText.length)} / {formatPoints(12000)}
 								</span>
 							</div>
 							<Textarea
@@ -461,7 +485,7 @@ export function AiChatPanel({
 									onChange={(event) =>
 										setIncludeExplanations(event.target.value === 'yes')
 									}
-									className="h-9 w-full rounded-control border border-border-control bg-surface px-2.5 text-sm text-text-default"
+									className={cn(fieldStyles, 'h-9 px-2.5 py-1.5')}
 								>
 									<option value="yes">{localize('Yes', 'Có')}</option>
 									<option value="no">{localize('No', 'Không')}</option>
@@ -474,6 +498,7 @@ export function AiChatPanel({
 				<div className={isCopilot ? 'grid gap-3' : 'flex items-end gap-2'}>
 					<Textarea
 						value={input}
+						disabled={isComposerBlocked}
 						onChange={(event) => setInput(event.target.value)}
 						placeholder={
 							isCopilot
@@ -497,6 +522,7 @@ export function AiChatPanel({
 							disabled={
 								(!input.trim() && !sourceProposal) ||
 								chat.isLoadingHistory ||
+								isComposerBlocked ||
 								!!editing
 							}
 						>

@@ -33,14 +33,14 @@ export function PlayLayout({ host = false }: { host?: boolean }) {
 			<header
 				className={
 					joining || playing
-						? 'hidden lg:block border-b border-border-default bg-surface'
-						: 'border-b border-border-default bg-surface'
+						? 'hidden lg:block border-b border-border-subtle bg-surface'
+						: 'border-b border-border-subtle bg-surface'
 				}
 			>
 				<div
 					className={
 						playing
-							? 'mx-auto flex max-w-7xl items-center justify-end px-4 sm:px-6 lg:h-14 lg:justify-between'
+							? 'mx-auto flex h-14 max-w-7xl items-center justify-end px-4 sm:px-6 lg:justify-between'
 							: 'mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6'
 					}
 				>

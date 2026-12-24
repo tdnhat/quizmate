@@ -14,7 +14,7 @@ import { QuizLeaderboardContainer } from '@/features/leaderboards';
 import { useSavedQuizStatus, useToggleSavedStatus } from '@/features/library';
 import { QuizReviewsContainer } from '@/features/reviews';
 import { cn } from '@/lib/cn';
-import { hasRole } from '@/shared/auth/permissions';
+import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { Bookmark, Pencil, Play, Radio } from '@/shared/icons';
 import { notify } from '@/shared/notify';
@@ -24,6 +24,7 @@ import { PageLoader } from '@/shared/ui/page-loader';
 
 import { QUIZ_DETAIL_MESSAGES } from '../configurations/messages.const';
 import { useQuizById } from '../hooks/quizzes.queries';
+import { difficultyPillClass } from '../views/quiz-grid.view';
 
 export function QuizDetailContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
@@ -66,11 +67,21 @@ export function QuizDetailContainer() {
 		);
 	}
 	const isOwner = user?.id === quiz.owner.id;
-	const hostFirst = isOwner || hasRole(user, 'Teacher');
+	const canHost = hasRole(user, 'Teacher') || isAdmin(user);
+	const hostFirst = canHost && (isOwner || hasRole(user, 'Teacher'));
 	const isSaved = savedStatusQuery.data?.isSaved ?? false;
 	// Only a published quiz can be taken or hosted; owners also open their drafts here.
 	const isPlayable = quiz.status === 'Published';
 	const statusLabel = QUIZ_DETAIL_MESSAGES.statusBadge[quiz.status];
+	const examSettings = quiz.examSettings;
+	const answerReleaseLabel =
+		examSettings?.answerRelease === 'immediate'
+			? t('Show answers immediately', 'Hiện đáp án ngay')
+			: examSettings?.answerRelease === 'afterClose'
+				? t('Show answers after close', 'Hiện đáp án sau khi đóng')
+				: examSettings?.answerRelease === 'never'
+					? t('Do not show answers', 'Không hiện đáp án')
+					: null;
 
 	const counts = new Map<string, number>();
 	for (const q of quiz.questions) {
@@ -106,21 +117,29 @@ export function QuizDetailContainer() {
 							<QuizCoverView illustrated quiz={quiz} />
 							<div className="absolute inset-0 bg-linear-to-t from-brand-on-subtle/95 via-brand-on-subtle/30 to-transparent" />
 							<div className="relative flex flex-wrap gap-2 type-caption">
-								{[
-									subjectLabel(quiz.subjectName, quiz.gradeName),
-									quiz.difficulty && difficultyLabel(quiz.difficulty),
-									quiz.rating > 0 && '★ ' + quiz.rating.toFixed(1),
-									!isPlayable && statusLabel,
-								]
-									.filter(Boolean)
-									.map((v, i) => (
-										<span
-											key={i}
-											className="rounded-full bg-surface-default px-3 py-1 text-brand-strong"
-										>
-											{v}
-										</span>
-									))}
+								<span className="rounded-full bg-surface-default px-3 py-1 text-brand-strong">
+									{subjectLabel(quiz.subjectName, quiz.gradeName)}
+								</span>
+								{quiz.difficulty && (
+									<span
+										className={cn(
+											'rounded-full px-3 py-1',
+											difficultyPillClass(quiz.difficulty),
+										)}
+									>
+										{difficultyLabel(quiz.difficulty)}
+									</span>
+								)}
+								{quiz.rating > 0 && (
+									<span className="rounded-full bg-surface-default px-3 py-1 text-brand-strong">
+										{'★ ' + quiz.rating.toFixed(1)}
+									</span>
+								)}
+								{!isPlayable && statusLabel && (
+									<span className="rounded-full bg-surface-default px-3 py-1 text-brand-strong">
+										{statusLabel}
+									</span>
+								)}
 							</div>
 							<h2 className="relative type-h1 text-text-on-brand">{quiz.title}</h2>
 						</div>
@@ -145,9 +164,14 @@ export function QuizDetailContainer() {
 									</span>
 								))}
 							</div>
-							<div className="hidden grid-cols-2 gap-4 border-t pt-4 lg:grid">
+							<div
+								className={cn(
+									'grid-cols-2 gap-4 border-t pt-4 lg:grid',
+									examSettings ? 'grid grid-cols-1' : 'hidden',
+								)}
+							>
 								{counts.size > 0 && (
-									<div>
+									<div className="hidden lg:block">
 										<h3 className="mb-2 type-caption">
 											{t('Question types', 'Phân bổ dạng câu hỏi')}
 										</h3>
@@ -175,6 +199,36 @@ export function QuizDetailContainer() {
 											? QUIZ_DETAIL_MESSAGES.timeLimit(quiz.timeMinutes)
 											: QUIZ_DETAIL_MESSAGES.noTimeLimit}
 									</p>
+									{examSettings && (
+										<ul className="mt-2 flex flex-wrap gap-2 type-caption">
+											{answerReleaseLabel && (
+												<li className="rounded-full bg-surface-subtle px-2.5 py-1 text-text-secondary">
+													{answerReleaseLabel}
+												</li>
+											)}
+											<li className="rounded-full bg-surface-subtle px-2.5 py-1 text-text-secondary">
+												{examSettings.maxAttempts != null
+													? t(
+															`Max ${examSettings.maxAttempts} ${examSettings.maxAttempts === 1 ? 'attempt' : 'attempts'}`,
+															`Tối đa ${examSettings.maxAttempts} lượt làm`,
+														)
+													: t(
+															'Unlimited attempts',
+															'Không giới hạn lượt làm',
+														)}
+											</li>
+											{examSettings.shuffleQuestions && (
+												<li className="rounded-full bg-surface-subtle px-2.5 py-1 text-text-secondary">
+													{t('Shuffle questions', 'Trộn câu hỏi')}
+												</li>
+											)}
+											{examSettings.shuffleAnswers && (
+												<li className="rounded-full bg-surface-subtle px-2.5 py-1 text-text-secondary">
+													{t('Shuffle answers', 'Trộn đáp án')}
+												</li>
+											)}
+										</ul>
+									)}
 								</div>
 							</div>
 							{quiz.primaryTopicName && (
@@ -185,7 +239,7 @@ export function QuizDetailContainer() {
 									<>
 										<Button
 											type="button"
-											className={hostFirst ? '' : 'col-span-full'}
+											className={canHost ? '' : 'col-span-full'}
 											variant={hostFirst ? 'outline' : 'default'}
 											onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
 										>
@@ -193,14 +247,21 @@ export function QuizDetailContainer() {
 											{QUIZ_DETAIL_MESSAGES.startQuizButton}
 										</Button>
 
-										<Button
-											type="button"
-											variant={hostFirst ? 'default' : 'outline'}
-											onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
-										>
-											<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
-											{QUIZ_DETAIL_MESSAGES.hostSessionButton}
-										</Button>
+										{canHost && (
+											<Button
+												type="button"
+												variant={hostFirst ? 'default' : 'outline'}
+												onClick={() =>
+													navigate(APP_ROUTES.quizHost(quiz.id))
+												}
+											>
+												<Radio
+													className="mr-1.5 h-4 w-4"
+													aria-hidden="true"
+												/>
+												{QUIZ_DETAIL_MESSAGES.hostSessionButton}
+											</Button>
+										)}
 									</>
 								) : (
 									<p className="w-full text-sm text-text-secondary">

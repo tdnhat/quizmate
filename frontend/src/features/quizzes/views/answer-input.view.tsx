@@ -76,7 +76,13 @@ export function AnswerInputBody({
 		case 'MultipleChoice': {
 			const selected = value?.kind === 'choice' ? value.answerIds : [];
 			return (
-				<div className={liveTiles ? 'grid gap-2.5 sm:grid-cols-2 sm:max-lg:[&_button]:min-h-24' : 'space-y-2.5'}>
+				<div
+					className={
+						liveTiles
+							? 'grid gap-2.5 sm:grid-cols-2 sm:max-lg:[&_button]:min-h-24'
+							: 'space-y-2.5'
+					}
+				>
 					{question.answers.map((answer, index) => {
 						const isSelected = selected.includes(answer.id);
 						return (
@@ -109,7 +115,7 @@ export function AnswerInputBody({
 					<label className="grid gap-2">
 						{localize('Code (text comparison only)', 'Mã nguồn (chấm theo văn bản)')}
 						<textarea
-							className="min-h-32 rounded-lg border bg-transparent p-3 font-mono"
+							className="min-h-32 rounded-lg border bg-surface-subtle/90 p-3 font-mono"
 							spellCheck={false}
 							autoCapitalize="off"
 							autoComplete="off"

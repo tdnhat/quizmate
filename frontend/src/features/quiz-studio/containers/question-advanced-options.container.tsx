@@ -54,10 +54,7 @@ export function QuestionAdvancedOptionsContainer({
 			name={`${base}.topicId`}
 			label={
 				desktopBank
-					? localize(
-							'Topic (including custom topics)',
-							'Chủ đề (bao gồm `api/topics/custom`)',
-						)
+					? localize('Topic (including custom topics)', 'Chủ đề')
 					: QUIZ_STUDIO_MESSAGES.fields.questionTopic
 			}
 		>
@@ -74,10 +71,7 @@ export function QuestionAdvancedOptionsContainer({
 					{...issueProps('topicId', fieldProps['aria-describedby'])}
 					aria-label={
 						desktopBank
-							? localize(
-									'Topic (including custom topics)',
-									'Chủ đề (bao gồm `api/topics/custom`)',
-								)
+							? localize('Topic (including custom topics)', 'Chủ đề')
 							: QUIZ_STUDIO_MESSAGES.fields.questionTopic
 					}
 					options={[

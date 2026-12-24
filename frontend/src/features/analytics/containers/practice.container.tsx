@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { FormField } from '@/shared/forms/form-field';
+import { AlertCircle } from '@/shared/icons';
+import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -87,14 +89,17 @@ export function PracticeForm({ subjectId }: { subjectId?: number }) {
 						{mutation.isPending ? M.generating : M.generate}
 					</Button>
 					{errorMessage && (
-						<div role="alert" className="w-full space-y-2 text-sm text-danger">
-							<p>{isNotEnough ? M.notEnoughQuestions : errorMessage}</p>
-							{isNotEnough && (
-								<Button variant="outline" size="sm" asChild>
-									<Link to={APP_ROUTES.quizzes}>{M.browseQuizzes}</Link>
-								</Button>
-							)}
-						</div>
+						<Alert variant="destructive" className="w-full">
+							<AlertCircle className="size-4" aria-hidden="true" />
+							<AlertDescription className="space-y-2">
+								<p>{isNotEnough ? M.notEnoughQuestions : errorMessage}</p>
+								{isNotEnough && (
+									<Button variant="outline" size="sm" asChild>
+										<Link to={APP_ROUTES.quizzes}>{M.browseQuizzes}</Link>
+									</Button>
+								)}
+							</AlertDescription>
+						</Alert>
 					)}
 				</form>
 			)}

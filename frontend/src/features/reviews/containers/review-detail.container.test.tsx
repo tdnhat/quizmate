@@ -86,6 +86,8 @@ describe('review links', () => {
 		);
 		openReview();
 		expect(await screen.findByText(M.missing)).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: M.back })).toHaveAttribute('href', '/quizzes/7');
+		for (const link of screen.getAllByRole('link', { name: M.back })) {
+			expect(link).toHaveAttribute('href', '/quizzes/7');
+		}
 	});
 });

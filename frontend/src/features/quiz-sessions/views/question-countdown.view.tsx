@@ -19,27 +19,24 @@ export function QuestionCountdownView({
 	const clock = [Math.floor(remainingSeconds / 60), remainingSeconds % 60]
 		.map((part) => String(part).padStart(2, '0'))
 		.join(':');
-	const isLow = remainingSeconds <= LOW_TIME_SECONDS;
+	const isLow = remainingSeconds < LOW_TIME_SECONDS;
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
 			<div
 				className={cn(
-					'flex items-center gap-1.5 text-sm font-semibold tabular-nums',
-					isLow ? 'text-danger' : 'text-text-secondary',
+					'inline-flex items-center gap-1.5 rounded-pill px-3 py-1 font-mono text-sm font-bold tabular-nums lg:text-base',
+					isLow
+						? 'bg-danger-subtle text-danger-foreground'
+						: 'bg-warning-subtle text-warning-foreground',
 				)}
 			>
-				<Clock className="hidden lg:block h-4 w-4" aria-hidden="true" />
+				<Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
 				<span aria-live={isLow ? 'polite' : 'off'}>
 					{remainingSeconds > 0 ? (
 						<>
-							<span
-								aria-hidden="true"
-								className="lg:hidden font-mono text-lg font-bold"
-							>
-								{clock}
-							</span>
-							<span className="max-lg:sr-only">
+							<span aria-hidden="true">{clock}</span>
+							<span className="sr-only">
 								{QUIZ_SESSIONS_MESSAGES.countdown.secondsLeft(remainingSeconds)}
 							</span>
 						</>

@@ -17,17 +17,17 @@ function Metrics({
 	rate: number;
 }) {
 	const metrics = [
-		[M.study, formatDuration(seconds)],
-		[M.quizzes, quizzes],
-		[M.assignments, assignments],
-		[M.average, quizzes ? formatPoints(rate) + '%' : '—'],
+		[M.study, formatDuration(seconds), 'text-text-default'],
+		[M.quizzes, quizzes, 'text-brand-strong'],
+		[M.assignments, assignments, 'text-brand-strong'],
+		[M.average, quizzes ? formatPoints(rate) + '%' : '—', 'text-brand-strong'],
 	] as const;
 	return (
 		<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-			{metrics.map(([label, value]) => (
+			{metrics.map(([label, value, color]) => (
 				<div key={label} className="rounded-control bg-surface-subtle p-3">
 					<dt className="type-caption text-text-secondary">{label}</dt>
-					<dd className="type-h3 text-brand-strong">{value}</dd>
+					<dd className={'type-h3 ' + color}>{value}</dd>
 				</div>
 			))}
 		</dl>
@@ -69,8 +69,7 @@ export function DigestView({
 	return (
 		<div className="space-y-2 min-w-0 flex-1 basis-72 type-small">
 			<h4 className="font-semibold">
-				{d.studentDisplayName} · {formatDate(d.weekStartUtc)} – {formatDate(d.weekEndUtc)} ·{' '}
-				{d.isRead ? M.read : M.new}
+				{d.studentDisplayName} · {formatDate(d.weekStartUtc)} – {formatDate(d.weekEndUtc)}
 			</h4>
 			{compact ? (
 				<p className="text-text-secondary">
@@ -92,9 +91,16 @@ export function DigestView({
 				topics.length > 0 && (
 					<p>
 						{M.weak} ·{' '}
-						{topics
-							.map((t) => t.topicName + ' (' + formatPoints(t.masteryScore) + '%)')
-							.join(', ')}
+						{topics.map((t, index) => (
+							<span key={t.topicId}>
+								{index > 0 && ', '}
+								{t.topicName} (
+								<span className="font-mono tabular-nums">
+									{formatPoints(t.masteryScore)}%
+								</span>
+								)
+							</span>
+						))}
 					</p>
 				)
 			)}

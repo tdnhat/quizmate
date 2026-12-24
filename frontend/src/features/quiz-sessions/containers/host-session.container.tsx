@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { BarChart3 } from '@/shared/icons';
+import { localize } from '@/lib/language';
+import { AlertCircle, BarChart3, RefreshCw } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -146,22 +147,31 @@ export function HostSessionContainer() {
 					}
 				/>
 			)}
-			<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default bg-surface px-3 py-3">
+			<div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-control border border-border-subtle bg-surface-default px-4 py-2.5">
 				<div className="min-w-0 sm:flex-1">
 					<h1 className="flex flex-wrap items-center gap-2 font-bold">
 						<span className="font-mono tracking-widest text-brand-strong">
-							{session.joinCode}
+							{session.joinCode.replace(/^(.{3})(.{3})$/, '$1 $2')}
 						</span>
 						<SessionStatus status={session.status} />
+						{host.isLive && phase !== 'ended' && (
+							<span
+								role="status"
+								className="inline-flex items-center gap-1.5 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-foreground"
+							>
+								<span
+									className="size-2 rounded-full bg-success motion-safe:animate-pulse"
+									aria-hidden="true"
+								/>
+								{phase === 'active'
+									? localize('Connected', 'Đã kết nối')
+									: localize('Live', 'Trực tiếp')}
+							</span>
+						)}
 						<span className="text-sm wrap-anywhere max-lg:sr-only">
 							{session.quizTitle}
 						</span>
 					</h1>
-					{!host.isLive && phase !== 'ended' && (
-						<p role="status" className="mt-1 text-xs text-text-muted">
-							{M.liveUnavailable}
-						</p>
-					)}
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
@@ -207,6 +217,28 @@ export function HostSessionContainer() {
 					)}
 				</div>
 			</div>
+
+			{!host.isLive && phase !== 'ended' && (
+				<div
+					role="status"
+					className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-danger/30 bg-danger-subtle px-4 py-3 text-sm font-medium text-danger-foreground"
+				>
+					<span className="flex items-center gap-2">
+						<AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+						{M.liveUnavailable}
+					</span>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className="border-danger/30 bg-surface-default text-danger-foreground hover:bg-danger-subtle"
+						onClick={host.retry}
+					>
+						<RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+						{localize('Reconnect', 'Kết nối lại')}
+					</Button>
+				</div>
+			)}
 
 			<div
 				className={

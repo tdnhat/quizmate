@@ -106,7 +106,7 @@ describe('HostSessionContainer', () => {
 
 		renderHost();
 
-		expect(await screen.findByText('ABC123')).toBeInTheDocument();
+		expect((await screen.findAllByText('ABC 123')).length).toBeGreaterThanOrEqual(1);
 		expect(screen.getByText(M.noParticipantsYet)).toBeInTheDocument();
 		const startButton = screen.getByRole('button', { name: M.startSessionButton });
 		expect(startButton).toBeDisabled();

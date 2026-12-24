@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useSession } from '@/shared/auth/use-session';
-import { FolderOpen, LogOut, Search, SquarePen, Settings } from '@/shared/icons';
+import { FolderOpen, LogOut, Menu, Search, SquarePen, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import {
 	DropdownMenu,
@@ -32,10 +32,12 @@ export function AppHeader({
 	menu,
 	primary,
 	studentHome = false,
+	onOpenTabletMenu,
 }: {
 	studentHome?: boolean;
 	menu?: ReactNode;
 	primary?: ReactNode;
+	onOpenTabletMenu?: () => void;
 }) {
 	const studentMobile = useHeaderMedia('(max-width: 767px)');
 	const { user, isAuthenticated } = useSession();
@@ -93,16 +95,28 @@ export function AppHeader({
 	return (
 		<header
 			className={
-				'fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-control bg-surface-default px-3 md:gap-4 md:px-6 ' +
-				(studentHome ? 'md:left-[72px] md:h-16 lg:left-64' : '')
+				'fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-subtle bg-surface-default px-3 md:h-16 md:gap-4 md:px-6 ' +
+				(studentHome ? 'md:left-[72px] lg:left-64' : '')
 			}
 		>
+			{onOpenTabletMenu && (
+				<Button
+					variant="ghost"
+					size="icon"
+					type="button"
+					className="hidden size-11 md:max-xl:inline-flex"
+					aria-label={localize('Open navigation menu', 'Mở menu điều hướng')}
+					onClick={onOpenTabletMenu}
+				>
+					<Menu aria-hidden="true" className="size-5" />
+				</Button>
+			)}
 			{(!studentHome || studentMobile) && (
 				<Link
 					className="mr-auto inline-flex min-h-11 lg:mr-0 lg:w-auto gap-3 xl:min-w-fit items-center rounded-control focus-visible:ring-2 focus-visible:ring-focus-ring"
 					to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}
 				>
-					<Brand compact={!studentHome} lightCyan={studentHome} />
+					<Brand compact={!studentHome} lightCyan />
 					{role && !studentHome && (
 						<span
 							className={

@@ -71,11 +71,8 @@ export function ExamControls({
 					<div className="space-y-1.5">
 						{toggle(
 							tablet
-								? 'MaxAttempts'
-								: t(
-										'Max attempts (1–1000)',
-										'Số lượt tối đa (MaxAttempts, 1–1000)',
-									),
+								? t('Max attempts', 'Số lượt tối đa')
+								: t('Max attempts (1–1000)', 'Số lượt tối đa (1–1000)'),
 							exam.maxAttempts !== null,
 							(on) =>
 								change({
@@ -110,12 +107,10 @@ export function ExamControls({
 					</div>
 					<div className="studio-release-field space-y-1.5">
 						<strong className="text-sm font-medium text-text-default">
-							{desktop
-								? t('Answer release', 'Công bố đáp án (AnswerRelease)')
-								: 'AnswerRelease'}
+							{t('Answer release', 'Công bố đáp án')}
 						</strong>
 						<StudioSelect
-							aria-label="AnswerRelease"
+							aria-label={t('Answer release', 'Công bố đáp án')}
 							value={exam.answerRelease}
 							disabled={disabled}
 							options={(['immediate', 'afterClose', 'never'] as const)
@@ -228,38 +223,36 @@ export function ExamControls({
 				<div className="grid gap-3 border-t border-border-default pt-4 sm:grid-cols-2">
 					<div id="studio-settings-access" tabIndex={-1} className="contents">
 						{toggle(
-							mobile ? 'RequireLogin' : t('Require sign-in', 'Bắt buộc đăng nhập'),
+							t('Require sign-in', 'Bắt buộc đăng nhập'),
 							exam.requireLogin,
 							(on) => change({ requireLogin: on }),
 							exam.maxAttempts !== null,
 						)}
 						{toggle(
-							mobile
-								? 'MonitorFocus'
-								: t('Monitor tab switching', 'Giám sát chuyển tab'),
+							t('Monitor tab switching', 'Giám sát chuyển tab'),
 							exam.monitorFocus,
 							(on) => change({ monitorFocus: on }),
 						)}
 					</div>
 					{mobile && exam.shuffleQuestions === exam.shuffleAnswers ? (
 						<div id="studio-settings-shuffle" tabIndex={-1}>
-							{toggle('ShuffleQuestions & Answers', exam.shuffleQuestions, (on) =>
-								change({ shuffleQuestions: on, shuffleAnswers: on }),
+							{toggle(
+								t('Shuffle questions & answers', 'Trộn câu hỏi & đáp án'),
+								exam.shuffleQuestions,
+								(on) => change({ shuffleQuestions: on, shuffleAnswers: on }),
 							)}
 						</div>
 					) : (
 						<>
 							<div id="studio-settings-shuffle" tabIndex={-1}>
 								{toggle(
-									mobile
-										? 'ShuffleQuestions'
-										: t('Shuffle questions', 'Trộn câu hỏi'),
+									t('Shuffle questions', 'Trộn câu hỏi'),
 									exam.shuffleQuestions,
 									(on) => change({ shuffleQuestions: on }),
 								)}
 							</div>
 							{toggle(
-								mobile ? 'ShuffleAnswers' : t('Shuffle answers', 'Trộn đáp án'),
+								t('Shuffle answers', 'Trộn đáp án'),
 								exam.shuffleAnswers,
 								(on) => change({ shuffleAnswers: on }),
 							)}

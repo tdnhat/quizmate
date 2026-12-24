@@ -1,6 +1,8 @@
 import { localize } from '@/lib/language';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { cn } from '@/lib/cn';
+import { Sparkles } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
 import { ReviewedOption } from '@/shared/ui/answer-option';
 import { StudyMark } from '@/shared/icons/study-mark';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
@@ -66,7 +68,17 @@ export function ResultQuestionReviewView({
 							{localize('Question', 'Câu')} {String(index + 1).padStart(2, '0')} ·{' '}
 							<span className="font-mono">{question.questionType}</span>
 						</span>
-						<span className={outcomePill}>{outcomeLabel}</span>
+						<div className="flex flex-wrap items-center gap-2">
+							{resultAnswer?.earnedPoints != null && (
+								<span className="font-mono text-xs font-semibold tabular-nums text-text-secondary">
+									{labels.earnedPoints(
+										resultAnswer.earnedPoints,
+										question.points,
+									)}
+								</span>
+							)}
+							<span className={outcomePill}>{outcomeLabel}</span>
+						</div>
 					</>
 				) : (
 					<>
@@ -107,13 +119,10 @@ export function ResultQuestionReviewView({
 					</>
 				)}
 				{onAsk && (
-					<button
-						type="button"
-						className="rounded-control bg-brand-subtle px-3 py-2 type-caption text-brand-strong"
-						onClick={onAsk}
-					>
+					<Button type="button" variant="secondary" size="sm" onClick={onAsk}>
+						<Sparkles className="size-3.5" aria-hidden="true" />
 						{localize('Ask AI', 'Hỏi gia sư AI')}
-					</button>
+					</Button>
 				)}
 			</header>
 			<div className="space-y-2 font-semibold wrap-anywhere">

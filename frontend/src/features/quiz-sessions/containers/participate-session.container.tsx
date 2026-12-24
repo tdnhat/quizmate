@@ -1,9 +1,10 @@
+import { localize } from '@/lib/language';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
-import { Users } from '@/shared/icons';
+import { Radio, Users } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
 import { Card, CardContent } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
@@ -63,6 +64,8 @@ export function ParticipateSessionContainer() {
 	}
 
 	const { phase, currentQuestion } = live;
+	const displayPlayerName =
+		live.playerName || guestSession?.displayName || user?.displayName || undefined;
 	const score =
 		live.finalResults?.find((entry) => !entry.isGuest && entry.userId === user?.id)?.score ??
 		live.score;
@@ -112,11 +115,32 @@ export function ParticipateSessionContainer() {
 				</p>
 			)}
 			{phase === 'waiting' && (
-				<Card className="border-brand-border bg-brand-subtle text-center">
-					<CardContent className="space-y-4 p-8">
-						<h1 aria-live="polite" className="text-2xl font-bold text-text-primary">
-							{M.waitingTitle}
-						</h1>
+				<Card className="rounded-(--radius-hero) border border-border-subtle bg-surface-default p-8 text-center">
+					<CardContent className="flex flex-col items-center gap-4 p-0">
+						<div className="grid size-14 place-items-center rounded-pill bg-brand-subtle text-brand-default">
+							<Radio className="size-7" aria-hidden="true" />
+						</div>
+						<div className="space-y-1">
+							<h1
+								aria-live="polite"
+								className="font-display type-h2 text-text-primary"
+							>
+								{M.waitingTitle}
+							</h1>
+							{displayPlayerName && (
+								<p className="text-sm text-text-secondary">{displayPlayerName}</p>
+							)}
+						</div>
+						<span className="inline-flex items-center gap-2 rounded-pill bg-success-subtle px-4 py-1.5 text-sm font-medium text-success-foreground">
+							<span
+								aria-hidden="true"
+								className="size-2 rounded-pill bg-success motion-safe:animate-pulse"
+							/>
+							{localize(
+								'Waiting for the host to press Start...',
+								'Đang chờ chủ phòng bấm Bắt đầu...',
+							)}
+						</span>
 					</CardContent>
 				</Card>
 			)}

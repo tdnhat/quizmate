@@ -4,7 +4,7 @@ import { UI_MESSAGES } from './ui-messages.const';
 export function Brand({
 	compact = false,
 	mark,
-	lightCyan = false,
+	lightCyan = true,
 }: { compact?: boolean; mark?: string; lightCyan?: boolean } = {}) {
 	return (
 		<span className="inline-flex items-center gap-2 align-middle font-display text-xl font-bold tracking-tight text-text-default">

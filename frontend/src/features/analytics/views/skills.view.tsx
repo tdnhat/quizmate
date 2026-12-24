@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
+import { Loader2 } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { localize } from '@/lib/language';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -21,7 +22,15 @@ export function SkillsView({
 	topic?: number;
 	subject?: number;
 }) {
-	const status = data.hasPendingAnalytics ? <p role="status">{M.pending}</p> : null;
+	const status = data.hasPendingAnalytics ? (
+		<div
+			role="status"
+			className="flex items-center gap-3 rounded-container border border-brand-default/25 bg-brand-subtle p-4 text-sm font-medium text-brand-on-subtle"
+		>
+			<Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+			<span>{M.pending}</span>
+		</div>
+	) : null;
 	const rows = data.items.filter((s) => !topic || s.topicId === topic);
 
 	if (!rows.length) {
@@ -73,7 +82,7 @@ export function SkillsView({
 								backgroundImage: `conic-gradient(var(--color-brand-strong) ${data.overallMastery}%, transparent 0)`,
 							}}
 						>
-							<strong className="grid size-20 place-items-center rounded-full bg-surface type-h3">
+							<strong className="grid size-20 place-items-center rounded-full bg-surface type-h3 font-mono tabular-nums">
 								{formatPoints(data.overallMastery)}%
 							</strong>
 						</div>
@@ -86,10 +95,7 @@ export function SkillsView({
 					</div>
 					<div className="grid gap-3 lg:contents">
 						{[data.strengths, data.weaknesses].map((group, i) => (
-							<section
-								key={i}
-								className="rounded-container border bg-surface p-4 max-md:hidden"
-							>
+							<section key={i} className="rounded-container border bg-surface p-4">
 								<h3
 									className={
 										i
@@ -107,7 +113,9 @@ export function SkillsView({
 										<span className="wrap-anywhere">
 											{r.topicName} · {questionLabel(r.cognitiveLevel)}
 										</span>
-										<strong>{formatPoints(r.masteryScore)}%</strong>
+										<strong className="shrink-0 font-mono tabular-nums">
+											{formatPoints(r.masteryScore)}%
+										</strong>
 									</p>
 								))}
 								{!group.length && '—'}
@@ -117,9 +125,34 @@ export function SkillsView({
 				</div>
 			)}
 			<section className="md:overflow-hidden md:rounded-container md:border md:bg-surface">
-				<h2 className="type-h2 p-5 max-md:sr-only">
-					{localize('Topics by cognitive level', 'Chủ đề × mức độ nhận thức')}
-				</h2>
+				<div className="flex flex-wrap items-center justify-between gap-3 pb-3 md:p-5">
+					<h2 className="type-h2 max-md:sr-only">
+						{localize('Topics by cognitive level', 'Chủ đề × mức độ nhận thức')}
+					</h2>
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 type-caption text-text-secondary">
+						<span className="inline-flex items-center gap-1.5">
+							<span
+								aria-hidden="true"
+								className="size-3 rounded-xs border border-success/30 bg-success-subtle"
+							/>
+							<span className="font-mono tabular-nums">≥ 80%</span>
+						</span>
+						<span className="inline-flex items-center gap-1.5">
+							<span
+								aria-hidden="true"
+								className="size-3 rounded-xs border border-attention-default/30 bg-warning-subtle"
+							/>
+							<span className="font-mono tabular-nums">50–79%</span>
+						</span>
+						<span className="inline-flex items-center gap-1.5">
+							<span
+								aria-hidden="true"
+								className="size-3 rounded-xs border border-danger/30 bg-danger-subtle"
+							/>
+							<span className="font-mono tabular-nums">&lt; 50%</span>
+						</span>
+					</div>
+				</div>
 				<div className="md:overflow-auto">
 					<table className="w-full text-left type-small max-md:block">
 						<thead className="bg-surface-subtle type-caption text-text-secondary max-md:sr-only">
@@ -160,7 +193,7 @@ export function SkillsView({
 												<span
 													title={info}
 													className={
-														'inline-flex min-w-20 items-center justify-between rounded-control px-3 py-1.5 type-caption font-semibold max-md:w-full md:justify-center ' +
+														'inline-flex min-w-20 items-center justify-between rounded-control px-3 py-1.5 font-mono type-caption font-semibold tabular-nums max-md:w-full md:justify-center ' +
 														(!r
 															? 'bg-surface-subtle'
 															: r.masteryScore >= 80
@@ -170,7 +203,7 @@ export function SkillsView({
 																	: 'bg-danger-subtle text-danger-foreground')
 													}
 												>
-													<span className="md:hidden">
+													<span className="font-sans md:hidden">
 														{questionLabel(level)}
 													</span>
 													<span className="sr-only">{info}</span>
@@ -225,7 +258,7 @@ export function MistakesView({
 						</p>
 					)}
 					<div className="flex flex-wrap items-center gap-2 text-xs">
-						<span className="rounded-full bg-success-subtle px-2 py-1 text-success">
+						<span className="rounded-full bg-surface-subtle px-2 py-1 text-text-secondary">
 							{questionLabel(m.cognitiveLevel)}
 						</span>
 						<span className={m.isResolved ? 'text-success' : 'text-warning'}>

@@ -166,6 +166,7 @@ function SettingsContent() {
 							avatarUrl={user?.avatarUrl ?? ''}
 							canRemoveAvatar={hasCustomAvatar(user?.avatarUrl)}
 							displayName={user?.displayName || user?.userName || ''}
+							userName={user?.userName ?? undefined}
 							isSaving={updateProfileMutation.isPending}
 							isAvatarBusy={
 								uploadAvatarMutation.isPending || deleteAvatarMutation.isPending

@@ -92,6 +92,7 @@ export function JoinSessionContainer() {
 
 	const isCompleted = session.status === 'Completed';
 	const trimmedName = displayName.trim();
+	const formattedJoinCode = joinCode.replace(/^(.{3})(.{3})$/, '$1 $2');
 
 	const handleJoinSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -138,11 +139,11 @@ export function JoinSessionContainer() {
 
 	return (
 		<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
-			<Card className="w-full max-w-md gap-3 overflow-hidden rounded-container border-border-default bg-surface">
+			<Card className="w-full max-w-lg gap-4 overflow-hidden rounded-(--radius-hero) border-border-subtle bg-surface">
 				<CardHeader className="gap-3 text-center">
-					<div className="order-last w-full rounded-control text-brand-strong border border-brand-border bg-surface px-5 py-2 font-mono text-2xl font-bold tracking-widest">
-						{joinCode}
-					</div>
+					<span className="mx-auto w-fit rounded-pill bg-brand-subtle px-3 py-1 text-xs font-semibold text-brand-on-subtle">
+						{localize('Live quiz room', 'Phòng thi trực tiếp')}
+					</span>
 					<span
 						aria-hidden="true"
 						className="mx-auto grid lg:hidden size-11 place-items-center rounded-control bg-brand-strong text-xl font-bold text-white"
@@ -158,6 +159,13 @@ export function JoinSessionContainer() {
 					<CardDescription className="hidden lg:block text-text-secondary">
 						{session.quizTitle}
 					</CardDescription>
+					<div
+						role="img"
+						aria-label={joinCode.split('').join(' ')}
+						className="w-full rounded-control border border-brand-border bg-brand-subtle/40 px-5 py-3 font-mono text-2xl font-bold tracking-widest text-brand-strong"
+					>
+						{formattedJoinCode}
+					</div>
 				</CardHeader>
 
 				<CardContent className="space-y-3">

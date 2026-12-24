@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronRight } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { localize as t } from '@/lib/language';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -57,7 +58,7 @@ export function SubjectCardView({ subject, hideGrade, studioActions }: SubjectCa
 						{subject.description}
 					</p>
 				)}
-				<div className="mt-auto flex flex-wrap justify-between gap-2 type-small text-brand-strong lg:border-t lg:pt-3">
+				<div className="mt-auto flex flex-wrap justify-between gap-2 font-mono type-small tabular-nums text-brand-strong lg:border-t lg:pt-3">
 					<span>
 						{availability ??
 							(subject.publicQuizCount != null &&
@@ -88,6 +89,10 @@ export function SubjectCardView({ subject, hideGrade, studioActions }: SubjectCa
 					)}
 				</div>
 			</div>
+			<ChevronRight
+				aria-hidden="true"
+				className="size-4 shrink-0 text-text-muted md:hidden"
+			/>
 		</article>
 	);
 }

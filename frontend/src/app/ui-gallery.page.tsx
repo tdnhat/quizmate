@@ -196,6 +196,9 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 						>
 							Lưu bản nháp
 						</Button>
+						<Button variant="ghost" onClick={() => notify.info('Nút ghost')}>
+							Xem trước
+						</Button>
 						{!mobile && remove}
 						{desktop && (
 							<>
@@ -247,6 +250,7 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 								<Button
 									key={label}
 									size="sm"
+									className="rounded-full"
 									variant={selected === label ? 'selected' : 'outline'}
 									aria-pressed={selected === label}
 									onClick={() => setSelected(label)}
@@ -288,7 +292,9 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 						<Card layout="panel" key={row.title} className="gap-2 p-4">
 							<div className="flex justify-between">
 								<Status published={row.published} />
-								<span className="type-small">{row.count} câu</span>
+								<span className="font-mono type-small tabular-nums">
+									{row.count} câu
+								</span>
 							</div>
 							<strong>{row.title}</strong>
 							<p>{row.subject} · Lớp 8</p>
@@ -303,7 +309,9 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 									<TableHead>Tên bộ đề</TableHead>
 									{desktop && <TableHead>Môn học</TableHead>}
 									<TableHead>Trạng thái</TableHead>
-									{desktop && <TableHead>Số câu</TableHead>}
+									{desktop && (
+										<TableHead className="text-right">Số câu</TableHead>
+									)}
 									<TableHead>Thao tác</TableHead>
 								</TableRow>
 							</TableHeader>
@@ -322,7 +330,11 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 										<TableCell>
 											<Status published={row.published} />
 										</TableCell>
-										{desktop && <TableCell>{row.count}</TableCell>}
+										{desktop && (
+											<TableCell className="text-right font-mono tabular-nums">
+												{row.count}
+											</TableCell>
+										)}
 										<TableCell>{edit(row.title)}</TableCell>
 									</TableRow>
 								))}
@@ -381,7 +393,14 @@ function Samples({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
 						</div>
 					)}
 					{(desktop || mobile) && (
-						<Card layout="panel" className="rounded-(--radius-overlay) shadow-overlay">
+						<Card
+							layout="panel"
+							className="rounded-(--radius-overlay) shadow-overlay max-md:rounded-t-container max-md:rounded-b-none"
+						>
+							<div
+								aria-hidden="true"
+								className="mx-auto h-1 w-10 rounded-full bg-border-control md:hidden"
+							/>
 							{preview ? (
 								<>
 									<h3 className="type-h3 flex items-center gap-2">
@@ -462,7 +481,7 @@ export function UiGalleryPage() {
 					))}
 				</nav>
 			</aside>
-			<header className="flex h-14 items-center justify-between border-b bg-surface-default px-4 md:h-16 md:px-8">
+			<header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border-subtle bg-surface-default px-4 md:h-16 md:px-8">
 				<h1 className="type-h3">
 					Bộ mẫu UI{desktop ? ' dùng chung' : mobile ? '' : ' — Máy tính bảng'}
 				</h1>
@@ -476,11 +495,13 @@ export function UiGalleryPage() {
 						<div className="grid grid-cols-2 gap-4">
 							<Card layout="panel">
 								<strong>Tổng bộ đề</strong>
-								<span className="type-h2 text-brand-default">42</span>
+								<span className="font-mono type-h2 tabular-nums text-brand-strong">
+									42
+								</span>
 							</Card>
 							<Card layout="panel">
 								<strong>Lớp đang dạy</strong>
-								<span className="type-h2">4</span>
+								<span className="font-mono type-h2 tabular-nums">4</span>
 							</Card>
 						</div>
 					)

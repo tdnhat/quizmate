@@ -140,7 +140,7 @@ export function QuizResultsContainer({
 						{!totalsHidden || result.scoreOnly ? (
 							<strong
 								className={
-									'font-mono text-4xl sm:col-start-2 sm:row-span-2 sm:row-start-1 ' +
+									'font-mono text-4xl tabular-nums sm:col-start-2 sm:row-span-2 sm:row-start-1 ' +
 									(result.isPassed
 										? 'text-success-foreground'
 										: 'text-danger-foreground')
@@ -157,7 +157,7 @@ export function QuizResultsContainer({
 								{ADMIN_MESSAGES.hidden}
 							</span>
 						)}
-						<p className="text-sm text-text-secondary">
+						<p className="font-mono text-sm tabular-nums text-text-secondary">
 							<span className="max-lg:hidden">ResultId #{result.id} · </span>
 							<span className="max-sm:hidden">Source: </span>
 							{result.source} · <span className="sm:hidden">{auto}</span>
@@ -166,12 +166,24 @@ export function QuizResultsContainer({
 							</span>
 						</p>
 					</div>
-					{totalsHidden && !result.scoreOnly ? (
-						<p className="rounded-container border border-border-default bg-surface p-5 text-sm text-text-secondary">
+					{result.scoreOnly ? (
+						<p
+							role="status"
+							className="rounded-container border border-brand-default/25 bg-brand-subtle p-5 text-sm text-brand-on-subtle"
+						>
+							{examText(
+								'Only the total score is shown for this attempt.',
+								'Lượt làm này chỉ hiển thị tổng điểm.',
+							)}
+						</p>
+					) : totalsHidden ? (
+						<p
+							role="status"
+							className="rounded-container border border-attention-default/30 bg-warning-subtle p-5 text-sm text-warning-foreground"
+						>
 							{ADMIN_MESSAGES.hidden}
 						</p>
 					) : (
-						!result.scoreOnly &&
 						review.map(({ question, index, answer }) => (
 							<ResultQuestionReviewView
 								key={question.id}
@@ -239,7 +251,7 @@ export function QuizResultsContainer({
 							<h2 className="type-h3 wrap-anywhere">
 								{studentName} · {result.quiz.title}
 							</h2>
-							<p className="text-sm text-text-secondary">
+							<p className="font-mono text-sm tabular-nums text-text-secondary">
 								{ADMIN_MESSAGES.sources[
 									result.source as keyof typeof ADMIN_MESSAGES.sources
 								] ?? result.source}{' '}
@@ -250,7 +262,7 @@ export function QuizResultsContainer({
 						{!totalsHidden || result.scoreOnly ? (
 							<strong
 								className={
-									'shrink-0 font-mono text-3xl font-bold ' +
+									'shrink-0 font-mono text-3xl font-bold tabular-nums ' +
 									(result.isPassed
 										? 'text-success-foreground'
 										: 'text-brand-strong')
@@ -386,6 +398,7 @@ export function QuizResultsContainer({
 								<Button
 									type="button"
 									size="sm"
+									className="rounded-full"
 									variant={rankFilter === rank ? 'secondary' : 'outline'}
 									key={rank}
 									aria-pressed={rankFilter === rank}
@@ -409,20 +422,35 @@ export function QuizResultsContainer({
 				</CardHeader>
 				<CardContent className="space-y-4 p-0">
 					{totalsHidden ? (
-						<Alert>
-							<AlertTitle>{QUIZ_RESULTS_MESSAGES.answersHiddenTitle}</AlertTitle>
+						<Alert
+							className={
+								result.scoreOnly
+									? 'border-brand-default/25 bg-brand-subtle text-brand-on-subtle'
+									: 'border-attention-default/30 bg-warning-subtle text-warning-foreground'
+							}
+						>
+							<AlertTitle>
+								{result.scoreOnly
+									? examText('Score only', 'Chỉ hiển thị điểm số')
+									: QUIZ_RESULTS_MESSAGES.answersHiddenTitle}
+							</AlertTitle>
 							<AlertDescription>
-								{result.quiz.examSettings && !result.assignmentId
-									? result.quiz.examSettings.answerRelease === 'never'
-										? examText(
-												'Answers are private.',
-												'Đề này không công bố đáp án.',
-											)
-										: examText(
-												'Review opens after the exam closes.',
-												'Đáp án sẽ hiển thị sau khi đóng đề.',
-											)
-									: QUIZ_RESULTS_MESSAGES.answersHiddenMessage}
+								{result.scoreOnly
+									? examText(
+											'Detailed answers are not released for this attempt.',
+											'Đáp án chi tiết chưa được công bố cho lượt làm này.',
+										)
+									: result.quiz.examSettings && !result.assignmentId
+										? result.quiz.examSettings.answerRelease === 'never'
+											? examText(
+													'Answers are private.',
+													'Đề này không công bố đáp án.',
+												)
+											: examText(
+													'Review opens after the exam closes.',
+													'Đáp án sẽ hiển thị sau khi đóng đề.',
+												)
+										: QUIZ_RESULTS_MESSAGES.answersHiddenMessage}
 							</AlertDescription>
 						</Alert>
 					) : (
@@ -520,22 +548,76 @@ function RecentResults() {
 			<h2 className="type-h2 mb-3">
 				{examText('Recent attempts', 'Lịch sử làm bài gần đây')}
 			</h2>
-			{results.data.items.map((r) => (
-				<Link
-					key={r.id}
-					to={APP_ROUTES.quizResults(r.quizId, r.id)}
-					className="grid grid-cols-[1fr_auto] items-center gap-2 border-t py-4 text-sm hover:text-brand-strong md:grid-cols-[2fr_1fr_1fr_auto]"
-				>
-					<strong className="wrap-anywhere">{r.quizTitle}</strong>
-					<span className="hidden md:block">{formatDateTime(r.attemptedAt)}</span>
-					<span className="hidden md:block">{formatDuration(r.timeTaken)}</span>
-					<strong>
-						{r.answersRevealed && r.maxScore > 0
-							? formatPoints(r.score) + ' / ' + formatPoints(r.maxScore)
-							: '—'}
-					</strong>
-				</Link>
-			))}
+			<div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,1fr)_auto_auto_auto] items-center gap-3 pb-2 type-caption text-text-secondary md:grid">
+				<span>{examText('Quiz', 'Bài trắc nghiệm')}</span>
+				<span>{examText('Source', 'Nguồn')}</span>
+				<span>{examText('Date', 'Thời gian')}</span>
+				<span>{examText('Duration', 'Thời lượng')}</span>
+				<span>{examText('Result', 'Kết quả')}</span>
+				<span className="text-right">{examText('Score', 'Điểm')}</span>
+			</div>
+			{results.data.items.map((r) => {
+				const sourceLabel =
+					ADMIN_MESSAGES.sources[r.source as keyof typeof ADMIN_MESSAGES.sources] ??
+					r.source;
+				const hasScore = (r.answersRevealed || r.scoreOnly) && r.maxScore > 0;
+				return (
+					<Link
+						key={r.id}
+						to={APP_ROUTES.quizResults(r.quizId, r.id)}
+						className="grid grid-cols-[1fr_auto] items-center gap-2 border-t border-border-subtle py-4 text-sm hover:text-brand-strong md:grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,1fr)_auto_auto_auto] md:gap-3"
+					>
+						<div className="min-w-0">
+							<strong className="block wrap-anywhere">{r.quizTitle}</strong>
+							<span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-text-secondary md:hidden">
+								<span>{sourceLabel}</span>
+								<span>·</span>
+								<span>
+									{r.answersRevealed && r.maxScore > 0
+										? r.isPassed
+											? ADMIN_MESSAGES.passed
+											: ADMIN_MESSAGES.failed
+										: !r.answersRevealed && !r.scoreOnly
+											? ADMIN_MESSAGES.hidden
+											: '—'}
+								</span>
+							</span>
+						</div>
+						<span className="hidden text-text-secondary md:block">{sourceLabel}</span>
+						<span className="hidden tabular-nums text-text-secondary md:block">
+							{formatDateTime(r.attemptedAt)}
+						</span>
+						<span className="hidden font-mono tabular-nums text-text-secondary md:block">
+							{formatDuration(r.timeTaken)}
+						</span>
+						<span className="hidden md:inline-flex">
+							{r.answersRevealed && r.maxScore > 0 ? (
+								<span
+									className={
+										'rounded-full px-2.5 py-0.5 text-xs font-semibold ' +
+										(r.isPassed
+											? 'bg-success-subtle text-success-foreground'
+											: 'bg-danger-subtle text-danger-foreground')
+									}
+								>
+									{r.isPassed ? ADMIN_MESSAGES.passed : ADMIN_MESSAGES.failed}
+								</span>
+							) : !r.answersRevealed && !r.scoreOnly ? (
+								<span className="rounded-full bg-warning-subtle px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">
+									{ADMIN_MESSAGES.hidden}
+								</span>
+							) : (
+								<span className="text-text-muted">—</span>
+							)}
+						</span>
+						<strong className="text-right font-mono tabular-nums">
+							{hasScore
+								? formatPoints(r.score) + ' / ' + formatPoints(r.maxScore)
+								: '—'}
+						</strong>
+					</Link>
+				);
+			})}
 		</section>
 	);
 }

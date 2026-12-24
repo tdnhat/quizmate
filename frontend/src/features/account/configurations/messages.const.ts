@@ -1,7 +1,10 @@
 import { isVietnamese, localize } from '@/lib/language';
 export const ACCOUNT_LOGIN_MESSAGES = {
 	title: localize('Sign in to QuizMate', 'Đăng nhập'),
-	subtitle: localize('Use your email or username.', 'Dùng email hoặc tên đăng nhập QuizMate của bạn.'),
+	subtitle: localize(
+		'Use your email or username.',
+		'Dùng email hoặc tên đăng nhập QuizMate của bạn.',
+	),
 	emailLabel: localize('Email or username', 'Email hoặc tên đăng nhập'),
 	emailPlaceholder: localize('Email or username', 'Email hoặc tên đăng nhập'),
 	passwordLabel: localize('Password', 'Mật khẩu'),
@@ -36,18 +39,12 @@ export const ACCOUNT_REGISTER_MESSAGES = {
 		'Chọn một vai trò chính. Bạn có thể kích hoạt thêm vai trò trong Cài đặt.',
 	),
 	roleDescriptions: {
-		Student: localize(
-			'Join classes, take quizzes and review mistakes.',
-			'Làm bài & ôn tập',
-		),
+		Student: localize('Join classes, take quizzes and review mistakes.', 'Làm bài & ôn tập'),
 		Teacher: localize(
 			'Create classes, assign quizzes and track progress.',
 			'Soạn đề & lớp học',
 		),
-		Parent: localize(
-			'Link a child account and follow their progress.',
-			'Theo dõi con học',
-		),
+		Parent: localize('Link a child account and follow their progress.', 'Theo dõi con học'),
 	},
 	defaultRole: localize('Default role', 'Vai trò mặc định'),
 	invalidDefault: localize(
@@ -73,20 +70,14 @@ export const ACCOUNT_REGISTER_MESSAGES = {
 	loginLink: localize('Sign in', 'Đăng nhập'),
 	validation: {
 		usernameRequired: localize('Username is required.', 'Vui lòng nhập tên đăng nhập.'),
-		usernameMin: localize(
-			'Username must be at least 3 characters.',
-			'Tối thiểu 3 ký tự.',
-		),
+		usernameMin: localize('Username must be at least 3 characters.', 'Tối thiểu 3 ký tự.'),
 		usernameMax: localize(
 			'Username must be at most 30 characters.',
 			'Tên đăng nhập tối đa 30 ký tự.',
 		),
 		emailRequired: localize('Email is required.', 'Vui lòng nhập email.'),
 		emailInvalid: localize('Enter a valid email address.', 'Email không hợp lệ.'),
-		passwordMin: localize(
-			'Password must be at least 8 characters.',
-			'Tối thiểu 8 ký tự.',
-		),
+		passwordMin: localize('Password must be at least 8 characters.', 'Tối thiểu 8 ký tự.'),
 		confirmPasswordRequired: localize(
 			'Please confirm your password.',
 			'Vui lòng xác nhận mật khẩu.',
@@ -99,10 +90,7 @@ export const ACCOUNT_SETTINGS_MESSAGES = {
 	breadcrumbHome: localize('Home', 'Trang chủ'),
 	breadcrumbCurrent: localize('Settings', 'Cài đặt'),
 	title: localize('Account Settings', 'Cài đặt hồ sơ cá nhân'),
-	subtitle: localize(
-		'Manage your profile, security and appearance',
-		'Quản lý hồ sơ, bảo mật và giao diện',
-	),
+	subtitle: localize('Manage your profile and security', 'Quản lý hồ sơ và bảo mật'),
 	profileTitle: localize('Profile Information', 'Thông tin cá nhân'),
 	securityTitle: localize('Security Settings', 'Cài đặt bảo mật'),
 	developmentMode: localize('Developer mode', 'Chế độ nhà phát triển'),
@@ -124,7 +112,7 @@ export const ACCOUNT_SETTINGS_MESSAGES = {
 	usernameLabel: localize('Username', 'Tên đăng nhập'),
 	emailLabel: 'Email',
 	phoneLabel: localize('Phone number', 'Số điện thoại'),
-	phonePlaceholder: '+1 555 000 0000',
+	phonePlaceholder: '0912 345 678',
 	saveProfileButton: localize('Save changes', 'Lưu thay đổi'),
 	savingProfileButton: localize('Saving...', 'Đang lưu...'),
 	currentPasswordLabel: localize('Current password', 'Mật khẩu hiện tại'),
@@ -180,7 +168,7 @@ export const PERSONA_MESSAGES = {
 	grade: localize('Grade', 'Khối lớp'),
 	none: localize('Not selected', 'Chưa chọn'),
 	save: localize('Save changes', 'Lưu thay đổi'),
-	saving: localize('Saving�', 'Đang lưu…'),
+	saving: localize('Saving…', 'Đang lưu…'),
 	retry: localize('Retry', 'Thử lại'),
 	loadError: localize('Could not load study options.', 'Không tải được tùy chọn học tập.'),
 	stages: {

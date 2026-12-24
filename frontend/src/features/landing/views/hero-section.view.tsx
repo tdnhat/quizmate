@@ -64,14 +64,18 @@ export function HeroSectionView({ isAuthenticated }: Pick<HeroSectionProps, 'isA
 	);
 	return (
 		<>
-			<header className="border-b bg-surface-default">
+			<header className="sticky top-0 z-30 border-b bg-surface-default/95 backdrop-blur">
 				<NavbarSectionView isAuthenticated={isAuthenticated} />
 			</header>
-			<section className="border-b bg-linear-to-br from-brand-subtle/30 via-surface-default/40 to-brand-subtle/30 px-4 py-4 md:px-6 md:py-7 lg:py-14">
+			<section className="border-b bg-surface-default bg-linear-to-br from-brand-subtle via-surface-default to-background-default px-4 py-4 md:px-6 md:py-7 lg:py-14">
 				<div className="mx-auto grid max-w-[73.5rem] items-center gap-6 max-lg:overflow-hidden max-lg:rounded-(--radius-hero) max-lg:border max-lg:bg-surface-default lg:grid-cols-2 lg:gap-12">
 					<div className="relative lg:hidden">
 						{photo}
-						<div className="absolute inset-x-4 bottom-3">{badge}</div>
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 bg-linear-to-b from-brand-on-subtle/75 to-transparent"
+						/>
+						<div className="absolute inset-x-4 top-4 flex">{badge}</div>
 					</div>
 					<div className="flex min-w-0 flex-col gap-4 max-lg:px-4 max-lg:pb-5 md:gap-5 md:max-lg:px-7">
 						<div className="hidden lg:block">{badge}</div>
@@ -145,7 +149,9 @@ export function HeroSectionView({ isAuthenticated }: Pick<HeroSectionProps, 'isA
 								['Live', localize('Live PIN', 'Mã PIN trực tiếp')],
 							].map(([value, label]) => (
 								<div key={value}>
-									<strong className="type-h3 text-brand-strong">{value}</strong>
+									<strong className="type-h3 font-mono tabular-nums text-brand-strong">
+										{value}
+									</strong>
 									<p className="type-small text-text-subtle">{label}</p>
 								</div>
 							))}

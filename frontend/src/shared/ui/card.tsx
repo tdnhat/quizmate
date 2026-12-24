@@ -19,7 +19,7 @@ function Card({
 				'flex min-w-0 rounded-container border text-text-default',
 				tone === 'highlight'
 					? 'bg-brand-subtle border-brand-default'
-					: 'bg-surface-default border-border-control',
+					: 'bg-surface-default border-border-subtle',
 				{
 					stack: 'flex-col gap-4 py-6',
 					panel: density === 'compact' ? 'flex-col gap-3 p-6' : 'flex-col gap-4 p-6',

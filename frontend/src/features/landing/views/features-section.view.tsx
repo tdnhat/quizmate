@@ -120,8 +120,8 @@ export function FeaturesSectionView({ onBrowse }: FeaturesSectionProps) {
 					<ol className="grid grid-cols-4 gap-6">
 						{steps.map((step, i) => (
 							<li key={step} className="space-y-2">
-								<p className="type-caption text-brand-default">
-									{localize('STEP', 'BƯỚC')} {i + 1}
+								<p className="type-caption font-mono tabular-nums text-brand-default">
+									{localize('STEP', 'BƯỚC')} {String(i + 1).padStart(2, '0')}
 								</p>
 								<h3 className="type-h3">{step}</h3>
 								<p className="type-small text-text-subtle">
@@ -184,12 +184,15 @@ export function FeaturesSectionView({ onBrowse }: FeaturesSectionProps) {
 										</strong>
 										<p className="type-small text-text-subtle">
 											{item.gradeName}
-											{item.publicQuizCount != null
-												? ' · ' +
-													item.publicQuizCount +
-													' ' +
-													localize('quizzes', 'bộ đề')
-												: ''}
+											{item.publicQuizCount != null && (
+												<>
+													{' · '}
+													<span className="font-mono tabular-nums">
+														{item.publicQuizCount}
+													</span>{' '}
+													{localize('quizzes', 'bộ đề')}
+												</>
+											)}
 										</p>
 									</Link>
 								);
@@ -211,13 +214,18 @@ export function FeaturesSectionView({ onBrowse }: FeaturesSectionProps) {
 								to={R.quizDetail(q.id)}
 								className="max-lg:[&:nth-child(n+3)]:hidden flex min-w-0 items-center gap-3 overflow-hidden rounded-container border bg-surface-default p-3 hover:border-brand-default md:flex-col md:items-stretch md:gap-0 md:p-0"
 							>
-								<img
-									src={cover(q.subjectName)}
-									alt=""
-									className="h-16 w-20 rounded-control object-cover md:h-44 md:w-full md:rounded-none"
-								/>
-								<div className="relative flex min-w-0 flex-1 flex-col gap-1 md:gap-3 md:p-5">
-									<p className="type-caption text-brand-strong md:absolute md:-top-40 md:left-4 md:line-clamp-2 md:max-w-[calc(100%-2rem)] md:rounded-full md:bg-surface-default md:px-3 md:py-1">
+								<div className="relative shrink-0">
+									<img
+										src={cover(q.subjectName)}
+										alt=""
+										className="h-16 w-20 rounded-control object-cover md:h-44 md:w-full md:rounded-none"
+									/>
+									<p className="hidden md:block absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-surface-default/95 px-3 py-1 type-caption text-brand-strong shadow-sm backdrop-blur-sm">
+										{[q.subjectName, q.gradeName].filter(Boolean).join(' · ')}
+									</p>
+								</div>
+								<div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-3 md:p-5">
+									<p className="type-caption text-brand-strong md:hidden">
 										{[q.subjectName, q.gradeName].filter(Boolean).join(' · ')}
 									</p>
 									<h3 className="line-clamp-2 font-semibold md:type-h3">
@@ -229,18 +237,26 @@ export function FeaturesSectionView({ onBrowse }: FeaturesSectionProps) {
 										</p>
 									)}
 									<p className="mt-auto flex flex-wrap items-center gap-2 type-small text-text-subtle md:border-t md:pt-3">
-										{q.questionCount} {localize('questions', 'câu')}
+										<span>
+											<span className="font-mono tabular-nums">
+												{q.questionCount}
+											</span>{' '}
+											{localize('questions', 'câu')}
+										</span>
 										{!!q.timeMinutes && (
-											<>
-												<Clock size={14} />
-												{q.timeMinutes} {localize('min', 'phút')}
-											</>
+											<span className="inline-flex items-center gap-1">
+												<Clock size={14} aria-hidden="true" />
+												<span className="font-mono tabular-nums">
+													{q.timeMinutes}
+												</span>{' '}
+												{localize('min', 'phút')}
+											</span>
 										)}
 										{q.rating > 0 && (
-											<>
-												<Star size={14} className="ml-auto" />
+											<span className="ml-auto inline-flex items-center gap-1 font-mono tabular-nums">
+												<Star size={14} aria-hidden="true" />
 												{q.rating.toFixed(1)}
-											</>
+											</span>
 										)}
 									</p>
 								</div>

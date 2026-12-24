@@ -64,6 +64,7 @@ export function quizColumns(
 			key: 'completions',
 			cardRole: 'hidden',
 			header: localize('Attempts', 'Lượt làm'),
+			cell: (item) => <span className="font-mono tabular-nums">{item.completions}</span>,
 		},
 		{
 			key: 'actions',
@@ -108,7 +109,13 @@ export function resultColumns(
 			cardRole: 'hidden',
 			header: M.source,
 			cell: (item) => (
-				<span className="rounded-full bg-brand-subtle px-2 py-1 text-xs font-medium text-brand-on-subtle">
+				<span
+					className={
+						item.source === 'Assignment'
+							? 'rounded-full bg-warning-subtle px-2 py-1 text-xs font-medium text-warning-foreground'
+							: 'rounded-full bg-brand-subtle px-2 py-1 text-xs font-medium text-brand-on-subtle'
+					}
+				>
 					{item.source}
 				</span>
 			),

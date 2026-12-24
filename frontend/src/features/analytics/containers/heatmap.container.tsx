@@ -10,6 +10,7 @@ import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
+import { Loader2 } from '@/shared/icons';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
@@ -97,7 +98,15 @@ function HeatmapResults({ room, subject }: { room: Classroom; subject?: number }
 				/>
 			) : q.data ? (
 				<>
-					{q.data.hasPendingAnalytics && <p role="status">{M.pending}</p>}
+					{q.data.hasPendingAnalytics && (
+						<p
+							role="status"
+							className="flex items-center gap-2 rounded-container border border-brand-default/25 bg-brand-subtle p-4 text-sm text-brand-on-subtle"
+						>
+							<Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
+							<span>{M.pending}</span>
+						</p>
+					)}
 					{(!q.data.hasPendingAnalytics || q.data.topics.length > 0) && (
 						<HeatmapView
 							data={q.data}

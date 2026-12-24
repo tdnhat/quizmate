@@ -87,27 +87,37 @@ export function ClassroomsContainer() {
 					<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{list.data.items.map((room) => {
 							const waiting = !teaching && room.membershipStatus === 'Pending';
+							const groupCountLabel =
+								room.groupCount === 1
+									? t('1 group', '1 nhóm')
+									: `${room.groupCount} ${t('groups', 'nhóm')}`;
 							return (
 								<li
 									key={room.id}
 									className="flex min-w-0 flex-col gap-3 rounded-container border border-border-control bg-surface p-4 focus-within:border-brand-default"
 								>
 									<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+										{room.isArchived ? (
+											<StatusBadge>{M.archived}</StatusBadge>
+										) : waiting ? (
+											<StatusBadge tone="warning">{M.pending}</StatusBadge>
+										) : (
+											<StatusBadge tone="success">
+												{t('Active', 'Đang hoạt động')}
+											</StatusBadge>
+										)}
+										{teaching && room.joinCode && (
+											<span className="ms-auto rounded-control bg-brand-subtle px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-brand-strong">
+												{room.joinCode}
+											</span>
+										)}
+									</div>
+									<div className="min-w-0 space-y-1">
 										{room.subjectName && (
-											<span className="max-w-full rounded-pill bg-brand-subtle px-3 py-1 font-semibold text-brand-on-subtle wrap-anywhere">
+											<span className="inline-block max-w-full rounded-pill bg-brand-subtle px-3 py-0.5 text-xs font-semibold text-brand-on-subtle wrap-anywhere">
 												{subjectLabel(room.subjectName)}
 											</span>
 										)}
-										<span className="ms-auto text-text-secondary">
-											{M.count(room.activeMemberCount)}
-											{teaching && room.pendingMemberCount > 0 && (
-												<span className="ml-2 rounded-full bg-warning-subtle px-2 py-1 text-warning-foreground">
-													{room.pendingMemberCount} · {M.pending}
-												</span>
-											)}
-										</span>
-									</div>
-									<div className="min-w-0 space-y-1">
 										<h2 className="type-h3 wrap-anywhere">
 											{waiting ? (
 												room.name
@@ -122,9 +132,14 @@ export function ClassroomsContainer() {
 										</h2>
 										<p className="text-sm text-text-secondary">
 											{room.teacherDisplayName}
-											{teaching && room.joinCode && (
-												<span className="ml-2 font-mono font-bold text-brand-strong">
-													{room.joinCode}
+										</p>
+										<p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary tabular-nums">
+											<span>{M.count(room.activeMemberCount)}</span>
+											<span aria-hidden="true">·</span>
+											<span>{groupCountLabel}</span>
+											{teaching && room.pendingMemberCount > 0 && (
+												<span className="rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-foreground">
+													{room.pendingMemberCount} · {M.pending}
 												</span>
 											)}
 										</p>
@@ -153,10 +168,8 @@ export function ClassroomsContainer() {
 											)}
 										</div>
 									)}
-									{room.isArchived && <StatusBadge>{M.archived}</StatusBadge>}
 									{waiting && (
-										<div className="flex flex-wrap items-center gap-2">
-											<StatusBadge tone="warning">{M.pending}</StatusBadge>
+										<div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
 											<Button
 												variant="outline"
 												onClick={() => setDialog(room)}
@@ -208,7 +221,7 @@ export function ClassroomsContainer() {
 			</section>
 			{canTeach ? (
 				<Tabs
-					listClassName="gap-2 border-0 [&_button]:rounded-full [&_button]:border [&_button[aria-selected=true]]:bg-brand-strong [&_button[aria-selected=true]]:text-white"
+					listClassName="gap-2 border-0 max-sm:grid max-sm:grid-cols-2 [&_button]:rounded-full [&_button]:border max-sm:[&_button]:min-w-0 max-sm:[&_button]:w-full [&_button[aria-selected=true]]:bg-brand-strong [&_button[aria-selected=true]]:text-white"
 					label={M.title}
 					value={teaching ? 'teaching' : 'enrolled'}
 					onValueChange={(tab) => change('tab', tab)}

@@ -52,7 +52,7 @@ export function CurriculumManagementContainer() {
 	return (
 		<div className="space-y-4 [&>div]:flex [&>div]:flex-col">
 			<Tabs
-				listClassName="order-last mx-auto w-full max-w-[1216px]"
+				listClassName="mx-auto w-full max-w-[1216px]"
 				label={M.nav}
 				value={selected}
 				onValueChange={(key) => {

@@ -1,4 +1,5 @@
 import { localize } from '@/lib/language';
+import { ArrowRight } from '@/shared/icons';
 
 import { Brand } from '@/shared/ui/brand';
 import { Button } from '@/shared/ui/button';
@@ -10,7 +11,7 @@ export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolea
 	return (
 		<nav
 			aria-label={M.main}
-			className="mx-auto flex h-14 max-w-[76.5rem] items-center justify-between gap-3 px-4 md:h-16 md:gap-6 md:px-6"
+			className="mx-auto flex h-16 max-w-[76.5rem] items-center justify-between gap-3 px-4 md:h-[72px] md:gap-6 md:px-6"
 		>
 			<div className="flex min-w-0 items-center gap-6 lg:gap-8">
 				<Link to={R.landing} className="inline-flex min-h-11 shrink-0 items-center">
@@ -43,6 +44,9 @@ export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolea
 				<Button asChild size="sm" className="hidden min-h-10 px-4 sm:inline-flex sm:px-5">
 					<Link to={isAuthenticated ? R.home : R.register}>
 						{isAuthenticated ? M.home : localize('Start free', 'Bắt đầu miễn phí')}
+						{!isAuthenticated && (
+							<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+						)}
 					</Link>
 				</Button>
 			</div>

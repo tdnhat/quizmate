@@ -94,8 +94,8 @@ function ReviewFormDialog({
 									className={cn(
 										'cursor-pointer rounded p-1 md:size-8 transition-colors',
 										star <= field.value
-											? 'text-brand-on-subtle'
-											: 'text-text-muted hover:text-brand-on-subtle',
+											? 'text-warning'
+											: 'text-text-muted hover:text-warning',
 									)}
 								>
 									<Star
@@ -195,7 +195,7 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 
 	return (
 		<div className="grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
-			<aside className="flex flex-wrap items-center justify-between gap-3 rounded-container border bg-surface-default p-5 lg:block">
+			<aside className="flex flex-wrap items-center justify-between gap-3 rounded-container border border-border-subtle bg-surface-default p-5 lg:sticky lg:top-24 lg:block">
 				{summaryQuery.isError ? (
 					<Button variant="outline" onClick={() => void summaryQuery.refetch()}>
 						{t('Retry', 'Thử lại')}

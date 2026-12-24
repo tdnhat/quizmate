@@ -25,7 +25,7 @@ export function AdminLayout() {
 	return (
 		<div className="min-h-dvh bg-background-default text-text-default sm:max-lg:pl-[72px]">
 			<header className="sticky top-0 z-30 border-b border-border-control bg-surface">
-				<div className="mx-auto flex min-h-16 max-w-[1264px] items-center gap-5 px-4 sm:px-6 lg:min-h-20">
+				<div className="mx-auto flex min-h-14 max-w-7xl items-center gap-5 px-4 sm:px-8 md:min-h-16">
 					<Link to={R.home} className="flex items-center gap-2 text-lg font-bold">
 						<span className="hidden sm:grid size-10 place-items-center rounded-control bg-brand-strong text-white sm:max-lg:fixed sm:max-lg:z-40 sm:max-lg:top-3 sm:max-lg:left-4">
 							<span className="lg:hidden">A</span>
@@ -50,7 +50,7 @@ export function AdminLayout() {
 										? 'page'
 										: undefined
 								}
-								className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-control px-2 text-xs font-semibold hover:bg-surface-subtle aria-[current=page]:bg-brand-subtle aria-[current=page]:text-brand-strong sm:px-3 lg:rounded-full lg:px-5 lg:text-sm"
+								className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-control px-2 text-xs font-semibold text-text-subtle hover:bg-surface-subtle aria-[current=page]:text-brand-strong sm:px-3 sm:aria-[current=page]:bg-brand-subtle sm:aria-[current=page]:text-brand-on-subtle lg:rounded-full lg:px-5 lg:text-sm"
 							>
 								<Icon aria-hidden="true" className="size-5 lg:hidden" />
 								<span className="sm:max-lg:sr-only">
@@ -78,7 +78,7 @@ export function AdminLayout() {
 			</header>
 			<main
 				id="main-content"
-				className="mx-auto max-w-[1264px] px-4 pt-6 pb-28 sm:px-6 sm:pb-10 lg:pt-8"
+				className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-8 sm:pb-10 lg:pt-8"
 			>
 				<Suspense fallback={<PageLoader />}>
 					<Outlet />

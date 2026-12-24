@@ -1,4 +1,3 @@
-import { Kiu } from '@/shared/brand/kiu';
 import { Badge } from '@/shared/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
@@ -14,7 +13,6 @@ export function LiveFinalStandingsView({ results }: LiveFinalStandingsViewProps)
 	return (
 		<Card className="border-border-default bg-surface">
 			<CardHeader className="text-center">
-				<Kiu pose={11} className="mx-auto mb-2 w-24" />
 				<CardTitle className="text-xl text-text-primary">
 					{QUIZ_SESSIONS_MESSAGES.participate.endedTitle}
 				</CardTitle>

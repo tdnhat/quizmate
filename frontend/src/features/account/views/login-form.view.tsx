@@ -2,7 +2,7 @@ import { PasswordInput } from '@/shared/ui/password-input';
 import type { Control } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { FormField } from '@/shared/forms/form-field';
-import { AlertCircle, Loader2, Lock, User } from '@/shared/icons';
+import { AlertCircle, AlertTriangle, Loader2, Lock, User } from '@/shared/icons';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { CardContent, CardDescription, CardFooter, CardHeader } from '@/shared/ui/card';
@@ -14,6 +14,8 @@ export interface LoginFormViewProps {
 	control: Control<LoginFormValues>;
 	isSubmitting: boolean;
 	formError: string | null;
+	isRateLimited?: boolean;
+	retrySeconds?: number;
 	registerHref: string;
 	onSubmit: () => void;
 }
@@ -22,6 +24,8 @@ export function LoginFormView({
 	control,
 	isSubmitting,
 	formError,
+	isRateLimited = false,
+	retrySeconds = 0,
 	registerHref,
 	onSubmit,
 }: LoginFormViewProps) {
@@ -42,12 +46,33 @@ export function LoginFormView({
 				noValidate
 			>
 				<CardContent className="min-w-0 space-y-4 px-0">
-					{formError && (
-						<Alert variant="destructive">
-							<AlertCircle className="h-4 w-4" aria-hidden="true" />
-							<AlertDescription>{formError}</AlertDescription>
-						</Alert>
-					)}
+					{formError &&
+						(isRateLimited ? (
+							<Alert className="border-attention-default/30 bg-warning-subtle text-warning-foreground [&>svg]:text-warning-foreground">
+								<AlertTriangle className="h-4 w-4" aria-hidden="true" />
+								<AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+									<span>
+										{retrySeconds > 0
+											? ACCOUNT_LOGIN_MESSAGES.rateLimited(retrySeconds)
+											: formError}
+									</span>
+									{retrySeconds > 0 && (
+										<span
+											aria-hidden="true"
+											className="inline-flex shrink-0 items-center rounded-full border border-attention-default/30 bg-surface-default/70 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-warning-foreground"
+										>
+											{String(Math.floor(retrySeconds / 60)).padStart(2, '0')}
+											:{String(retrySeconds % 60).padStart(2, '0')}
+										</span>
+									)}
+								</AlertDescription>
+							</Alert>
+						) : (
+							<Alert variant="destructive">
+								<AlertCircle className="h-4 w-4" aria-hidden="true" />
+								<AlertDescription>{formError}</AlertDescription>
+							</Alert>
+						))}
 
 					<FormField
 						control={control}
@@ -100,16 +125,27 @@ export function LoginFormView({
 				</CardContent>
 
 				<CardFooter className="flex flex-col gap-3 px-0 pt-5">
-					<Button type="submit" disabled={isSubmitting} className="min-h-11 w-full">
+					<Button
+						type="submit"
+						disabled={isSubmitting || retrySeconds > 0}
+						className="min-h-11 w-full"
+					>
 						{isSubmitting && (
 							<Loader2
 								className="h-4 w-4 motion-safe:animate-spin"
 								aria-hidden="true"
 							/>
 						)}
-						{isSubmitting
-							? ACCOUNT_LOGIN_MESSAGES.submittingButton
-							: ACCOUNT_LOGIN_MESSAGES.submitButton}
+						{isSubmitting ? (
+							ACCOUNT_LOGIN_MESSAGES.submittingButton
+						) : retrySeconds > 0 ? (
+							<>
+								{ACCOUNT_LOGIN_MESSAGES.submitButton} (
+								<span className="font-mono tabular-nums">{retrySeconds}s</span>)
+							</>
+						) : (
+							ACCOUNT_LOGIN_MESSAGES.submitButton
+						)}
 					</Button>
 
 					<div className="flex w-full flex-wrap items-center justify-center gap-1 border-t pt-4">

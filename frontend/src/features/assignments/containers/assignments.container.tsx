@@ -87,7 +87,13 @@ function List({ id }: { id: number }) {
 					}
 				/>
 			) : (
-				<PageHeader title={M.mine} />
+				<PageHeader
+					title={M.mine}
+					subtitle={localize(
+						'Track upcoming deadlines, open practice, and submitted work across your classes.',
+						'Theo dõi hạn nộp sắp tới, bài đang mở và bài đã nộp trong các lớp của bạn.',
+					)}
+				/>
 			)}
 			{!show && (
 				<div className="flex flex-wrap items-start gap-2">
@@ -153,11 +159,23 @@ function List({ id }: { id: number }) {
 									<li key={a.id}>
 										<Link
 											to={R.assignment(a.id)}
-											className="grid h-full min-w-0 gap-3 rounded-container border border-border-control bg-surface p-4 hover:border-brand-default focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+											className={`grid h-full min-w-0 gap-3 rounded-container border border-border-control ${
+												a.status === 'Closed'
+													? 'bg-surface-subtle/60'
+													: 'bg-surface'
+											} p-4 hover:border-brand-default focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4`}
 										>
 											<div className="min-w-0">
 												<div className="mb-2 flex flex-wrap items-center gap-2 type-caption">
 													<AssignmentStatus assignment={a} />
+													{id > 0 && (
+														<span className="rounded-full bg-surface-subtle px-3 py-1 font-semibold text-text-secondary">
+															{a.targetType === 'Group' &&
+															a.targetGroupName
+																? `${M.targets[a.targetType]} (${a.targetGroupName})`
+																: M.targets[a.targetType]}
+														</span>
+													)}
 													<span className="rounded-full bg-brand-subtle px-3 py-1 font-semibold text-brand-strong">
 														{M.modes[a.mode]}
 													</span>

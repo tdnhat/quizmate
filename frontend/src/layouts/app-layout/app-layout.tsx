@@ -69,7 +69,8 @@ export function AppLayout() {
 		pathname === APP_ROUTES.subjects ||
 		pathname.startsWith('/subjects/') ||
 		pathname === APP_ROUTES.quizzesAll ||
-		/^\/quizzes\/(?:\d+|by-slug\/[^/]+)\/?$/.test(pathname);
+		/^\/quizzes\/(?:\d+|by-slug\/[^/]+)\/?$/.test(pathname) ||
+		/^\/quizzes\/\d+\/reviews\/\d+\/?$/.test(pathname);
 	if (catalog)
 		return (
 			<main id="main-content" className="min-h-dvh bg-background-default">
@@ -161,10 +162,10 @@ export function AppLayout() {
 							)}
 						>
 							<Link
-								className={library || teacherHome ? 'md:max-lg:hidden' : ''}
+								className={library || teacherHome ? 'md:max-lg:mx-auto' : ''}
 								to={APP_ROUTES.home}
 							>
-								<Brand lightCyan />
+								<Brand lightCyan compact={Boolean(library || teacherHome)} />
 							</Link>
 							{(library || teacherHome) && (
 								<nav className="hidden md:max-lg:grid gap-2">
@@ -188,8 +189,10 @@ export function AppLayout() {
 							)}
 							<nav
 								className={cn(
-									'hidden items-center gap-1 type-small font-semibold lg:flex',
-									!(library || teacherHome) && !parentHome && 'ml-auto flex',
+									'items-center gap-1 type-small font-semibold',
+									library || teacherHome || parentHome
+										? 'hidden lg:flex'
+										: 'ml-auto flex',
 								)}
 							>
 								{links.map(([to, label]) => (
@@ -212,7 +215,7 @@ export function AppLayout() {
 							>
 								{teacherHome && (
 									<Link
-										className="rounded-control bg-brand-strong px-3 py-2 type-small text-white md:max-lg:hidden"
+										className="whitespace-nowrap rounded-control bg-brand-strong px-3 py-2 text-center type-small text-white md:max-lg:px-2 md:max-lg:text-xs"
 										to={APP_ROUTES.quizCreate}
 									>
 										{t('New quiz', 'Tạo đề')}
@@ -339,6 +342,7 @@ export function AppLayout() {
 					) : undefined
 				}
 				menu={(mobile || horizontal) && !user ? <MobileNavigation compact /> : undefined}
+				onOpenTabletMenu={tablet && !horizontal ? () => setTabletOpen(true) : undefined}
 			/>
 			{tablet && !horizontal && (
 				<TabletDrawer open={tabletOpen} onOpenChange={setTabletOpen} />
@@ -346,14 +350,14 @@ export function AppLayout() {
 			<SidebarProvider
 				style={
 					{
-						'--sidebar-width': '15rem',
+						'--sidebar-width': '16rem',
 						'--sidebar-width-icon': '4.5rem',
 					} as CSSProperties
 				}
 				open={open}
 				onOpenChange={handleOpenChange}
 			>
-				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-14">
+				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-14 md:pt-16">
 					{!horizontal && <NavigationRail />}
 					<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 						<main

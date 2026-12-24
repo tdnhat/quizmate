@@ -204,10 +204,25 @@ export function ReportPanel({
 											: 'border-brand-strong bg-brand-subtle/30')
 									}
 								>
-									<DigestView entry={d} compact={summaryOnly} />
+									<div className="min-w-0 flex-1 basis-72 space-y-2">
+										<div className="flex flex-wrap items-center gap-2">
+											<span
+												className={
+													'inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 type-caption ' +
+													(d.isRead
+														? 'bg-surface-muted text-text-secondary'
+														: 'bg-brand-strong text-white')
+												}
+											>
+												{d.isRead ? M.read : M.new}
+											</span>
+										</div>
+										<DigestView entry={d} compact={summaryOnly} />
+									</div>
 									{!d.isRead && (
 										<Button
 											size="sm"
+											className="max-sm:w-full"
 											disabled={read.isPending}
 											onClick={() =>
 												read.mutate(d.id, {

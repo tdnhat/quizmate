@@ -16,7 +16,7 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 				<div className="font-display text-4xl font-extrabold tabular-nums text-brand-default">
 					{total > 0 ? summary.averageRating.toFixed(1) : REVIEWS_MESSAGES.emptyTitle}
 				</div>
-				<div className="mt-1 flex items-center gap-0.5 text-brand-on-subtle">
+				<div className="mt-1 flex items-center gap-0.5 text-warning">
 					{[1, 2, 3, 4, 5].map((star) => (
 						<Star
 							key={star}
@@ -45,7 +45,7 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 								{rating}
 							</span>
 							<Star
-								className="h-3.5 w-3.5 fill-current text-brand-on-subtle"
+								className="h-3.5 w-3.5 fill-current text-warning"
 								aria-hidden="true"
 							/>
 							<Progress

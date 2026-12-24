@@ -22,7 +22,7 @@ export function AiProposalPreviewCard({
 	const isPending = status === 'Pending';
 
 	return (
-		<div className="mt-2 rounded-lg border border-border-default bg-surface-primary p-3 text-sm shadow-xs">
+		<div className="mt-2 rounded-lg border border-border-default bg-surface-default p-3 text-sm shadow-xs">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex items-center gap-2">
 					<span className="font-semibold text-text-primary">
@@ -31,7 +31,15 @@ export function AiProposalPreviewCard({
 							`${proposal.questions.length} câu hỏi đề xuất`,
 						)}
 					</span>
-					<Badge variant={status === 'Applied' ? 'default' : status === 'Dismissed' ? 'secondary' : 'outline'}>
+					<Badge
+						variant={
+							status === 'Applied'
+								? 'default'
+								: status === 'Dismissed'
+									? 'secondary'
+									: 'outline'
+						}
+					>
 						{status === 'Applied'
 							? localize('Applied', 'Đã áp dụng')
 							: status === 'Dismissed'
@@ -40,7 +48,7 @@ export function AiProposalPreviewCard({
 					</Badge>
 				</div>
 				{proposal.missingQuestionCount ? (
-					<span className="text-xs text-warning-600">
+					<span className="text-xs text-warning">
 						{localize(
 							`${proposal.missingQuestionCount} question(s) omitted after validation`,
 							`${proposal.missingQuestionCount} câu không hợp lệ đã bị loại`,
@@ -53,7 +61,7 @@ export function AiProposalPreviewCard({
 				{proposal.questions.map((question, index) => (
 					<li
 						key={`${index}-${question.text.slice(0, 24)}`}
-						className="rounded-md border border-border-subtle bg-surface-secondary p-2.5"
+						className="rounded-md border border-border-subtle bg-surface-subtle p-2.5"
 					>
 						<div className="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
 							<span className="font-medium text-text-primary">#{index + 1}</span>
@@ -70,14 +78,16 @@ export function AiProposalPreviewCard({
 									key={`${answerIndex}-${answer.text.slice(0, 16)}`}
 									className={
 										answer.isCorrect
-											? 'font-medium text-success-700'
+											? 'font-medium text-success-foreground'
 											: 'text-text-secondary'
 									}
 								>
 									{answer.isCorrect ? '✓ ' : '• '}
 									{answer.text}
 									{answer.matchText ? ` → ${answer.matchText}` : ''}
-									{answer.orderIndex != null ? ` (#${answer.orderIndex + 1})` : ''}
+									{answer.orderIndex != null
+										? ` (#${answer.orderIndex + 1})`
+										: ''}
 								</li>
 							))}
 						</ul>
@@ -102,12 +112,7 @@ export function AiProposalPreviewCard({
 						<X aria-hidden="true" className="h-4 w-4" />
 						{localize('Dismiss', 'Bỏ qua')}
 					</Button>
-					<Button
-						type="button"
-						size="sm"
-						disabled={busy}
-						onClick={onApply}
-					>
+					<Button type="button" size="sm" disabled={busy} onClick={onApply}>
 						<Check aria-hidden="true" className="h-4 w-4" />
 						{localize('Apply to draft', 'Áp dụng vào nháp')}
 					</Button>

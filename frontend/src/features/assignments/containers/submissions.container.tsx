@@ -9,8 +9,11 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Pagination } from '@/shared/ui/pagination';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { listPaging } from '@/shared/api/list-paging';
 import { useManagedSubmissions } from '../hooks/assignments.queries';
 
@@ -20,6 +23,13 @@ const statuses = {
 	NotStarted: t('Not submitted', 'Chưa nộp'),
 	Overdue: t('Overdue', 'Quá hạn chưa nộp'),
 };
+
+const statusTones = {
+	Submitted: 'success',
+	Late: 'warning',
+	NotStarted: 'info',
+	Overdue: 'danger',
+} as const;
 
 export default function SubmissionsPage() {
 	const { user, isLoading } = useSession();
@@ -33,6 +43,13 @@ function SubmissionList() {
 	const { key } = useLocation();
 	const { page, pageSize } = listPaging(params);
 	const status = params.get('status') ?? '';
+	const hasFilters = Boolean(
+		params.get('classroom')?.trim() ||
+			params.get('assignment')?.trim() ||
+			params.get('student')?.trim() ||
+			status ||
+			page > 1,
+	);
 	const query = useManagedSubmissions({
 		page,
 		pageSize,
@@ -110,14 +127,35 @@ function SubmissionList() {
 			{query.isError ? (
 				<LoadError mode="inline" onRetry={() => void query.refetch()} />
 			) : !data ? (
-				<p role="status">{t('Loading submissions…', 'Đang tải bài nộp…')}</p>
+				<div
+					role="status"
+					aria-label={t('Loading submissions…', 'Đang tải bài nộp…')}
+					className="space-y-3"
+				>
+					<Skeleton className="h-14 w-full rounded-container" />
+					<Skeleton className="h-20 w-full rounded-container" />
+					<Skeleton className="h-20 w-full rounded-container" />
+				</div>
 			) : !data.items.length ? (
-				<p role="status">
-					{t(
-						'No matching students or assignments.',
-						'Không có học sinh hoặc bài tập phù hợp.',
-					)}
-				</p>
+				hasFilters ? (
+					<EmptyState
+						variant="no-results"
+						title={t(
+							'No matching students or assignments.',
+							'Không có học sinh hoặc bài tập phù hợp.',
+						)}
+						onClearFilters={() => setParams({})}
+					/>
+				) : (
+					<EmptyState
+						variant="none-yet"
+						title={t('No submissions yet.', 'Chưa có bài nộp nào.')}
+						description={t(
+							'Student submissions across your classrooms will appear here.',
+							'Bài nộp của học sinh trong các lớp của bạn sẽ xuất hiện tại đây.',
+						)}
+					/>
+				)
 			) : (
 				<>
 					<section className="overflow-hidden rounded-container border border-border-default bg-surface">
@@ -162,10 +200,13 @@ function SubmissionList() {
 											</span>
 											<span>
 												{item.title}
-												<br />
-												<strong className="text-brand-strong">
-													{statuses[item.submissionStatus]}
-												</strong>
+												<span className="mt-1 block">
+													<StatusBadge
+														tone={statusTones[item.submissionStatus]}
+													>
+														{statuses[item.submissionStatus]}
+													</StatusBadge>
+												</span>
 											</span>
 											<span>
 												{item.bestScore != null && item.maxScore != null

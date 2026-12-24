@@ -4,6 +4,7 @@ import { FormField } from '@/shared/forms/form-field';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
+import { Textarea } from '@/shared/ui/textarea';
 import type { teacherSchema } from '../configurations/account.schemas';
 import { PERSONA_MESSAGES as M } from '../configurations/messages.const';
 
@@ -32,14 +33,15 @@ export function TeacherSettingsView({ form, submit, isSaving, error, fields }: P
 								control={form.control}
 								name={name}
 								label={M[name]}
+								className={name === 'bio' ? 'md:col-span-2' : undefined}
 							>
-								{(field, props) => (
-									<Input
-										{...field}
-										{...props}
-										maxLength={name === 'bio' ? 1000 : 200}
-									/>
-								)}
+								{(field, props) =>
+									name === 'bio' ? (
+										<Textarea {...field} {...props} rows={2} maxLength={1000} />
+									) : (
+										<Input {...field} {...props} maxLength={200} />
+									)
+								}
 							</FormField>
 						))}
 						{error && <p role="alert">{error}</p>}

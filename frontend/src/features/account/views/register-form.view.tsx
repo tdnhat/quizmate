@@ -238,13 +238,18 @@ export function RegisterFormView({
 							: ACCOUNT_REGISTER_MESSAGES.submitButton}
 					</Button>
 
-					<Link
-						to={loginHref}
-						className="inline-flex items-center justify-center gap-1 border-t pt-4 type-small font-semibold text-brand-default hover:underline"
-					>
-						<span>{ACCOUNT_REGISTER_MESSAGES.loginLink}</span>
-						<LogIn className="size-4 shrink-0" aria-hidden="true" />
-					</Link>
+					<div className="flex w-full flex-wrap items-center justify-center gap-1 border-t pt-4">
+						<p className="type-small text-text-subtle">
+							{ACCOUNT_REGISTER_MESSAGES.hasAccountPrompt}
+						</p>
+						<Link
+							to={loginHref}
+							className="inline-flex items-center gap-1 type-small font-semibold text-brand-default hover:underline"
+						>
+							<span>{ACCOUNT_REGISTER_MESSAGES.loginLink}</span>
+							<LogIn className="size-4 shrink-0" aria-hidden="true" />
+						</Link>
+					</div>
 				</CardFooter>
 			</form>
 		</div>

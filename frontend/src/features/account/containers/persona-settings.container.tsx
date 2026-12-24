@@ -1,4 +1,4 @@
-import { roleLabel } from '@/lib/language';
+import { localize, roleLabel } from '@/lib/language';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -38,27 +38,42 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 					<CardContent className="grid gap-3 sm:grid-cols-3">
 						{(['Student', 'Teacher', 'Parent'] as const).map((role) => {
 							const active = hasRole(user, role);
+							const isDefault = role === user.defaultPersona;
 							const action = active ? M.makeDefault : M.activate;
 							return (
 								<div
 									key={role}
 									className={
-										'flex flex-wrap items-center justify-between gap-2 rounded-control border p-3 type-small font-semibold ' +
-										(role === user.defaultPersona
+										'flex flex-col justify-between gap-3 rounded-control border p-3 type-small font-semibold ' +
+										(isDefault
 											? 'border-brand-strong bg-brand-subtle/40'
-											: 'bg-surface-subtle')
+											: active
+												? 'border-border-default bg-surface-subtle'
+												: 'border-dashed border-border-control bg-surface-subtle/60')
 									}
 								>
-									<span>{roleLabel(role)}</span>
-									{role === user.defaultPersona ? (
-										<span className="rounded-full bg-brand-strong px-2 py-1 type-caption text-white">
-											{M.active}
-										</span>
-									) : (
+									<div className="flex flex-wrap items-center justify-between gap-2">
+										<span>{roleLabel(role)}</span>
+										{isDefault ? (
+											<span className="rounded-full bg-brand-strong px-2 py-0.5 type-caption text-white">
+												{M.active}
+											</span>
+										) : active ? (
+											<span className="rounded-full bg-success-subtle px-2 py-0.5 type-caption text-success-foreground">
+												{localize('Activated', 'Đã kích hoạt')}
+											</span>
+										) : (
+											<span className="rounded-full bg-surface-muted px-2 py-0.5 type-caption text-text-muted">
+												{localize('Not enabled', 'Chưa bật')}
+											</span>
+										)}
+									</div>
+									{!isDefault && (
 										<Button
 											type="button"
 											size="sm"
 											variant="outline"
+											className="self-start"
 											disabled={busy}
 											aria-label={action + ' ' + roleLabel(role)}
 											onClick={() => {

@@ -111,7 +111,7 @@ export function createSubjectTableColumns(
 			header: localize('Topic count', 'Số chủ đề'),
 			align: 'center',
 			cell: (subject) => (
-				<span>
+				<span className="font-mono tabular-nums">
 					{subject.topicCount}
 					<span className="lg:hidden"> {localize('topics', 'chủ đề')}</span>
 				</span>
@@ -163,7 +163,7 @@ export function createSubjectTableColumns(
 				<div className="flex items-center justify-end gap-1">
 					<Button
 						variant="outline"
-						className="hidden lg:inline-flex text-danger"
+						className="hidden lg:inline-flex border-danger/40 text-danger"
 						size="sm"
 						disabled={handlers.busyIds.has(subject.id)}
 						onClick={() => handlers.onDelete(subject)}

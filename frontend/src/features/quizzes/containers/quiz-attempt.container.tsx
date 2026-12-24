@@ -13,7 +13,7 @@ import { useBlocker, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { ChevronLeft, ChevronRight, Flag } from '@/shared/icons';
+import { ChevronLeft, ChevronRight, Flag, AlertTriangle } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -232,19 +232,30 @@ export function QuizAttempt({
 							<ChevronLeft aria-hidden="true" />
 							<span className="max-sm:sr-only">{M.exit}</span>
 						</Button>
-						<h1
-							className="max-sm:sr-only min-w-0 flex-1 line-clamp-2 wrap-anywhere py-0.5 font-semibold leading-snug"
-							title={quiz.title}
-						>
-							{quiz.title}
-						</h1>
-						<span className="flex-1 text-sm font-semibold sm:hidden">
-							{M.questionProgress(safeIndex + 1, total)}
-						</span>
+						<div className="max-sm:sr-only min-w-0 flex-1">
+							<h1
+								className="line-clamp-2 wrap-anywhere py-0.5 font-semibold leading-snug"
+								title={quiz.title}
+							>
+								{quiz.title}
+							</h1>
+							<p className="type-caption tabular-nums text-text-secondary max-sm:hidden">
+								{M.answeredCount(total - unansweredCount, total)}
+							</p>
+						</div>
+						<div className="min-w-0 flex-1 sm:hidden">
+							<span className="block text-sm font-semibold leading-snug">
+								{M.questionProgress(safeIndex + 1, total)}
+							</span>
+							<span className="block text-xs tabular-nums text-text-secondary">
+								{total - unansweredCount}/{total} {localize('answered', 'đã làm')}
+							</span>
+						</div>
 						<AttemptTimerView
 							startedAtRef={startedAtRef}
 							timeLimitSeconds={timeLimitSeconds}
 							onTimeUp={handleTimeUp}
+							isAssignment={Boolean(assignment)}
 						/>
 						<Button
 							className={cn('ml-auto min-h-11 px-3', assignment && 'lg:hidden')}
@@ -306,15 +317,21 @@ export function QuizAttempt({
 							{uncertain && (
 								<div
 									role="alert"
-									className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4"
+									className="flex flex-wrap items-center gap-3 rounded-control border border-danger/30 bg-danger-subtle p-4 text-danger-foreground"
 								>
-									<p className="w-full text-sm text-text-primary">
-										{checking
-											? localize(
-													'Checking submission status…',
-													'Đang xác minh trạng thái nộp bài…',
-												)
-											: M.verifySubmission}
+									<p className="flex w-full items-start gap-2 text-sm font-medium">
+										<AlertTriangle
+											className="mt-0.5 size-4 shrink-0"
+											aria-hidden="true"
+										/>
+										<span>
+											{checking
+												? localize(
+														'Checking submission status…',
+														'Đang xác minh trạng thái nộp bài…',
+													)
+												: M.verifySubmission}
+										</span>
 									</p>
 									<Button
 										disabled={
@@ -418,7 +435,7 @@ export function QuizAttempt({
 					</div>
 					<aside
 						className={cn(
-							'order-first hidden min-w-0 rounded-container border bg-surface p-3 sm:block lg:order-last lg:p-5 lg:sticky lg:top-0 lg:block lg:max-h-[60dvh] lg:overflow-y-auto',
+							'order-first hidden min-w-0 rounded-container border bg-surface p-3 sm:block lg:order-last lg:p-5 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto',
 							assignment && 'sm:max-lg:hidden',
 						)}
 					>
@@ -449,10 +466,92 @@ export function QuizAttempt({
 								</button>
 							))}
 						</div>
-						<p className="mt-4 hidden border-t pt-3 type-small text-text-secondary lg:block">
-							{total - unansweredCount}/{total} {localize('answered', 'đã làm')} ·{' '}
-							{M.flaggedCount(state.flaggedQuestionIds.length)}
-						</p>
+						<div className="mt-4 hidden space-y-3 border-t border-border-subtle pt-3 lg:block">
+							<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-text-secondary">
+								<span className="inline-flex items-center gap-1.5">
+									<span
+										aria-hidden="true"
+										className="size-3 rounded-xs border border-brand-default bg-brand-strong"
+									/>
+									{localize('Answered', 'Đã trả lời')}
+								</span>
+								<span className="inline-flex items-center gap-1.5">
+									<span
+										aria-hidden="true"
+										className="size-3 rounded-xs border border-warning bg-warning-subtle"
+									/>
+									{localize('Flagged', 'Đánh dấu')}
+								</span>
+								<span className="inline-flex items-center gap-1.5">
+									<span
+										aria-hidden="true"
+										className="size-3 rounded-xs border border-border-control bg-surface"
+									/>
+									{localize('Unanswered', 'Chưa làm')}
+								</span>
+							</div>
+							<p className="type-small tabular-nums text-text-secondary">
+								{total - unansweredCount}/{total} {localize('answered', 'đã làm')} ·{' '}
+								{M.flaggedCount(state.flaggedQuestionIds.length)}
+							</p>
+						</div>
+						{((quiz.passingScore > 0 && quiz.passingScore <= 100) ||
+							quiz.examSettings) && (
+							<div className="mt-4 hidden rounded-control border border-border-subtle bg-surface-subtle p-3 lg:block">
+								<h3 className="mb-2 text-xs font-semibold text-text-primary">
+									{localize('Attempt settings', 'Thiết lập lượt làm')}
+								</h3>
+								<ul className="space-y-1 text-xs text-text-secondary">
+									{quiz.passingScore > 0 && quiz.passingScore <= 100 && (
+										<li className="flex justify-between gap-2">
+											<span>{localize('Passing score', 'Điểm đạt')}</span>
+											<span className="font-mono font-semibold tabular-nums text-text-primary">
+												{quiz.passingScore}%
+											</span>
+										</li>
+									)}
+									{quiz.examSettings?.maxAttempts != null && (
+										<li className="flex justify-between gap-2">
+											<span>
+												{localize('Max attempts', 'Số lượt tối đa')}
+											</span>
+											<span className="font-mono font-semibold tabular-nums text-text-primary">
+												{quiz.examSettings.maxAttempts}
+											</span>
+										</li>
+									)}
+									{quiz.examSettings && (
+										<li className="flex justify-between gap-2">
+											<span>
+												{localize('Answer release', 'Công bố đáp án')}
+											</span>
+											<span className="font-medium text-text-primary">
+												{quiz.examSettings.answerRelease === 'immediate'
+													? localize('Immediate', 'Ngay khi nộp')
+													: quiz.examSettings.answerRelease ===
+														  'afterClose'
+														? localize('After close', 'Sau khi đóng đề')
+														: localize('Never', 'Không công bố')}
+											</span>
+										</li>
+									)}
+									{quiz.examSettings?.monitorFocus && (
+										<li>
+											{localize(
+												'Full-screen focus monitoring',
+												'Giám sát toàn màn hình',
+											)}
+										</li>
+									)}
+									{quiz.examSettings?.shuffleQuestions && (
+										<li>{localize('Shuffled questions', 'Trộn câu hỏi')}</li>
+									)}
+									{quiz.examSettings?.shuffleAnswers && (
+										<li>{localize('Shuffled answers', 'Trộn đáp án')}</li>
+									)}
+								</ul>
+							</div>
+						)}
 						{assignment && (
 							<Button
 								className="mt-4 w-full"

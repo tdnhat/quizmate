@@ -23,8 +23,8 @@ export function SystemPage({ code }: { code: 403 | 404 }) {
 				</Link>
 			</header>
 			<main className="grid flex-1 place-items-center p-4">
-				<section className="grid w-full max-w-md overflow-hidden rounded-(--radius-hero) border border-border-subtle bg-surface-default shadow-overlay lg:max-w-2xl lg:grid-cols-[5fr_7fr]">
-					<div className="relative h-32 md:h-44 lg:h-auto lg:min-h-[300px]">
+				<section className="grid w-full max-w-md overflow-hidden rounded-(--radius-hero) border border-border-subtle bg-surface-default shadow-overlay max-md:rounded-container lg:max-w-2xl lg:grid-cols-[5fr_7fr]">
+					<div className="relative h-40 md:h-48 lg:h-auto lg:min-h-[300px]">
 						<img
 							alt=""
 							className="absolute inset-0 size-full object-cover"
@@ -40,34 +40,45 @@ export function SystemPage({ code }: { code: 403 | 404 }) {
 									: 'bg-brand-subtle text-brand-on-subtle')
 							}
 						>
-							HTTP {code} · {forbidden ? 'Forbidden' : 'Not found'}
+							HTTP {code} · {forbidden ? 'Forbidden' : 'Not Found'}
 						</span>
-						<h1 ref={heading} tabIndex={-1} className="type-h2 outline-none! lg:type-h1 lg:tracking-tight">
+						<h1
+							ref={heading}
+							tabIndex={-1}
+							className="type-h2 outline-none! lg:type-h1 lg:tracking-tight"
+						>
 							{forbidden ? t('Access denied', 'Không có quyền truy cập') : copy.title}
 						</h1>
 						<p className="text-text-subtle">{copy.message}</p>
 						<div className="mt-2 flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
-							<Button asChild className="min-h-11 md:flex-1 lg:flex-none">
-								<Link to={R.landing}>{M.common.goHome}</Link>
-							</Button>
 							{forbidden ? (
-								<Button
-									className="min-h-11 md:flex-1 lg:flex-none"
-									variant="outline"
-									onClick={() => navigate(-1)}
-								>
-									{M.common.goBack}
-								</Button>
+								<>
+									<Button
+										className="min-h-11 md:flex-1 lg:flex-none"
+										variant="outline"
+										onClick={() => navigate(-1)}
+									>
+										{M.common.goBack}
+									</Button>
+									<Button asChild className="min-h-11 md:flex-1 lg:flex-none">
+										<Link to={R.landing}>{M.common.goHome}</Link>
+									</Button>
+								</>
 							) : (
-								<Button
-									variant="outline"
-									className="min-h-11 md:flex-1 lg:flex-none"
-									asChild
-								>
-									<Link to={R.quizzes}>
-										{t('Explore quizzes', 'Khám phá bộ đề')}
-									</Link>
-								</Button>
+								<>
+									<Button asChild className="min-h-11 md:flex-1 lg:flex-none">
+										<Link to={R.landing}>{M.common.goHome}</Link>
+									</Button>
+									<Button
+										variant="outline"
+										className="min-h-11 md:flex-1 lg:flex-none"
+										asChild
+									>
+										<Link to={R.quizzes}>
+											{t('Explore quizzes', 'Khám phá bộ đề')}
+										</Link>
+									</Button>
+								</>
 							)}
 						</div>
 					</div>

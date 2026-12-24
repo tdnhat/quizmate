@@ -36,11 +36,16 @@ function renderLibrary(entry = '/library') {
 describe('LibraryContainer', () => {
 	it('keeps one create action in the empty library', async () => {
 		vi.mocked(libraryApi.listMyQuizzes).mockResolvedValue({
-			items: [], totalCount: 0, page: 1, pageSize: 20,
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 20,
 		});
-		renderLibrary();
+		renderLibrary('/library?tab=mine');
 		await screen.findByText(LIBRARY_MESSAGES.mine.emptyNoneTitle);
-		expect(screen.getAllByRole('button', { name: LIBRARY_MESSAGES.createQuizButton })).toHaveLength(1);
+		expect(
+			screen.getAllByRole('button', { name: LIBRARY_MESSAGES.createQuizButton }),
+		).toHaveLength(1);
 	});
 
 	beforeEach(() => {
@@ -118,47 +123,61 @@ describe('LibraryContainer', () => {
 
 	it('does not offer Undo or toggle a quiz already removed in another tab', async () => {
 		const user = userEvent.setup();
-		vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(await libraryApi.listMyQuizzes());
+		vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(
+			await libraryApi.listMyQuizzes(),
+		);
 		vi.spyOn(libraryApi, 'getSavedQuizStatus').mockResolvedValue({ isSaved: false });
 		const toggle = vi.spyOn(libraryApi, 'toggleSavedQuiz');
 		renderLibrary('/library?tab=saved');
-		await user.click(await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }));
+		await user.click(
+			await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }),
+		);
 		await screen.findByText(LIBRARY_MESSAGES.saved.emptyTitle);
 		expect(toggle).not.toHaveBeenCalled();
-		expect(screen.queryByRole('button', { name: LIBRARY_MESSAGES.toasts.undo })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: LIBRARY_MESSAGES.toasts.undo }),
+		).not.toBeInTheDocument();
 	});
 
-	it.each([true, false])('checks current saved state before Undo (already saved: %s)', async (alreadySaved) => {
-		const user = userEvent.setup();
-		const page = await libraryApi.listMyQuizzes();
-		vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(page);
-		const status = vi.spyOn(libraryApi, 'getSavedQuizStatus')
-			.mockResolvedValueOnce({ isSaved: true })
-			.mockResolvedValue({ isSaved: alreadySaved });
-		const toggle = vi.spyOn(libraryApi, 'toggleSavedQuiz')
-			.mockResolvedValueOnce({ isSaved: false })
-			.mockResolvedValue({ isSaved: true });
-		renderLibrary('/library?tab=saved');
-		await user.click(await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }));
-		const undo = await screen.findByRole('button', { name: LIBRARY_MESSAGES.toasts.undo });
-		await waitFor(() => expect(undo).toBeEnabled());
-		await user.dblClick(undo);
-		await waitFor(() => expect(undo).not.toBeInTheDocument());
-		expect(status).toHaveBeenCalledTimes(2);
-		expect(toggle).toHaveBeenCalledTimes(alreadySaved ? 1 : 2);
-	});
+	it.each([true, false])(
+		'checks current saved state before Undo (already saved: %s)',
+		async (alreadySaved) => {
+			const user = userEvent.setup();
+			const page = await libraryApi.listMyQuizzes();
+			vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(page);
+			const status = vi
+				.spyOn(libraryApi, 'getSavedQuizStatus')
+				.mockResolvedValueOnce({ isSaved: true })
+				.mockResolvedValue({ isSaved: alreadySaved });
+			const toggle = vi
+				.spyOn(libraryApi, 'toggleSavedQuiz')
+				.mockResolvedValueOnce({ isSaved: false })
+				.mockResolvedValue({ isSaved: true });
+			renderLibrary('/library?tab=saved');
+			await user.click(
+				await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }),
+			);
+			const undo = await screen.findByRole('button', { name: LIBRARY_MESSAGES.toasts.undo });
+			await waitFor(() => expect(undo).toBeEnabled());
+			await user.dblClick(undo);
+			await waitFor(() => expect(undo).not.toBeInTheDocument());
+			expect(status).toHaveBeenCalledTimes(2);
+			expect(toggle).toHaveBeenCalledTimes(alreadySaved ? 1 : 2);
+		},
+	);
 
 	it('opens a linked tab and keeps unrelated query parameters during keyboard navigation', async () => {
 		const user = userEvent.setup();
 		renderLibrary('/library?tab=sessions&source=home');
-		const sessions = await screen.findByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) });
+		const sessions = await screen.findByRole('tab', {
+			name: tabName(LIBRARY_MESSAGES.tabs.sessions),
+		});
 		expect(sessions).toHaveAttribute('aria-selected', 'true');
 		sessions.focus();
 		await user.keyboard('{Home}');
-		expect(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.saved) })).toHaveAttribute(
-			'aria-selected',
-			'true',
-		);
+		expect(
+			screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.saved) }),
+		).toHaveAttribute('aria-selected', 'true');
 		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=saved&source=home');
 		await user.keyboard('{End}');
 		expect(sessions).toHaveFocus();
@@ -167,11 +186,13 @@ describe('LibraryContainer', () => {
 
 	it('renders tabs and switches to Hosted Sessions', async () => {
 		const user = userEvent.setup();
-		renderLibrary();
+		renderLibrary('/library?tab=mine');
 
 		expect(await screen.findByText('TypeScript Quiz')).toBeInTheDocument();
 
-		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
+		await user.click(
+			screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }),
+		);
 		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
 		expect(screen.getByText('ABC 123')).toBeInTheDocument();
 	});
@@ -190,9 +211,16 @@ describe('LibraryContainer', () => {
 	});
 	it('restores search, status, sorting and paging from a shared URL', async () => {
 		renderLibrary('/library?search=math&status=Draft&sort=title&pageSize=50&page=2');
-		await waitFor(() => expect(libraryApi.listMyQuizzes).toHaveBeenCalledWith({
-			search: 'math', status: 'Draft', sortBy: 'title', isDescending: false, page: 2, pageSize: 50,
-		}));
+		await waitFor(() =>
+			expect(libraryApi.listMyQuizzes).toHaveBeenCalledWith({
+				search: 'math',
+				status: 'Draft',
+				sortBy: 'title',
+				isDescending: false,
+				page: 2,
+				pageSize: 50,
+			}),
+		);
 	});
 
 	it('pages the hosted list without requesting it again', async () => {
@@ -209,7 +237,9 @@ describe('LibraryContainer', () => {
 				})),
 			);
 		renderLibrary();
-		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
+		await user.click(
+			screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }),
+		);
 		expect(await screen.findByText('Session 20')).toBeInTheDocument();
 		expect(screen.queryByText('Session 21')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Next page' }));
@@ -221,7 +251,9 @@ describe('LibraryContainer', () => {
 		vi.mocked(quizSessionsApi.listMine).mockResolvedValue([]);
 		const user = userEvent.setup();
 		renderLibrary();
-		await user.click(screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }));
+		await user.click(
+			screen.getByRole('tab', { name: tabName(LIBRARY_MESSAGES.tabs.sessions) }),
+		);
 		expect(await screen.findByText(LIBRARY_MESSAGES.sessions.emptyTitle)).toBeInTheDocument();
 		expect(screen.queryByText(/NaN|undefined/)).not.toBeInTheDocument();
 		expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
@@ -232,7 +264,7 @@ describe('LibraryContainer', () => {
 		const remove = vi
 			.spyOn(quizStudioApi, 'remove')
 			.mockRejectedValue(new Error('Cannot delete this quiz'));
-		renderLibrary();
+		renderLibrary('/library?tab=mine');
 		const trigger = await screen.findByRole('button', {
 			name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
 		});
@@ -259,7 +291,7 @@ describe('LibraryContainer', () => {
 	it('archives only after explicit confirmation', async () => {
 		const user = userEvent.setup();
 		const archive = vi.spyOn(quizStudioApi, 'archive').mockResolvedValue(7);
-		renderLibrary();
+		renderLibrary('/library?tab=mine');
 		await user.click(
 			await screen.findByRole('button', {
 				name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
@@ -280,7 +312,7 @@ describe('LibraryContainer', () => {
 		const user = userEvent.setup();
 		const removeSpy = vi.spyOn(quizStudioApi, 'remove').mockResolvedValue(undefined);
 
-		renderLibrary();
+		renderLibrary('/library?tab=mine');
 
 		const actionsBtn = await screen.findByRole('button', {
 			name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),

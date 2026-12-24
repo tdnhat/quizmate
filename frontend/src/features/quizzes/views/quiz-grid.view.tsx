@@ -8,9 +8,23 @@ import type { QuizSummaryResponse } from '../models/response/quiz.response';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { localize as t, difficultyLabel } from '@/lib/language';
+import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { Button } from '@/shared/ui/button';
 import { SaveQuiz } from '../containers/browse-quiz-card.container';
+
+export function difficultyPillClass(difficulty: string): string {
+	switch (difficulty) {
+		case 'Beginner':
+			return 'bg-success-subtle text-success-foreground';
+		case 'Intermediate':
+			return 'bg-warning-subtle text-warning-foreground';
+		case 'Advanced':
+			return 'bg-danger-subtle text-danger-foreground';
+		default:
+			return 'bg-brand-subtle text-brand-on-subtle';
+	}
+}
 
 export interface QuizGridViewProps {
 	quizzes: QuizSummaryResponse[];
@@ -112,15 +126,27 @@ export function CatalogCard({
 					<span className="line-clamp-2 rounded-full bg-surface-default px-3 py-1 type-caption text-brand-strong">
 						{subjectLabel(quiz.subjectName, quiz.gradeName)}
 					</span>
-					<span className="shrink-0 rounded-full bg-brand-subtle px-2 py-1 type-caption text-brand-on-subtle">
+					<span
+						className={cn(
+							'shrink-0 rounded-full px-2 py-1 type-caption',
+							difficultyPillClass(quiz.difficulty),
+						)}
+					>
 						{difficultyLabel(quiz.difficulty)}
 					</span>
 				</div>
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-2 md:p-5">
-				<p className="type-caption text-brand-strong md:hidden">
-					{subjectLabel(quiz.subjectName, quiz.gradeName)} ·{' '}
-					{difficultyLabel(quiz.difficulty)}
+				<p className="flex flex-wrap items-center gap-1.5 type-caption text-brand-strong md:hidden">
+					<span>{subjectLabel(quiz.subjectName, quiz.gradeName)}</span>
+					<span
+						className={cn(
+							'rounded-full px-2 py-0.5',
+							difficultyPillClass(quiz.difficulty),
+						)}
+					>
+						{difficultyLabel(quiz.difficulty)}
+					</span>
 				</p>
 				<Heading className="font-semibold wrap-anywhere md:type-h3">
 					<Link

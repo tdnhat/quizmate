@@ -27,7 +27,7 @@ export function HostJoinCardView({
 	const joinUrlLabel = joinUrl.replace(/^https?:\/\//, '');
 
 	return (
-		<Card className="min-w-0 border-brand-border bg-brand-subtle">
+		<Card className="min-w-0 rounded-(--radius-hero) border-brand-border bg-brand-subtle">
 			<CardHeader className="sr-only">
 				<CardTitle className="flex items-center justify-center gap-2 text-base text-text-primary">
 					<QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function HostJoinCardView({
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="@container grid justify-items-center gap-3">
-				<div className="max-w-full self-center rounded-control @2xl:row-span-2 @2xl:col-start-2 bg-qr-paper p-1">
+				<div className="max-w-full self-center rounded-control border border-border-subtle bg-white p-2 @2xl:row-span-2 @2xl:col-start-2">
 					<QRCodeSVG
 						value={joinUrl}
 						size={144}

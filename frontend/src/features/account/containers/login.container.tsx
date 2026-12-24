@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,6 +15,8 @@ const LOGIN_FIELDS = ['identifier', 'password'] as const;
 
 export function LoginContainer() {
 	const [formError, setFormError] = useState<string | null>(null);
+	const [isRateLimited, setIsRateLimited] = useState(false);
+	const [retrySeconds, setRetrySeconds] = useState(0);
 	const [searchParams] = useSearchParams();
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -32,15 +34,38 @@ export function LoginContainer() {
 		mode: 'onTouched',
 	});
 
+	useEffect(() => {
+		if (retrySeconds <= 0) return;
+		const timer = window.setTimeout(() => {
+			if (retrySeconds === 1) {
+				setRetrySeconds(0);
+				setIsRateLimited(false);
+				setFormError(null);
+			} else {
+				setRetrySeconds(retrySeconds - 1);
+			}
+		}, 1000);
+		return () => window.clearTimeout(timer);
+	}, [retrySeconds]);
+
 	const handleSubmit = form.handleSubmit(async (values) => {
+		if (retrySeconds > 0) return;
 		setFormError(null);
+		setIsRateLimited(false);
+		setRetrySeconds(0);
 		try {
 			await loginMutation.mutateAsync(values);
 			navigate(targetUrl, { replace: true });
 		} catch (error) {
 			if (isApiError(error)) {
 				if (error.status === 429) {
-					setFormError(ACCOUNT_LOGIN_MESSAGES.rateLimited(error.retryAfter));
+					const seconds =
+						error.retryAfter && error.retryAfter > 0 ? Math.ceil(error.retryAfter) : 0;
+					setIsRateLimited(true);
+					setRetrySeconds(seconds);
+					setFormError(
+						ACCOUNT_LOGIN_MESSAGES.rateLimited(seconds > 0 ? seconds : undefined),
+					);
 					return;
 				}
 				const mapped = applyApiFormErrors(error, {
@@ -69,6 +94,8 @@ export function LoginContainer() {
 			control={form.control}
 			isSubmitting={loginMutation.isPending}
 			formError={formError}
+			isRateLimited={isRateLimited}
+			retrySeconds={retrySeconds}
 			registerHref={registerHref}
 			onSubmit={handleSubmit}
 		/>

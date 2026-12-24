@@ -227,7 +227,7 @@ function Detail({ id }: { id: number }) {
 							← {a.canManage ? localize('Class assignments', 'Bài tập lớp') : M.mine}
 						</Link>
 						<AssignmentStatus assignment={a} />
-						<span className="type-small text-brand-strong max-lg:hidden">
+						<span className="type-small text-brand-strong">
 							{a.classroomName} · {M.modes[a.mode]}
 						</span>
 						<div className="ml-auto">
@@ -301,22 +301,36 @@ function Detail({ id }: { id: number }) {
 					</p>
 				</details>
 			) : (
-				<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-					{[
-						[M.mode, M.modes[a.mode]],
-						[M.startAt, a.startAt ? formatDateTime(a.startAt) : M.now],
-						[M.dueAt, a.dueAt ? formatDateTime(a.dueAt) : M.noDue],
-						[M.attempts, M.tries(a.myAttemptCount, a.maxAttempts)],
-					].map(([label, value]) => (
-						<div
-							className="space-y-1 rounded-control bg-surface-subtle p-3"
-							key={label}
-						>
-							<dt className="text-sm text-text-secondary">{label}</dt>
-							<dd className="type-small font-bold tabular-nums">{value}</dd>
-						</div>
-					))}
-				</dl>
+				<div className="space-y-2">
+					<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+						{[
+							[M.mode, M.modes[a.mode]],
+							[M.dueAt, a.dueAt ? formatDateTime(a.dueAt) : M.noDue],
+							[M.attempts, M.tries(a.myAttemptCount, a.maxAttempts)],
+							[
+								localize('Answer release', 'Công bố đáp án'),
+								a.mode === 'Practice'
+									? localize('Shown immediately', 'Hiển thị ngay')
+									: a.showCorrectAnswersAfterDue
+										? localize('After due / close', 'Sau hạn / khi đóng')
+										: localize('Hidden', 'Ẩn đáp án'),
+							],
+						].map(([label, value]) => (
+							<div
+								className="space-y-1 rounded-control bg-surface-subtle p-3"
+								key={label}
+							>
+								<dt className="text-sm text-text-secondary">{label}</dt>
+								<dd className="type-small font-bold tabular-nums">{value}</dd>
+							</div>
+						))}
+					</dl>
+					{a.startAt && (
+						<p className="type-small text-text-secondary">
+							{M.startAt}: {formatDateTime(a.startAt)}
+						</p>
+					)}
+				</div>
 			)}
 			{a.canManage ? (
 				<section className="space-y-3">
@@ -383,7 +397,7 @@ function Detail({ id }: { id: number }) {
 									{[
 										{
 											value: '',
-											label: `${localize('All', 'Tất cả')} (${submitted.length})`,
+											label: `${localize('All', 'Tất cả')} (${rows.length})`,
 										},
 										{
 											value: 'Passed',
@@ -465,6 +479,11 @@ function Detail({ id }: { id: number }) {
 										}
 									>
 										<section className="rounded-container border border-border-default bg-surface p-6">
+											<div className="mb-4 flex justify-end">
+												<span className="inline-flex rounded-full bg-brand-subtle px-3 py-1 type-caption font-semibold text-brand-strong">
+													{localize('Read only', 'Chỉ đọc')}
+												</span>
+											</div>
 											<SubmissionSummary row={selected} assignmentId={id} />
 										</section>
 									</DetailDrawer>

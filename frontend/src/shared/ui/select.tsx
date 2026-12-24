@@ -58,7 +58,7 @@ export function SelectContent({
 			alignItemWithTrigger={false}
 			sideOffset={4}
 			className={cn(
-				'z-50 max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) max-w-[calc(100vw-1rem)] overflow-auto rounded-container border bg-surface-default p-1 text-sm text-text-default shadow-overlay focus-visible:outline-2 focus-visible:outline-ring',
+				'z-50 max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) max-w-[calc(100vw-1rem)] overflow-auto rounded-(--radius-overlay) border bg-surface-default p-1 text-sm text-text-default shadow-overlay focus-visible:outline-2 focus-visible:outline-ring',
 				className,
 			)}
 			{...props}

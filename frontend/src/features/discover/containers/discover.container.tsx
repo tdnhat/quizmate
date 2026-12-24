@@ -151,7 +151,7 @@ export function DiscoverContainer() {
 							<Link
 								key={url}
 								to={url}
-								className="group rounded-container border border-border-default bg-surface p-4 hover:border-brand-default sm:max-lg:last:col-span-2 lg:min-h-44 lg:p-6"
+								className="group rounded-container border border-border-subtle bg-surface p-4 hover:border-brand-default sm:max-lg:last:col-span-2 lg:min-h-44 lg:p-6"
 							>
 								<h2 className="flex items-center justify-between gap-3 text-sm font-semibold sm:font-normal sm:text-text-secondary">
 									{title}
@@ -312,13 +312,13 @@ function StudentHome({ greeting }: { greeting: string }) {
 	return (
 		<>
 			<div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-				<section className="relative flex min-w-0 flex-col justify-center gap-2 rounded-(--radius-hero) border border-border-control bg-linear-to-br from-surface-default to-brand-subtle p-4 md:p-7">
+				<section className="relative flex min-w-0 flex-col justify-center gap-3 rounded-(--radius-hero) border border-border-subtle bg-linear-to-br from-surface-default to-brand-subtle p-4 md:p-7">
 					{subjects.data?.[0] && grade && (
-						<span className="self-start rounded-full border bg-surface-default px-3 py-1 type-caption text-brand-strong">
+						<span className="self-start rounded-full border border-border-subtle bg-surface-default/90 px-3 py-1 type-caption text-brand-strong backdrop-blur-sm">
 							VN-MOET · {subjects.data[0].gradeName}
 						</span>
 					)}
-					<h1 className="pr-16 type-h1 wrap-anywhere md:pr-32">{greeting}!</h1>
+					<h1 className="pr-20 type-h1 wrap-anywhere md:pr-32">{greeting}!</h1>
 					{user && <LearningProgress user={user.id} hero={true} />}
 				</section>
 				{nextPanel}
@@ -361,7 +361,7 @@ function StudentHome({ greeting }: { greeting: string }) {
 											key={item.id}
 											to={R.subjectDetail(item.slug)}
 											className={
-												'min-w-0 overflow-hidden rounded-container border bg-surface-default hover:border-brand-default ' +
+												'min-w-0 overflow-hidden rounded-container border border-border-subtle bg-surface-default hover:border-brand-default ' +
 												(index >= 2 ? 'hidden lg:block' : '')
 											}
 										>
@@ -423,7 +423,7 @@ function StudentHome({ greeting }: { greeting: string }) {
 				id="join"
 				tabIndex={-1}
 				open={hash === '#join'}
-				className="scroll-mt-20 rounded-container border bg-surface-default p-4"
+				className="scroll-mt-20 rounded-container border border-border-subtle bg-surface-default p-4"
 			>
 				<summary className="cursor-pointer font-semibold">
 					{t('Join Live with a code', 'Vào phòng Live bằng mã')}
@@ -541,7 +541,7 @@ function StudyTutor() {
 			'Hỏi về phần chưa hiểu hoặc xin gợi ý giải bài từng bước.',
 		);
 	return (
-		<section className="flex flex-wrap items-center gap-4 rounded-container border border-border-default bg-surface-default p-5">
+		<section className="flex flex-wrap items-center gap-4 rounded-container border border-border-subtle bg-surface-default p-5">
 			<div className="min-w-0 flex-1 basis-48 space-y-2">
 				<h2 className="type-h3">{title}</h2>
 				<p className="text-sm text-text-secondary">{description}</p>

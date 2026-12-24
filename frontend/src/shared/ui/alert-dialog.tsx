@@ -22,7 +22,7 @@ function AlertDialogOverlay({
 		<AlertDialogPrimitive.AlertDialogBackdrop
 			data-slot="alert-dialog-overlay"
 			className={cn(
-				'motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 z-50 bg-black/50',
+				'motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 z-50 bg-(--scrim)',
 				className,
 			)}
 			{...props}
@@ -32,19 +32,28 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
 	className,
+	children,
 	...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent>) {
+}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent>, 'children'> & {
+	children?: React.ReactNode;
+}) {
 	return (
 		<>
 			<AlertDialogOverlay />
 			<AlertDialogPrimitive.AlertDialogContent
 				data-slot="alert-dialog-content"
 				className={cn(
-					'max-h-[calc(100dvh-2rem)] max-sm:p-4 overflow-y-auto bg-surface text-text-primary motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 fixed inset-auto m-0 top-1/2 left-1/2 z-50 grid content-start w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg',
+					'max-h-[calc(100dvh-2rem)] max-sm:p-4 overflow-y-auto bg-surface text-text-primary motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 fixed inset-auto m-0 top-1/2 left-1/2 z-50 grid content-start w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-(--radius-overlay) border p-6 shadow-overlay duration-200 md:max-w-lg max-md:top-auto max-md:bottom-0 max-md:translate-y-0 max-md:max-w-full max-md:rounded-t-container max-md:rounded-b-none max-md:pb-[max(1rem,env(safe-area-inset-bottom))]',
 					className,
 				)}
 				{...props}
-			/>
+			>
+				<div
+					aria-hidden="true"
+					className="mx-auto mb-1 h-1 w-10 rounded-full bg-border-control md:hidden"
+				/>
+				{children}
+			</AlertDialogPrimitive.AlertDialogContent>
 		</>
 	);
 }

@@ -56,7 +56,11 @@ export function FamilyAction({
 				close();
 			},
 			onError: (error) => {
-				const mapped = applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: fields[kind] });
+				const mapped = applyApiFormErrors(error, {
+					setError: form.setError,
+					setFocus: form.setFocus,
+					knownFields: fields[kind],
+				});
 				if (mapped) mutation.reset();
 			},
 		});
@@ -92,6 +96,12 @@ export function FamilyAction({
 								disabled={mutation.isPending}
 								type={password ? 'password' : name === 'email' ? 'email' : 'text'}
 								autoComplete={password ? 'new-password' : 'off'}
+								className={
+									name === 'inviteCode'
+										? 'font-mono uppercase tracking-wider text-center'
+										: undefined
+								}
+								placeholder={name === 'inviteCode' ? 'QM-GD-8492' : undefined}
 								maxLength={
 									name === 'inviteCode'
 										? 16

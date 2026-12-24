@@ -19,7 +19,7 @@ export function CatalogPage({
 	const label = backLabel ?? t('Home', 'Trang chủ');
 	return (
 		<div className="min-w-0 wrap-anywhere">
-			<header className="flex h-14 items-center gap-3 border-b bg-surface-default px-4 md:h-16 md:px-6 lg:px-8">
+			<header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-surface-default px-4 md:h-16 md:px-6 lg:px-8">
 				<Link
 					aria-label={label}
 					className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-brand-default"

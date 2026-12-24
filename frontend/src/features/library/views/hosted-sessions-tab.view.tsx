@@ -4,6 +4,7 @@ import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { HostedQuizSessionResponse } from '@/features/quiz-sessions';
 import { formatDateTime } from '@/lib/format';
+import { localize } from '@/lib/language';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
@@ -130,6 +131,10 @@ export function HostedSessionsTabView({
 					variant="none-yet"
 					title={LIBRARY_MESSAGES.sessions.emptyTitle}
 					description={LIBRARY_MESSAGES.sessions.emptyDescription}
+					action={{
+						label: localize('Host a live session', 'Tổ chức thi trực tiếp'),
+						to: APP_ROUTES.hostPicker,
+					}}
 				/>
 			}
 		/>

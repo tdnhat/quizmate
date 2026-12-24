@@ -76,55 +76,68 @@ function BankPage() {
 		}
 	};
 	return (
-		<div className="mx-auto max-w-[1264px] space-y-6 px-4 pb-8 sm:px-6">
-			<header className="flex flex-wrap items-center gap-3 border-b border-border-default bg-surface py-3">
-				<Button
-					variant="outline"
-					className="max-lg:hidden"
-					onClick={() => navigate(APP_ROUTES.home)}
-				>
-					← {t('Teacher home', 'Trang chủ GV')}
-				</Button>
-				<h1 className="type-h3 mr-auto">{M.title}</h1>
-				<Button onClick={() => set(0)}>
-					＋ <span className="hidden lg:inline">{t('Add question', 'Thêm câu hỏi')}</span>
-					<span className="hidden sm:max-lg:inline">{t('Add question', 'Thêm câu')}</span>
-					<span className="sm:hidden">{t('Question', 'Câu')}</span>
-				</Button>
+		<div className="space-y-6 pb-8">
+			<header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-default">
+				<div className="mx-auto flex max-w-[1264px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+					<Button
+						variant="outline"
+						className="max-lg:hidden"
+						onClick={() => navigate(APP_ROUTES.home)}
+					>
+						← {t('Teacher home', 'Trang chủ GV')}
+					</Button>
+					<h1 className="type-h3 mr-auto">{M.title}</h1>
+					<Button onClick={() => set(0)}>
+						＋{' '}
+						<span className="hidden lg:inline">
+							{t('Add question', 'Thêm câu hỏi')}
+						</span>
+						<span className="hidden sm:max-lg:inline">
+							{t('Add question', 'Thêm câu')}
+						</span>
+						<span className="sm:hidden">{t('Question', 'Câu')}</span>
+					</Button>
+				</div>
 			</header>
-			<BankList
-				open={(item) =>
-					navigate(APP_ROUTES.questionBankItem(item) + search, {
-						state: { bankDrawer: true },
-					})
-				}
-				detail={(rows, total) =>
-					id ? (
-						<QuestionDrawer
-							key={id}
-							id={id}
-							rows={rows}
-							total={total}
-							filter={filter}
-						/>
-					) : null
-				}
-				filter={filter}
-				onChange={(next, replace) => setParams(bankParams(next), { replace })}
-			/>
-			<Button disabled={subject.isLoading} variant="outline" onClick={() => set('matrix')}>
-				{M.matrix}
-			</Button>
-			{dialog === 'matrix' ? (
-				<MatrixDialog
-					initial={subject.data?.isActive ? subject.data : undefined}
-					close={close}
+			<div className="mx-auto max-w-[1264px] space-y-6 px-4 sm:px-6">
+				<BankList
+					open={(item) =>
+						navigate(APP_ROUTES.questionBankItem(item) + search, {
+							state: { bankDrawer: true },
+						})
+					}
+					detail={(rows, total) =>
+						id ? (
+							<QuestionDrawer
+								key={id}
+								id={id}
+								rows={rows}
+								total={total}
+								filter={filter}
+							/>
+						) : null
+					}
+					filter={filter}
+					onChange={(next, replace) => setParams(bankParams(next), { replace })}
 				/>
-			) : (
-				dialog !== null && (
-					<BankItem initialSubjectId={subjectId} id={dialog} close={close} />
-				)
-			)}
+				<Button
+					disabled={subject.isLoading}
+					variant="outline"
+					onClick={() => set('matrix')}
+				>
+					{M.matrix}
+				</Button>
+				{dialog === 'matrix' ? (
+					<MatrixDialog
+						initial={subject.data?.isActive ? subject.data : undefined}
+						close={close}
+					/>
+				) : (
+					dialog !== null && (
+						<BankItem initialSubjectId={subjectId} id={dialog} close={close} />
+					)
+				)}
+			</div>
 		</div>
 	);
 }

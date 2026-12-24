@@ -14,6 +14,8 @@ export interface AttemptTimerViewProps {
 	timeLimitSeconds: number | null;
 	/** Called once when a timed quiz reaches zero. */
 	onTimeUp: () => void;
+	/** Applies amber warning styling for timed assignments. */
+	isAssignment?: boolean;
 }
 
 /**
@@ -24,6 +26,7 @@ export function AttemptTimerView({
 	startedAtRef,
 	timeLimitSeconds,
 	onTimeUp,
+	isAssignment = false,
 }: AttemptTimerViewProps) {
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
 	const onTimeUpRef = useRef(onTimeUp);
@@ -57,8 +60,12 @@ export function AttemptTimerView({
 						: M.timeLeft(formatDuration(seconds))
 				}
 				className={cn(
-					'shrink-0 rounded-control bg-brand-subtle px-2 py-2 text-xs sm:text-sm',
-					low ? 'text-danger' : 'text-brand-on-subtle',
+					'shrink-0 rounded-control px-2 py-2 font-mono text-xs tabular-nums sm:text-sm',
+					low
+						? 'bg-danger-subtle text-danger-foreground'
+						: timeLimitSeconds !== null && isAssignment
+							? 'bg-warning-subtle text-warning-foreground'
+							: 'bg-brand-subtle text-brand-on-subtle',
 				)}
 			/>
 			<span className="sr-only" aria-live="polite" aria-atomic="true">

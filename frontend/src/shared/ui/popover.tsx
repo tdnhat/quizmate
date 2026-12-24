@@ -13,7 +13,7 @@ export function PopoverContent({
 		<SDK.PopoverContent
 			sideOffset={6}
 			className={cn(
-				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-lg text-sm shadow-lg focus-visible:outline-2 focus-visible:outline-ring max-h-(--available-height) overflow-auto border bg-surface text-text-primary p-4',
+				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-(--radius-overlay) text-sm shadow-overlay focus-visible:outline-2 focus-visible:outline-ring max-h-(--available-height) overflow-auto border bg-surface text-text-primary p-4',
 				className,
 			)}
 			{...props}

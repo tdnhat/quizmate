@@ -103,6 +103,10 @@ export function MatrixDialog({
 		);
 	const phone = useMediaQuery('(max-width: 39.999rem)');
 	const compact = useMediaQuery('(max-width: 63.999rem)');
+	const matrixRowCols =
+		grid.length > 1
+			? 'sm:grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_minmax(6rem,auto)]'
+			: 'sm:grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))]';
 	return (
 		<FormDialog
 			headerSubmit={!phone}
@@ -273,7 +277,7 @@ export function MatrixDialog({
 						<div className="divide-y divide-border-default overflow-hidden rounded-container border border-border-default bg-surface">
 							<div
 								aria-hidden="true"
-								className="hidden sm:grid grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_minmax(6rem,auto)] items-center gap-3 bg-surface-subtle px-4 py-3 text-xs font-bold text-text-secondary lg:uppercase"
+								className={`hidden sm:grid ${matrixRowCols} items-center gap-3 bg-surface-subtle px-4 py-3 text-xs font-bold text-text-secondary lg:uppercase`}
 							>
 								<span>{M.topic}</span>
 								{levels.map((level, index) => (
@@ -285,7 +289,7 @@ export function MatrixDialog({
 							{grid.map((row, i) => (
 								<div
 									key={i}
-									className="grid grid-cols-2 items-center gap-3 p-4 sm:grid-cols-[minmax(10rem,2fr)_repeat(4,minmax(0,1fr))_minmax(6rem,auto)]"
+									className={`grid grid-cols-2 items-center gap-3 p-4 ${matrixRowCols}`}
 								>
 									<label className="col-span-2 min-w-0 text-sm font-medium sm:col-span-1">
 										<span className="sr-only">{M.topic}</span>

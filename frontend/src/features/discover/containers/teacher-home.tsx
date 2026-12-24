@@ -101,10 +101,10 @@ export function TeacherHome({ admin = false }: { admin?: boolean }) {
 			)}
 			<QueryState query={projects} />
 			<QueryState query={bank} />
-			<div className="grid items-start gap-4 lg:grid-cols-2">
+			<div className="grid items-start gap-4 lg:grid-cols-12">
 				{!admin && (
 					<>
-						<div className="max-sm:order-2">
+						<div className="min-w-0 max-sm:order-2 lg:col-span-7">
 							<Panel title={t('My classes', 'Lớp học phụ trách')} icon={School}>
 								<QueryState query={classes} />
 								{list?.items.slice(0, 4).map((c) => (
@@ -117,11 +117,16 @@ export function TeacherHome({ admin = false }: { admin?: boolean }) {
 											<strong>{c.name}</strong>
 											<p className="type-small text-text-secondary">
 												{c.activeMemberCount} {t('students', 'học sinh')}
+												{c.joinCode && (
+													<span className="ml-2 font-mono font-semibold text-brand-strong">
+														{c.joinCode}
+													</span>
+												)}
 											</p>
 										</div>
 										<span
 											className={
-												'rounded-full px-3 py-1 type-caption font-semibold ' +
+												'shrink-0 rounded-full px-3 py-1 type-caption font-semibold ' +
 												(c.pendingMemberCount
 													? 'bg-warning-subtle text-warning-foreground'
 													: 'bg-success-subtle text-success-foreground')
@@ -136,10 +141,12 @@ export function TeacherHome({ admin = false }: { admin?: boolean }) {
 								<Go to={R.classrooms}>{t('All classes', 'Tất cả lớp')}</Go>
 							</Panel>
 						</div>
-						<RecentWork />
+						<div className="min-w-0 lg:col-span-5">
+							<RecentWork />
+						</div>
 					</>
 				)}
-				<div className="contents max-sm:[&>section]:order-3">
+				<div className="contents max-sm:[&>section]:order-3 lg:[&>section]:col-span-6">
 					<Panel
 						title={
 							current
@@ -390,7 +397,7 @@ function RecentWork() {
 						<strong>{r.displayName || r.userName}</strong>
 						<p className="type-small text-text-secondary">{r.title}</p>
 					</div>
-					<strong className="shrink-0 text-success-foreground">
+					<strong className="shrink-0 font-mono tabular-nums text-success-foreground">
 						{r.bestScore === null
 							? '—'
 							: formatPoints(r.bestScore) +

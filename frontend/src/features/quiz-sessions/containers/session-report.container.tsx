@@ -92,13 +92,13 @@ export function SessionReportContainer() {
 					</Link>
 				</Button>
 			</header>
-			<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
 				<Card className="border-border-default bg-surface py-0">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.totalParticipants}
 						</div>
-						<div className="mt-1 text-2xl font-bold text-text-primary">
+						<div className="mt-1 font-display type-h1 tabular-nums text-text-primary">
 							{report.totalParticipants}
 						</div>
 					</CardContent>
@@ -109,7 +109,7 @@ export function SessionReportContainer() {
 						<div className="text-xs text-text-muted">
 							{localize('Overall accuracy', 'Tỷ lệ đúng chung')}
 						</div>
-						<div className="mt-1 text-2xl font-bold text-success-foreground tabular-nums">
+						<div className="mt-1 font-display type-h1 tabular-nums text-success-foreground">
 							{totals.attempts
 								? Math.round((100 * totals.correct) / totals.attempts) + '%'
 								: '—'}
@@ -121,7 +121,7 @@ export function SessionReportContainer() {
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.questionsOpened}
 						</div>
-						<div className="mt-1 text-2xl font-bold text-text-primary">
+						<div className="mt-1 font-display type-h1 tabular-nums text-text-primary">
 							{report.openedQuestionCount} / {report.totalQuestionCount}
 						</div>
 					</CardContent>
@@ -131,7 +131,7 @@ export function SessionReportContainer() {
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.statusLabel}
 						</div>
-						<div className="mt-1">
+						<div className="mt-2">
 							<SessionStatus status={report.status} />
 						</div>
 					</CardContent>

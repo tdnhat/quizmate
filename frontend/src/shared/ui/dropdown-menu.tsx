@@ -18,7 +18,7 @@ export function DropdownMenuContent({
 		<SDK.MenuContent
 			sideOffset={6}
 			className={cn(
-				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-lg text-sm shadow-lg focus-visible:outline-2 focus-visible:outline-ring max-h-(--available-height) overflow-auto border bg-surface text-text-primary min-w-40 p-1',
+				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-(--radius-overlay) text-sm shadow-overlay focus-visible:outline-2 focus-visible:outline-ring max-h-(--available-height) overflow-auto border bg-surface text-text-primary min-w-40 p-1',
 				className,
 			)}
 			{...props}

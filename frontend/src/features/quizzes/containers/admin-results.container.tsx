@@ -2,30 +2,27 @@ import { localize as t } from '@/lib/language';
 import { AdminPageHeader } from '@/shared/ui/admin-page-header';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { SearchBox } from '@/shared/ui/search-box';
-import { useLayoutEffect, useRef } from 'react';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import type { ListField } from '@/shared/ui/list-toolbar';
 import { APP_ROUTES } from '@/config/app-routes';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
 import { resultFilter } from '../mappers/admin-list.mapper';
-import { DetailDrawer } from '@/shared/ui/detail-drawer';
 import { QuizResultsContainer } from './quiz-results.container';
-import { useAdjacentResult, useAllResults } from '../hooks/quizzes.queries';
+import { useAllResults } from '../hooks/quizzes.queries';
 import { ResultListView } from '../views/result-list.view';
 
 export default function AdminResultsContainer() {
 	const { resultId } = useParams();
-	const location = useLocation();
-	if (resultId && !location.state?.resultDrawer) return <QuizResultsContainer admin />;
-	return <ResultsList resultId={resultId} />;
+	if (resultId) return <QuizResultsContainer admin />;
+	return <ResultsList />;
 }
 
-function ResultsList({ resultId }: { resultId?: string }) {
+function ResultsList() {
 	const { params, change, clear } = useListParams();
 	const navigate = useNavigate();
 	const filter = resultFilter(params);
@@ -35,59 +32,18 @@ function ResultsList({ resultId }: { resultId?: string }) {
 		APP_ROUTES.adminResult(id) +
 		'?' +
 		new URLSearchParams({ ...Object.fromEntries(params), page: String(targetPage) });
-	const adjacent = useAdjacentResult();
-	const rows = q.data?.items ?? [];
-	const index = rows.findIndex((row) => String(row.id) === resultId);
-	const offset = (page - 1) * filter.pageSize + index;
-	const state = { resultDrawer: true };
-	const lastAttempt = useRef(resultId);
-	useLayoutEffect(() => {
-		if (resultId) {
-			lastAttempt.current = resultId;
-			return;
-		}
-		if (!lastAttempt.current || !q.data) return;
-		const link = document.getElementById('attempt-' + lastAttempt.current);
-		lastAttempt.current = undefined;
-		const frame = requestAnimationFrame(() => link?.focus());
-		return () => cancelAnimationFrame(frame);
-	}, [resultId, q.data]);
-
-	const pendingMove = useRef<symbol | null>(null);
-	useLayoutEffect(() => {
-		// Ignore a late page response after Back, Close or another route change.
-		return () => {
-			pendingMove.current = null;
-		};
-	}, [resultId, page]);
-
-	function move(direction: 1 | -1) {
-		const row = rows[index + direction];
-		if (row) {
-			navigate(detailUrl(row.id), { replace: true, state });
-			return;
-		}
-		const target = page + direction;
-		const request = Symbol();
-		pendingMove.current = request;
-		adjacent.mutate(
-			{ ...filter, page: target },
-			{
-				onSuccess: ({ items }) => {
-					if (request !== pendingMove.current) return;
-					const item = items[direction === 1 ? 0 : items.length - 1];
-					if (item) navigate(detailUrl(item.id, target), { replace: true, state });
-				},
-			},
-		);
-	}
-	const canMove = index >= 0 && !adjacent.isPending;
 	const fields: ListField[] = [
 		{
 			key: 'source',
 			label: M.source,
 			value: filter.source ?? '',
-			options: { '': M.any, ...M.sources },
+			options: {
+				'': M.any,
+				Solo: t('Solo', 'Solo (Tự luyện)'),
+				Assignment: t('Assignment', 'Assignment (Bài tập)'),
+				SmartPractice: t('Smart practice', 'SmartPractice (Luyện tập thông minh)'),
+				Retry: t('Retry', 'Retry (Làm lại)'),
+			},
 		},
 		{
 			key: 'result',
@@ -124,24 +80,20 @@ function ResultsList({ resultId }: { resultId?: string }) {
 							onChange={(value) => change('search', value)}
 						/>
 					</div>
-					{fields.map((field) => {
-						const source = field.key === 'source';
-						const label = source ? 'Source' : 'IsPassed';
-						return (
-							<SelectField
-								key={field.key}
-								aria-label={label}
-								value={field.value}
-								onChange={(value) => change(field.key, value)}
-							>
-								{Object.entries(field.options).map(([value, text]) => (
-									<SelectOption key={value} value={value}>
-										{value ? (source ? value : text) : label + ': ' + M.any}
-									</SelectOption>
-								))}
-							</SelectField>
-						);
-					})}
+					{fields.map((field) => (
+						<SelectField
+							key={field.key}
+							aria-label={field.label}
+							value={field.value}
+							onChange={(value) => change(field.key, value)}
+						>
+							{Object.entries(field.options).map(([value, text]) => (
+								<SelectOption key={value} value={value}>
+									{value ? text : `${field.label}: ${M.any}`}
+								</SelectOption>
+							))}
+						</SelectField>
+					))}
 				</section>
 				{q.isError ? (
 					<LoadError
@@ -167,26 +119,6 @@ function ResultsList({ resultId }: { resultId?: string }) {
 						onPageSize={(size) => change('pageSize', String(size))}
 						onPage={(p) => change('page', String(p))}
 					/>
-				)}
-				{resultId && (
-					<DetailDrawer
-						title={M.attempt + ' #' + resultId}
-						fullPage={APP_ROUTES.adminResult(Number(resultId)) + '?' + params}
-						onClose={() =>
-							navigate(APP_ROUTES.adminResults + '?' + params, { replace: true })
-						}
-						onPrevious={canMove && offset > 0 ? () => move(-1) : undefined}
-						onNext={
-							canMove && offset + 1 < (q.data?.totalCount ?? 0)
-								? () => move(1)
-								: undefined
-						}
-					>
-						{index >= 0 && (
-							<p className="mb-2 text-sm">{rows[index].studentDisplayName}</p>
-						)}
-						<QuizResultsContainer admin embedded />
-					</DetailDrawer>
 				)}
 			</div>
 		</>

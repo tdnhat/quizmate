@@ -1,6 +1,7 @@
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useId, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { localize } from '@/lib/language';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubjectPickerContainer, type SubjectResponse } from '@/features/curriculum';
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
@@ -22,6 +23,8 @@ interface Props {
 }
 export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 	const save = useSaveClassroom(room?.id);
+	const approvalId = useId();
+	const approvalHintId = useId();
 	const [linked, setLinked] = useState(!!room?.subjectId);
 	const [subject, setSubject] = useState<SubjectResponse | null | undefined>(undefined);
 	const subjectId = subject === undefined ? room?.subjectId : subject?.id;
@@ -83,7 +86,7 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 			title={room ? M.editRoom : M.newRoom}
 			submitText={room ? M.save : M.createRoom}
 			scrollBody
-			className="max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[95dvh] max-sm:translate-y-0 max-sm:rounded-t-container max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+			className="max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[95dvh] max-sm:translate-y-0 max-sm:rounded-t-container max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:[&_[data-slot=dialog-footer]]:grid max-md:[&_[data-slot=dialog-footer]]:grid-cols-2"
 			isDirty={form.formState.isDirty || subject !== undefined}
 			submitDisabled={!form.formState.isValid || (linked && !subjectId)}
 			isSubmitting={save.isPending}
@@ -91,10 +94,28 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 		>
 			<fieldset disabled={save.isPending} className="min-w-0 space-y-4 p-1">
 				<FormField control={form.control} name="name" label={M.roomName} required>
-					{(field, props) => <Input {...field} {...props} maxLength={150} />}
+					{(field, props) => (
+						<Input
+							{...field}
+							{...props}
+							maxLength={150}
+							placeholder={localize('e.g. Math 10A1', 'VD: Toán 10A1')}
+						/>
+					)}
 				</FormField>
 				<FormField control={form.control} name="description" label={M.description}>
-					{(field, props) => <Textarea {...field} {...props} rows={2} maxLength={1000} />}
+					{(field, props) => (
+						<Textarea
+							{...field}
+							{...props}
+							rows={2}
+							maxLength={1000}
+							placeholder={localize(
+								'Short note about the class, schedule, or rules',
+								'Ghi chú ngắn về lớp học, lịch học hoặc yêu cầu',
+							)}
+						/>
+					)}
 				</FormField>
 				<FormField
 					control={form.control}
@@ -145,18 +166,47 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 						}}
 					/>
 				)}
-				<div className="border-t border-border-default pt-4">
-					<FormField control={form.control} name="requireApproval" label={M.approval}>
-						{(field, props) => (
-							<Checkbox
-								{...props}
-								aria-label={M.approval}
-								checked={field.value}
-								onCheckedChange={field.onChange}
-							/>
-						)}
-					</FormField>
-				</div>
+				<Controller
+					control={form.control}
+					name="requireApproval"
+					render={({ field, fieldState }) => (
+						<div className="space-y-1.5">
+							<label
+								htmlFor={approvalId}
+								className="flex cursor-pointer items-start gap-3 rounded-control border border-border-control bg-surface-subtle p-3.5"
+							>
+								<Checkbox
+									id={approvalId}
+									aria-label={M.approval}
+									aria-describedby={approvalHintId}
+									aria-invalid={!!fieldState.error}
+									className="mt-0.5 shrink-0"
+									checked={field.value}
+									onCheckedChange={field.onChange}
+								/>
+								<span className="min-w-0 space-y-0.5">
+									<span className="block text-sm font-medium text-text-primary">
+										{M.approval}
+									</span>
+									<span
+										id={approvalHintId}
+										className="block text-xs text-text-secondary"
+									>
+										{localize(
+											'New students will stay pending until you approve them.',
+											'Học sinh mới sẽ ở trạng thái chờ duyệt cho đến khi bạn chấp thuận.',
+										)}
+									</span>
+								</span>
+							</label>
+							{fieldState.error?.message && (
+								<p data-field-error="" className="text-xs font-medium text-danger">
+									{fieldState.error.message}
+								</p>
+							)}
+						</div>
+					)}
+				/>
 			</fieldset>
 			{save.error && <p role="alert">{getApiErrorMessage(save.error)}</p>}
 		</FormDialog>

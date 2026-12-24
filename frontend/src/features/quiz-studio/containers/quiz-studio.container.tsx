@@ -1458,7 +1458,7 @@ function QuizStudioContent({ mode, startWithAi }: QuizStudioContainerProps) {
 								type="button"
 								size="sm"
 								variant="outline"
-								className="hidden lg:inline-flex"
+								className="md:max-lg:h-8 md:max-lg:px-2.5 md:max-lg:text-xs"
 								disabled={Boolean(managementBlocked)}
 								onClick={() => management.open('discard')}
 							>
@@ -2189,7 +2189,10 @@ export function CreateQuizPage() {
 				<div className="mx-auto flex h-14 max-w-[1264px] items-center gap-4 px-4 sm:h-16 lg:h-20">
 					<Button asChild variant="outline" className="max-lg:hidden">
 						<Link to={APP_ROUTES.home}>
-							← {localize('Teacher home', 'Trang chủ GV')}
+							←{' '}
+							{teacher
+								? localize('Teacher home', 'Trang chủ GV')
+								: localize('Home', 'Trang chủ')}
 						</Link>
 					</Button>
 					<h1 className="type-h3 flex-1 lg:text-center">
@@ -2217,7 +2220,7 @@ export function CreateQuizPage() {
 					</p>
 				</div>
 				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-					<section className="relative flex flex-col items-start gap-2 rounded-container border-2 border-brand-default bg-surface p-4 shadow-card transition hover:shadow-card-hover sm:col-span-2 lg:col-span-1 lg:gap-5 lg:rounded-hero lg:p-7">
+					<section className="relative flex flex-col items-start gap-2 rounded-container border-2 border-brand-default bg-surface p-4 shadow-card transition hover:shadow-card-hover sm:col-span-2 lg:col-span-1 lg:gap-5 lg:rounded-(--radius-hero) lg:p-7">
 						<Sparkles
 							className="hidden size-11 rounded-control bg-brand-subtle p-2 text-brand-strong sm:block sm:max-lg:absolute sm:max-lg:left-4 sm:max-lg:top-4"
 							aria-hidden="true"
@@ -2281,7 +2284,7 @@ export function CreateQuizPage() {
 					</section>
 					{teacher && (
 						<>
-							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:p-6">
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:rounded-(--radius-hero) lg:p-6">
 								<BookOpen
 									className="hidden size-11 rounded-control bg-surface-subtle p-2 text-brand-strong lg:block"
 									aria-hidden="true"
@@ -2311,7 +2314,7 @@ export function CreateQuizPage() {
 									{localize('Choose questions', 'Chọn câu hỏi')} →
 								</Link>
 							</section>
-							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:p-6">
+							<section className="relative flex flex-col items-start gap-2 rounded-container border border-border-control bg-surface p-4 shadow-card transition hover:border-brand-default lg:gap-5 lg:rounded-(--radius-hero) lg:p-6">
 								<LayoutGrid
 									className="hidden size-11 rounded-control bg-surface-subtle p-2 text-brand-strong lg:block"
 									aria-hidden="true"

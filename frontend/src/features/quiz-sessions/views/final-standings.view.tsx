@@ -1,3 +1,4 @@
+import { cn } from '@/lib/cn';
 import { Trophy } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -44,7 +45,14 @@ export function FinalStandingsView({ participants }: FinalStandingsViewProps) {
 										</Badge>
 									)}
 								</span>
-								<Badge variant="secondary" className="shrink-0">
+								<Badge
+									variant="secondary"
+									className={cn(
+										'shrink-0 font-mono tabular-nums',
+										entry.rank === 1 &&
+											'bg-success-subtle font-bold text-success-foreground',
+									)}
+								>
 									{QUIZ_SESSIONS_MESSAGES.host.scoreLabel(entry.score)}
 								</Badge>
 							</li>

@@ -25,6 +25,14 @@ function QuizCount({ status }: { status?: 'Draft' | 'Published' | 'Archived' }) 
 		status,
 		pageSize: 1,
 	});
+	const countColor =
+		status === 'Published'
+			? 'text-success-foreground'
+			: status === 'Draft'
+				? 'text-warning-foreground'
+				: status === 'Archived'
+					? 'text-text-muted'
+					: 'text-brand-strong';
 	return (
 		<Link
 			className="space-y-1 rounded-container border border-border-default bg-surface px-5 py-4 hover:border-brand-default"
@@ -33,7 +41,7 @@ function QuizCount({ status }: { status?: 'Draft' | 'Published' | 'Archived' }) 
 			<span className="text-sm text-text-secondary">
 				{status ? M.statuses[status] : t('All quizzes', 'Tổng số bộ đề')}
 			</span>
-			<strong className="block text-xl text-brand-strong tabular-nums">
+			<strong className={`block text-xl tabular-nums ${countColor}`}>
 				{query.isError ? '—' : (query.data?.totalCount ?? '…')}
 			</strong>
 		</Link>
@@ -130,6 +138,10 @@ export default function AdminQuizzesContainer() {
 					<EmptyState
 						variant="no-results"
 						title={M.noMatchingQuizzes}
+						description={t(
+							'Try clearing your search or switching to the All tab.',
+							'Thử xóa từ khóa hoặc chuyển sang tab Tất cả.',
+						)}
 						onClearFilters={clearFilters}
 					/>
 				) : (

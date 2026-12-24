@@ -17,6 +17,7 @@ export interface ProfileSectionViewProps {
 	managed?: boolean;
 	canRemoveAvatar: boolean;
 	displayName: string;
+	userName?: string;
 	isSaving: boolean;
 	isAvatarBusy: boolean;
 	isDirty: boolean;
@@ -31,6 +32,7 @@ export function ProfileSectionView({
 	managed,
 	canRemoveAvatar,
 	displayName,
+	userName,
 	isSaving,
 	isAvatarBusy,
 	isDirty,
@@ -50,9 +52,14 @@ export function ProfileSectionView({
 					</AvatarFallback>
 				</Avatar>
 
-				<p className="min-w-0 flex-1 basis-28 text-lg font-semibold wrap-anywhere">
-					{displayName}
-				</p>
+				<div className="min-w-0 flex-1 basis-28">
+					<p className="text-lg font-semibold wrap-anywhere">{displayName}</p>
+					{userName && (
+						<p className="font-mono type-caption text-text-secondary wrap-anywhere">
+							@{userName}
+						</p>
+					)}
+				</div>
 				<div className="min-w-0 space-y-1.5">
 					<Label className="sr-only">{ACCOUNT_SETTINGS_MESSAGES.avatarLabel}</Label>
 					<div className="flex flex-wrap items-center gap-2">
@@ -68,7 +75,8 @@ export function ProfileSectionView({
 							<FileInputTrigger
 								className={buttonVariants({
 									variant: 'outline',
-									className: 'min-h-11',
+									size: 'sm',
+									className: 'min-h-10',
 								})}
 							>
 								{isAvatarBusy ? (
@@ -89,7 +97,7 @@ export function ProfileSectionView({
 								size="sm"
 								disabled={isAvatarBusy}
 								onClick={onDeleteAvatar}
-								className="border border-danger rounded-control text-danger hover:text-danger-hover"
+								className="min-h-10 border border-danger rounded-control text-danger hover:text-danger-hover"
 							>
 								<Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
 								{ACCOUNT_SETTINGS_MESSAGES.removeAvatarButton}
@@ -131,7 +139,12 @@ export function ProfileSectionView({
 						required
 					>
 						{(field, fieldProps) => (
-							<Input {...field} {...fieldProps} disabled={isSaving} />
+							<Input
+								{...field}
+								{...fieldProps}
+								className="font-mono"
+								disabled={isSaving}
+							/>
 						)}
 					</FormField>
 
@@ -159,6 +172,7 @@ export function ProfileSectionView({
 							<Input
 								{...field}
 								{...fieldProps}
+								className="font-mono"
 								placeholder={ACCOUNT_SETTINGS_MESSAGES.phonePlaceholder}
 								disabled={isSaving}
 							/>

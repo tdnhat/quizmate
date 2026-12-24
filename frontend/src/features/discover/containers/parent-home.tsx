@@ -7,8 +7,17 @@ import { APP_ROUTES as R } from '@/config/app-routes';
 import { formatPoints } from '@/lib/format';
 import { localize as t } from '@/lib/language';
 import { ChartLine, CheckCircle2 } from '@/shared/icons';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 
 import { Panel, Go, Mastery, QueryState, panel, row } from '../views/dashboard';
+
+function getInitials(name: string): string {
+	const parts = name.trim().split(/\s+/).filter(Boolean);
+	if (parts.length >= 2) {
+		return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+	}
+	return (name.trim().slice(0, 2) || '?').toUpperCase();
+}
 
 export function ParentHome({ user }: { user: number }) {
 	const { hash } = useLocation();
@@ -44,20 +53,26 @@ export function ParentHome({ user }: { user: number }) {
 						role="group"
 						className="flex min-w-0 flex-wrap gap-2 max-md:w-full"
 					>
-						{links?.map((c) => (
-							<button
-								type="button"
-								key={c.linkId}
-								onClick={() => setSelected(c.studentId)}
-								aria-pressed={c.studentId === childId}
-								className="flex min-h-14 items-center gap-3 max-md:flex-1 max-md:px-2 max-md:text-xs rounded-control border-2 border-transparent bg-surface px-4 py-2 type-small font-bold wrap-anywhere aria-pressed:border-brand-strong"
-							>
-								<span className="grid max-md:hidden size-8 shrink-0 place-items-center rounded-full bg-brand-subtle text-brand-strong">
-									{(c.displayName || c.userName).slice(0, 1)}
-								</span>
-								{c.displayName || c.userName}
-							</button>
-						))}
+						{links?.map((c) => {
+							const name = c.displayName || c.userName || '';
+							return (
+								<button
+									type="button"
+									key={c.linkId}
+									onClick={() => setSelected(c.studentId)}
+									aria-pressed={c.studentId === childId}
+									className="flex min-h-14 items-center gap-3 max-md:flex-1 max-md:px-2 max-md:text-xs rounded-control border-2 border-transparent bg-surface px-4 py-2 type-small font-bold wrap-anywhere aria-pressed:border-brand-strong"
+								>
+									<Avatar className="max-md:hidden size-8 shrink-0">
+										<AvatarImage src={c.avatarUrl || undefined} alt="" />
+										<AvatarFallback className="bg-brand-subtle text-xs font-bold text-brand-strong">
+											{getInitials(name)}
+										</AvatarFallback>
+									</Avatar>
+									{name}
+								</button>
+							);
+						})}
 					</div>
 				)}
 				{links?.length === 0 && (
@@ -163,7 +178,12 @@ function Report({
 	const metrics = [
 		[
 			t('Quizzes completed', 'Bài thi đã làm'),
-			d.quizzesCompletedLast7Days,
+			<>
+				{d.quizzesCompletedLast7Days}
+				<span className="ml-1 type-small font-semibold text-text-secondary">
+					{t('quizzes', 'bài')}
+				</span>
+			</>,
 			'text-brand-strong',
 		],
 		[
@@ -179,11 +199,16 @@ function Report({
 					Math.floor((d.studySecondsLast7Days % 3600) / 60) +
 					t('m', 'p')
 				: Math.ceil(d.studySecondsLast7Days / 60) + t(' min', ' phút'),
-			'text-brand-strong',
+			'text-text-default',
 		],
 		[
 			t('Pending tasks', 'Bài tập chưa làm'),
-			d.pendingAssignmentsCount,
+			<>
+				{d.pendingAssignmentsCount}
+				<span className="ml-1 type-small font-semibold text-text-secondary">
+					{t('tasks', 'bài')}
+				</span>
+			</>,
 			'text-warning-foreground',
 		],
 	] as const;
@@ -216,7 +241,7 @@ function Report({
 						</p>
 						<p className={row}>
 							{t('Overall mastery', 'Mức độ thành thạo')}
-							<strong>
+							<strong className="font-mono tabular-nums">
 								{d.skillMap.hasAttempts
 									? formatPoints(d.skillMap.overallMastery) + '%'
 									: '—'}
@@ -239,7 +264,9 @@ function Report({
 						title={t('Skill breakdown', 'Phân tích kỹ năng')}
 						icon={ChartLine}
 					>
-						<Mastery data={d.skillMap} />
+						<div className="[&_strong]:font-mono [&_strong]:tabular-nums">
+							<Mastery data={d.skillMap} />
+						</div>
 						{!d.skillMap.items.length && !d.skillMap.hasPendingAnalytics && (
 							<p className="rounded-lg bg-surface-muted p-3 text-text-secondary">
 								{t(
