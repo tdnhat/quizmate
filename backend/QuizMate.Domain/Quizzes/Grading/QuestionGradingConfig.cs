@@ -6,7 +6,8 @@ namespace QuizMate.Domain.Quizzes.Grading
     internal sealed record QuestionGradingConfig(
         bool CaseSensitive = false,
         bool TrimWhitespace = true,
-        bool AllowPartialCredit = false)
+        bool AllowPartialCredit = false,
+        bool CodeInput = false)
     {
         private static readonly JsonSerializerOptions JsonOptions = new()
         {

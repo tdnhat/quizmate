@@ -38,7 +38,7 @@ export function RowActions({ items, ariaLabel, disabled = false, className }: Ro
 			<DropdownMenuTrigger asChild>
 				<Button
 					type="button"
-					variant="ghost"
+					variant="secondary"
 					size="icon"
 					className={cn('md:size-8', className)}
 					aria-label={ariaLabel}

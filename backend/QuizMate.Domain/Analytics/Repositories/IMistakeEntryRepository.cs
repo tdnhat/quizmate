@@ -5,6 +5,8 @@ namespace QuizMate.Domain.Analytics.Repositories
 {
     public interface IMistakeEntryRepository : IRepository<MistakeEntry>
     {
+        Task ResolvePracticeAsync(int studentId, int entryId, int wrongCount, DateTime now, CancellationToken token);
+
         /// <summary>Tracked rows for every student and question pair in the two sets (a superset of the pairs the caller needs).</summary>
         Task<List<MistakeEntry>> GetForBatchAsync(IReadOnlyCollection<int> studentIds
             , IReadOnlyCollection<int> questionIds

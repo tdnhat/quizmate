@@ -19,7 +19,7 @@ export function IconButton({ label, disabledReason, disabled, ...props }: Props)
 					aria-label={disabled ? text : undefined}
 				>
 					<Button
-						variant="ghost"
+						variant="secondary"
 						size="icon"
 						aria-label={label}
 						disabled={disabled}

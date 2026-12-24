@@ -7,14 +7,20 @@ exemplar: frontend/src/features/account/containers/login.container.tsx
 target: "features/account (login, register, settings)"
 owner: frontend
 status: as-built
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 ## Owns
 
+Login and registration use a single centered form at every width. Registration selects one primary role and sends its numeric value in both the single-item `personas` array and `defaultPersona`. Users can activate more roles in Settings.
+
+Profile, persona, student, teacher and password changes remain separate operations in Settings. The compact header keeps the account menu and offers a family link for eligible users.
+
 The persona container owns form state, grade-specific favorites and unsaved changes. Home shares the student profile mutation and refreshes the session after save or dismissal. StudentSettingsView and TeacherSettingsView render the forms.
 
 Signing in, registering, and the signed-in user's settings: profile, avatar, password and Developer mode. Students can enable Arcade in Settings. The preference is stored in this browser under `quizmate.development-mode.<userId>` and takes effect immediately across tabs. Blocked storage limits the choice to the current page lifetime. The session itself (token, current user, guards) is not here; it lives in `frontend/src/shared/auth/` because every feature reads it.
+
+An eligible student can open the full-page form at `/home#setup` while the grade is unset and onboarding is not dismissed. Home also embeds the same controls. Changing curriculum or grade clears dependent subjects. Saving sends the optional goal (250 characters maximum). Dismissing preserves the previous goal. Login and registration share the Light Cyan auth layout, with the illustration above the form below desktop width.
 
 ## Layout
 

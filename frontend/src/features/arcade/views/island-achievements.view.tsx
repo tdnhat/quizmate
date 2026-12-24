@@ -12,11 +12,11 @@ export function IslandAchievements({ mask }: { mask: number }) {
 	return (
 		<div className="space-y-2">
 			<p>{labels.title} · {M.stars(count, goals.length)}</p>
-			<ul className="space-y-1 text-left text-sm">
+			<ul className="divide-y divide-border-default text-left text-sm">
 				{goals.map(([bit, label]) => {
 					const earned = Boolean(mask & bit);
 					return (
-						<li key={bit} className="flex items-center gap-2 rounded-control bg-surface-muted p-2">
+						<li key={bit} className="flex items-center gap-2 py-2">
 							<span aria-hidden="true" className="text-xl text-brand-on-subtle">
 								{earned ? '★' : '☆'}
 							</span>

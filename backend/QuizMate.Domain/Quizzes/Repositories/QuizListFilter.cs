@@ -18,5 +18,6 @@ namespace QuizMate.Domain.Quizzes.Repositories
         int Page = 1,
         int PageSize = 10,
         string? Status = null,
-        string? Tag = null);
+        string? Tag = null,
+        bool PracticeOnly = false);
 }

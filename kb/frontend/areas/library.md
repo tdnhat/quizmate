@@ -1,7 +1,7 @@
 ---
 kind: fe-area
 area: library
-routes: ["/library"]
+routes: ["/library/host", "/library"]
 backend_areas: [quizzes, results, quiz-sessions]
 exemplar: frontend/src/features/library/hooks/library.queries.ts
 target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions)"
@@ -11,6 +11,10 @@ updated: 2026-12-20
 ---
 
 ## Owns
+
+The Live picker shows the two newest hosted sessions (one below desktop) and links to the full history. Published quiz search and paging are independent of session history.
+
+The saved tab links to quiz detail from the title and to the attempt from the main action. The unqualified library URL still opens authored quizzes.
 
 The signed-in user's own material, in four tabs: quizzes they author (edit, duplicate, archive, reactivate, change visibility, delete), saved quizzes, result history, and hosted live sessions.
 
@@ -52,3 +56,7 @@ Done, including result history (plan D3).
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [Quiz studio area](quiz-studio.md)
 - [Backend quizzes area](../../areas/quizzes.md)
+
+- /library/host searches the user’s published quizzes and forwards one selection to the existing start-host-session route.
+
+Visibility changes require confirmation and refresh the draft, library, subject catalogue, quiz detail and discovery queries.

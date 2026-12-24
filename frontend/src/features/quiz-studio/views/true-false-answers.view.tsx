@@ -1,6 +1,5 @@
 import { optionLetter } from '../utils/option-letter.utility';
 import type { ReactNode } from 'react';
-import { Button } from '@/shared/ui/button';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
 interface Props {
@@ -34,7 +33,7 @@ export function TrueFalseAnswersView({ rows, disabled, renderRadio, onReplace }:
 					const label = standard ? labels[index]! : row.text.trim() || M.choice.text(optionLetter(index));
 					return (
 						<label key={row.id}
-							className="flex min-h-16 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-container border border-border-control p-2 font-semibold hover:bg-surface-muted focus-within:outline-2 focus-within:outline-focus-ring has-checked:border-success has-checked:bg-success-subtle has-checked:text-success-foreground has-disabled:cursor-default">
+							className="flex min-h-24 min-w-0 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[var(--studio-radius-md)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-3 text-base font-semibold text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-accent-bright)] hover:bg-[var(--studio-hover)] has-checked:border-[var(--studio-accent)] has-checked:bg-[var(--studio-accent-soft)] has-checked:text-[var(--studio-accent-bright)] has-checked:hover:border-[var(--studio-accent-bright)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--studio-accent-bright)] has-disabled:cursor-default @md:min-h-28 @md:flex-row">
 							{renderRadio(index, label)}
 							<span className="min-w-0 wrap-anywhere">{label}</span>
 						</label>
@@ -44,9 +43,9 @@ export function TrueFalseAnswersView({ rows, disabled, renderRadio, onReplace }:
 			{!standard && (
 				<div className="space-y-2 text-sm text-text-secondary">
 					<p>{M.choice.legacy}</p>
-					<Button data-replace-pair="" type="button" variant="outline" className="min-h-11" disabled={disabled} onClick={onReplace}>
+					<button data-replace-pair="" type="button" className="studio-btn min-h-11" disabled={disabled} onClick={onReplace}>
 						{M.choice.reset}
-					</Button>
+					</button>
 				</div>
 			)}
 		</div>

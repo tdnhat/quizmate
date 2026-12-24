@@ -21,6 +21,9 @@ export interface ResultResponse {
 	source: string;
 	retryOfResultId?: number | null;
 	canRetryMissed?: boolean;
+	canRetake?: boolean;
+	attemptsUsed?: number | null;
+	attemptLimit?: number | null;
 	assignmentId: number | null;
 	score: number;
 	maxScore: number;
@@ -33,6 +36,8 @@ export interface ResultResponse {
 	timeTaken: number;
 	/** False while an assignment keeps the correct answers hidden. */
 	answersRevealed: boolean;
+	attemptOrderKnown?: boolean;
+	scoreOnly?: boolean;
 	resultAnswers: ResultAnswerResponse[];
 }
 
@@ -59,4 +64,5 @@ export interface ResultSummaryResponse {
 	timeTaken: number;
 	/** False while an assignment keeps the correct answers hidden; the totals are zero then. */
 	answersRevealed: boolean;
+	scoreOnly?: boolean;
 }

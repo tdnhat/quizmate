@@ -73,7 +73,7 @@ export function SearchBox({
 			{draft.length > 0 && (
 				<Button
 					type="button"
-					variant="ghost"
+					variant="secondary"
 					size="icon"
 					onClick={handleClear}
 					aria-label={UI_MESSAGES.searchBox.clearLabel}

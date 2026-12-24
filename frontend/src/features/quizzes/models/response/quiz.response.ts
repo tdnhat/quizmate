@@ -41,11 +41,28 @@ export interface QuestionResponse {
 	audioUrl: string | null;
 	explanation: string | null;
 	/** JSON grading options, e.g. `{"caseSensitive":true}` or `{"allowPartialCredit":true}`. */
+	sectionName?: string | null;
+	outlineTitle?: string | null;
 	gradingConfig: string | null;
 	answers: AnswerResponse[];
 }
 
+export interface ExamSettings {
+ estimatedDifficulty?:number|null;
+ expectedCompletion?:number|null;
+	maxAttempts: number | null;
+	opensAt: string | null;
+	closesAt: string | null;
+	requireLogin: boolean;
+	monitorFocus: boolean;
+	shuffleQuestions: boolean;
+	shuffleAnswers: boolean;
+	showScore: boolean;
+	answerRelease: 'immediate' | 'afterClose' | 'never';
+}
+
 export interface QuizSummaryResponse {
+	examSettings?: ExamSettings | null;
 	hasUnpublishedChanges?: boolean;
 	id: number;
 	title: string;
@@ -88,6 +105,7 @@ export interface TakeQuizAnswerResponse {
 }
 
 export interface TakeQuizQuestionResponse {
+ codeInput?:boolean;
 	id: number;
 	text: string;
 	questionType: QuestionType | string;
@@ -103,5 +121,6 @@ export interface TakeQuizQuestionResponse {
 }
 
 export interface TakeQuizResponse extends QuizSummaryResponse {
+	accessBlock?: 'login' | 'schedule' | 'attempts' | 'assignment' | null;
 	questions: TakeQuizQuestionResponse[];
 }

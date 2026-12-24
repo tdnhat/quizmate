@@ -51,7 +51,7 @@ describe('Detail and system feedback', () => {
 	});
 
 	it.each([ForbiddenPage, NotFoundPage])(
-		'focuses the system heading and supports Home and Back',
+		'focuses the system heading and offers guest navigation',
 		async (Page) => {
 			const user = userEvent.setup();
 			render(
@@ -65,8 +65,15 @@ describe('Detail and system feedback', () => {
 			expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
 			expect(screen.getByRole('link', { name: M.common.goHome })).toHaveAttribute(
 				'href',
-				APP_ROUTES.home,
+				APP_ROUTES.landing,
 			);
+			if (Page === NotFoundPage) {
+				expect(screen.getByRole('link', { name: 'Explore quizzes' })).toHaveAttribute(
+					'href',
+					APP_ROUTES.quizzes,
+				);
+				return;
+			}
 			await user.click(screen.getByRole('button', { name: M.common.goBack }));
 			expect(await screen.findByText('Previous page')).toBeInTheDocument();
 		},

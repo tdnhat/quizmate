@@ -26,6 +26,17 @@ function setup(serverCheck?: (values: QuizStudioFormValues) => ServerPublishChec
 }
 
 describe('usePublishChecklist', () => {
+	it('merges the generic server answer error into the matching rule only for that question', () => {
+		const { result } = setup((values) => ({
+			signature: formSignature(values),
+			errors: [{ questionIndex: 0, field: 'answers', message: 'An answer must have text.' }],
+		}));
+		act(() => result.current.form.setValue('questions', [createEmptyQuestion('Matching'), createEmptyQuestion()]));
+		const answers = result.current.checklist.filter((e) => e.field === 'answers');
+		expect(answers.filter((e) => e.questionIndex === 0)).toHaveLength(1);
+		expect(answers).toContainEqual({ questionIndex: 1, field: 'answers', message: 'An answer must have text.' });
+	});
+
 	it('asks for a subject before publishing', () => {
 		const { result } = setup();
 

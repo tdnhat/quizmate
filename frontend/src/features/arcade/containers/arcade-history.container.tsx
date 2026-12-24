@@ -1,3 +1,7 @@
+import { localize } from '@/lib/language';
+import { Link } from 'react-router-dom';
+import { Button } from '@/shared/ui/button';
+import { Kiu } from '@/shared/brand/kiu';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -25,26 +29,46 @@ export default function ArcadeHistoryContainer() {
 	const topicName = (id: number) => names.get(id) ?? M.unknownTopic;
 
 	return (
-		<div className="page-reading space-y-6">
+		<div className="page-data space-y-6">
 			<PageHeader
+				icon={<Kiu pose={3} className="w-14 shrink-0 sm:w-20" />}
 				title={M.history}
+				actions={
+					<Button asChild>
+						<Link to={R.arcade}>{localize('New session', 'Chơi phiên mới')}</Link>
+					</Button>
+				}
 				subtitle={M.historySubtitle}
 				breadcrumbs={[{ label: M.title, to: R.arcade }, { label: M.history }]}
 			/>
-			{topics.isError ? (
-				<LoadError mode="inline" onRetry={() => void topics.refetch()} />
-			) : (
-				<ListToolbar
-					fields={[{
-						key: 'topic',
-						label: M.topicFilter,
-						value: String(topicId ?? ''),
-						options: { '': M.allTopics, ...Object.fromEntries(names) },
-					}]}
-					onChange={change}
-					onClear={() => clear(['topic'])}
-				/>
-			)}
+			<div className="grid items-center gap-4 sm:grid-cols-[16rem_minmax(0,1fr)]">
+				{history.data && !history.isError && (
+					<div className="rounded-container border border-border-default bg-surface p-5">
+						<p className="text-sm text-text-secondary">
+							{localize('Matching sessions', 'Số phiên phù hợp')}
+						</p>
+						<strong className="text-2xl tabular-nums">{history.data.totalCount}</strong>
+					</div>
+				)}
+				<div className="min-w-0 rounded-container border border-border-default bg-surface p-4">
+					{topics.isError ? (
+						<LoadError mode="inline" onRetry={() => void topics.refetch()} />
+					) : (
+						<ListToolbar
+							fields={[
+								{
+									key: 'topic',
+									label: M.topicFilter,
+									value: String(topicId ?? ''),
+									options: { '': M.allTopics, ...Object.fromEntries(names) },
+								},
+							]}
+							onChange={change}
+							onClear={() => clear(['topic'])}
+						/>
+					)}
+				</div>
+			</div>
 			{history.isError ? (
 				<LoadError
 					mode="inline"

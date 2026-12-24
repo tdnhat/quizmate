@@ -1,17 +1,13 @@
 @import '@ui-sdk/core/layer.css';
 
 @layer theme, base, components, utilities;
-@import '@fontsource-variable/nunito/index.css';
-@import '@fontsource-variable/inter/index.css';
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/500.css';
-@import '@fontsource/be-vietnam-pro/600.css';
-@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
+@import './tokens.css';
 @import './theme.css';
 
 @layer base {
@@ -20,6 +16,7 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+		font: var(--type-body);
 	}
 
 	/* Match the activation target, including controls rendered in portals. */
@@ -98,21 +95,6 @@
 }
 
 :root {
-	color-scheme: light dark;
-}
-:root[data-theme='light'] {
 	color-scheme: light;
 }
-:root[data-theme='dark'] {
-	color-scheme: dark;
-}
-@custom-variant dark {
-	&:where([data-theme='dark'], [data-theme='dark'] *) {
-		@slot;
-	}
-	@media (prefers-color-scheme: dark) {
-		&:where(:root:not([data-theme]), :root:not([data-theme]) *) {
-			@slot;
-		}
-	}
-}
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

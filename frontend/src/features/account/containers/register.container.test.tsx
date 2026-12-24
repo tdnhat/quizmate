@@ -47,13 +47,13 @@ describe('RegisterContainer', () => {
 	it('explains each persona and the password policy before submission', () => {
 		renderRegister();
 		for (const [name, hint] of Object.entries(ACCOUNT_REGISTER_MESSAGES.roleDescriptions)) {
-			expect(screen.getByRole('checkbox', { name })).toHaveAccessibleDescription(hint);
+			expect(screen.getByRole('radio', { name })).toHaveAccessibleDescription(hint);
 		}
 		const password = screen.getByLabelText(/^Password/i);
 		expect(password).toHaveAttribute('autocomplete', 'new-password');
 		expect(password).toHaveAccessibleDescription(/8 characters/);
 	});
-	it('sends numeric roles and resets the default when a selected role is removed', async () => {
+	it('sends the selected primary role as the only initial persona and the default', async () => {
 		const user = userEvent.setup();
 		const register = vi.spyOn(accountApi, 'register').mockRejectedValue(new Error());
 		renderRegister();
@@ -61,20 +61,19 @@ describe('RegisterContainer', () => {
 		await user.type(screen.getByLabelText(/Email/i), 'alice@example.com');
 		await user.type(screen.getByLabelText(/^Password/i), 'fixture-only');
 		await user.type(screen.getByLabelText(/Confirm password/i), 'fixture-only');
-		await user.click(screen.getByRole('checkbox', { name: 'Teacher' }));
-		await user.click(screen.getByRole('combobox', { name: /Default role/i }));
-		await user.click(await screen.findByRole('option', { name: 'Teacher' }));
-		await user.click(screen.getByRole('checkbox', { name: 'Teacher' }));
-		await user.click(screen.getByRole('checkbox', { name: 'Parent' }));
-		expect(screen.getByRole('combobox', { name: /Default role/i })).toHaveTextContent(
-			'Student',
-		);
+		expect(screen.getByRole('radio', { name: 'Student' })).toBeChecked();
+		await user.click(screen.getByRole('radio', { name: 'Teacher' }));
+		expect(screen.getByRole('radio', { name: 'Student' })).not.toBeChecked();
+		await user.click(screen.getByRole('radio', { name: 'Parent' }));
+		expect(screen.getByRole('radio', { name: 'Teacher' })).not.toBeChecked();
+		expect(screen.getByRole('radio', { name: 'Parent' })).toBeChecked();
+		expect(screen.queryByRole('combobox', { name: /Default role/i })).toBeNull();
 		await user.click(
 			screen.getByRole('button', { name: ACCOUNT_REGISTER_MESSAGES.submitButton }),
 		);
 		await waitFor(() => expect(register).toHaveBeenCalled());
 		expect(register).toHaveBeenCalledWith(
-			expect.objectContaining({ personas: [0, 2], defaultPersona: 0 }),
+			expect.objectContaining({ personas: [2], defaultPersona: 2 }),
 		);
 	});
 

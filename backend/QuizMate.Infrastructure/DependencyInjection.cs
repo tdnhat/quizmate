@@ -3,15 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Email;
+using QuizMate.Application.AiChat;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
+using QuizMate.Infrastructure.AiChat;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
 using QuizMate.Infrastructure.Email;
 using QuizMate.Infrastructure.Hangfire;
-using QuizMate.Infrastructure.Http;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
@@ -51,16 +52,10 @@ namespace QuizMate.Infrastructure
                 services.AddScoped<IImageStorage, CloudinaryService>();
             }
 
-            services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
-            services.AddTransient<QuizAiServiceHmacHandler>();
-            services.AddSingleton<QuizAiConcurrencyGate>();
-            services.AddHttpClient<IQuizAiService, QuizAiService>((serviceProvider, client) =>
-                {
-                    var settings = serviceProvider.GetRequiredService<IOptions<QuizAiServiceSettings>>().Value;
-                    client.BaseAddress = new Uri(settings.BaseUrl);
-                    client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
-                })
-                .AddHttpMessageHandler<QuizAiServiceHmacHandler>();
+            services.Configure<AiChatSettings>(configuration.GetSection(AiChatSettings.SectionName));
+            services.AddSingleton<AiChatConcurrencyGate>();
+            services.AddSingleton<AiChatClientFactory>();
+            services.AddSingleton<IAiChatRuntime, AiChatRuntime>();
 
             var emailSettings = configuration.GetSection(EmailSettings.SectionName).Get<EmailSettings>()
                 ?? new EmailSettings();

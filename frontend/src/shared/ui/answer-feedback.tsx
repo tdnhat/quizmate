@@ -12,7 +12,7 @@ export function AnswerFeedbackBanner({ verdict, title, children, heading = false
 	const Title = heading ? 'h2' : 'p';
 	return (
 		<div role={heading ? undefined : 'status'} className={cn(
-			'space-y-2 rounded-container border p-4 wrap-anywhere',
+			'space-y-2 border-s-4 px-4 py-3 wrap-anywhere',
 			verdictStyles[verdict],
 		)}>
 			<Title className="flex items-center gap-2 font-display text-lg font-extrabold">

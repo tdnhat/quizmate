@@ -1,20 +1,22 @@
+import { localize } from '@/lib/language';
 import { SessionStatus } from '../views/session-status.view';
 import { QuestionRates } from '../views/question-rates.view';
 import { questionRate } from '../utils/question-rate.utility';
-import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import { Link, useParams } from 'react-router-dom';
+
+import { isApiError } from '@/shared/api/api-error';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
 import { parseEntityId } from '@/lib/entity-id';
-import { BarChart3, CheckCircle2, XCircle, Clock } from '@/shared/icons';
+import { CheckCircle2, XCircle, Clock } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Progress } from '@/shared/ui/progress';
-import { PageHeader } from '@/shared/ui/page-header';
+
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
 import { useSessionReport, useSessionResults } from '../hooks/quiz-sessions.queries';
 import { FinalStandingsView } from '../views/final-standings.view';
@@ -24,7 +26,11 @@ export function SessionReportContainer() {
 	const sessionId = parseEntityId(rawId);
 	const reportQuery = useSessionReport(sessionId);
 	// Standings are a separate read; the report stays usable when it fails.
-	const resultsQuery = useSessionResults(sessionId, Boolean(sessionId));
+	const resultsQuery = useSessionResults(sessionId, reportQuery.isSuccess);
+
+	if (isApiError(reportQuery.error) && reportQuery.error.status === 403) {
+		return <Navigate replace to={APP_ROUTES.forbidden} />;
+	}
 
 	if (!sessionId) {
 		return (
@@ -56,37 +62,38 @@ export function SessionReportContainer() {
 		);
 	}
 
+	const totals = report.questions.reduce(
+		(stats, q) => ({
+			correct: stats.correct + q.correctCount,
+			attempts: stats.attempts + questionRate(q).total,
+		}),
+		{ correct: 0, attempts: 0 },
+	);
 	const heldAt = formatDateTime(report.startedAt ?? report.completedAt);
 
 	return (
-		<div className="page-data space-y-6">
-			<PageHeader
-				title={QUIZ_SESSIONS_MESSAGES.report.title}
-				breadcrumbs={[
-					{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
-					{
-						label: UI_MESSAGES.breadcrumb.sessions,
-						to: APP_ROUTES.library + '?tab=sessions',
-					},
-					{ label: QUIZ_SESSIONS_MESSAGES.report.title },
-				]}
-				subtitle={
-					heldAt
-						? `${report.quizTitle} · ${QUIZ_SESSIONS_MESSAGES.report.heldAt(heldAt)}`
-						: report.quizTitle
-				}
-				icon={<BarChart3 className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />}
-				actions={
-					<Button asChild variant="outline">
-						<Link to={`${APP_ROUTES.library}?tab=sessions`}>
-							{QUIZ_SESSIONS_MESSAGES.report.backToLibrary}
-						</Link>
-					</Button>
-				}
-			/>
-
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-				<Card className="border-border-default bg-surface">
+		<div className="mx-auto max-w-[1136px] space-y-5 px-4 pb-10 sm:px-6">
+			<header className="flex flex-wrap items-center gap-3 border-b border-border-default bg-surface py-4">
+				<Button asChild variant="outline">
+					<Link to={APP_ROUTES.library + '?tab=sessions'}>
+						{QUIZ_SESSIONS_MESSAGES.report.backToLibrary}
+					</Link>
+				</Button>
+				<div className="min-w-0 flex-1 basis-52">
+					<h1 className="type-h3">{QUIZ_SESSIONS_MESSAGES.report.title}</h1>
+					<p className="text-sm wrap-anywhere text-text-secondary">
+						{report.quizTitle}
+						{heldAt && ' · ' + QUIZ_SESSIONS_MESSAGES.report.heldAt(heldAt)}
+					</p>
+				</div>
+				<Button asChild>
+					<Link to={APP_ROUTES.hostPicker}>
+						{localize('New session', 'Mở phiên mới')}
+					</Link>
+				</Button>
+			</header>
+			<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+				<Card className="border-border-default bg-surface py-0">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.totalParticipants}
@@ -97,7 +104,19 @@ export function SessionReportContainer() {
 					</CardContent>
 				</Card>
 
-				<Card className="border-border-default bg-surface">
+				<Card className="min-w-0 border-border-default bg-surface py-0">
+					<CardContent className="p-4">
+						<div className="text-xs text-text-muted">
+							{localize('Overall accuracy', 'Tỷ lệ đúng chung')}
+						</div>
+						<div className="mt-1 text-2xl font-bold text-success-foreground tabular-nums">
+							{totals.attempts
+								? Math.round((100 * totals.correct) / totals.attempts) + '%'
+								: '—'}
+						</div>
+					</CardContent>
+				</Card>
+				<Card className="min-w-0 border-border-default bg-surface py-0">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.questionsOpened}
@@ -107,7 +126,7 @@ export function SessionReportContainer() {
 						</div>
 					</CardContent>
 				</Card>
-				<Card className="border-border-default bg-surface">
+				<Card className="border-border-default bg-surface py-0">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.report.statusLabel}
@@ -119,10 +138,10 @@ export function SessionReportContainer() {
 				</Card>
 			</div>
 
-			<QuestionRates questions={report.questions} />
 			{resultsQuery.data && (
 				<FinalStandingsView participants={resultsQuery.data.participants} />
 			)}
+			<QuestionRates questions={report.questions} />
 
 			<div className="space-y-4">
 				{report.questions.map((q) => {

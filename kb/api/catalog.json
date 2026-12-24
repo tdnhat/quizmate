@@ -1,10 +1,10 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 165,
+    "operations": 175,
     "compatibility_routes": 0,
     "unresolved": 0,
-    "controllers": 17
+    "controllers": 18
   },
   "operations": [
     {
@@ -545,6 +545,31 @@
       "style": "cqrs"
     },
     {
+      "operationId": "Analytics.CheckMistake",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "CheckMistake",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "POST",
+      "route": "api/analytics/mistakes/check",
+      "params": [
+        {
+          "name": "request",
+          "type": "CheckMistakeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "bool",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
       "operationId": "Analytics.GetMyMistakes",
       "area": "analytics",
       "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
@@ -564,6 +589,27 @@
       "auth": {
         "anonymous": false,
         "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetMyProgress",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetMyProgress",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/progress/mine",
+      "params": [],
+      "response": "LearningProgressResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1012,6 +1058,34 @@
       "auth": {
         "anonymous": false,
         "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.GetManagedSubmissions",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "GetManagedSubmissions",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/submissions",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListManagedSubmissionsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ManagedSubmissionResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -3513,31 +3587,6 @@
       "style": "cqrs"
     },
     {
-      "operationId": "Quiz.GenerateAiQuiz",
-      "area": "quizzes",
-      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
-      "controller": "QuizController",
-      "action": "GenerateAiQuiz",
-      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
-      "verb": "POST",
-      "route": "api/quizzes/generate-draft",
-      "params": [
-        {
-          "name": "request",
-          "type": "GenerateQuizRequest",
-          "source": "body"
-        }
-      ],
-      "response": "GeneratedQuizDraftResponse",
-      "auth": {
-        "anonymous": false,
-        "roles": [],
-        "policy": null,
-        "attributes": []
-      },
-      "style": "cqrs"
-    },
-    {
       "operationId": "Quiz.GenerateQuizFromMatrix",
       "area": "quizzes",
       "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
@@ -4515,6 +4564,231 @@
         }
       ],
       "response": "ResultResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.List",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "List",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "GET",
+      "route": "api/ai-conversations",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListAiConversationsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<AiConversationSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.Create",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "Create",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "POST",
+      "route": "api/ai-conversations",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateAiConversationRequest",
+          "source": "body"
+        }
+      ],
+      "response": "AiConversationDetailsResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.GetById",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "GetById",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "GET",
+      "route": "api/ai-conversations/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "AiConversationDetailsResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.Rename",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "Rename",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "PATCH",
+      "route": "api/ai-conversations/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "RenameAiConversationRequest",
+          "source": "body"
+        }
+      ],
+      "response": "AiConversationSummaryResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.Archive",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "Archive",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/archive",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.SendMessage",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "SendMessage",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/messages",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "SendAiMessageRequest",
+          "source": "body"
+        }
+      ],
+      "response": "none",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.ApplyProposal",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "ApplyProposal",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/apply",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "messageId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "ApplyAiProposalRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SaveQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "AiConversation.DismissProposal",
+      "area": "unknown",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AiConversationController",
+      "action": "DismissProposal",
+      "file": "backend/QuizMate.Api/Controllers/AiConversationController.cs",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/dismiss",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "messageId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
       "auth": {
         "anonymous": false,
         "roles": [],

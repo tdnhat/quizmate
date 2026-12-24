@@ -41,6 +41,7 @@ export function SubjectTableView({
 	return (
 		<DataTable
 			cardsBelow="lg"
+			className="max-lg:[&_dl]:flex max-lg:[&_dl]:flex-wrap max-lg:[&_dl]:items-center max-lg:[&_dl]:gap-2 max-lg:[&_dt]:sr-only max-lg:[&_li]:p-3"
 			columns={columns}
 			rows={rows}
 			getRowId={(row) => row.id}

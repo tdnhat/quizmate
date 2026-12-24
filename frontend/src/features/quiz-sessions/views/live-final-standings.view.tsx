@@ -1,4 +1,4 @@
-import { Trophy } from '@/shared/icons';
+import { Kiu } from '@/shared/brand/kiu';
 import { Badge } from '@/shared/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
@@ -14,16 +14,16 @@ export function LiveFinalStandingsView({ results }: LiveFinalStandingsViewProps)
 	return (
 		<Card className="border-border-default bg-surface">
 			<CardHeader className="text-center">
-				<Trophy className="mx-auto mb-2 h-10 w-10 text-warning" aria-hidden="true" />
+				<Kiu pose={11} className="mx-auto mb-2 w-24" />
 				<CardTitle className="text-xl text-text-primary">
 					{QUIZ_SESSIONS_MESSAGES.participate.endedTitle}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className="space-y-3">
+			<CardContent className="divide-y divide-border-default">
 				{(results ?? []).map((entry) => (
 					<div
 						key={entry.participantId}
-						className="flex items-center justify-between rounded-lg border border-border-subtle px-3 py-2 text-sm"
+						className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm wrap-anywhere"
 					>
 						<span className="font-medium text-text-primary">
 							#{entry.rank} {entry.username}

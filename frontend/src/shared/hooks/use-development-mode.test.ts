@@ -9,6 +9,15 @@ describe('Developer mode', () => {
 		localStorage.removeItem('quizmate.development-mode.42');
 	});
 
+	it.each([true, false])('uses only the release flag in production (%s)', (released) => {
+		vi.stubEnv('DEV', false);
+		vi.stubEnv('VITE_ARCADE_PRACTICE', String(released));
+		localStorage.setItem('quizmate.development-mode.41', String(!released));
+		const mode = renderHook(() => useDevelopmentMode(41));
+		act(() => mode.result.current[1](!released));
+		expect(mode.result.current[0]).toBe(released);
+	});
+
 	it('updates subscribers immediately and remembers the choice for this account', () => {
 		vi.stubEnv('VITE_ARCADE_PRACTICE', 'false');
 		const settings = renderHook(() => useDevelopmentMode(41));

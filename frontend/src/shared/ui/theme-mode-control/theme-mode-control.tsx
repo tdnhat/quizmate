@@ -37,7 +37,7 @@ export function ThemeModeControl({
 			onValueChange={setPreference}
 			isCompact={isCompact}
 			size={size}
-			className={cn(isCompact && 'w-full', className)}
+			className={cn(isCompact && 'w-full flex-nowrap', className)}
 		/>
 	);
 }

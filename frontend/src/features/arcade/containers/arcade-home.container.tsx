@@ -1,3 +1,6 @@
+import { localize } from '@/lib/language';
+import { Kiu } from '@/shared/brand/kiu';
+import { subjectLabel, gradeLabel } from '@/features/curriculum';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
@@ -48,15 +51,40 @@ export default function ArcadeHomeContainer() {
 	const filtered = !!(search || grade || subject || review);
 
 	return (
-		<div className="page-reading space-y-4 sm:space-y-6">
+		<div className="page-data space-y-4 sm:space-y-6">
 			<PageHeader
+				icon={<Kiu pose={12} className="w-14 shrink-0 sm:w-20" />}
 				title={M.title}
 				subtitle={<span className="max-sm:sr-only">{M.subtitle}</span>}
 			/>
-			<TreasureCover />
+			<div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]">
+				<TreasureCover />
+				{topics.data && !topics.isError && (
+					<dl className="grid gap-3 rounded-container border border-brand-border bg-brand-subtle p-5">
+						{[
+							[localize('Topics', 'Chủ đề'), all.length],
+							[
+								localize('In progress', 'Đang luyện'),
+								all.filter((topic) => topic.activeSessionId).length,
+							],
+							[
+								localize('To review', 'Cần ôn lại'),
+								all.reduce((n, topic) => n + topic.reviewCount, 0),
+							],
+						].map(([label, value]) => (
+							<div key={label} className="flex items-center justify-between gap-3">
+								<dt>{label}</dt>
+								<dd className="text-2xl font-bold tabular-nums text-brand-strong">
+									{value}
+								</dd>
+							</div>
+						))}
+					</dl>
+				)}
+			</div>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="type-h2">{M.browse}</h2>
-				<Button variant="ghost" className="min-h-11" asChild>
+				<Button variant="secondary" className="min-h-11" asChild>
 					<Link to={R.arcadeHistory}>
 						<History aria-hidden="true" />
 						{M.history}
@@ -72,7 +100,7 @@ export default function ArcadeHomeContainer() {
 				/>
 			) : (
 				<section className="space-y-4">
-					<div className="grid grid-cols-2 gap-2 sm:flex">
+					<div className="grid grid-cols-2 gap-3 rounded-container border border-border-default bg-surface p-4 lg:flex">
 						<SearchBox
 							className="col-span-2 min-w-0 sm:flex-1 [&_button]:size-11 [&_input]:min-h-11"
 							value={query}
@@ -90,7 +118,7 @@ export default function ArcadeHomeContainer() {
 							<SelectOption value="">{M.allGrades}</SelectOption>
 							{grades.map((g) => (
 								<SelectOption key={g} value={g}>
-									{g}
+									{gradeLabel(g)}
 								</SelectOption>
 							))}
 						</SelectField>
@@ -103,7 +131,7 @@ export default function ArcadeHomeContainer() {
 							<SelectOption value="">{M.allSubjects}</SelectOption>
 							{subjects.map((s) => (
 								<SelectOption key={s} value={s}>
-									{s}
+									{subjectLabel(s)}
 								</SelectOption>
 							))}
 						</SelectField>
@@ -119,7 +147,7 @@ export default function ArcadeHomeContainer() {
 					{!topics.data ? (
 						<Skeleton className="h-56" />
 					) : visible.length ? (
-						<ul className="grid gap-4 sm:grid-cols-2">
+						<ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 							{ordered.map((t) => (
 								<li
 									key={t.id}
@@ -137,10 +165,8 @@ export default function ArcadeHomeContainer() {
 												{t.name}
 											</strong>
 											<span className="type-small block wrap-anywhere text-text-subtle">
-												{t.subject}
-												{!t.subject
-													.split(' (')[0]
-													.endsWith(` - ${t.grade}`) && ` · ${t.grade}`}
+												{subjectLabel(t.subject, t.grade) ||
+													gradeLabel(t.grade)}
 											</span>
 											<span className="flex flex-wrap items-center gap-2 pt-2">
 												<span className="type-small">

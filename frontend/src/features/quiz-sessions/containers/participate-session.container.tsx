@@ -63,7 +63,9 @@ export function ParticipateSessionContainer() {
 	}
 
 	const { phase, currentQuestion } = live;
-	const score = live.finalResults?.find((entry) => !entry.isGuest && entry.userId === user?.id)?.score ?? live.score;
+	const score =
+		live.finalResults?.find((entry) => !entry.isGuest && entry.userId === user?.id)?.score ??
+		live.score;
 
 	if (live.isJoining && phase !== 'ended') {
 		return <PageLoader />;
@@ -83,8 +85,13 @@ export function ParticipateSessionContainer() {
 	}
 
 	return (
-		<div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-center gap-4 p-4">
-			<div className="flex items-center justify-between rounded-lg border border-border-default bg-surface px-4 py-3">
+		<div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-4xl flex-col gap-3 sm:gap-5 justify-start p-4">
+			<div
+				className={
+					(phase === 'question' ? 'max-lg:sr-only ' : '') +
+					'flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-surface px-4 py-3'
+				}
+			>
 				{score !== undefined && <Badge variant="secondary">{M.yourScore(score)}</Badge>}
 				<span
 					aria-live="polite"
@@ -97,15 +104,17 @@ export function ParticipateSessionContainer() {
 			</div>
 
 			{live.offline && phase !== 'ended' && (
-				<p role="status" className="rounded-control bg-warning-subtle p-3 text-sm font-medium text-warning-foreground">
+				<p
+					role="status"
+					className="rounded-control bg-warning-subtle p-3 text-sm font-medium text-warning-foreground"
+				>
 					{M.offline}
 				</p>
 			)}
 			{phase === 'waiting' && (
-				<Card className="border-border-default bg-surface text-center">
+				<Card className="border-brand-border bg-brand-subtle text-center">
 					<CardContent className="space-y-4 p-8">
-						<Users className="mx-auto size-10 text-brand" aria-hidden="true" />
-						<h1 aria-live="polite" className="text-xl font-bold text-text-primary">
+						<h1 aria-live="polite" className="text-2xl font-bold text-text-primary">
 							{M.waitingTitle}
 						</h1>
 					</CardContent>
@@ -113,9 +122,9 @@ export function ParticipateSessionContainer() {
 			)}
 
 			{phase === 'between' && (
-				<Card className="border-border-default bg-surface text-center">
+				<Card className="border-brand-border bg-brand-subtle text-center">
 					<CardContent className="space-y-3 p-8">
-						<h1 aria-live="polite" className="text-xl font-bold text-text-primary">
+						<h1 aria-live="polite" className="text-2xl font-bold text-text-primary">
 							{M.betweenQuestionsTitle}
 						</h1>
 					</CardContent>
@@ -124,6 +133,9 @@ export function ParticipateSessionContainer() {
 
 			{phase === 'question' && currentQuestion && (
 				<ParticipateQuestionCardView
+					rank={live.rank}
+					playerName={live.playerName}
+					questionCount={live.questionCount}
 					question={currentQuestion}
 					remainingSeconds={live.remainingSeconds}
 					isTimeUp={live.isTimeUp}
@@ -133,7 +145,7 @@ export function ParticipateSessionContainer() {
 					isSubmitting={live.isSubmitting}
 					feedback={live.feedback}
 					answerKey={live.answerKey}
-					onSubmit={() => void live.submitAnswer()}
+					onSubmit={(answer) => void live.submitAnswer(answer)}
 				/>
 			)}
 

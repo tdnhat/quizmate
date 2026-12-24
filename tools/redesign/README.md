@@ -22,4 +22,4 @@ node tools/redesign/capture.cjs "$qa/current" R "$qa/baseline"
 node tools/redesign/flows.cjs
 ```
 
-Replace `R` with a pattern such as `'R20|R29'` to check a few routes. Leave out the baseline folder to capture only. Review the images before replacing the baseline. Record [new evidence](../../docs/verification.md) in the PR or issue. See [previous runs](../../docs/archive/qa/frontend.md) for historical context.
+Replace `R` with a pattern such as `'R20|R29'` to check a few routes. Leave out the baseline folder to capture only. Review the images before replacing the baseline. Record [new evidence](../../docs/verification.md) in the PR or issue.

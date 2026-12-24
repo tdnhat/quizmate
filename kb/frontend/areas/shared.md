@@ -12,6 +12,10 @@ updated: 2026-12-21
 
 ## Owns
 
+Secondary buttons and icon actions keep a muted fill and control border. Interactive cards retain their own frame inside panels.
+
+The desktop header uses Ctrl+K to focus search. Enter searches quizzes, and links offer subject search or room entry for a six-character code. The Studio group contains the editor and library. Sources, templates and matrix actions live inside Studio. The learning page includes the mistake notebook.
+
 Code with no business meaning that two or more features use: configuration, pure utilities, the HTTP and realtime clients, the session, notifications, form helpers, and the shared UI kit. Layers, enforced by ESLint `no-restricted-imports` in `frontend/eslint.config.js`: `config → lib → shared → shared/ui → features`.
 
 ## Layout
@@ -27,17 +31,15 @@ Code with no business meaning that two or more features use: configuration, pure
 - `frontend/src/shared/ui/`: ui-sdk controls, Radix Slot, and composites `page-loader/`, `empty-state/`, `load-error/`, `confirm-dialog/`, `form-dialog/`, `data-table/`, `pagination/`, `row-actions/`, `search-box/`, `routed-tabs/`, `tag-input/`; default copy in `ui-messages.const.ts`.
 - Styles: `frontend/src/styles/theme.css` (semantic tokens), `frontend/src/styles/tailwind.css`.
 
-## Aqua Pop
+## Studio theme and gallery
 
-The application, Gallery and portalled controls share the root cyan brand and focus tokens. Use pointer cursors on enabled actions and preserve text entry, dragging and disabled states. Shared Progress uses a 12px track. An omitted or null value means indeterminate progress, while zero is a known value.
+Portalled controls inherit brand and focus tokens from the active route at the document root. Use pointer cursors on enabled actions and preserve text entry, dragging and disabled states. Shared Progress uses a 12px track. An omitted or null value means indeterminate progress, while zero is a known value.
 
 Pagination hides both compact and full controls at zero results. Password visibility controls use localized action and field names for both tooltip and accessible label.
 
-Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/design-system/aqua-pop.md) for container widths and focus behavior.
+The `/__ui` development route follows [Light Cyan](../../../docs/design-system/light-cyan.md) and shares tokens from `frontend/src/styles/tokens.css` and `frontend/src/styles/theme.css`. Studio and portals follow the same light color scheme.
 
-The development gallery at `/__ui?tab=aqua` uses local samples for selection, hints, feedback, streaks and scores. Theme selection uses the app preference. See [component states](../../../docs/design-system/aqua-pop.md). Nunito Variable is for display text and Be Vietnam Pro is for reading.
-
-Use `AnswerOption` for live and solo choice inputs. It accepts a selection but no answer key. Use `ReviewedOption` only for released answers. `AnswerFeedbackBanner` displays the supplied verdict, including partial credit. `StudyBadge` only formats a supplied label. The caller owns the score and its visibility.
+Solo attempts use AttemptAnswerView for choices and AnswerInputView for other formats. Use `AnswerOption` for live choices. It accepts a selection but no answer key. Use `ReviewedOption` only for released answers. `AnswerFeedbackBanner` displays the supplied verdict, including partial credit. `StudyBadge` only formats a supplied label. The caller owns the score and its visibility.
 
 ## Data and state
 

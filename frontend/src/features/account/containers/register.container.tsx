@@ -75,10 +75,9 @@ export function RegisterContainer() {
 	return (
 		<RegisterFormView
 			control={form.control}
-			onChangeRoles={(roles) => {
-				form.setValue('personas', roles, { shouldDirty: true });
-				if (!roles.includes(form.getValues('defaultPersona')))
-					form.setValue('defaultPersona', roles[0]!, { shouldValidate: true });
+			onChangeRole={(role) => {
+				form.setValue('personas', [role], { shouldDirty: true });
+				form.setValue('defaultPersona', role, { shouldValidate: true });
 			}}
 			isSubmitting={registerMutation.isPending}
 			formError={formError}

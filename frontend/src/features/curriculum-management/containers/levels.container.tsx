@@ -18,7 +18,7 @@ import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
-import { PageHeader } from '@/shared/ui/page-header';
+import { AdminPageHeader } from '@/shared/ui/admin-page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
 import { levelSchema, type LevelValues } from '../configurations/level.schema';
@@ -47,9 +47,10 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const curricula = useManagedCurriculums();
 	const options = curricula.data ?? [];
-	const curriculumId = choice && options.some((c) => c.id === choice)
-		? choice
-		: (options.find((c) => c.isActive)?.id ?? options[0]?.id ?? 0);
+	const curriculumId =
+		choice && options.some((c) => c.id === choice)
+			? choice
+			: (options.find((c) => c.isActive)?.id ?? options[0]?.id ?? 0);
 	const grades = useManagedGrades(grade ? curriculumId : 0);
 	const toggle = useToggleLevel(grade);
 	const remove = useDeleteLevel(grade);
@@ -62,8 +63,7 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 	const create = grade ? M.createGrade : M.createCurriculum;
 	return (
 		<>
-			<PageHeader
-				title={grade ? M.grades : M.curriculums}
+			<AdminPageHeader
 				actions={
 					<Button
 						disabled={
@@ -74,7 +74,9 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 						{create}
 					</Button>
 				}
-			/>
+			>
+				{grade ? M.grades : M.curriculums}
+			</AdminPageHeader>
 			{grade && options.length > 0 && (
 				<label className="block max-w-sm space-y-2 text-sm">
 					{M.curriculum}
@@ -88,7 +90,9 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 					</SelectField>
 				</label>
 			)}
-			{dialog?.kind !== 'deactivate' && toggle.error && <p role="alert">{getApiErrorMessage(toggle.error)}</p>}
+			{dialog?.kind !== 'deactivate' && toggle.error && (
+				<p role="alert">{getApiErrorMessage(toggle.error)}</p>
+			)}
 			{failed ? (
 				<div role="alert">
 					{M.loadError}{' '}

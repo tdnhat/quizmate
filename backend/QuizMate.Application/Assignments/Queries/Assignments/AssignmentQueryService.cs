@@ -151,6 +151,74 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             }
         }
 
+        public async Task<PagingResult<ManagedSubmissionResponse>> ListManagedSubmissionsAsync(
+            ListManagedSubmissionsRequest request, CancellationToken cancellationToken)
+        {
+            _classroomPermissionChecker.EnsureTeacherOrAdmin();
+            var caller = _currentUser.Id;
+            var admin = _currentUser.IsAdmin;
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var assignments = _assignmentRepo.GetQuery(a => admin || a.Classroom.TeacherId == caller);
+            if (request.ClassroomId is int classroomId)
+                assignments = assignments.Where(a => a.ClassroomId == classroomId);
+            if (request.AssignmentId is int assignmentId)
+                assignments = assignments.Where(a => a.Id == assignmentId);
+            if (!string.IsNullOrWhiteSpace(request.Classroom))
+                assignments = assignments.Where(a => a.Classroom.Name.Contains(request.Classroom.Trim()));
+            if (!string.IsNullOrWhiteSpace(request.Assignment))
+                assignments = assignments.Where(a => a.Title.Contains(request.Assignment.Trim()));
+
+            // Include targeted students without attempts. Mirror Assignment.ResolveExplicitTargetIds.
+            var rows = from a in assignments
+                       from m in a.Classroom.Members
+                       where m.Status == ClassroomMemberStatus.Active &&
+                           (a.TargetType == AssignmentTargetType.WholeClass ||
+                            (a.TargetType == AssignmentTargetType.SelectedStudents && a.TargetStudentIds.Contains(m.StudentId)) ||
+                            (a.TargetType == AssignmentTargetType.Group && a.TargetGroup != null &&
+                                a.TargetGroup.GroupMembers.Any(g => g.StudentId == m.StudentId)))
+                       select new
+                       {
+                           a.ClassroomId, ClassroomName = a.Classroom.Name, AssignmentId = a.Id,
+                           a.Title, a.DueAt, m.StudentId, m.Student.DisplayName,
+                           UserName = m.Student.UserName ?? string.Empty,
+                           Last = a.Results.Where(r => r.UserId == m.StudentId).Max(r => (DateTime?)r.AttemptedAt),
+                       };
+            if (!string.IsNullOrWhiteSpace(request.Student))
+            {
+                var search = request.Student.Trim();
+                rows = rows.Where(row => row.UserName.Contains(search) || row.DisplayName.Contains(search));
+            }
+            rows = request.Status switch
+            {
+                "Late" => rows.Where(row => row.Last > row.DueAt),
+                "Submitted" => rows.Where(row => row.Last != null && (row.DueAt == null || row.Last <= row.DueAt)),
+                "NotStarted" => rows.Where(row => row.Last == null && (row.DueAt == null || row.DueAt > now)),
+                "Overdue" => rows.Where(row => row.Last == null && row.DueAt <= now),
+                _ => rows,
+            };
+            var page = await rows.OrderByDescending(row => row.Last.HasValue)
+                .ThenByDescending(row => row.Last).ThenByDescending(row => row.AssignmentId)
+                .ThenBy(row => row.StudentId).ToPagingResultAsync(request, cancellationToken);
+
+            // Reuse gradebook scoring only for the requested page, in one batch.
+            var ids = page.Items.Select(row => row.AssignmentId).Distinct().ToList();
+            var students = page.Items.Select(row => row.StudentId).Distinct().ToList();
+            var grades = ids.Count == 0 ? new Dictionary<(int, int), AssignmentGrade>()
+                : await AssignmentGrade.Summarize(_resultRepo.GetByAssignmentsQuery(ids)
+                    .Where(result => students.Contains(result.UserId)))
+                    .ToDictionaryAsync(g => (g.AssignmentId, g.StudentId), cancellationToken);
+            var items = page.Items.Select(row =>
+            {
+                grades.TryGetValue((row.AssignmentId, row.StudentId), out var grade);
+                var status = grade == null && row.DueAt <= now
+                    ? "Overdue" : AssignmentGrade.Status(grade, row.DueAt).ToString();
+                return new ManagedSubmissionResponse(row.ClassroomId, row.ClassroomName,
+                    row.AssignmentId, row.Title, row.StudentId, row.DisplayName, row.UserName,
+                    row.DueAt, status, grade?.AttemptCount ?? 0, grade?.BestScore, grade?.MaxScore, grade?.LastSubmittedAt);
+            }).ToList();
+            return new PagingResult<ManagedSubmissionResponse>(items, page.TotalCount, page.Page, page.PageSize);
+        }
+
         public async Task<List<AssignmentSubmissionSummaryResponse>> GetSubmissionsAsync(int assignmentId, CancellationToken cancellationToken)
         {
             var assignment = await _assignmentRepo.GetWithTargetsAsync(assignmentId, cancellationToken)
@@ -175,6 +243,8 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                     UserName = member.UserName,
                     DisplayName = member.DisplayName,
                     AttemptCount = grade?.AttemptCount ?? 0,
+                    BestResultId = grade?.BestResultId,
+                    IsPassed = grade?.IsPassed,
                     BestScore = grade?.BestScore,
                     MaxScore = grade?.MaxScore,
                     BestPassRate = grade?.BestPassRate,

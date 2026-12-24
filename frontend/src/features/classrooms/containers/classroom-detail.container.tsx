@@ -1,7 +1,8 @@
+import { localize as t } from '@/lib/language';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { SearchBox } from '@/shared/ui/search-box';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -46,6 +47,7 @@ export function ClassroomDetailContainer() {
 function RoomDetail({ id }: { id: number }) {
 	const { user } = useSession();
 	const navigate = useNavigate();
+	const [showGroups, setShowGroups] = useState(false);
 	const [memberSearch, setMemberSearch] = useState('');
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const close = () => setDialog(null);
@@ -77,248 +79,295 @@ function RoomDetail({ id }: { id: number }) {
 	const modal = typeof dialog === 'object' ? dialog : null;
 	return (
 		<div className="page-data space-y-6">
-			<ClassroomHeader
-				room={room}
-				manager={manager}
-				actions={
-					manager ? (
-						<div className="flex flex-wrap gap-2">
-							{canEdit && (
-								<>
-									<Button onClick={() => setDialog('live')}>{M.live}</Button>
-									<Button variant="outline" onClick={() => setDialog('edit')}>
-										{M.edit}
-									</Button>
-								</>
-							)}
+			<section className="space-y-4">
+				<ClassroomHeader
+					room={room}
+					manager={manager}
+					actions={
+						manager ? (
+							<div className="flex flex-wrap gap-2">
+								{canEdit && (
+									<>
+										<Button onClick={() => setDialog('live')}>{M.live}</Button>
+										<Button variant="outline" onClick={() => setDialog('edit')}>
+											{M.edit}
+										</Button>
+									</>
+								)}
+								<RowActions
+									ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
+									items={[
+										...(canEdit
+											? [
+													{
+														key: 'regenerate',
+														label: M.regenerate,
+														onSelect: () =>
+															setDialog({
+																action: 'regenerate',
+																name: room.name,
+															}),
+													},
+												]
+											: []),
+										{
+											key: 'archive',
+											label: room.isArchived ? M.restore : M.archive,
+											icon: room.isArchived ? ArchiveRestore : Archive,
+											onSelect: () =>
+												setDialog({
+													action: room.isArchived ? 'restore' : 'archive',
+													name: room.name,
+												}),
+										},
+										{
+											key: 'delete',
+											label: M.deleteRoom,
+											icon: Trash2,
+											tone: 'danger',
+											onSelect: () =>
+												setDialog({
+													action: 'deleteRoom',
+													name: room.name,
+												}),
+										},
+									]}
+								/>
+							</div>
+						) : (
 							<RowActions
 								ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
 								items={[
-									...(canEdit
-										? [
-												{
-													key: 'regenerate',
-													label: M.regenerate,
-													onSelect: () =>
-														setDialog({
-															action: 'regenerate',
-															name: room.name,
-														}),
-												},
-											]
-										: []),
 									{
-										key: 'archive',
-										label: room.isArchived ? M.restore : M.archive,
-										icon: room.isArchived ? ArchiveRestore : Archive,
-										onSelect: () =>
-											setDialog({
-												action: room.isArchived ? 'restore' : 'archive',
-												name: room.name,
-											}),
-									},
-									{
-										key: 'delete',
-										label: M.deleteRoom,
-										icon: Trash2,
+										key: 'leave',
+										label: M.leave,
 										tone: 'danger',
 										onSelect: () =>
-											setDialog({ action: 'deleteRoom', name: room.name }),
+											setDialog({
+												action: 'leave',
+												name: room.name,
+												target: user.id,
+											}),
 									},
 								]}
 							/>
-						</div>
-					) : (
-						<RowActions
-							ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
-							items={[
-								{
-									key: 'leave',
-									label: M.leave,
-									tone: 'danger',
-									onSelect: () =>
-										setDialog({
-											action: 'leave',
-											name: room.name,
-											target: user.id,
-										}),
-								},
-							]}
-						/>
-					)
-				}
-			/>
+						)
+					}
+				/>
 
-			{canEdit && (
-				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
-					<span className="text-sm text-text-secondary">{M.classCode}</span>
-					<strong className="font-mono text-lg tracking-widest">{room.joinCode}</strong>
-					<IconButton
-						label={M.copyCode}
-						onClick={async () => {
-							try {
-								await navigator.clipboard.writeText(room.joinCode);
-								notify.success(M.copied);
-							} catch {
-								notify.error(M.copyFailed);
-							}
-						}}
-					>
-						<Copy aria-hidden="true" className="size-4" />
-					</IconButton>
-				</div>
-			)}
-			<section className="space-y-3">
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<h2 className="text-lg font-semibold">
-						{M.members} ({room.activeMemberCount})
-					</h2>
-				</div>
-				{!!roster.length && !members.isError && (
-					<SearchBox
-						ariaLabel={M.searchMembers}
-						placeholder={M.searchMembers}
-						value={memberSearch}
-						onChange={setMemberSearch}
-					/>
-				)}
-				{approve.error && <p role="alert">{getApiErrorMessage(approve.error)}</p>}
-				{members.isError ? (
-					<LoadError mode="inline" onRetry={() => void members.refetch()} />
-				) : members.isLoading ? (
-					<Skeleton className="h-24 w-full" />
-				) : !roster.length ? (
-					<p className="text-text-secondary">{M.noMembers}</p>
-				) : !visibleMembers.length ? (
-					<p role="status">{M.noMemberMatches}</p>
-				) : (
-					<ul className="divide-y divide-border-subtle rounded-lg border border-border-default bg-surface">
-						{visibleMembers.map((m) => (
-							<li
-								key={m.studentId}
-								className="flex flex-wrap items-center justify-between gap-2 p-3"
-							>
-								<div className="min-w-0 break-words">
-									<p>{M.selectStudent(m.displayName, m.userName)}</p>
-									{m.status === 'Pending' && (
-										<StatusBadge tone="warning">{M.pending}</StatusBadge>
-									)}
-								</div>
-								{canEdit && (
-									<div className="flex gap-2">
-										{m.status === 'Pending' && (
-											<Button
-												disabled={approve.isPending}
-												onClick={() => approve.mutate(m.studentId)}
-											>
-												{M.approve}
-											</Button>
-										)}
-										<RowActions
-											ariaLabel={UI_MESSAGES.common.actionsFor(
-												M.selectStudent(m.displayName, m.userName),
-											)}
-											disabled={approve.isPending}
-											items={[
-												{
-													key: 'remove',
-													tone: 'danger',
-													label: M.remove,
-													onSelect: () =>
-														setDialog({
-															action: 'remove',
-															target: m.studentId,
-															name: m.displayName || m.userName,
-														}),
-												},
-											]}
-										/>
-									</div>
-								)}
-							</li>
-						))}
-					</ul>
+				{canEdit && (
+					<div className="flex flex-wrap items-center gap-3 rounded-container border border-brand-border bg-brand-subtle px-5 py-5 text-brand-on-subtle">
+						<span className="text-sm text-text-secondary">{M.classCode}</span>
+						<strong className="ml-auto rounded-control bg-surface px-4 py-2 font-mono text-xl tracking-widest">
+							{room.joinCode}
+						</strong>
+						<IconButton
+							label={M.copyCode}
+							onClick={async () => {
+								try {
+									await navigator.clipboard.writeText(room.joinCode);
+									notify.success(M.copied);
+								} catch {
+									notify.error(M.copyFailed);
+								}
+							}}
+						>
+							<Copy aria-hidden="true" className="size-4" />
+						</IconButton>
+					</div>
 				)}
 			</section>
-			{manager && (
-				<section className="space-y-3">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<h2 className="text-lg font-semibold">{M.groups}</h2>
-						{canEdit && (
+			<div className="min-w-0 space-y-4">
+				{manager && (
+					<div className="flex flex-wrap gap-2">
+						{[M.members, M.groups].map((label, i) => (
 							<Button
-								variant="outline"
-								disabled={!members.isSuccess}
-								onClick={() => setDialog('newGroup')}
+								key={label}
+								variant={showGroups === !!i ? 'default' : 'outline'}
+								className="rounded-full"
+								aria-pressed={showGroups === !!i}
+								onClick={() => setShowGroups(!!i)}
 							>
-								{M.newGroup}
+								{label} ({i ? room.groupCount : room.activeMemberCount})
 							</Button>
-						)}
+						))}
+						<Button variant="outline" asChild className="rounded-full">
+							<Link to={APP_ROUTES.classAssignments(id) + '?book=1'}>
+								{t('Gradebook', 'Sổ điểm')}
+							</Link>
+						</Button>
 					</div>
-					{groups.isError ? (
-						<LoadError mode="inline" onRetry={() => void groups.refetch()} />
-					) : groups.isLoading ? (
+				)}
+				<section
+					hidden={manager && showGroups}
+					className="min-w-0 space-y-4 rounded-container border border-border-control bg-surface p-4"
+				>
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<h2 className="sr-only">
+							{M.members} ({room.activeMemberCount})
+						</h2>
+					</div>
+					{!!roster.length && !members.isError && (
+						<SearchBox
+							ariaLabel={M.searchMembers}
+							placeholder={M.searchMembers}
+							value={memberSearch}
+							onChange={setMemberSearch}
+						/>
+					)}
+					{approve.error && <p role="alert">{getApiErrorMessage(approve.error)}</p>}
+					{members.isError ? (
+						<LoadError mode="inline" onRetry={() => void members.refetch()} />
+					) : members.isLoading ? (
 						<Skeleton className="h-24 w-full" />
-					) : !groups.data?.length ? (
-						<p className="text-text-secondary">{M.noGroups}</p>
+					) : !roster.length ? (
+						<p className="text-text-secondary">{M.noMembers}</p>
+					) : !visibleMembers.length ? (
+						<p role="status">{M.noMemberMatches}</p>
 					) : (
-						<ul className="space-y-3">
-							{groups.data.map((g) => (
-								<li
-									key={g.id}
-									className="space-y-2 rounded-lg border border-border-default bg-surface p-4"
-								>
-									<h3 className="break-words font-semibold">{g.name}</h3>
-									{g.description && (
-										<p className="break-words text-sm">{g.description}</p>
-									)}
-									<p className="text-sm text-text-secondary">
-										{g.studentIds.length
-											? g.studentIds
-													.map((i) => names.get(i))
-													.filter(Boolean)
-													.join(', ') || M.count(g.studentIds.length)
-											: M.emptyGroup}
-									</p>
-									{canEdit && (
-										<div className="flex flex-wrap gap-2">
-											<Button
-												variant="outline"
-												disabled={!members.isSuccess}
-												onClick={() => setDialog({ members: g })}
-											>
-												{M.groupMembers}
-											</Button>
-											<RowActions
-												ariaLabel={UI_MESSAGES.common.actionsFor(g.name)}
-												items={[
-													{
-														key: 'edit',
-														label: M.edit,
-														icon: Pencil,
-														onSelect: () => setDialog({ edit: g }),
-													},
-													{
-														key: 'delete',
-														label: M.removeGroup,
-														icon: Trash2,
-														tone: 'danger',
-														onSelect: () =>
-															setDialog({
-																action: 'removeGroup',
-																name: g.name,
-																target: g.id,
-															}),
-													},
-												]}
-											/>
+						<ul className="divide-y divide-border-subtle">
+							{[...visibleMembers]
+								.sort(
+									(a, b) =>
+										Number(b.status === 'Pending') -
+										Number(a.status === 'Pending'),
+								)
+								.map((m) => (
+									<li
+										key={m.studentId}
+										className={
+											'flex flex-wrap items-center justify-between gap-2 p-3 ' +
+											(m.status === 'Pending' ? 'bg-warning-subtle/40' : '')
+										}
+									>
+										<div className="min-w-0 break-words">
+											<p>{M.selectStudent(m.displayName, m.userName)}</p>
+											{m.status === 'Pending' && (
+												<StatusBadge tone="warning">
+													{M.pending}
+												</StatusBadge>
+											)}
 										</div>
-									)}
-								</li>
-							))}
+										{canEdit && (
+											<div className="flex gap-2">
+												{m.status === 'Pending' && (
+													<Button
+														variant="outline"
+														disabled={approve.isPending}
+														onClick={() => approve.mutate(m.studentId)}
+													>
+														{M.approve}
+													</Button>
+												)}
+												<RowActions
+													ariaLabel={UI_MESSAGES.common.actionsFor(
+														M.selectStudent(m.displayName, m.userName),
+													)}
+													disabled={approve.isPending}
+													items={[
+														{
+															key: 'remove',
+															tone: 'danger',
+															label: M.remove,
+															onSelect: () =>
+																setDialog({
+																	action: 'remove',
+																	target: m.studentId,
+																	name:
+																		m.displayName || m.userName,
+																}),
+														},
+													]}
+												/>
+											</div>
+										)}
+									</li>
+								))}
 						</ul>
 					)}
 				</section>
-			)}
+				{manager && (
+					<section
+						hidden={!showGroups}
+						className="min-w-0 space-y-3 rounded-container border border-border-control bg-surface p-4"
+					>
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h2 className="type-h3">{M.groups}</h2>
+							{canEdit && (
+								<Button
+									variant="outline"
+									disabled={!members.isSuccess}
+									onClick={() => setDialog('newGroup')}
+								>
+									{M.newGroup}
+								</Button>
+							)}
+						</div>
+						{groups.isError ? (
+							<LoadError mode="inline" onRetry={() => void groups.refetch()} />
+						) : groups.isLoading ? (
+							<Skeleton className="h-24 w-full" />
+						) : !groups.data?.length ? (
+							<p className="text-text-secondary">{M.noGroups}</p>
+						) : (
+							<ul className="divide-y divide-border-subtle">
+								{groups.data.map((g) => (
+									<li key={g.id} className="space-y-2 py-3 wrap-anywhere">
+										<h3 className="break-words font-semibold">{g.name}</h3>
+										{g.description && (
+											<p className="break-words text-sm">{g.description}</p>
+										)}
+										<p className="text-sm text-text-secondary">
+											{g.studentIds.length
+												? g.studentIds
+														.map((i) => names.get(i))
+														.filter(Boolean)
+														.join(', ') || M.count(g.studentIds.length)
+												: M.emptyGroup}
+										</p>
+										{canEdit && (
+											<div className="flex flex-wrap gap-2">
+												<Button
+													variant="outline"
+													disabled={!members.isSuccess}
+													onClick={() => setDialog({ members: g })}
+												>
+													{M.groupMembers}
+												</Button>
+												<RowActions
+													ariaLabel={UI_MESSAGES.common.actionsFor(
+														g.name,
+													)}
+													items={[
+														{
+															key: 'edit',
+															label: M.edit,
+															icon: Pencil,
+															onSelect: () => setDialog({ edit: g }),
+														},
+														{
+															key: 'delete',
+															label: M.removeGroup,
+															icon: Trash2,
+															tone: 'danger',
+															onSelect: () =>
+																setDialog({
+																	action: 'removeGroup',
+																	name: g.name,
+																	target: g.id,
+																}),
+														},
+													]}
+												/>
+											</div>
+										)}
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
+				)}
+			</div>
 			{canEdit && dialog === 'edit' && <RoomForm room={room} close={close} done={close} />}
 			{canEdit && dialog === 'live' && <StartLive id={id} close={close} />}
 			{canEdit && dialog === 'newGroup' && (

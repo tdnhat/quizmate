@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The subject list exposes active and featured toggles, with edit and topic management in the row menu. Filters and curriculum tabs follow the list.
+
 Admin maintenance of subjects and their official topics: the paged, searchable subject table filtered by curriculum, grade, status and featured; create and edit a subject in a form dialog; toggle featured and active; reorder; delete; and a topics dialog per subject to add, edit, deactivate and delete topics. It is the **reference feature**: copy its shape for any new feature (frontend rules, the `qm-implement` skill). Phase 12 replaced the V1 `category-management` feature with this one.
 
 ## Layout
@@ -46,6 +48,8 @@ Admin maintenance of subjects and their official topics: the paged, searchable s
 Coverage examples: `curriculum-management.container.test.tsx`, `subject-form.container.test.tsx`, `topics-dialog.container.test.tsx`.
 
 Subject presets use the shared ColorSwatch plus an independent checkmark and pressed state. For subject and topic name conflicts, wait for submission to finish before focusing the enabled name field. Keep the entered values and use the localized duplicate message.
+
+A failed subject deletion with 409 SubjectHasTopics uses the returned topicCount, including inactive topics. Other conflicts keep their server message.
 
 ## Read next
 

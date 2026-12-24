@@ -31,6 +31,7 @@ const mathDrawings = [
 	<path key="math-4" d="M14 93 94 13l13 13-80 80ZM31 77l8 8m10-26 8 8m10-26 8 8m10-26 8 8M16 21h29L16 50ZM77 76h28m-14-14v28" />,
 ];
 
+const art:Partial<Record<keyof typeof drawings,string>>={math:'math',english:'english',biology:'biology',history:'history',geography:'history',physics:'nature',chemistry:'nature',code:'computing'};
 const themes: [RegExp, keyof typeof drawings][] = [
 	[/math|toán|toan|algebra|geometry|hình học|phân số/i, 'math'],
 	[/vietnamese|literature|ngữ văn|tiếng việt|tieng-viet/i, 'books'],
@@ -43,25 +44,37 @@ const themes: [RegExp, keyof typeof drawings][] = [
 	[/informatics|computer|tin học|tin-hoc|programming/i, 'code'],
 ];
 
-export function QuizCoverView({ quiz }: { quiz: CoverQuiz }) {
+export function QuizCoverView({ quiz, illustrated = false }: { quiz: CoverQuiz; illustrated?: boolean }) {
 	const [failed, setFailed] = useState<string | null>(null);
 	const { thumbnail, id, subjectName, subjectSlug, primaryTopicName } = quiz;
 	const theme = themes.find(([pattern]) => pattern.test(primaryTopicName ?? ''))
 		?? themes.find(([pattern]) => pattern.test(subjectName + ' ' + subjectSlug));
 	const motif = theme?.[1] ?? 'general';
-	const variant = /phân số|fraction/i.test(primaryTopicName ?? '') ? 2 : id % 6;
+	const cover=/khoa học tự nhiên|natural science|khtn/i.test(subjectName)?'nature':art[motif];
+const variant = /phân số|fraction/i.test(primaryTopicName ?? '') ? 2 : id % 6;
 	return (
 		<div aria-hidden="true" className="absolute inset-0 overflow-hidden">
 			<svg
 				viewBox="0 0 320 180"
 				preserveAspectRatio="xMidYMid slice"
-				className="size-full bg-surface-muted text-brand-on-subtle"
+				className={illustrated ? 'size-full bg-brand-subtle text-brand-on-subtle' : 'size-full bg-surface-muted text-brand-on-subtle'}
 			>
-				<g transform="translate(100 30)" stroke="currentColor" fill="none" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
+				{illustrated && (
+					<g>
+						<circle cx={id % 2 ? 67 : 248} cy="62" r="32" className="fill-warning" opacity=".5" />
+						<path d="M0 120 Q55 57 140 126 T320 72 V180H0Z" className="fill-brand" opacity=".22" />
+						<path d="M0 146 Q90 170 201 116 T320 108 V180H0Z" className="fill-brand-strong" opacity=".18" />
+						<path d="M12 130 61 71 102 130Z M222 128 264 59 308 128Z" className="fill-brand" opacity=".48" />
+						<path d="M43 54h42L66 91Z M226 119l29-46 33 46Z" fill="none" stroke="currentColor" opacity=".5" />
+						<circle cx="160" cy="90" r="60" className="fill-surface" opacity=".86" />
+					</g>
+				)}
+				<g transform={illustrated ? 'translate(118 48) scale(.7)' : 'translate(100 30)'} stroke="currentColor" fill="none" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
 					{motif === 'math' ? mathDrawings[variant] : drawings[motif]}
 				</g>
 			</svg>
-			{thumbnail && failed !== thumbnail && (
+			{cover&&<img alt="" loading="lazy" className="absolute inset-0 size-full object-cover" src={'/light-cyan/'+cover+'.png'}/>}
+{thumbnail && failed !== thumbnail && (
 				<img
 					alt=""
 					src={thumbnail}

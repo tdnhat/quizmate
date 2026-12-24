@@ -14,6 +14,19 @@ const pair = {
 	matchOptions: ['A', 'B'],
 };
 
+it('hides only empty match controls in preview and keeps the normal disabled control elsewhere', () => {
+	const props = {
+		question: { ...pair, questionType: 'Matching' },
+		value: { kind: 'matching' as const, matches: { 1: 'A' } },
+		onChange: vi.fn(),
+	};
+	const { rerender } = render(<AnswerInputView {...props} hideEmptyMatchClear />);
+	expect(screen.getByRole('button', { name: 'Clear match for One' })).toBeEnabled();
+	expect(screen.queryByRole('button', { name: 'Clear match for Two' })).toBeNull();
+	rerender(<AnswerInputView {...props} />);
+	expect(screen.getByRole('button', { name: 'Clear match for Two' })).toBeDisabled();
+});
+
 it('clears only the requested match and returns focus to the select', async () => {
 	const user = userEvent.setup();
 	const onChange = vi.fn();

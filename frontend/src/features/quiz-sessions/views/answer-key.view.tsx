@@ -12,7 +12,7 @@ export function AnswerKeyView({ answerKey }: AnswerKeyViewProps) {
 	return (
 		<div
 			role="status"
-			className="space-y-1 rounded-lg border border-success bg-success-subtle p-3 text-sm text-success-foreground"
+			className="space-y-1 border-s-4 border-success bg-success-subtle p-3 text-sm text-success-foreground"
 		>
 			<p className="flex items-center gap-2 font-medium">
 				<CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />

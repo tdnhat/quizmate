@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { SessionStatus } from '../views/session-status.view';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { saveGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
-import { Loader2, Users } from '@/shared/icons';
+import { Loader2 } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/shared/ui/card';
@@ -44,7 +45,7 @@ export function JoinSessionContainer() {
 			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<Card className="w-full max-w-md border-border-default bg-surface">
 					<CardHeader>
-						<h1 className="text-xl font-semibold text-text-primary">
+						<h1 className="text-2xl font-bold text-text-primary">
 							{isClosed
 								? QUIZ_SESSIONS_MESSAGES.join.notJoinableTitle
 								: QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
@@ -65,7 +66,7 @@ export function JoinSessionContainer() {
 								onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
 							/>
 						</div>
-						<Button asChild variant="ghost" size="sm">
+						<Button asChild variant="secondary" size="sm">
 							<Link to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}>
 								{QUIZ_SESSIONS_MESSAGES.join.goHome}
 							</Link>
@@ -137,21 +138,30 @@ export function JoinSessionContainer() {
 
 	return (
 		<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
-			<Card className="w-full max-w-md border-border-default bg-surface shadow-sm">
-				<CardHeader className="text-center">
-					<div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-brand-subtle text-brand">
-						<Users className="h-6 w-6" aria-hidden="true" />
+			<Card className="w-full max-w-md gap-3 overflow-hidden rounded-container border-border-default bg-surface">
+				<CardHeader className="gap-3 text-center">
+					<div className="order-last w-full rounded-control text-brand-strong border border-brand-border bg-surface px-5 py-2 font-mono text-2xl font-bold tracking-widest">
+						{joinCode}
 					</div>
-					<h1 className="text-xl font-semibold text-text-primary">
-						{QUIZ_SESSIONS_MESSAGES.join.title}
+					<span
+						aria-hidden="true"
+						className="mx-auto grid lg:hidden size-11 place-items-center rounded-control bg-brand-strong text-xl font-bold text-white"
+					>
+						Q
+					</span>
+					<h1 className="text-2xl font-bold text-text-primary">
+						<span className="lg:hidden">
+							{localize('Join Live', 'Vào phòng thi Live')}
+						</span>
+						<span className="max-lg:hidden">{QUIZ_SESSIONS_MESSAGES.join.title}</span>
 					</h1>
-					<CardDescription className="text-text-secondary">
+					<CardDescription className="hidden lg:block text-text-secondary">
 						{session.quizTitle}
 					</CardDescription>
 				</CardHeader>
 
-				<CardContent className="space-y-5">
-					<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-3 text-xs">
+				<CardContent className="space-y-3">
+					<div className="flex flex-wrap items-center justify-between gap-2 text-xs max-lg:sr-only">
 						{session.hostName && (
 							<span className="text-text-secondary">
 								{QUIZ_SESSIONS_MESSAGES.join.hostLabel(session.hostName)}
@@ -216,7 +226,7 @@ export function JoinSessionContainer() {
 							{!isAuthenticated && (
 								<Button
 									type="button"
-									variant="ghost"
+									variant="secondary"
 									onClick={handleSignIn}
 									className="w-full text-sm text-text-secondary"
 								>

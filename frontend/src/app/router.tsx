@@ -18,9 +18,14 @@ import { LandingPage } from '@/features/landing/lazy';
 import { ReviewDetailPage } from '@/features/reviews/lazy';
 import { FamilyPage, CompleteUpgradePage } from '@/features/family/lazy';
 import { LearningPage, HeatmapPage } from '@/features/analytics/lazy';
-import { AssignmentsPage, AssignmentPage, AssignmentTakePage } from '@/features/assignments/lazy';
+import {
+	SubmissionsPage,
+	AssignmentsPage,
+	AssignmentPage,
+	AssignmentTakePage,
+} from '@/features/assignments/lazy';
 import { ClassroomsPage, ClassroomDetailPage } from '@/features/classrooms/lazy';
-import { LibraryPage } from '@/features/library/lazy';
+import { HostPickerPage, LibraryPage } from '@/features/library/lazy';
 import {
 	JoinQuizPage,
 	ParticipateQuizPage,
@@ -116,6 +121,10 @@ export const router = createBrowserRouter([
 					{
 						element: <FocusLayout />,
 						children: [
+							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
+							{ path: '/studio/quizzes/:id', element: <EditQuizPage /> },
+							{ path: '/quizzes/create', element: <CreateQuizPage /> },
+							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
 							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
 							{
 								path: '/assignments/:assignmentId/take',
@@ -178,6 +187,8 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.learning, element: <LearningPage /> },
 							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
+							{ path: APP_ROUTES.submissions, element: <SubmissionsPage /> },
+							{ path: APP_ROUTES.hostPicker, element: <HostPickerPage /> },
 							{
 								path: '/assignments/:assignmentId/submissions/:studentId',
 								element: <AssignmentPage />,
@@ -196,8 +207,6 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							...arcadeAppRoutes,
-							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
-							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
 							{
 								path: '/quizzes/:quizId/results/:resultId',
 								element: <QuizResultsPage />,

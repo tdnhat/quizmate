@@ -177,6 +177,21 @@ describe('validateForPublish', () => {
 		expect(check('B')).toEqual([]);
 	});
 
+	it.each([
+		['', 'x', ['answers.0.text']],
+		['a', '', ['answers.0.matchText']],
+		['', '', ['answers.0.text', 'answers.0.matchText']],
+	] as const)('reports one pair issue for left "%s" and right "%s"', (text, matchText, targets) => {
+		const q = question({ questionType: 'Matching', answers: [
+			answer({ text, matchText }), answer({ text: 'b', matchText: 'y' }),
+		] });
+		const values = { title: 'Quiz', questions: [q] };
+		const errors = validateForPublish(values);
+		expect(errors).toHaveLength(1);
+		expect(answerFieldIssues(q, errors)[0].targets).toEqual(targets);
+		expect(publishErrorFieldPath(errors[0], values)).toBe(`questions.0.${targets[0]}`);
+	});
+
 	it('needs match text on every matching pair', () => {
 		expect(
 			messagesFor(
@@ -224,7 +239,7 @@ it('maps server fields through submitted indices, ignoring unknown rows and unsu
 	expect(answerFieldIssues(q, [issues[0]])).toEqual([{ message: 'Too long', targets: ['answers.2.text'] }]);
 });
 
-it('links duplicate errors to both inputs across a spare variant while keeping right-side errors separate', () => {
+it('keeps duplicate labels separate from the single issue covering all missing pair fields', () => {
 	const q = question({ questionType: 'FillInTheBlank', answers: [
 		answer({ text: 'One', isCorrect: true }), answer(), answer({ text: ' one ' }),
 	] });
@@ -233,7 +248,7 @@ it('links duplicate errors to both inputs across a spare variant while keeping r
 	q.questionType = 'Matching';
 	q.answers[1].matchText = 'Right';
 	expect(errors().map((issue) => issue.targets)).toEqual([
-		['answers.1.text'], ['answers.0.text', 'answers.2.text'], ['answers.0.matchText', 'answers.2.matchText'],
+		['answers.0.text', 'answers.2.text'], ['answers.0.matchText', 'answers.1.text', 'answers.2.matchText'],
 	]);
 });
 

@@ -20,6 +20,8 @@ Follow [shared rules](../../../AGENTS.md).
 
 ## Locate the change
 
+Before editing, [track the work in Linear](../../../docs/workflow.md#implementation-tracking). Confirm the QUI ID even for a one-line fix.
+
 1. Map the requested result or reproduction to its owner and consumers. Inspect the nearest maintained example and its checks.
 2. Trace only affected boundaries. For HTTP use `resolve` and `fe-api` in the KB tool to compare the operation and callers. For tooling or docs locate discovery paths, scripts and references.
 3. Before introducing an approach with no compatible example, follow qm-pattern. Resume with its decision.
@@ -31,6 +33,7 @@ Follow [shared rules](../../../AGENTS.md).
 | .NET operation | [Conventions](../../../kb/architecture/coding-conventions.md), [CQRS](../../../kb/architecture/cqrs.md), [HTTP](../../../kb/architecture/api-endpoints.md) |
 | Data or access | [Persistence](../../../kb/architecture/persistence.md), [Permissions](../../../kb/patterns/permission-check.md), [Transactions](../../../kb/patterns/transaction-boundary.md) |
 | UI or client data | [Design system](../../../kb/architecture/frontend-design-system.md), [Frontend patterns](../../../kb/frontend/patterns/) |
+| Screen or interaction changes | Apply the [mandatory UI/UX guardrails](../../../docs/design-system/ui-ux-guardrails.md) before choosing controls. For editors, separate checklist results from inline errors and distinguish saved drafts from published versions. Revisit the relevant verification scenarios after editing. |
 | Background or live flow | [Jobs and realtime](../../../kb/architecture/jobs-and-realtime.md) |
 
 ## Make the change
@@ -41,4 +44,4 @@ Follow [shared rules](../../../AGENTS.md).
 
 ## Output
 
-Summarize observable changes, affected contracts, coverage added, evidence available and outstanding checks.
+Update the issue with progress and handoff evidence. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.

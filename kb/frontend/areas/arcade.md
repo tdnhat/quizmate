@@ -16,7 +16,7 @@ Student catalogue, topics, four practice boards, summaries, history and QuizMate
 
 ## Flag and routes
 
-`RequireRole` and `RequireDevelopmentMode` guard Student routes. Navigation, settings and links share `useDevelopmentMode`. Account preferences override `VITE_ARCADE_PRACTICE`. Disabled links redirect to `/settings`. The API requires Student. Sessions and Treasure Island use `FocusLayout`, others `AppLayout`. Campaign saves use GET/PUT `/api/arcade/treasure-island`. DEV [Treasure Island](../../../docs/arcade/treasure-island.md) uses localStorage and [Classic](../../../docs/arcade/classic-prototype.md) uses fixtures. Neither affects practice history.
+`RequireRole` and `RequireDevelopmentMode` guard Student routes. Navigation, settings and links share `useDevelopmentMode`. Only DEV allows account overrides. Production uses VITE_ARCADE_PRACTICE alone (default off). Rebuild with the flag off to hide access without deleting campaign saves. Student Home links a matching weak topic with challenges or resumes its active session. No match leaves ordinary practice available. Disabled links redirect to `/settings`. The API requires Student. Sessions and Treasure Island use `FocusLayout`, others `AppLayout`. Campaign saves use GET/PUT `/api/arcade/treasure-island`. DEV [Treasure Island](../../../docs/arcade/treasure-island.md) uses localStorage and [Classic](../../../docs/arcade/classic-prototype.md) uses fixtures. Neither affects practice history.
 
 ## Game library and checkpoint recovery
 
@@ -25,6 +25,8 @@ Student catalogue, topics, four practice boards, summaries, history and QuizMate
 The first two campaign maps use `beach.json` and `forest.json`. Level 1 tracks solved sites in any order. Level 2 opens gates in order. The numeric practice board still uses `level-0.json`.
 
 ## Layout
+
+The history list links separately to the session summary and its topic. Selecting a treasure island shows its skill, stars and collected coins before starting or resuming the level.
 
 See `api/arcade.api.ts`, `hooks/arcade.{queries,keys}.ts`, `models/`, `configurations/messages.const.ts`, `containers/` and `lazy.ts`. `views/boards/index.ts` lazy-loads boards sharing `BoardProps`, `BoardFrame`, `AnswerTile` and `AnswerSlot`.
 

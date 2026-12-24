@@ -114,7 +114,7 @@ export function SubjectFilterPopoverView({
 				</div>
 
 				<div className="flex items-center justify-end gap-2 pt-2">
-					<Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+					<Button type="button" variant="secondary" size="sm" onClick={handleReset}>
 						{SUBJECT_FILTER_MESSAGES.resetButton}
 					</Button>
 					<Button

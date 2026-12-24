@@ -37,6 +37,8 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public string? AudioUrl { get; set; }
         public string? Explanation { get; set; } = string.Empty;
         public string? GradingConfig { get; set; }
+        public string? OutlineTitle { get; set; }
+        public string? SectionName { get; set; }
 
         [MinLength(1)]
         public List<UpdateAnswerRequest> Answers { get; set; } = [];

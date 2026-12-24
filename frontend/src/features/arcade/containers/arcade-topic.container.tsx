@@ -1,3 +1,5 @@
+import { Kiu } from '@/shared/brand/kiu';
+import { subjectLabel, gradeLabel } from '@/features/curriculum';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -36,66 +38,73 @@ export default function ArcadeTopicContainer() {
 		);
 
 	return (
-		<div className="page-reading space-y-6">
-			<PageHeader
-				actions={
-					t && (
-						<div className="flex flex-wrap gap-3">
-							{t.activeSessionId && (
+		<div className="page-data space-y-6">
+			<div className="grid gap-5 rounded-container border border-brand-border bg-brand-subtle p-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
+				<PageHeader
+					icon={<Kiu pose={12} className="w-14 shrink-0 sm:w-20" />}
+					actions={
+						t && (
+							<div className="flex flex-wrap gap-3">
+								{t.activeSessionId && (
+									<Button
+										size="lg"
+										onClick={() =>
+											navigate(R.arcadeSession(t.activeSessionId!))
+										}
+									>
+										<Play aria-hidden="true" />
+										{M.continue}
+									</Button>
+								)}
+								{t.reviewCount > 0 && (
+									<Button
+										size="lg"
+										variant={t.activeSessionId ? 'outline' : 'default'}
+										disabled={start.isPending}
+										onClick={() => begin(true)}
+									>
+										{M.review(t.reviewCount)}
+									</Button>
+								)}
 								<Button
 									size="lg"
-									onClick={() => navigate(R.arcadeSession(t.activeSessionId!))}
-								>
-									<Play aria-hidden="true" />
-									{M.continue}
-								</Button>
-							)}
-							{t.reviewCount > 0 && (
-								<Button
-									size="lg"
-									variant={t.activeSessionId ? 'outline' : 'default'}
+									variant={
+										t.activeSessionId || t.reviewCount ? 'outline' : 'default'
+									}
 									disabled={start.isPending}
-									onClick={() => begin(true)}
+									onClick={() => begin(false)}
 								>
-									{M.review(t.reviewCount)}
+									{!t.activeSessionId && <Play aria-hidden="true" />}
+									{t.activeSessionId ? M.startNew : M.start}
 								</Button>
-							)}
-							<Button
-								size="lg"
-								variant={t.activeSessionId || t.reviewCount ? 'outline' : 'default'}
-								disabled={start.isPending}
-								onClick={() => begin(false)}
-							>
-								{!t.activeSessionId && <Play aria-hidden="true" />}
-								{t.activeSessionId ? M.startNew : M.start}
-							</Button>
-						</div>
-					)
-				}
-				subtitle={M.howToPlay}
-				isLoading={!t}
-				title={t?.name}
-				eyebrow={t && `${t.subject} · ${t.grade}`}
-				breadcrumbs={[{ label: M.title, to: R.arcade }, { label: t?.name ?? '' }]}
-			/>
-			{t ? (
-				<section className="flex flex-wrap gap-x-6 gap-y-2 rounded-container border border-border-default bg-surface-default p-4 sm:p-5">
-					<span className="flex items-center gap-2">
-						<Layers aria-hidden="true" className="size-5" />
-						{M.challenges(t.challengeCount)}
-					</span>
-					<span className="flex items-center gap-2">
-						<Clock aria-hidden="true" className="size-5" />
-						{M.duration}
-					</span>
-					<span className="flex items-center gap-2">
-						<RotateCcw aria-hidden="true" className="size-5" />
-						{M.toReview(t.reviewCount)}
-					</span>
-				</section>
-			) : (
-				<Skeleton className="h-28" />
-			)}
+							</div>
+						)
+					}
+					subtitle={M.howToPlay}
+					isLoading={!t}
+					title={t?.name}
+					eyebrow={t && (subjectLabel(t.subject, t.grade) || gradeLabel(t.grade))}
+					breadcrumbs={[{ label: M.title, to: R.arcade }, { label: t?.name ?? '' }]}
+				/>
+				{t ? (
+					<section className="grid gap-4 rounded-container border border-border-default bg-surface-default p-4 sm:p-5">
+						<span className="flex items-center gap-2">
+							<Layers aria-hidden="true" className="size-5" />
+							{M.challenges(t.challengeCount)}
+						</span>
+						<span className="flex items-center gap-2">
+							<Clock aria-hidden="true" className="size-5" />
+							{M.duration}
+						</span>
+						<span className="flex items-center gap-2">
+							<RotateCcw aria-hidden="true" className="size-5" />
+							{M.toReview(t.reviewCount)}
+						</span>
+					</section>
+				) : (
+					<Skeleton className="h-28" />
+				)}
+			</div>
 			{history.isError ? (
 				<LoadError mode="inline" onRetry={() => void history.refetch()} />
 			) : history.data ? (

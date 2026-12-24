@@ -8,7 +8,7 @@
 	display: grid;
 	place-items: center;
 	font:
-		700 16px/1.4 'Be Vietnam Pro',
+		700 16px/1.4 'Inter Variable',
 		sans-serif;
 	user-select: none;
 	touch-action: none;
@@ -106,7 +106,7 @@
 }
 .ti-title h1 {
 	font:
-		1000 clamp(50px, min(7vw, 11vh), 100px) / 0.89 'Be Vietnam Pro',
+		1000 clamp(50px, min(7vw, 11vh), 100px) / 0.89 'Inter Variable',
 		sans-serif;
 	letter-spacing: -0.065em;
 	color: #fff5b8;
@@ -428,7 +428,7 @@
 	left: 50%;
 	transform: translateX(-50%);
 	font:
-		900 13px/1.3 'Be Vietnam Pro',
+		900 13px/1.3 'Inter Variable',
 		sans-serif;
 	color: #fff8d7;
 	background: #402139;
@@ -703,4 +703,12 @@
 	.ti a:hover {
 		transform: none;
 	}
+}
+
+.ti .ti-atlas {width:min(94%, 880px)}
+.ti-islands {display:grid;gap:1rem;width:100%;align-items:center}
+.ti-islands aside {display:grid;gap:1rem;padding:1rem;border-radius:var(--radius-container);background:var(--surface-default);border:1px solid var(--border-default)}
+.ti-map button[aria-pressed=true] {outline:3px solid #ffdf66;outline-offset:3px}
+@media(min-width: 46rem) {
+ .ti-islands {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 }

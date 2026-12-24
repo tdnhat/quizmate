@@ -50,6 +50,9 @@ function duplicateAnswerIndex(answers: Answers) {
 
 const correctCount = (answers: Answers) => answers.filter((a) => a.isCorrect).length;
 
+const missingPair = 'Every matching pair must have both left text and match text.';
+const missingAnswer = 'An answer must have text.';
+
 /** Per-type answer rules, worded as the backend words them. */
 function typeProblems(question: Pick<StudioQuestionValues, 'questionType' | 'answers'>): string[] {
 	const answers = answersToSave(question);
@@ -85,8 +88,7 @@ function typeProblems(question: Pick<StudioQuestionValues, 'questionType' | 'ans
 		case 'Matching':
 			if (answers.length < min)
 				problems.push(`A matching question must have at least ${min} pairs.`);
-			if (answers.some((a) => !a.matchText?.trim()))
-				problems.push('Every matching pair must have both left text and match text.');
+			if (answers.some((a) => !a.text?.trim() || !a.matchText?.trim())) problems.push(missingPair);
 			break;
 		case 'Ordering':
 			if (answers.length < min)
@@ -133,7 +135,7 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 			add('answers', QUIZ_STUDIO_MESSAGES.blankExplanation);
 		}
 		const answers = answersToSave(q);
-		if (answers.some((a) => !a.text?.trim())) add('answers', 'An answer must have text.');
+		if (q.questionType !== 'Matching' && answers.some((a) => !a.text?.trim())) add('answers', missingAnswer);
 		const duplicate = duplicateAnswerIndex(answers);
 		if (duplicate >= 0) add('answers', `Two answers say “${answers[duplicate].text.trim()}”.`);
 		for (const message of typeProblems(q)) add('answers', message);
@@ -174,7 +176,7 @@ export function answerFieldIssues(question: AnswerSource, errors: PublishValidat
 	return errors.filter(({ field }) => field === 'answers' || answerPath.test(field)).map(({ field, message }) => {
 		const targets: string[] = [];
 		if (answerPath.test(field)) targets.push(field);
-		else if (message === 'An answer must have text.' && question.questionType !== 'FillInTheBlank') {
+		else if (message === missingAnswer && question.questionType !== 'FillInTheBlank') {
 			rows.forEach((row, i) => { if (!row.text.trim()) targets.push(`answers.${i}.text`); });
 		} else if (message.startsWith('Two answers say')) {
 			const duplicate = duplicateAnswerIndex(rows);
@@ -185,7 +187,10 @@ export function answerFieldIssues(question: AnswerSource, errors: PublishValidat
 				});
 			}
 		} else if (question.questionType === 'Matching' && message.includes('match text')) {
-			rows.forEach((row, i) => { if (!row.matchText.trim()) targets.push(`answers.${i}.matchText`); });
+			rows.forEach((row, i) => {
+				if (!row.text.trim()) targets.push(`answers.${i}.text`);
+				if (!row.matchText.trim()) targets.push(`answers.${i}.matchText`);
+			});
 		} else if (question.questionType === 'FillInTheBlank' && message.includes('at least 1 accepted answer') && rows.length > 0) {
 			targets.push('answers.0.text');
 		}
@@ -220,7 +225,8 @@ export function publishErrorFieldPath(
 	values: PublishInput,
 ): string | null {
 	if (error.questionIndex === null) {
-		return error.field === 'title' ? 'title' : null;
+		return ['title', 'description', 'passingScore', 'timeMinutes', 'gradeId', 'primaryTopicId'].includes(error.field)
+			? error.field : null;
 	}
 	const base = `questions.${error.questionIndex}`;
 	const answer = answerPath.exec(error.field);
@@ -237,8 +243,8 @@ export function publishErrorFieldPath(
 				return `${base}.answers.0.isCorrect`;
 			}
 			if (question?.questionType === 'Matching' && error.message.includes('match text')) {
-				const missing = answers.findIndex((answer) => !answer.matchText?.trim());
-				if (missing >= 0) return `${base}.answers.${missing}.matchText`;
+				const first = answerFieldIssues(question, [error])[0]?.targets[0];
+				if (first) return `${base}.${first}`;
 			}
 			if (question && error.message === QUIZ_STUDIO_MESSAGES.blankExplanation) {
 				const orphan = answers.findIndex((a) =>
@@ -289,5 +295,7 @@ export function mergePublishErrors(
 		seen.add(key);
 		merged.push(error);
 	}
-	return merged;
+	// The server may also report an empty left side under its generic answer rule.
+	const incompletePairs = new Set(merged.filter((e) => e.message === missingPair).map((e) => e.questionIndex));
+	return merged.filter((e) => e.message !== missingAnswer || !incompletePairs.has(e.questionIndex));
 }

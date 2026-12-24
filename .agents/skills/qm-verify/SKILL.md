@@ -33,7 +33,7 @@ Trace a real caller before reporting an issue. Choose relevant probes only.
 | Access | Compare owner, foreign child ID and revoked access across reads and cached results. |
 | Write | Trace duplicate requests, stale versions and partial failure through read-back. |
 | Query | Check provider translation, tied rows and paging on representative data. |
-| UI | Follow [UI review](../../../kb/architecture/frontend-ui-review.md) through a real consumer and recovery path. |
+| UI | Apply the [mandatory UI/UX guardrails](../../../docs/design-system/ui-ux-guardrails.md) during [UI review](../../../kb/architecture/frontend-ui-review.md). Trace a real consumer and recovery path. For editors, check deletion of the last correct answer, repeated submission and saved versus published state after reopening. Record theme coverage and distinguish mocked checks from real API read-back. |
 | Realtime | Trace duplicate or missed delivery and reconnect with pending edits. |
 
 For an explicitly requested C# static audit, [check-conventions.sh](scripts/check-conventions.sh) identifies leads. Confirm each in source.

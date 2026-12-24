@@ -50,9 +50,10 @@ describe('QuizCardView', () => {
 				<QuizCardView quiz={{ ...quiz, thumbnail: '/broken.jpg', completions: 27 }} />
 			</MemoryRouter>,
 		);
-		const cover = container.querySelector('img')!;
+		const cover = container.querySelector('img[src="/broken.jpg"]')!;
 		fireEvent.error(cover);
 		expect(cover).not.toBeInTheDocument();
+		expect(container.querySelector('img[src="/light-cyan/history.png"]')).toBeInTheDocument();
 		expect(container.querySelector('svg[viewBox="0 0 320 180"]')).toBeInTheDocument();
 		expect(screen.getByText('27 plays')).toBeInTheDocument();
 		expect(screen.queryByText('Rating')).not.toBeInTheDocument();

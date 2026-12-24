@@ -1,3 +1,4 @@
+import { curriculumKeys } from '@/features/curriculum';
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { quizzesKeys } from '@/features/quizzes';
@@ -6,10 +7,7 @@ import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { quizStudioApi } from '../api/quiz-studio.api';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
-import type {
-	GenerateQuizRequest,
-	SaveQuizDraftRequest,
-} from '../models/request/quiz-draft.request';
+import type { SaveQuizDraftRequest } from '../models/request/quiz-draft.request';
 import { quizStudioKeys } from './quiz-studio.keys';
 
 export function useQuizDraft(id: number | undefined) {
@@ -36,6 +34,8 @@ export async function fetchFreshDraft(queryClient: QueryClient, id: number) {
 function invalidateQuizLists(queryClient: QueryClient) {
 	void queryClient.invalidateQueries({ queryKey: libraryKey });
 	void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+	void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjects() });
+	void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjectSlugs() });
 }
 
 /**
@@ -64,6 +64,7 @@ export function useSaveDraftMutation() {
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',
 			});
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(response.id) });
 			if (variables.automatic) {
 				listsStale.current = true;
 				return;
@@ -107,17 +108,5 @@ export function usePublishQuizMutation() {
 			id: number;
 			expectedDraftVersion?: DraftVersion;
 		}) => quizStudioApi.publish(id, expectedDraftVersion),
-	});
-}
-
-export function useGenerateAiDraftMutation() {
-	const queryClient = useQueryClient();
-	return useMutation({
-		meta: { skipGlobalError: true },
-		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
-		onSuccess: () => {
-			invalidateQuizLists(queryClient);
-			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
-		},
 	});
 }

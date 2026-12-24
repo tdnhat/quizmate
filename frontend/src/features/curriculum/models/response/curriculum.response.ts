@@ -41,6 +41,7 @@ export interface SubjectResponse {
 	isFeatured: boolean;
 	isActive: boolean;
 	topicCount: number;
+	publicQuizCount?: number | null;
 	createdAt: string;
 }
 

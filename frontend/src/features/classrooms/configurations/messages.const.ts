@@ -1,11 +1,14 @@
 import { isVietnamese, localize } from '@/lib/language';
 export const CLASSROOM_MESSAGES = {
+	skills: localize('Skills', 'Kỹ năng'),
 	heatmap: localize('Topic mastery', 'Mức độ nắm vững chủ đề'),
 	title: localize('Classrooms', 'Lớp học'),
 	assignments: localize('Assignments', 'Bài tập'),
 	teaching: localize('Teaching', 'Giảng dạy'),
 	enrolled: localize('Enrolled', 'Đã tham gia'),
 	newRoom: localize('New classroom', 'Lớp mới'),
+	createRoom: localize('Create classroom', 'Tạo lớp'),
+	roomName: localize('Classroom name', 'Tên lớp'),
 	join: localize('Join classroom', 'Tham gia lớp'),
 	code: localize('Classroom code', 'Mã lớp'),
 	joinHelp: localize(

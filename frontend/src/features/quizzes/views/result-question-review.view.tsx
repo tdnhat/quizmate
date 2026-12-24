@@ -1,7 +1,8 @@
+import { localize } from '@/lib/language';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { cn } from '@/lib/cn';
 import { ReviewedOption } from '@/shared/ui/answer-option';
-import { Badge } from '@/shared/ui/badge';
+import { StudyMark } from '@/shared/icons/study-mark';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
 import type { QuestionResponse } from '../models/response/quiz.response';
 import type { ResultAnswerResponse } from '../models/response/result.response';
@@ -9,6 +10,8 @@ import { formatAnswerText, parseSubmittedPayload } from '../utils/answer-input.u
 
 export interface ResultQuestionReviewViewProps {
 	studentName?: string;
+	adminView?: boolean;
+	onAsk?: () => void;
 	index: number;
 	question: QuestionResponse;
 	resultAnswer: ResultAnswerResponse | undefined;
@@ -17,6 +20,8 @@ export interface ResultQuestionReviewViewProps {
 /** One graded question: what the taker sent, the correct answer, and the points earned. */
 export function ResultQuestionReviewView({
 	studentName,
+	adminView,
+	onAsk,
 	index,
 	question,
 	resultAnswer,
@@ -25,28 +30,99 @@ export function ResultQuestionReviewView({
 	const earned = resultAnswer?.earnedPoints ?? 0;
 	const isPartial = Boolean(resultAnswer) && !resultAnswer?.isCorrect && earned > 0;
 
+	const outcome = !resultAnswer
+		? null
+		: isPartial
+			? 'partial'
+			: resultAnswer.isCorrect
+				? 'correct'
+				: 'wrong';
+	const labels = QUIZ_RESULTS_MESSAGES;
+	const outcomeLabel = !outcome
+		? labels.unansweredTag
+		: outcome === 'partial'
+			? labels.partialCreditTag
+			: outcome === 'correct'
+				? labels.correctAnswerTag
+				: labels.wrongAnswerTag;
+	const outcomePill = cn(
+		'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+		outcome === 'correct' && 'bg-success-subtle text-success-foreground',
+		outcome === 'wrong' && 'bg-danger-subtle text-danger-foreground',
+		outcome === 'partial' && 'bg-warning-subtle text-warning-foreground',
+		!outcome && 'bg-surface-subtle text-text-secondary',
+	);
 	return (
-		<div className="space-y-2 rounded-lg border border-border-subtle p-4">
-			<div className="flex flex-wrap items-start justify-between gap-2">
-				<div className="min-w-0 max-w-full space-y-2 font-medium">
-					<QuestionContent question={question} number={index + 1} />
-					<QuestionMedia question={question} />
-				</div>
-				<div className="flex flex-wrap items-center gap-1.5">
-					{!resultAnswer && (
-						<Badge variant="secondary">{QUIZ_RESULTS_MESSAGES.unansweredTag}</Badge>
-					)}
-					{isPartial && (
-						<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
-							{QUIZ_RESULTS_MESSAGES.partialCreditTag}
-						</Badge>
-					)}
-					<Badge variant="outline">
-						{QUIZ_RESULTS_MESSAGES.earnedPoints(earned, question.points)}
-					</Badge>
-				</div>
+		<article
+			className={cn(
+				'space-y-3 rounded-container border bg-surface p-5',
+				outcome === 'wrong' && 'border-danger/30',
+			)}
+		>
+			<header className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+				{adminView ? (
+					<>
+						<span className="font-semibold text-brand-strong">
+							{localize('Question', 'Câu')} {String(index + 1).padStart(2, '0')} ·{' '}
+							<span className="font-mono">{question.questionType}</span>
+						</span>
+						<span className={outcomePill}>{outcomeLabel}</span>
+					</>
+				) : (
+					<>
+						<span
+							className={
+								studentName
+									? outcomePill
+									: cn(
+											'inline-flex items-center gap-2',
+											outcome === 'correct' && 'text-success-foreground',
+											outcome === 'wrong' && 'text-danger-foreground',
+											outcome === 'partial' && 'text-warning-foreground',
+										)
+							}
+						>
+							{studentName && (
+								<>
+									{localize('Question', 'Câu')}{' '}
+									{String(index + 1).padStart(2, '0')} ·{' '}
+								</>
+							)}
+							{!studentName && outcome && (
+								<StudyMark kind={outcome} className="size-5" />
+							)}
+							{outcomeLabel}
+							{studentName && <> ({labels.earnedPoints(earned, question.points)})</>}
+						</span>
+						<span
+							className={cn(
+								'tabular-nums text-text-secondary',
+								studentName && 'font-mono text-xs',
+							)}
+						>
+							{studentName
+								? question.questionType
+								: labels.earnedPoints(earned, question.points)}
+						</span>
+					</>
+				)}
+				{onAsk && (
+					<button
+						type="button"
+						className="rounded-control bg-brand-subtle px-3 py-2 type-caption text-brand-strong"
+						onClick={onAsk}
+					>
+						{localize('Ask AI', 'Hỏi gia sư AI')}
+					</button>
+				)}
+			</header>
+			<div className="space-y-2 font-semibold wrap-anywhere">
+				<QuestionContent
+					question={question}
+					number={studentName || adminView ? undefined : index + 1}
+				/>
+				<QuestionMedia question={question} />
 			</div>
-
 			<QuestionReviewBody
 				studentName={studentName}
 				question={question}
@@ -55,9 +131,11 @@ export function ResultQuestionReviewView({
 			/>
 
 			{question.explanation && (
-				<p className="text-xs text-text-muted">{question.explanation}</p>
+				<p className="rounded-control bg-surface-subtle p-3 text-sm text-text-secondary wrap-anywhere">
+					{question.explanation}
+				</p>
 			)}
-		</div>
+		</article>
 	);
 }
 
@@ -109,7 +187,7 @@ function QuestionReviewBody({
 							<li
 								key={answer.id}
 								className={cn(
-									'rounded-md border px-3 py-2 text-sm',
+									'border-s-2 px-3 py-2 text-sm',
 									correct
 										? 'border-success bg-success-subtle text-success-foreground'
 										: 'border-danger bg-danger-subtle text-danger-foreground',
@@ -188,7 +266,7 @@ function QuestionReviewBody({
 						: [],
 			);
 			return (
-				<div className="space-y-1.5">
+				<div className="grid gap-2 sm:grid-cols-2">
 					{question.answers.map((answer) => (
 						<ReviewedOption
 							key={answer.id}
@@ -197,9 +275,11 @@ function QuestionReviewBody({
 							correct={answer.isCorrect}
 							correctLabel={QUIZ_RESULTS_MESSAGES.correctAnswerTag}
 							wrongLabel={QUIZ_RESULTS_MESSAGES.wrongAnswerTag}
-							selectionLabel={studentName
-								? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
-								: QUIZ_RESULTS_MESSAGES.yourAnswerTag}
+							selectionLabel={
+								studentName
+									? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
+									: QUIZ_RESULTS_MESSAGES.yourAnswerTag
+							}
 						/>
 					))}
 				</div>

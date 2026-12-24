@@ -1,3 +1,4 @@
+import { curriculumKeys } from '@/features/curriculum';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { type QuizResponse, quizzesKeys } from '@/features/quizzes';
@@ -92,6 +93,8 @@ export function usePublishFlow({
 		}
 		void queryClient.invalidateQueries({ queryKey: libraryKey });
 		void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+		void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjects() });
+		void queryClient.invalidateQueries({ queryKey: curriculumKeys.subjectSlugs() });
 		void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
 	}
 

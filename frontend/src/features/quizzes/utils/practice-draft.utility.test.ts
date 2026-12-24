@@ -23,6 +23,7 @@ afterEach(() => sessionStorage.clear());
 
 it('restores only the same user and publication, then clears submitted work', () => {
 	expect(savePractice(1, quiz, state, 12000)).toBe(true);
+	expect(readPractice(1)?.questionCount).toBe(quiz.questions.length);
 	expect(readPractice(2)).toBeNull();
 	expect(restorePractice(1, { ...quiz, publishedId: 52 })).toBeNull();
 	expect(restorePractice(1, quiz)).toEqual({ state, elapsedMs: 12000 });

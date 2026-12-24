@@ -31,7 +31,7 @@ export const SUBJECT_LIST_MESSAGES = {
 		status: localize('Status', 'Trạng thái'),
 		actions: localize('Actions', 'Thao tác'),
 	},
-	statusActive: localize('Active', 'Đang hoạt động'),
+	statusActive: localize('Active', 'Đang bật'),
 	statusInactive: localize('Inactive', 'Đã vô hiệu hóa'),
 	statusFeatured: localize('Featured', 'Nổi bật'),
 	colorLabel: (preset: string) => (isVietnamese ? `Màu: ${preset}` : `Color: ${preset}`),

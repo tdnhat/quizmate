@@ -6,6 +6,17 @@ using QuizMate.Contracts.Quizzes.Responses;
 
 namespace QuizMate.Application.Assignments.Queries.Assignments
 {
+    public record GetManagedSubmissionsQuery(ListManagedSubmissionsRequest Request)
+        : IQuery<PagingResult<ManagedSubmissionResponse>>;
+
+    internal sealed class GetManagedSubmissionsQueryHandler(IAssignmentQueryService service)
+        : IQueryHandler<GetManagedSubmissionsQuery, PagingResult<ManagedSubmissionResponse>>
+    {
+        public Task<PagingResult<ManagedSubmissionResponse>> HandleAsync(
+            GetManagedSubmissionsQuery query, CancellationToken cancellationToken) =>
+            service.ListManagedSubmissionsAsync(query.Request, cancellationToken);
+    }
+
     public record GetClassroomAssignmentsQuery(int ClassroomId, ListAssignmentsRequest Request) : IQuery<PagingResult<AssignmentResponse>>;
 
     internal sealed class GetClassroomAssignmentsQueryHandler

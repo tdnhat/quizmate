@@ -1,3 +1,5 @@
+import { localize as t } from '@/lib/language';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { IconButton } from '@/shared/ui/icon-button';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -5,10 +7,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
-import { MessageSquare, Star } from '@/shared/icons';
+import { Star } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Label } from '@/shared/ui/label';
@@ -40,12 +42,18 @@ type DialogState =
 
 function ReviewFormDialog({
 	open,
+	inline = false,
+	draft,
+	onDraft,
 	editingReview,
 	isSubmitting,
 	onOpenChange,
 	onSubmitValues,
 }: {
 	open: boolean;
+	inline?: boolean;
+	draft: ReviewFormValues;
+	onDraft: (draft: ReviewFormValues) => void;
 	editingReview: QuizReviewResponse | null;
 	isSubmitting: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -54,8 +62,8 @@ function ReviewFormDialog({
 	const form = useForm<ReviewFormValues>({
 		resolver: zodResolver(reviewFormSchema),
 		defaultValues: {
-			rating: editingReview?.rating ?? 5,
-			comment: editingReview?.comment ?? '',
+			rating: editingReview?.rating ?? draft.rating,
+			comment: editingReview ? (editingReview.comment ?? '') : draft.comment,
 		},
 	});
 
@@ -63,6 +71,80 @@ function ReviewFormDialog({
 		await onSubmitValues(values);
 	});
 
+	const fields = (
+		<div className="space-y-4">
+			<div className="space-y-1.5">
+				<Label>{REVIEWS_MESSAGES.ratingLabel}</Label>
+				<Controller
+					control={form.control}
+					name="rating"
+					render={({ field }) => (
+						<div className="flex items-center gap-1.5">
+							{[1, 2, 3, 4, 5].map((star) => (
+								<IconButton
+									key={star}
+									type="button"
+									disabled={isSubmitting}
+									label={REVIEWS_MESSAGES.ratingOptionLabel(star)}
+									aria-pressed={field.value === star}
+									onClick={() => {
+										field.onChange(star);
+										if (!editingReview) onDraft(form.getValues());
+									}}
+									className={cn(
+										'cursor-pointer rounded p-1 md:size-8 transition-colors',
+										star <= field.value
+											? 'text-brand-on-subtle'
+											: 'text-text-muted hover:text-brand-on-subtle',
+									)}
+								>
+									<Star
+										className={cn(
+											'h-6 w-6',
+											star <= field.value && 'fill-current',
+										)}
+										aria-hidden="true"
+									/>
+								</IconButton>
+							))}
+						</div>
+					)}
+				/>
+			</div>
+
+			<FormField control={form.control} name="comment" label={REVIEWS_MESSAGES.commentLabel}>
+				{(field, fieldProps) => (
+					<Textarea
+						{...field}
+						{...fieldProps}
+						onChange={(event) => {
+							field.onChange(event);
+							if (!editingReview) onDraft(form.getValues());
+						}}
+						rows={3}
+						maxLength={1000}
+						placeholder={REVIEWS_MESSAGES.commentPlaceholder}
+						disabled={isSubmitting}
+					/>
+				)}
+			</FormField>
+		</div>
+	);
+	if (inline)
+		return (
+			<form
+				className="space-y-3 rounded-container border bg-surface-default p-5"
+				onSubmit={handleSubmit}
+			>
+				<h2 className="type-h3">{REVIEWS_MESSAGES.createReviewTitle}</h2>
+				{fields}
+				<div className="flex justify-end">
+					<Button type="submit" loading={isSubmitting}>
+						{REVIEWS_MESSAGES.submitCreate}
+					</Button>
+				</div>
+			</form>
+		);
 	return (
 		<FormDialog
 			open={open}
@@ -79,66 +161,15 @@ function ReviewFormDialog({
 			isDirty={form.formState.isDirty}
 			onSubmit={handleSubmit}
 		>
-			<div className="space-y-4">
-				<div className="space-y-1.5">
-					<Label>{REVIEWS_MESSAGES.ratingLabel}</Label>
-					<Controller
-						control={form.control}
-						name="rating"
-						render={({ field }) => (
-							<div className="flex items-center gap-1.5">
-								{[1, 2, 3, 4, 5].map((star) => (
-									<IconButton
-										key={star}
-										type="button"
-										disabled={isSubmitting}
-										label={REVIEWS_MESSAGES.ratingOptionLabel(star)}
-										aria-pressed={field.value === star}
-										onClick={() => field.onChange(star)}
-										className={cn(
-											'cursor-pointer rounded p-1 md:size-8 transition-colors',
-											star <= field.value
-												? 'text-brand-on-subtle'
-												: 'text-text-muted hover:text-brand-on-subtle',
-										)}
-									>
-										<Star
-											className={cn(
-												'h-6 w-6',
-												star <= field.value && 'fill-current',
-											)}
-											aria-hidden="true"
-										/>
-									</IconButton>
-								))}
-							</div>
-						)}
-					/>
-				</div>
-
-				<FormField
-					control={form.control}
-					name="comment"
-					label={REVIEWS_MESSAGES.commentLabel}
-				>
-					{(field, fieldProps) => (
-						<Textarea
-							{...field}
-							{...fieldProps}
-							rows={4}
-							maxLength={1000}
-							placeholder={REVIEWS_MESSAGES.commentPlaceholder}
-							disabled={isSubmitting}
-						/>
-					)}
-				</FormField>
-			</div>
+			{fields}
 		</FormDialog>
 	);
 }
 
 export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsContainerProps) {
 	const [page, setPage] = useState(1);
+	const [version, setVersion] = useState(0);
+	const [draft, setDraft] = useState<ReviewFormValues>({ rating: 5, comment: '' });
 	const [dialog, setDialog] = useState<DialogState>(null);
 
 	const { user, isAuthenticated } = useSession();
@@ -151,6 +182,10 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 
 	const reviewsPage = reviewsQuery.data;
 	const canWrite = isAuthenticated && canReview;
+	const desktop = useMediaQuery('(min-width: 1024px)');
+	const hasOwnReview = reviewsPage?.items.some((item) => item.authorId === user?.id);
+	const inline = desktop && canWrite && !dialog && !hasOwnReview && !reviewsQuery.isLoading;
+
 	const hasReviews = (summaryQuery.data?.reviewCount ?? 0) > 0;
 	const emptyDescription = !isAuthenticated
 		? REVIEWS_MESSAGES.emptySignInDescription
@@ -159,39 +194,71 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 			: REVIEWS_MESSAGES.emptyDescription;
 
 	return (
-		<Card className="border-border-default bg-surface">
-			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-				<div className="flex items-center gap-2">
-					<MessageSquare className="h-5 w-5 text-brand" aria-hidden="true" />
-					<CardTitle className="text-lg text-text-primary">
-						{REVIEWS_MESSAGES.title}
-					</CardTitle>
-				</div>
-
-				{canWrite && hasReviews && (
-					<Button
-						type="button"
-						size="sm"
-						variant="outline"
-						onClick={() => setDialog({ kind: 'create' })}
-					>
+		<div className="grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+			<aside className="flex flex-wrap items-center justify-between gap-3 rounded-container border bg-surface-default p-5 lg:block">
+				{summaryQuery.isError ? (
+					<Button variant="outline" onClick={() => void summaryQuery.refetch()}>
+						{t('Retry', 'Thử lại')}
+					</Button>
+				) : summaryQuery.data && hasReviews ? (
+					<ReviewSummaryView summary={summaryQuery.data} />
+				) : (
+					<h2 className="type-h3">{REVIEWS_MESSAGES.title}</h2>
+				)}
+				{canWrite && !inline && !hasOwnReview && hasReviews && (
+					<Button className="md:mt-3" onClick={() => setDialog({ kind: 'create' })}>
 						{REVIEWS_MESSAGES.writeReviewButton}
 					</Button>
 				)}
-			</CardHeader>
-
-			<CardContent className="space-y-4">
-				{summaryQuery.data && hasReviews && (
-					<ReviewSummaryView summary={summaryQuery.data} />
+			</aside>
+			<section className="min-w-0 space-y-4">
+				{(inline || dialog?.kind === 'create' || dialog?.kind === 'edit') && (
+					<ReviewFormDialog
+						key={dialog?.kind === 'edit' ? dialog.review.id : 'new' + version}
+						inline={inline}
+						draft={draft}
+						onDraft={setDraft}
+						open
+						editingReview={dialog?.kind === 'edit' ? dialog.review : null}
+						isSubmitting={createMutation.isPending || updateMutation.isPending}
+						onOpenChange={(open) => {
+							if (!open) {
+								if (dialog?.kind === 'create') setDraft({ rating: 5, comment: '' });
+								setDialog(null);
+							}
+						}}
+						onSubmitValues={async (values) => {
+							try {
+								const request = {
+									rating: values.rating,
+									comment: values.comment.trim() || null,
+								};
+								if (dialog?.kind === 'edit')
+									await updateMutation.mutateAsync({
+										reviewId: dialog.review.id,
+										request,
+									});
+								else {
+									await createMutation.mutateAsync(request);
+									setDraft({ rating: 5, comment: '' });
+									setVersion((n) => n + 1);
+								}
+								setDialog(null);
+							} catch (error) {
+								notify.error(error);
+							}
+						}}
+					/>
 				)}
-
 				<ReviewListView
 					reviews={reviewsPage?.items ?? []}
 					currentUserId={user?.id}
 					isLoading={reviewsQuery.isLoading}
 					isError={reviewsQuery.isError}
 					emptyDescription={emptyDescription}
-					onWriteFirst={canWrite ? () => setDialog({ kind: 'create' }) : undefined}
+					onWriteFirst={
+						canWrite && !inline ? () => setDialog({ kind: 'create' }) : undefined
+					}
 					onRetry={() => void reviewsQuery.refetch()}
 					onEdit={(review) => setDialog({ kind: 'edit', review })}
 					onDelete={(review) => setDialog({ kind: 'delete', review })}
@@ -205,40 +272,7 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 						onPageChange={setPage}
 					/>
 				)}
-			</CardContent>
-
-			{dialog && (dialog.kind === 'create' || dialog.kind === 'edit') && (
-				<ReviewFormDialog
-					open
-					editingReview={dialog.kind === 'edit' ? dialog.review : null}
-					isSubmitting={createMutation.isPending || updateMutation.isPending}
-					onOpenChange={(open) => {
-						if (!open) setDialog(null);
-					}}
-					onSubmitValues={async (values) => {
-						try {
-							if (dialog.kind === 'edit') {
-								await updateMutation.mutateAsync({
-									reviewId: dialog.review.id,
-									request: {
-										rating: values.rating,
-										comment: values.comment.trim() || null,
-									},
-								});
-							} else {
-								await createMutation.mutateAsync({
-									rating: values.rating,
-									comment: values.comment.trim() || null,
-								});
-							}
-							setDialog(null);
-						} catch (error) {
-							notify.error(error);
-						}
-					}}
-				/>
-			)}
-
+			</section>
 			{dialog?.kind === 'delete' && (
 				<ConfirmDialog
 					open
@@ -259,6 +293,6 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 					}}
 				/>
 			)}
-		</Card>
+		</div>
 	);
 }

@@ -51,7 +51,7 @@ export function MyQuizzesTabView({
 
 	if (isLoading) {
 		return (
-			<div className="grid min-w-0 gap-3">
+			<div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 				{Array.from({ length: 6 }).map((_, idx) => (
 					<Skeleton key={idx} className="h-28 w-full rounded-container" />
 				))}
@@ -77,7 +77,7 @@ export function MyQuizzesTabView({
 	}
 
 	return (
-		<div className="grid min-w-0 gap-3">
+		<div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{quizzes.map((quiz) => {
 				const isArchived = quiz.status === 'Archived';
 				const items: RowActionItem[] = [
@@ -136,7 +136,7 @@ export function MyQuizzesTabView({
 						heading="h2"
 						key={quiz.id}
 						quiz={quiz}
-						layout="row"
+						layout="library"
 						actions={
 							<div
 								data-studio-row={quiz.id}

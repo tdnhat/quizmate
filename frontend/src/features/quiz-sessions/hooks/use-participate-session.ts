@@ -137,6 +137,8 @@ export function useParticipateSession({
 	const [hasSubmitted, setHasSubmitted] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
+	const [playerId, setPlayerId] = useState<number>();
+	const [sessionInfo, setSessionInfo] = useState<{ hostId: number; questionCount: number }>();
 	const [score, setScore] = useState<number>();
 	const [offline, setOffline] = useState(!navigator.onLine);
 	const [pushedResults, setPushedResults] = useState<
@@ -184,6 +186,7 @@ export function useParticipateSession({
 
 	const applyJoin = useCallback(
 		(joined: JoinQuizSessionResponse) => {
+			setPlayerId(joined.participant.participantId);
 			setScore(joined.participant.score);
 			setParticipants((prev) => upsertParticipant(prev, joined.participant));
 			if (joined.currentQuestion) {
@@ -214,6 +217,7 @@ export function useParticipateSession({
 			.getById(sessionId, guestSessionId)
 			.then((details) => {
 				if (changes !== rosterChanges.current) return;
+				setSessionInfo({ hostId: details.hostId, questionCount: details.questionCount });
 				const roster = new Map(
 					toLiveParticipants(details).map((p) => [p.participantId, p]),
 				);
@@ -342,9 +346,9 @@ export function useParticipateSession({
 	);
 	const finalResults = pushedResults ?? resultsQuery.data?.participants ?? null;
 
-	const submitAnswer = async () => {
-		if (!sessionId || !currentQuestion || hasSubmitted || isTimeUp) return;
-		const fields = toAnswerFields(liveQuestion(currentQuestion), answer);
+	const submitAnswer = async (selected: AnswerValue | undefined = answer) => {
+		if (!sessionId || !currentQuestion || hasSubmitted || isSubmitting || isTimeUp) return;
+		const fields = toAnswerFields(liveQuestion(currentQuestion), selected);
 		if (!fields) return;
 		setIsSubmitting(true);
 		const timeTaken = Math.max(
@@ -360,6 +364,11 @@ export function useParticipateSession({
 			setHasSubmitted(true);
 			clearDraftAnswer(sessionId, currentQuestion.questionId);
 			setScore(result.newScore);
+			setParticipants((prev) =>
+				prev.map((p) =>
+					p.participantId === playerId ? { ...p, score: result.newScore } : p,
+				),
+			);
 			setFeedback({
 				isCorrect: result.isCorrect,
 				points: result.points,
@@ -383,7 +392,19 @@ export function useParticipateSession({
 		}
 	};
 
+	const standings = participants
+		.filter((p) => p.userId !== sessionInfo?.hostId)
+		.sort(
+			(a, b) =>
+				b.score - a.score ||
+				Date.parse(a.joinedAt) - Date.parse(b.joinedAt) ||
+				a.participantId - b.participantId,
+		);
+	const position = standings.findIndex((p) => p.participantId === playerId);
 	return {
+		rank: sessionInfo && position >= 0 ? position + 1 : undefined,
+		playerName: standings[position]?.username,
+		questionCount: sessionInfo?.questionCount,
 		phase,
 		isJoining,
 		joinError,

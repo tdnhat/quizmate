@@ -8,6 +8,7 @@ export interface JoinCodeFormProps {
 	onJoin: (code: string) => void;
 	compact?: boolean;
 	ticket?: boolean;
+	secondary?: boolean;
 	className?: string;
 	inputClassName?: string;
 }
@@ -16,6 +17,7 @@ export function JoinCodeForm({
 	onJoin,
 	compact = false,
 	ticket = false,
+	secondary = false,
 	className,
 	inputClassName,
 }: JoinCodeFormProps) {
@@ -65,22 +67,22 @@ export function JoinCodeForm({
 							: undefined
 					}
 					placeholder={
-						ticket
-							? UI_MESSAGES.joinCode.ticketPlaceholder
-							: compact
-								? UI_MESSAGES.joinCode.compact
-								: UI_MESSAGES.joinCode.placeholder
+						compact && !ticket
+							? UI_MESSAGES.joinCode.compact
+							: UI_MESSAGES.joinCode.placeholder
 					}
 					aria-label={UI_MESSAGES.joinCode.ariaLabel}
 					className={cn(
-						'min-w-0',
+						'min-w-0 max-[360px]:px-2 max-[360px]:placeholder:text-sm',
 						compact ? 'h-9 w-32 text-sm' : 'h-11 w-full',
+						ticket && valid(joinCode) && 'border-success-default bg-success-subtle',
 						inputClassName,
 					)}
 				/>
 				<Button
 					type="submit"
 					size="sm"
+					variant={compact || secondary ? 'outline' : 'default'}
 					disabled={!joinCode.trim()}
 					className={cn('shrink-0', compact ? 'h-9' : 'min-h-11')}
 				>

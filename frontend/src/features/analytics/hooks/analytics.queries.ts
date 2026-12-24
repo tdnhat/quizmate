@@ -64,6 +64,8 @@ export function useHeatmap(id: number, subject?: number) {
 		refetchOnWindowFocus: 'always',
 		queryKey: keys.heatmap(user?.id ?? 0, id, subject),
 		queryFn: () => api.heatmap(id, subject),
+		refetchInterval: (q) => q.state.status === 'success' && q.state.data?.hasPendingAnalytics &&
+			q.state.dataUpdateCount < 10 ? 3000 : false,
 		enabled: !!user && !!id,
 		staleTime: 0,
 		gcTime: 0,

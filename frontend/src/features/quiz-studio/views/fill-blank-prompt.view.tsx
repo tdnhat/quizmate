@@ -61,7 +61,7 @@ export function FillBlankPromptView({
 			<Textarea
 				id={id}
 				ref={(node) => { prompt.current = node; inputRef(node); }}
-				rows={2}
+				rows={3} className="min-h-28 resize-y rounded-[var(--studio-radius-md)] border-[var(--studio-border-strong)] bg-[var(--studio-bg-deep)] px-4 py-3 font-mono text-[14px] leading-relaxed text-[var(--studio-ink)] placeholder:text-[var(--studio-ink-subtle)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-bg-deep)] md:text-[15px]"
 				disabled={disabled}
 				placeholder={M.fields.questionTextPlaceholder}
 				value={value}
@@ -78,7 +78,7 @@ export function FillBlankPromptView({
 				onBlur={onBlur}
 			/>
 			<div className="flex flex-wrap items-center gap-2">
-				<Button type="button" variant="outline" className="min-h-11"
+				<Button type="button" variant="secondary" className="min-h-11 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] shadow-none hover:bg-[var(--studio-hover)]"
 					disabled={disabled || multiple}
 					onPointerDown={() => {
 						// Capture before a touch or mouse press moves focus off the textarea.
@@ -90,11 +90,11 @@ export function FillBlankPromptView({
 					onClick={prepare}>
 					{value.includes(BLANK_MARKER) ? M.blank.move : M.blank.create}
 				</Button>
-				<p id={id + '-hint'} className="min-w-0 flex-1 basis-48 text-sm text-text-secondary">
+				<p id={id + '-hint'} className="min-w-0 flex-1 basis-48 text-[13px] text-[var(--studio-ink-muted)]">
 					{value.includes(BLANK_MARKER) ? M.blank.moveOnly : M.blank.hint}
 				</p>
 			</div>
-			{problem && <p role="alert" id={id + '-error'} className="text-sm text-danger">{problem}</p>}
+			{problem && <p data-field-error="" role="alert" id={id + '-error'} className="text-sm text-danger">{problem}</p>}
 			<span role="status" className="sr-only">{notice}</span>
 			{pending && (
 				<ConfirmDialog

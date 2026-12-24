@@ -5,6 +5,9 @@ import { cn } from '@/lib/cn';
 import { ChevronRight, Clock, Star } from '@/shared/icons';
 import { UI_MESSAGES } from './ui-messages.const';
 
+export const interactiveRow =
+	'grid min-w-0 items-center gap-2 rounded-container border border-border-default bg-surface-default p-4 text-sm transition-colors hover:border-brand-default hover:bg-brand-subtle focus-visible:ring-2 focus-visible:ring-focus-ring';
+
 interface ContentItemProps {
 	to: string;
 	title: string;

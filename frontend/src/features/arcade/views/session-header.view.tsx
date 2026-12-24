@@ -19,7 +19,7 @@ export function SessionHeader({ topic, turns, current, onExit, retry }: Props) {
 			<div className="mx-auto max-w-3xl space-y-2 px-4 pt-2 pb-3 md:px-8">
 				<div className="flex items-center gap-2">
 					<Button
-						variant="ghost"
+						variant="secondary"
 						className="-ml-2 min-h-11 shrink-0 px-2"
 						onClick={onExit}
 					>

@@ -31,6 +31,9 @@ namespace QuizMate.Contracts.Results.Responses
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
+        [JsonIgnore]
+        public QuizMate.Domain.Quizzes.Entities.ExamSettings? ExamSettings { get; set; }
+        public bool ScoreOnly { get; set; }
         public bool AnswersRevealed { get; set; } = true;
 
         private static readonly Expression<Func<Result, ResultSummaryResponse>> Selection = CreateSelection(false);
@@ -45,6 +48,7 @@ namespace QuizMate.Contracts.Results.Responses
                 Id = result.Id,
                 QuizId = result.QuizId,
                 QuizTitle = result.Publication.Title,
+                ExamSettings = result.Publication.ExamSettings,
                 UserId = result.UserId,
                 StudentDisplayName = includeStudentName ? result.User.DisplayName : null,
                 Source = result.Source.ToString(),

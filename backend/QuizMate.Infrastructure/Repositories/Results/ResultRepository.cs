@@ -46,9 +46,13 @@ namespace QuizMate.Infrastructure.Repositories.Results
             return DbSet.FromSql($"""
                 SELECT DISTINCT ON (r."UserId") r.*
                 FROM "result" r
+                JOIN quiz publication ON publication."Id" = r."PublishedId"
                 LEFT JOIN assignment a ON a.id = r.assignment_id
                 WHERE r."QuizId" = {quizId}
                   AND r.retry_of_result_id IS NULL
+                  AND (r.assignment_id IS NOT NULL OR publication.exam_settings IS NULL
+                       OR (publication.exam_settings->>'ShowScore')::boolean
+                       OR (publication.exam_settings->>'ClosesAt')::timestamptz <= {now})
                   AND ({allUsers} OR r."UserId" = ANY ({userIds}))
                   AND (r.assignment_id IS NULL OR a.mode = 'Practice'
                        OR (a.show_correct_answers_after_due AND (a.status = 'Closed' OR a.due_at <= {now})))
@@ -107,6 +111,18 @@ namespace QuizMate.Infrastructure.Repositories.Results
 
         public IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds) =>
             DbSet.Where(result => result.AssignmentId.HasValue && assignmentIds.Contains(result.AssignmentId.Value));
+
+        public async Task<int> LockAndCountSoloAsync(int publishedId, int userId, CancellationToken cancellationToken)
+        {
+            var database = _dbFactory.DbContext.Database;
+            if (database.CurrentTransaction == null)
+                throw new InvalidOperationException("A solo attempt must be counted inside the submission transaction.");
+
+            // Positive keys are assignments and -1 is reserved for analytics.
+            await database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({~publishedId}, {userId})", cancellationToken);
+            return await DbSet.CountAsync(result => result.AssignmentId == null
+                && result.PublishedId == publishedId && result.UserId == userId, cancellationToken);
+        }
 
         public async Task<int> LockAndCountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken)
         {

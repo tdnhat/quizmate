@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { formatDuration } from '@/lib/format';
-import { Clock } from '@/shared/icons';
+import { StudyTimer } from '@/shared/ui/study-summary';
 import { TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
 
 const LOW_TIME_SECONDS = 60;
@@ -49,18 +49,18 @@ export function AttemptTimerView({
 	const low = remainingSeconds !== null && remainingSeconds < LOW_TIME_SECONDS;
 	return (
 		<>
-			<span
-				role="timer"
+			<StudyTimer
+				seconds={remainingSeconds ?? elapsedSeconds}
+				format={(seconds) =>
+					remainingSeconds === null
+						? formatDuration(seconds)
+						: M.timeLeft(formatDuration(seconds))
+				}
 				className={cn(
-					'flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums',
-					low && 'text-danger',
+					'shrink-0 rounded-control bg-brand-subtle px-2 py-2 text-xs sm:text-sm',
+					low ? 'text-danger' : 'text-brand-on-subtle',
 				)}
-			>
-				<Clock aria-hidden="true" className="size-4" />
-				{remainingSeconds === null
-					? formatDuration(elapsedSeconds)
-					: M.timeLeft(formatDuration(remainingSeconds))}
-			</span>
+			/>
 			<span className="sr-only" aria-live="polite" aria-atomic="true">
 				{remainingSeconds !== null &&
 					remainingSeconds > 0 &&

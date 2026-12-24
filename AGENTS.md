@@ -3,7 +3,9 @@
 ## Scope
 
 - Start with the requested outcome. For planning or review, leave implementation untouched.
-- Check Linear (`quizmate`, team `QUI`) by ID or topic first. Read the matching issue, decisions and evidence. Report the ID, no match or pending sync if unavailable. Continue independent work. Verify workspace before authorized writes.
+- Check Linear (`quizmate`, team `QUI`) by ID or topic first. Read the matching issue, decisions and evidence. Verify the workspace before writes. For read-only work report the ID, no match or pending sync.
+- Every implementation requires a [Linear issue](docs/workflow.md#implementation-tracking) before the first edit, regardless of skill. Reuse an open issue covering the same work or create one automatically. Without a confirmed QUI ID, pause edits and continue read-only discovery.
+- An implementation request authorizes issue creation and progress updates for that work. Set In Progress when starting, record blockers and handoff evidence, and include the ID in commits, PRs and the final report.
 - Run builds, project tests and lint only when explicitly requested. Commands in guides grant no permission. Implementation never implies permission to push, deploy or migrate a shared database.
 - Preserve unrelated work. Keep local secrets and runtime logs out of commits.
 
@@ -13,12 +15,14 @@ Open one skill per step by deliverable. Reuse findings. For diagnosis plus repai
 
 | Current objective | Skill |
 | --- | --- |
-| Clarify behavior, scope or plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
+| Brainstorm, challenge an idea, define scope or prepare a reviewed plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
 | Research GitHub or adopt an approach without a local precedent | [qm-pattern](.agents/skills/qm-pattern/SKILL.md) |
 | Deliver defined behavior, a confirmed fix, tooling or docs | [qm-implement](.agents/skills/qm-implement/SKILL.md) |
 | Isolate a fault or slowdown | [qm-debug](.agents/skills/qm-debug/SKILL.md) |
 | Restructure or optimize with unchanged behavior | [qm-refactor](.agents/skills/qm-refactor/SKILL.md) |
 | Review, audit, write tests or verify acceptance | [qm-verify](.agents/skills/qm-verify/SKILL.md) |
+
+Use only the requested planning stages. Reuse settled decisions and follow the [short bug path](docs/workflow.md#bug-report) for local fixes.
 
 ## Pattern discovery
 

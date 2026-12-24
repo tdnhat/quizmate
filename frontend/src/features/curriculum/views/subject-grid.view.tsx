@@ -7,6 +7,7 @@ import { SubjectCardView } from './subject-card.view';
 
 export interface SubjectGridViewProps {
 	subjects: SubjectResponse[];
+	studioActions?: boolean;
 	hideGrade?: boolean;
 	isLoading?: boolean;
 	isError?: boolean;
@@ -18,6 +19,7 @@ export interface SubjectGridViewProps {
 
 export function SubjectGridView({
 	subjects,
+	studioActions,
 	hideGrade,
 	isLoading = false,
 	isError = false,
@@ -65,9 +67,14 @@ export function SubjectGridView({
 	}
 
 	return (
-		<div className="compact-grid">
+		<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{subjects.map((subject) => (
-				<SubjectCardView key={subject.id} subject={subject} hideGrade={hideGrade} />
+				<SubjectCardView
+					studioActions={studioActions}
+					key={subject.id}
+					subject={subject}
+					hideGrade={hideGrade}
+				/>
 			))}
 		</div>
 	);

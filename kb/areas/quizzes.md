@@ -7,8 +7,12 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-21
+updated: 2026-12-22
 ---
+
+## Visibility
+
+New create requests default to private. Existing drafts retain visibility. Saving visibility affects the published listing immediately, independently of content revisions.
 
 ## Vietnam defaults
 
@@ -16,13 +20,13 @@ Public browse and subject lists use the published subject’s VN-MOET curriculum
 
 ## Owns
 
-`QuizController` owns authoring, publishing, images and [AI requests](../architecture/overview.md#outbound-calls). `QuizReviewController` and `SavedQuizController` own reviews and saves.
+`QuizController` owns authoring, publishing and images. `QuizReviewController` and `SavedQuizController` own reviews and saves. AI question generation moved to [AI chat](ai-chat.md) (`StudioCopilot` preview and apply).
 
 ## Layout and features
 
 - **Domain (`backend/QuizMate.Domain/Quizzes/`):** `Quiz` (+ `Quiz.Partial.cs`), `Question` (+ `Question.Partial.cs`), `Answer`, `QuizPublishTracking` (+ `QuizPublishTracking.Partial.cs`), `QuizReview` (+ `QuizReview.Partial.cs`), `SavedQuiz`, `QuizDetails`, `QuestionDraft`, `AnswerDraft`, `QuizPublishError`, and repositories (`IQuizRepository`, `IQuizPublishTrackingRepository`, `IQuizReviewRepository`, `ISavedQuizRepository`).
-- **Application (`backend/QuizMate.Application/Quizzes/`):** The `Quizzes` feature handles draft authoring; `QuizDraftMapper` maps every `IQuizContentRequest`. `Commands/QuizLifecycle` handles archive, reactivate and visibility. `Commands/QuizPublishing` validates drafts and starts tracked publishes, and `Queries/QuizPublishing` reads publish status. The other features handle reviews, saved quizzes, images, and AI generation.
-- **Contracts:** `backend/QuizMate.Contracts/{Quizzes,QuizReviews,SavedQuizzes,QuizImages,QuizGeneration}/`.
+- **Application (`backend/QuizMate.Application/Quizzes/`):** The `Quizzes` feature handles draft authoring; `QuizDraftMapper` maps every `IQuizContentRequest`. `Commands/QuizLifecycle` handles archive, reactivate and visibility. `Commands/QuizPublishing` validates drafts and starts tracked publishes, and `Queries/QuizPublishing` reads publish status. The other features handle reviews, saved quizzes and images.
+- **Contracts:** `backend/QuizMate.Contracts/{Quizzes,QuizReviews,SavedQuizzes,QuizImages}/`.
 
 ## Persistence
 
@@ -47,10 +51,10 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 - `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublishExecutor` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`. Only a queued publish validates again; inline runs pass `revalidate: false`.
 - `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit. An image counts as referenced while any quiz, question or question bank item URL contains its public id. Bank imports copy image URLs into drafts, and trigram indexes serve the `LIKE` match. Bank item updates and deletes hand their replaced image to `IQuizImageCleaner` too.
 
-## Uploads and AI generation
+## Uploads
 
 - Images: 5 MB max (`ImageFileValidator.MaxImageBytes`); quiz uploads also hit the `ImageUpload` rate limit (`RateLimits:ImageUpload`).
-- `QuizAiService` is a typed `HttpClient` configured in `AddHttpClient`; `QuizAiConcurrencyGate` caps calls per instance (`MaxConcurrentRequests`). Unusable AI questions are dropped and counted in `MissingQuestionCount`; only an all-unusable response fails.
+- AI authoring moved to [AI chat](ai-chat.md) (`api/ai-conversations`, `StudioCopilot` mode).
 
 
 ## Permissions
@@ -67,8 +71,14 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 - Deleting questions/answers already referenced by `ResultAnswer` or `QuizSessionAnswer` hits `NoAction` FK guards (`UnitOfWorkBase` translates to `409 Conflict`).
 - `PublishQuizJob` consumes the public `IQuizPublishExecutor : IBackgroundJobService` through [scoped registration](../architecture/cqrs.md#feature-services-and-registration).
 
+## Studio exam settings
+
+Solo publications snapshot `examSettings`. Take blocks return empty questions and `accessBlock` (login, schedule, attempts, assignment). An unrevealed assigned exam blocks solo access and links to Assignments. Submissions enforce [open, close) and serialize capped attempts per student and revision. Hidden reviews redact answers. `scoreOnly` permits totals. Assignments retain separate rules. Fill-in grading accepts a codeInput flag for multiline text. Take returns the flag without accepted answers.
+
 ## Read next
 
 - [Draft/Publish pattern](../patterns/draft-publish.md)
 - [Command endpoint pattern](../patterns/command-endpoint.md)
 - [Permission check pattern](../patterns/permission-check.md)
+
+The optional practiceOnly filter on public listings excludes exam policies and the caller's unreleased classroom exams before paging.

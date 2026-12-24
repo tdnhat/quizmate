@@ -2,10 +2,15 @@ import { ASSIGNMENT_ENDPOINTS } from '@/config/api-endpoints';
 import type { TakeQuizResponse } from '@/features/quizzes';
 import { httpClient } from '@/shared/api/http-client';
 import type { PagingResult } from '@/shared/types/paging';
-import type { AssignmentFilter, AssignmentInput } from '../models/request/assignment.request';
-import type { Assignment, Gradebook, Submission } from '../models/response/assignment.response';
+import type { AssignmentFilter, AssignmentInput, ManagedSubmissionFilter } from '../models/request/assignment.request';
+import type { Assignment, Gradebook, Submission, ManagedSubmission } from '../models/response/assignment.response';
 
 export const assignmentsApi = {
+	async managed(params: ManagedSubmissionFilter, signal?: AbortSignal) {
+		return (await httpClient.get<PagingResult<ManagedSubmission>>(ASSIGNMENT_ENDPOINTS.managed, {
+			params, signal,
+		})).data;
+	},
 	async mine(params: AssignmentFilter, signal?: AbortSignal) {
 		return (
 			await httpClient.get<PagingResult<Assignment>>(ASSIGNMENT_ENDPOINTS.mine, {

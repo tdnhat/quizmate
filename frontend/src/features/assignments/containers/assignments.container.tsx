@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { assignmentGroups } from '../utils/assignment-groups.utility';
@@ -39,7 +40,7 @@ function List({ id }: { id: number }) {
 	const status = rawStatus === 'Published' || rawStatus === 'Closed' ? rawStatus : undefined;
 	const mode = rawMode === 'Practice' || rawMode === 'Exam' ? rawMode : undefined;
 	const reset = () => clear(['search', 'mode', 'status']);
-	const [book, setBook] = useState(false);
+	const book = params.get('book') === '1';
 	const [create, setCreate] = useState(false);
 	const manager =
 		!!room.data &&
@@ -63,7 +64,7 @@ function List({ id }: { id: number }) {
 		);
 	if (id && !room.data) return <Skeleton className="h-40" />;
 	return (
-		<div className="page-data space-y-6">
+		<div className={id ? 'space-y-5' : 'mx-auto max-w-[1080px] space-y-5'}>
 			{id && room.data ? (
 				<ClassroomHeader
 					room={room.data}
@@ -72,7 +73,10 @@ function List({ id }: { id: number }) {
 					actions={
 						manager && (
 							<div className="flex flex-wrap gap-2">
-								<Button variant="outline" onClick={() => setBook(!book)}>
+								<Button
+									variant="outline"
+									onClick={() => change('book', book ? '' : '1')}
+								>
 									{show ? M.title : M.book}
 								</Button>
 								{!room.data?.isArchived && (
@@ -86,26 +90,43 @@ function List({ id }: { id: number }) {
 				<PageHeader title={M.mine} />
 			)}
 			{!show && (
-				<ListToolbar
-					searchLabel={M.search}
-					search={search}
-					fields={[
-						{
-							key: 'status',
-							label: M.status,
-							value: status ?? '',
-							options: { '': M.allStatuses, Published: M.published, Closed: M.closed },
-						},
-						{
-							key: 'mode',
-							label: M.mode,
-							value: mode ?? '',
-							options: { '': M.allModes, ...M.modes },
-						},
-					]}
-					onChange={change}
-					onClear={reset}
-				/>
+				<div className="flex flex-wrap items-start gap-2">
+					{(['', 'Published', 'Closed'] as const).map((v) => (
+						<Button
+							size="sm"
+							key={v}
+							variant={(status ?? '') === v ? 'default' : 'outline'}
+							className="rounded-full"
+							aria-pressed={(status ?? '') === v}
+							onClick={() => change('status', v)}
+						>
+							{v === 'Published'
+								? M.published
+								: v === 'Closed'
+									? M.closed
+									: M.allStatuses}
+						</Button>
+					))}
+					<details className="ml-auto open:w-full" open={!!search || !!mode}>
+						<summary className="w-fit rounded-control border bg-surface px-3 py-2 type-small cursor-pointer">
+							{M.search}
+						</summary>
+						<ListToolbar
+							searchLabel={M.search}
+							search={search}
+							fields={[
+								{
+									key: 'mode',
+									label: M.mode,
+									value: mode ?? '',
+									options: { '': M.allModes, ...M.modes },
+								},
+							]}
+							onChange={change}
+							onClear={reset}
+						/>
+					</details>
+				</div>
 			)}
 			{query.isError ? (
 				<LoadError
@@ -126,52 +147,60 @@ function List({ id }: { id: number }) {
 						: assignmentGroups(list.data.items)
 					).map((group) => (
 						<section key={group.title ?? id} className="space-y-2">
-							{group.title && (
-								<h2 className="font-semibold text-lg">{group.title}</h2>
-							)}
-							<ul className="divide-y divide-border-default">
+							{group.title && <h2 className="type-h3">{group.title}</h2>}
+							<ul className="grid gap-3">
 								{group.items.map((a) => (
 									<li key={a.id}>
 										<Link
 											to={R.assignment(a.id)}
-											className="grid min-w-0 gap-2 rounded-md py-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+											className="grid h-full min-w-0 gap-3 rounded-container border border-border-control bg-surface p-4 hover:border-brand-default focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
 										>
 											<div className="min-w-0">
-												<AssignmentHeading className="wrap-anywhere font-semibold">
+												<div className="mb-2 flex flex-wrap items-center gap-2 type-caption">
+													<AssignmentStatus assignment={a} />
+													<span className="rounded-full bg-brand-subtle px-3 py-1 font-semibold text-brand-strong">
+														{M.modes[a.mode]}
+													</span>
+												</div>
+												<AssignmentHeading className="type-h3 wrap-anywhere">
 													{a.title}
 												</AssignmentHeading>
 												<p className="wrap-anywhere text-sm text-text-secondary">
-													{a.classroomName} · {M.modes[a.mode]} ·{' '}
-													<AssignmentStatus assignment={a} />
-												</p>
-											</div>
-											<div className="flex flex-wrap justify-between gap-2 text-sm tabular-nums sm:block sm:text-right">
-												{a.dueAt
-													? M.dueAt + ' ' + formatDateTime(a.dueAt)
-													: M.noDue}
-												<p>
+													{a.classroomName} ·{' '}
+													{a.dueAt
+														? M.dueAt + ' ' + formatDateTime(a.dueAt)
+														: M.noDue}{' '}
+													·{' '}
 													{a.canManage
 														? M.total(a.submissionCount)
 														: M.tries(a.myAttemptCount, a.maxAttempts)}
 												</p>
 											</div>
+											<span className="rounded-control bg-brand-strong px-4 py-3 text-center type-small font-bold text-white">
+												{a.canManage
+													? M.submissions
+													: localize('View assignment', 'Mở bài tập')}
+											</span>
 										</Link>
 									</li>
 								))}
 							</ul>
 						</section>
 					))}
-					{!list.data.items.length && (
-						search.trim() || mode || status || page > 1 ? (
-							<EmptyState variant="no-results" title={M.noMatches} onClearFilters={reset} />
+					{!list.data.items.length &&
+						(search.trim() || mode || status || page > 1 ? (
+							<EmptyState
+								variant="no-results"
+								title={M.noMatches}
+								onClearFilters={reset}
+							/>
 						) : (
 							<EmptyState
 								variant="none-yet"
 								title={id ? M.emptyClass : M.empty}
 								description={manager ? undefined : M.emptyHint}
 							/>
-						)
-					)}
+						))}
 					<Pagination {...pagination} totalCount={list.data.totalCount} />
 				</>
 			) : (

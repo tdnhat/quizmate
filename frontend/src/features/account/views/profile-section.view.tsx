@@ -41,18 +41,21 @@ export function ProfileSectionView({
 	const initial = (displayName || 'U').charAt(0).toUpperCase();
 
 	return (
-		<div className="space-y-6">
-			<div className="flex flex-wrap items-center gap-4">
-				<Avatar className="h-16 w-16 border border-border-default">
+		<div className="space-y-5">
+			<div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-wrap items-center gap-2 sm:gap-4 border-b border-border-default pb-5">
+				<Avatar className="row-span-2 h-16 w-16 border border-border-default">
 					<AvatarImage src={avatarUrl || undefined} alt={displayName} />
-					<AvatarFallback className="bg-brand-subtle text-lg font-semibold text-brand">
+					<AvatarFallback className="bg-brand-strong text-lg font-bold text-white">
 						{initial || <User className="h-6 w-6" aria-hidden="true" />}
 					</AvatarFallback>
 				</Avatar>
 
-				<div className="space-y-1.5">
-					<Label>{ACCOUNT_SETTINGS_MESSAGES.avatarLabel}</Label>
-					<div className="flex items-center gap-2">
+				<p className="min-w-0 flex-1 basis-28 text-lg font-semibold wrap-anywhere">
+					{displayName}
+				</p>
+				<div className="min-w-0 space-y-1.5">
+					<Label className="sr-only">{ACCOUNT_SETTINGS_MESSAGES.avatarLabel}</Label>
+					<div className="flex flex-wrap items-center gap-2">
 						<FileInput
 							aria-label={ACCOUNT_SETTINGS_MESSAGES.avatarLabel}
 							accept="image/*"
@@ -63,7 +66,10 @@ export function ProfileSectionView({
 							}}
 						>
 							<FileInputTrigger
-								className={buttonVariants({ variant: 'outline', size: 'sm' })}
+								className={buttonVariants({
+									variant: 'outline',
+									className: 'min-h-11',
+								})}
 							>
 								{isAvatarBusy ? (
 									<Loader2
@@ -79,11 +85,11 @@ export function ProfileSectionView({
 						{canRemoveAvatar && (
 							<Button
 								type="button"
-								variant="ghost"
+								variant="secondary"
 								size="sm"
 								disabled={isAvatarBusy}
 								onClick={onDeleteAvatar}
-								className="text-danger hover:text-danger-hover"
+								className="border border-danger rounded-control text-danger hover:text-danger-hover"
 							>
 								<Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
 								{ACCOUNT_SETTINGS_MESSAGES.removeAvatarButton}

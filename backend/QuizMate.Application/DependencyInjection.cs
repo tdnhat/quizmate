@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Abstractions.Realtime;
+using QuizMate.Application.AiChat.Commands.AiMessages;
 
 namespace QuizMate.Application
 {
@@ -14,6 +15,7 @@ namespace QuizMate.Application
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+            services.AddScoped<ISendAiMessageService, SendAiMessageService>();
 
             var assembly = typeof(DependencyInjection).Assembly;
             return services

@@ -14,6 +14,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         int? TimeMinutes { get; }
         string Difficulty { get; }
         int PassingScore { get; }
+        QuizMate.Domain.Quizzes.Entities.ExamSettings? ExamSettings { get; }
         bool IsPublic { get; }
         List<string> Tags { get; }
         IEnumerable<IQuestionContentRequest> QuestionContents { get; }
@@ -34,6 +35,8 @@ namespace QuizMate.Contracts.Quizzes.Requests
         string? AudioUrl { get; }
         string? Explanation { get; }
         string? GradingConfig { get; }
+        string? OutlineTitle { get; }
+        string? SectionName { get; }
         IEnumerable<IAnswerContentRequest> AnswerContents { get; }
     }
 

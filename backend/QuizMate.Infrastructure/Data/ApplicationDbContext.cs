@@ -6,6 +6,7 @@ using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.AiChat.Entities;
 using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Email.Entities;
@@ -51,6 +52,8 @@ namespace QuizMate.Infrastructure.Data
         public DbSet<QuizSession> QuizSessions { get; set; } = null!;
         public DbSet<QuizSessionParticipant> QuizSessionParticipants { get; set; } = null!;
         public DbSet<QuizSessionAnswer> QuizSessionAnswers { get; set; } = null!;
+        public DbSet<AiConversation> AiConversations { get; set; } = null!;
+        public DbSet<AiMessage> AiMessages { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

@@ -4,7 +4,7 @@ namespace QuizMate.Domain.Enums
     {
         LoginFailure,
 
-        QuizGeneration,
+        AiChatMessage,
 
         ImageUpload,
 

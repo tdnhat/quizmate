@@ -7,6 +7,8 @@ namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Question
     {
+        public static bool UsesCodeInput(string? gradingConfig) => QuestionGradingConfig.Parse(gradingConfig).CodeInput;
+
         public QuestionAnswerKey GetAnswerKey()
         {
             var answers = Answers.OrderBy(answer => answer.Index).ToList();
@@ -56,7 +58,9 @@ namespace QuizMate.Domain.Quizzes.Entities
             , CognitiveLevel
             , ContentFormat
             , AudioUrl
-            , GradingConfig);
+            , GradingConfig
+            , OutlineTitle
+            , SectionName);
 
         public QuestionDraft ToNewQuestionDraft() => new(null
             , Text
@@ -77,7 +81,9 @@ namespace QuizMate.Domain.Quizzes.Entities
             , CognitiveLevel
             , ContentFormat
             , AudioUrl
-            , GradingConfig);
+            , GradingConfig
+            , OutlineTitle
+            , SectionName);
 
         internal static Question Create(QuestionDraft draft, int index, bool strictValidation = true)
         {
@@ -138,6 +144,10 @@ namespace QuizMate.Domain.Quizzes.Entities
             TopicId = draft.TopicId;
             CognitiveLevel = Enum.IsDefined(draft.CognitiveLevel) ? draft.CognitiveLevel : CognitiveLevel.Understand;
             ContentFormat = Enum.IsDefined(draft.ContentFormat) ? draft.ContentFormat : ContentFormat.MarkdownLatex;
+            if (draft.OutlineTitle?.Length > 160 || draft.SectionName?.Length > 160)
+                throw new BadRequestException("Question titles and section names must not exceed 160 characters.");
+            OutlineTitle = string.IsNullOrWhiteSpace(draft.OutlineTitle) ? null : draft.OutlineTitle.Trim();
+            SectionName = string.IsNullOrWhiteSpace(draft.SectionName) ? null : draft.SectionName.Trim();
             GradingConfig = QuestionGradingConfig.NormalizeAndValidate(draft.GradingConfig);
         }
 

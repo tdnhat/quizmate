@@ -1,7 +1,8 @@
+import { QuizActions } from '../views/admin-quiz-actions.view';
+import { localize } from '@/lib/language';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { formatDate, formatDateTime, formatPoints } from '@/lib/format';
-import { ChevronRight } from '@/shared/icons';
+import { formatPoints } from '@/lib/format';
 import { QuizStatusBadge } from '../views/quiz-status-badge.view';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { QuizSummaryResponse } from '../models/response/quiz.response';
@@ -9,9 +10,13 @@ import type { toResultRow } from '../mappers/admin-list.mapper';
 import { ADMIN_MESSAGES as M } from './messages.const';
 
 const linkStyle =
-	'flex items-center justify-between gap-2 text-brand underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring max-md:after:absolute max-md:after:inset-0';
+	'flex items-center justify-between gap-2 font-semibold text-text-default hover:text-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring max-md:after:absolute max-md:after:inset-0';
 
-export function quizColumns(sourceSearch: string, sourceKey: string, remember: (id: number) => void): ColumnConfig<QuizSummaryResponse>[] {
+export function quizColumns(
+	sourceSearch: string,
+	sourceKey: string,
+	remember: (id: number) => void,
+): ColumnConfig<QuizSummaryResponse>[] {
 	return [
 		{
 			key: 'title',
@@ -24,33 +29,48 @@ export function quizColumns(sourceSearch: string, sourceKey: string, remember: (
 					state={{ studioSource: APP_ROUTES.adminQuizzes, sourceSearch, sourceKey }}
 					data-studio-row={item.id}
 					onClick={(event) => {
-						if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) remember(item.id);
+						if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+							remember(item.id);
 					}}
 				>
-					<span>{item.title || '#' + item.id}</span>
-					<ChevronRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
+					<span className="min-w-0 wrap-anywhere">
+						<span className="mb-1 block lg:hidden">
+							<QuizStatusBadge status={item.status} />
+						</span>
+						{item.title || '#' + item.id}
+					</span>
 				</Link>
 			),
 		},
 		{
 			key: 'owner',
-			header: M.owner,
+			header: localize('Author', 'Tác giả'),
+			cardRole: 'hidden',
 			cell: (item) => item.owner.displayName || item.owner.userName || item.owner.id,
 		},
-		{ key: 'subjectName', header: M.subject },
+		{
+			key: 'subjectName',
+			cardRole: 'hidden',
+			header: localize('Subject / Grade', 'Môn / Lớp'),
+			cell: (item) => [item.subjectName, item.gradeName].filter(Boolean).join(' · '),
+		},
 		{
 			key: 'status',
 			header: M.status,
-			cardRole: 'status',
+			cardRole: 'hidden',
 			cell: (item) => <QuizStatusBadge status={item.status} />,
 		},
 		{
-			key: 'isPublic',
-			header: M.visibility,
-			cell: (item) => (item.isPublic ? M.public : M.private),
+			key: 'completions',
+			cardRole: 'hidden',
+			header: localize('Attempts', 'Lượt làm'),
 		},
-		{ key: 'questionCount', header: M.questions },
-		{ key: 'createdAt', header: M.created, cell: (item) => formatDate(item.createdAt) },
+		{
+			key: 'actions',
+			cardRole: 'actions',
+			header: localize('Actions', 'Hành động'),
+			cell: (item) => <QuizActions item={item} />,
+		},
 	];
 }
 
@@ -59,39 +79,94 @@ export function resultColumns(
 ): ColumnConfig<ReturnType<typeof toResultRow>>[] {
 	return [
 		{
-			key: 'id',
-			header: M.attempt,
+			key: 'userId',
 			cardRole: 'title',
+			header: M.student,
 			cell: (item) => (
 				<Link
-					className={linkStyle + ' max-lg:after:absolute max-lg:after:inset-0'}
 					id={'attempt-' + item.id}
+					className="block font-semibold hover:underline max-lg:after:absolute max-lg:after:inset-0"
 					to={detailUrl(item.id)}
-					state={{ resultDrawer: true }}
 				>
-					<span>
-						<span className="lg:hidden">{M.attempt} </span>#{item.id}
+					{M.studentName(item.userId, item.studentDisplayName)}
+					<span className="block text-xs font-normal text-text-secondary lg:hidden">
+						<span className="max-sm:hidden">{item.title} · </span>
+						{item.source}
+						{item.isPassed != null && (
+							<span className="sm:hidden">
+								{' '}
+								· {item.isPassed ? M.passed : M.failed}
+							</span>
+						)}
 					</span>
-					<ChevronRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
 				</Link>
 			),
 		},
+		{ key: 'title', cardRole: 'hidden', header: M.quiz },
 		{
-			key: 'userId',
-			header: M.student,
-			cell: (item) => M.studentName(item.userId, item.studentDisplayName),
+			key: 'source',
+			cardRole: 'hidden',
+			header: M.source,
+			cell: (item) => (
+				<span className="rounded-full bg-brand-subtle px-2 py-1 text-xs font-medium text-brand-on-subtle">
+					{item.source}
+				</span>
+			),
 		},
-		{ key: 'title', header: M.quiz },
-		{ key: 'source', header: M.source, cell: (item) => M.sources[item.source as keyof typeof M.sources] ?? item.source },
 		{
 			key: 'grade',
 			header: M.score,
-			cardRole: 'status',
+			cardRole: 'actions',
 			cell: (item) =>
-				item.grade
-					? formatPoints(item.grade.score) + ' / ' + formatPoints(item.grade.maxScore)
-					: M.hidden,
+				item.grade ? (
+					<strong
+						className={
+							'whitespace-nowrap font-mono ' +
+							(item.isPassed === true
+								? 'text-success-foreground'
+								: item.isPassed === false
+									? 'text-danger-foreground'
+									: 'text-brand-strong')
+						}
+					>
+						{item.grade.score.toFixed(1)}
+						<span className="max-sm:hidden">
+							{' '}
+							/ {formatPoints(item.grade.maxScore)}
+						</span>
+					</strong>
+				) : (
+					M.hidden
+				),
 		},
-		{ key: 'attemptedAt', header: M.date, cell: (item) => formatDateTime(item.attemptedAt) },
+		{
+			key: 'isPassed',
+			cardRole: 'hidden',
+			header: M.result,
+			cell: (item) =>
+				item.isPassed == null ? (
+					M.hidden
+				) : (
+					<span
+						className={
+							item.isPassed
+								? 'inline-flex items-center rounded-full bg-success-subtle px-2.5 py-0.5 text-[11px] font-semibold text-success-foreground'
+								: 'inline-flex items-center rounded-full bg-danger-subtle px-2.5 py-0.5 text-[11px] font-semibold text-danger-foreground'
+						}
+					>
+						{item.isPassed ? M.passed : M.failed}
+					</span>
+				),
+		},
+		{
+			key: 'details',
+			cardRole: 'hidden',
+			header: localize('Actions', 'Thao tác'),
+			cell: (item) => (
+				<Link to={detailUrl(item.id)} className="font-semibold text-brand-strong">
+					{localize('Details', 'Chi tiết')}
+				</Link>
+			),
+		},
 	];
 }

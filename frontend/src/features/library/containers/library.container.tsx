@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { listPaging, LIST_PAGE_SIZES } from '@/shared/api/list-paging';
-import { PageHeader } from '@/shared/ui/page-header';
+import { useIsMobile } from '@/shared/hooks/use-media-query';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import {
 	useArchiveQuiz,
@@ -43,6 +43,7 @@ export function LibraryContainer() {
 	const navigate = useNavigate();
 
 	const studioState = { studioSource: APP_ROUTES.library, sourceSearch: searchParams.toString() };
+	const mobile = useIsMobile();
 	const activeTab = parseTab(searchParams.get('tab'));
 	const search = searchParams.get('search') ?? '';
 	const rawStatus = searchParams.get('status');
@@ -101,11 +102,18 @@ export function LibraryContainer() {
 	const resultsQuery = useMyResults(resultsPage, pageSize);
 	const sessionsQuery = useHostedSessions(sessionsPage, pageSize);
 
+	const tabQueries = {
+		mine: mineQuery,
+		saved: savedQuery,
+		results: resultsQuery,
+		sessions: sessionsQuery,
+	};
 	const savedActions = useSavedQuizActions();
 	const duplicateMutation = useDuplicateQuiz();
 	const archiveMutation = useArchiveQuiz();
 	const reactivateMutation = useReactivateQuiz();
 	const visibilityMutation = useToggleQuizVisibility();
+	const [visibilityQuiz, setVisibilityQuiz] = useState<QuizSummaryResponse>();
 	const deleteMutation = useDeleteQuiz();
 	const deleting = confirmation?.action === 'delete';
 	const dialogCopy = deleting ? LIBRARY_MESSAGES.deleteDialog : LIBRARY_MESSAGES.archiveDialog;
@@ -119,30 +127,43 @@ export function LibraryContainer() {
 
 	return (
 		<div className="@container page-data min-w-0 space-y-6">
-			<PageHeader
-				title={LIBRARY_MESSAGES.title}
-				subtitle={LIBRARY_MESSAGES.subtitle}
-				actions={
-					<Button
-						type="button"
-						onClick={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
-						className="min-h-11 max-sm:w-full"
-					>
-						<Plus className="h-4 w-4" aria-hidden="true" />
-						{LIBRARY_MESSAGES.createQuizButton}
-					</Button>
-				}
-			/>
-
+			<header className="flex items-center justify-between gap-2">
+				<h1 className="type-h1">
+					{mobile ? localize('Library', 'Thư viện') : LIBRARY_MESSAGES.title}
+				</h1>
+				<Button
+					type="button"
+					onClick={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
+					className="min-h-11"
+				>
+					<Plus className="h-4 w-4" aria-hidden="true" />
+					{mobile ? localize('Create', 'Tạo đề') : LIBRARY_MESSAGES.createQuizButton}
+				</Button>
+			</header>
 			<Tabs
-				listClassName="@max-[30rem]:grid @max-[30rem]:grid-cols-2 @max-[30rem]:[&>button]:whitespace-normal @max-[30rem]:[&>button]:px-1"
+				listClassName="flex-wrap gap-2 rounded-none border-b border-border-default bg-transparent pb-3 [&_button]:rounded-full [&_button]:border [&_button]:border-border-control [&_button[aria-selected=true]]:bg-brand-strong [&_button[aria-selected=true]]:text-surface max-sm:gap-1 max-sm:[&_button]:px-3 max-sm:[&_button]:text-xs"
 				label={LIBRARY_MESSAGES.title}
 				value={activeTab}
 				onValueChange={handleTabChange}
-				items={(['mine', 'saved', 'results', 'sessions'] as const).map((value) => ({
-					value,
-					label: LIBRARY_MESSAGES.tabs[value],
-				}))}
+				items={(['saved', 'mine', 'results', 'sessions'] as const).map((value) => {
+					const query = tabQueries[value];
+					const count =
+						query.isError || query.isPlaceholderData
+							? undefined
+							: query.data?.totalCount;
+					if (mobile)
+						return {
+							value,
+							label: {
+								mine: localize('Mine', 'Của tôi'),
+								saved: localize('Saved', 'Đã lưu'),
+								results: localize('History', 'Lịch sử'),
+								sessions: 'Live',
+							}[value],
+						};
+					const label = LIBRARY_MESSAGES.tabs[value];
+					return { value, label: count == null ? label : label + ' (' + count + ')' };
+				})}
 			>
 				<TabsPanel value="mine" className="min-w-0 space-y-4">
 					<ListToolbar
@@ -190,12 +211,7 @@ export function LibraryContainer() {
 							});
 						}}
 						onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
-						onToggleVisibility={(quiz) =>
-							visibilityMutation.mutate({
-								quizId: quiz.id,
-								isPublic: !quiz.isPublic,
-							})
-						}
+						onToggleVisibility={setVisibilityQuiz}
 						onDuplicate={(quiz) => duplicateMutation.mutate(quiz.id)}
 						onArchive={(quiz) => setConfirmation({ action: 'archive', quiz })}
 						onReactivate={(quiz) => reactivateMutation.mutate(quiz.id)}
@@ -283,6 +299,45 @@ export function LibraryContainer() {
 				</TabsPanel>
 			</Tabs>
 
+			{visibilityQuiz && (
+				<ConfirmDialog
+					open
+					title={visibilityQuiz.title}
+					message={
+						visibilityQuiz.isPublic
+							? localize(
+									'Make private? Only authorized users, including assigned students, can access it.',
+									'Đặt riêng tư? Chỉ người có quyền, gồm học sinh được giao bài, mới có thể truy cập.',
+								)
+							: localize(
+									'Make public? Anyone can find the published quiz.',
+									'Công khai đề? Mọi người có thể tìm thấy đề đã xuất bản.',
+								)
+					}
+					confirmText={
+						visibilityQuiz.isPublic
+							? localize('Make private', 'Đặt riêng tư')
+							: localize('Make public', 'Công khai')
+					}
+					errorMessage={
+						visibilityMutation.error
+							? getApiErrorMessage(visibilityMutation.error)
+							: undefined
+					}
+					onOpenChange={(open) => {
+						if (!open) {
+							visibilityMutation.reset();
+							setVisibilityQuiz(undefined);
+						}
+					}}
+					onConfirm={async () => {
+						await visibilityMutation.mutateAsync({
+							quizId: visibilityQuiz.id,
+							isPublic: !visibilityQuiz.isPublic,
+						});
+					}}
+				/>
+			)}
 			{confirmation && (
 				<ConfirmDialog
 					open

@@ -61,6 +61,8 @@ describe('admin lists', () => {
 			answersRevealed: false,
 			source: 'Assignment',
 		};
+		expect(toResultRow({...raw,isPassed:true}).isPassed).toBeUndefined();
+		expect(toResultRow({...raw,isPassed:false,answersRevealed:true}).isPassed).toBe(false);
 		expect(toResultRow(raw)).toEqual({
 			id: 1,
 			userId: 24,
@@ -69,6 +71,7 @@ describe('admin lists', () => {
 			source: 'Assignment',
 			grade: null,
 		});
+		expect(toResultRow({ ...raw, scoreOnly:true }).grade).toEqual({score:1.5,maxScore:2});
 		expect(toResultRow({ ...raw, answersRevealed: true }).grade).toEqual({
 			score: 1.5,
 			maxScore: 2,

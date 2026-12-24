@@ -31,9 +31,9 @@ export function StudioPreviewView({
 				if (!open) onClose();
 			}}
 		>
-			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+			<DialogContent className="studio-workbench-overlay max-h-[90dvh] overflow-y-auto border border-[var(--studio-border-strong)] bg-[var(--studio-overlay)] shadow-[var(--studio-shadow-modal)] sm:max-w-2xl">
 				<DialogTitle className="break-words pr-8">
-					{M.title} · {values.title || M.untitled}
+					{M.title} — {values.title || M.untitled}
 				</DialogTitle>
 				<DialogDescription>{M.description}</DialogDescription>
 				{question ? (
@@ -45,6 +45,7 @@ export function StudioPreviewView({
 							<QuestionContent question={question} />
 							<QuestionMedia question={question} />
 							<AnswerInputView
+								hideEmptyMatchClear
 								question={question}
 								value={responses[index]}
 								onChange={(value) =>
@@ -52,9 +53,9 @@ export function StudioPreviewView({
 								}
 							/>
 						</div>
-						<div className="flex flex-wrap justify-between gap-2 [&_button]:min-h-11">
+						<div className="flex flex-wrap justify-between gap-2 border-t border-border-default pt-4 [&_button]:min-h-11">
 							<Button
-								variant="outline"
+								variant="secondary"
 								disabled={!index}
 								onClick={() => setIndex(index - 1)}
 							>

@@ -24,6 +24,8 @@ export interface DraftQuestionRequest {
 	audioUrl?: string | null;
 	explanation?: string | null;
 	/** JSON string, e.g. `{"caseSensitive":true}`. */
+	sectionName?: string | null;
+	outlineTitle?: string | null;
 	gradingConfig?: string | null;
 	answers: DraftAnswerRequest[];
 }
@@ -42,6 +44,7 @@ export interface SaveQuizDraftRequest {
 	timeMinutes?: number | null;
 	difficulty: QuizDifficulty | string;
 	passingScore: number;
+	examSettings?: import('@/features/quizzes/models/response/quiz.response').ExamSettings | null;
 	isPublic: boolean;
 	tags: string[];
 	questions: DraftQuestionRequest[];

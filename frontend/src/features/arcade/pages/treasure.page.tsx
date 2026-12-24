@@ -129,6 +129,7 @@ function Adventure({
 	);
 	const [sound] = useState(() => new Soundtrack(save.options));
 	const [input] = useState(controls);
+	const [selectedIsland, selectIsland] = useState<number>();
 	const [screen, set] = useState<Screen>('menu');
 	const [back, setBack] = useState<Screen>('menu');
 	const [playing, setPlaying] = useState<Run>();
@@ -273,6 +274,11 @@ function Adventure({
 	}, [screen]);
 	const i = last.current;
 	const finished = save.stars.filter(Boolean).length;
+	const island =
+		selectedIsland ??
+		playing?.level ??
+		save.run?.level ??
+		Math.min(finished, levels.length - 1);
 	return (
 		<main className={'ti' + (opt.motion ? '' : ' still')} ref={root} lang="vi">
 			{playing && <div className="ti-world" ref={viewport} />}
@@ -425,7 +431,10 @@ function Adventure({
 				</>
 			)}
 			{screen !== 'play' && screen !== 'menu' && (
-				<section className="ti-card" tabIndex={-1}>
+				<section
+					className={screen === 'map' ? 'ti-card ti-atlas' : 'ti-card'}
+					tabIndex={-1}
+				>
 					{screen === 'pause' && (
 						<>
 							<small>MÀN {pad(i)}</small>
@@ -521,17 +530,38 @@ function Adventure({
 								{finished}/5 MẢNH · {save.coins.flat().length}/15 XU
 							</small>
 							<h2>Bản đồ kho báu</h2>
-							<div className="ti-map">
-								{levels.map((l, n) => (
+							<div className="ti-islands">
+								<div className="ti-map">
+									{levels.map((l, n) => (
+										<button
+											key={l.name}
+											disabled={n > 0 && !save.stars[n - 1]}
+											aria-pressed={n === island}
+											onClick={() => selectIsland(n)}
+										>
+											<strong>{pad(n)}</strong> {l.name}{' '}
+											<span>{stars(save.stars[n])}</span>
+										</button>
+									))}
+								</div>
+								<aside>
+									<small>ĐẢO ĐANG CHỌN</small>
+									<h3>{levels[island].name}</h3>
+									<p>{levels[island].skill}</p>
+									<strong>
+										{stars(save.stars[island])} · {save.coins[island].length}/3
+										xu
+									</strong>
 									<button
-										key={l.name}
-										disabled={n > 0 && !save.stars[n - 1]}
-										onClick={() => (playing?.level === n ? resume() : begin(n))}
+										className="gold"
+										disabled={island > 0 && !save.stars[island - 1]}
+										onClick={() =>
+											playing?.level === island ? resume() : begin(island)
+										}
 									>
-										<strong>{pad(n)}</strong> {l.name}{' '}
-										<span>{stars(save.stars[n])}</span>
+										{playing?.level === island ? 'Tiếp tục' : 'Vào đảo'}
 									</button>
-								))}
+								</aside>
 							</div>
 							{finished === 5 && (
 								<button

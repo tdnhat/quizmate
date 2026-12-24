@@ -1,8 +1,6 @@
-import { Mat } from '@/shared/ui/mat';
 import { StudyMark } from '@/shared/icons/study-mark';
-import { StudyBadge } from '@/shared/ui/study-badge';
 import { cn } from '@/lib/cn';
-import { formatDuration } from '@/lib/format';
+import { formatPoints, formatDuration } from '@/lib/format';
 import { QUIZ_RESULTS_MESSAGES as M } from '../configurations/messages.const';
 import type { ResultResponse } from '../models/response/result.response';
 
@@ -12,6 +10,13 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 			{M.timeTakenLabel(formatDuration(result.timeTaken))}
 		</span>
 	);
+	if (result.scoreOnly)
+		return (
+			<div className="grid gap-2">
+				<strong>{M.scoreSummary(result.score, result.maxScore)}</strong>
+				{time}
+			</div>
+		);
 	if (result.answersRevealed !== true) return time;
 	const threshold = result.quiz.passingScore;
 	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;
@@ -21,81 +26,63 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 	).length;
 	const wrongCount = Math.max(0, result.incorrectAnswersCount - partialCount);
 	return (
-		<div className="space-y-5">
-			<div className="flex flex-wrap items-center gap-4">
-				{graded && result.isPassed && <Mat className="w-16 shrink-0 sm:w-28" />}
-				<div className="space-y-1">
-					<p
-						className={cn(
-							'text-sm font-semibold',
-							!graded
-								? 'text-text-secondary'
-								: result.isPassed
-									? 'text-success-foreground'
-									: 'text-danger-foreground',
-						)}
-					>
-						{!graded ? M.completed : result.isPassed ? M.passedBadge : M.failedBadge}
-					</p>
-					<div className="flex flex-wrap items-baseline gap-x-3 tabular-nums">
-						{result.maxScore > 0 && (
-							<strong className="font-display font-extrabold text-4xl tracking-tight text-text-primary sm:text-5xl">
-								{M.passRate(result.passRate)}
-							</strong>
-						)}
-						<StudyBadge kind="score">
-							{M.scoreSummary(result.score, result.maxScore)}
-						</StudyBadge>
-					</div>
-				</div>
-				<div className="ms-auto">{time}</div>
-			</div>
-			{result.maxScore > 0 && (
-				<div className="space-y-2">
-					<div aria-hidden="true" className="relative h-3 rounded-full bg-surface-muted">
-						<div
-							className={cn(
-								'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-200',
-								!graded
-									? 'bg-brand-default'
-									: result.isPassed
-										? 'bg-success'
-										: 'bg-danger',
-							)}
-							style={{ width: percent + '%' }}
-						/>
-						{graded && (
-							<span
-								className="absolute -top-1 h-5 w-0.5 -translate-x-1/2 bg-text-primary ring-1 ring-surface"
-								style={{ left: threshold + '%' }}
-							/>
-						)}
-					</div>
-					{graded && (
-						<p className="text-right text-sm font-medium text-text-secondary">
-							{M.threshold(threshold)}
-						</p>
-					)}
-				</div>
-			)}
-			<div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium tabular-nums">
-				<span className="inline-flex items-center gap-1 text-success-foreground">
-					<StudyMark kind="correct" className="size-5" />
-					{M.correctCount(result.correctAnswersCount)}
-				</span>
-				{partialCount > 0 && (
-					<span className="inline-flex items-center gap-1 text-brand-on-subtle">
-						<StudyMark kind="partial" className="size-5" />
-						{M.partialCount(partialCount)}
-					</span>
+		<div className="flex min-w-0 flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+			<div
+				className={cn(
+					'grid size-28 shrink-0 place-items-center rounded-full bg-surface-muted lg:size-36',
+					!graded
+						? 'text-brand-strong'
+						: result.isPassed
+							? 'text-success'
+							: 'text-danger',
 				)}
-				<span className="inline-flex items-center gap-1 text-danger-foreground">
-					<StudyMark kind="wrong" className="size-5" />
-					{M.incorrectCount(wrongCount)}
+				style={{
+					backgroundImage: `conic-gradient(currentColor ${percent}%,transparent 0)`,
+				}}
+			>
+				<div className="flex size-[84%] flex-col items-center justify-center rounded-full bg-surface">
+					<strong className="type-h1">{formatPoints(result.score)}</strong>
+					<span className="type-caption text-text-secondary">
+						/ {formatPoints(result.maxScore)}
+					</span>
+				</div>
+			</div>
+			<div className="min-w-0 space-y-2">
+				<span
+					className={cn(
+						'type-caption rounded-full px-3 py-1',
+						!graded
+							? 'bg-brand-subtle'
+							: result.isPassed
+								? 'bg-success-subtle text-success-foreground'
+								: 'bg-danger-subtle text-danger-foreground',
+					)}
+				>
+					{!graded ? M.completed : result.isPassed ? M.passedBadge : M.failedBadge} ·{' '}
+					{M.passRate(result.passRate)}
 				</span>
-				<span className="text-text-secondary">
-					{M.unansweredCount(result.unansweredCount)}
-				</span>
+				<h2 className="type-h2 wrap-anywhere lg:type-h1">{result.quiz.title}</h2>
+				<div className="flex flex-wrap items-center gap-2 text-sm max-sm:justify-center">
+					<span className="inline-flex items-center gap-1 text-success-foreground">
+						<StudyMark kind="correct" className="size-5" />
+						{M.correctCount(result.correctAnswersCount)}
+					</span>
+					{partialCount > 0 && (
+						<span className="inline-flex items-center gap-1 text-brand-on-subtle">
+							<StudyMark kind="partial" className="size-5" />
+							{M.partialCount(partialCount)}
+						</span>
+					)}
+					<span className="inline-flex items-center gap-1 text-danger-foreground">
+						<StudyMark kind="wrong" className="size-5" />
+						{M.incorrectCount(wrongCount)}
+					</span>
+					<span className="text-text-secondary">
+						{M.unansweredCount(result.unansweredCount)}
+					</span>
+					{time}
+					{graded && <span className="type-caption">{M.threshold(threshold)}</span>}
+				</div>
 			</div>
 		</div>
 	);

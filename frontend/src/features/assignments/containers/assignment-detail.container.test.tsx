@@ -1,3 +1,4 @@
+import { quizzesApi, type ResultResponse } from '@/features/quizzes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,9 +14,16 @@ vi.mock('@/shared/auth/use-session', () => ({ useSession: () => ({ user: { id: 1
 
 function submission(studentId: number, displayName: string): Submission {
 	return {
-		studentId, displayName, userName: 'student' + studentId,
-		attemptCount: 0, bestScore: null, maxScore: null, bestPassRate: null,
-		submissionStatus: 'NotStarted', lastSubmittedAt: null, isLate: false,
+		studentId,
+		displayName,
+		userName: 'student' + studentId,
+		attemptCount: 0,
+		bestScore: null,
+		maxScore: null,
+		bestPassRate: null,
+		submissionStatus: 'NotStarted',
+		lastSubmittedAt: null,
+		isLate: false,
 	};
 }
 
@@ -70,10 +78,44 @@ describe('Assignment actions', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
+	it('loads the selected student’s best assignment attempt for review', async () => {
+		const load = vi.spyOn(quizzesApi, 'getResultById').mockResolvedValue({
+			id: 482,
+			userId: 1,
+			assignmentId: 7,
+			quiz: { title: 'Fractions', questions: [] },
+			correctAnswersCount: 12,
+			incorrectAnswersCount: 2,
+			unansweredCount: 1,
+			isPassed: true,
+			score: 8,
+			maxScore: 10,
+			timeTaken: 734,
+			resultAnswers: [],
+			answersRevealed: true,
+		} as unknown as ResultResponse);
+		openAssignment(true, '/assignments/7/submissions/1', [
+			{
+				...submission(1, 'Alex'),
+				bestResultId: 482,
+				isPassed: true,
+				bestScore: 8,
+				maxScore: 10,
+				attemptCount: 1,
+				submissionStatus: 'Submitted',
+			},
+		]);
+		expect(await screen.findByText(/Correct: 12/)).toBeInTheDocument();
+		expect(load).toHaveBeenCalledWith(482);
+		expect(screen.getByText(/Question details/)).toBeInTheDocument();
+	});
+
 	it('navigates only matching students and restores the opening link on Escape', async () => {
 		const user = userEvent.setup();
 		openAssignment(true, '/assignments/7?search=Alex', [
-			submission(1, 'Alex Brown'), submission(2, 'Chris'), submission(3, 'Alex Smith'),
+			submission(1, 'Alex Brown'),
+			submission(2, 'Chris'),
+			submission(3, 'Alex Smith'),
 		]);
 		const link = await screen.findByRole('link', { name: 'Alex Brown' });
 		expect(screen.queryByText('Chris')).not.toBeInTheDocument();
@@ -85,6 +127,29 @@ describe('Assignment actions', () => {
 		expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
 		await user.keyboard('{Escape}');
 		await waitFor(() => expect(screen.getByRole('link', { name: 'Alex Brown' })).toHaveFocus());
+	});
+
+	it('counts assigned students and excludes missing scores from the average', async () => {
+		openAssignment(true, '/assignments/7', [
+			{
+				...submission(1, 'Alex'),
+				submissionStatus: 'Submitted',
+				attemptCount: 1,
+				bestPassRate: 0.8,
+				bestScore: 8,
+				maxScore: 10,
+			},
+			submission(2, 'Kim'),
+			{ ...submission(3, 'Lee'), submissionStatus: 'NotAssigned' },
+		]);
+		expect((await screen.findAllByText('1/2')).length).toBeGreaterThanOrEqual(1);
+		expect(screen.getByText('8.0')).toBeInTheDocument();
+		await userEvent
+			.setup()
+			.click(screen.getByRole('button', { name: /Not started|Chưa bắt đầu/i }));
+		await waitFor(() => expect(screen.queryByText('Alex')).not.toBeInTheDocument());
+		expect(screen.getByText('Kim')).toBeInTheDocument();
+		expect(screen.getAllByText('1/2').length).toBeGreaterThanOrEqual(1);
 	});
 
 	it('opens the permitted summary directly without inventing a score', async () => {

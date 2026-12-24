@@ -62,8 +62,9 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 
             var pickedItemIds = new List<int>();
 
-            foreach (var rule in request.Rules)
+            for (var ruleIndex = 0; ruleIndex < request.Rules.Count; ruleIndex++)
             {
+                var rule = request.Rules[ruleIndex];
                 var ruleQuery = baseQuery;
                 if (rule.TopicId.HasValue)
                 {
@@ -91,8 +92,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 var candidateIds = await _questionBankRepo.SampleIdsAsync(ruleQuery, rule.Count, cancellationToken);
                 if (candidateIds.Count < rule.Count)
                 {
-                    throw new BadRequestException(
-                        $"Not enough matching questions in the question bank (requested {rule.Count}, found {candidateIds.Count}).");
+                    throw new MatrixShortageException(ruleIndex, rule.Count, candidateIds.Count);
                 }
 
                 pickedItemIds.AddRange(candidateIds);

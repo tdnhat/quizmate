@@ -12,9 +12,13 @@ updated: 2026-12-21
 
 ## Owns
 
+The Live host lobby groups the join code, QR and copy controls alongside participant names. During play the host can expand the QR panel and see choice text without a correctness key. Below 64rem, choices stack and selecting a single-choice or true/false answer submits it immediately. Other formats retain explicit submission. The countdown displays minutes and seconds. The report links back to history and the Live picker.
+
 Live hosted quizzes: creating a session and running the host screen, joining by code (signed-in users and guests), participating, and the post-session report.
 
 ## Layout
+
+Host setup shows the chosen quiz before submission. Teachers and admins can link a managed class. Creation runs on confirmation and replaces the setup URL with the room URL. The report calculates overall accuracy from correct answers divided by all reported responses including unanswered ones.
 
 - Routes: `HostQuizPage`, `JoinQuizPage`, `ParticipateQuizPage`, `QuizSessionReportPage` in `frontend/src/features/quiz-sessions/lazy.ts`.
 - Containers: `frontend/src/features/quiz-sessions/containers/host-session.container.tsx`, `join-session.container.tsx`, `participate-session.container.tsx`, `session-report.container.tsx`. Host and participate only lay out: their live state lives in `hooks/use-host-session.ts` and `hooks/use-participate-session.ts`.
@@ -24,7 +28,8 @@ Live hosted quizzes: creating a session and running the host screen, joining by 
 
 ## Data and state
 
-- Keys: `frontend/src/features/quiz-sessions/hooks/quiz-sessions.keys.ts` (`byJoinCode`, `results`, `answerKey`, `report`). Queries cover join-code lookup, results fallback, answer key and report. The live host and play state is `useState` in the two session hooks, built from pushes: it is a projection of events, not a server read, so it stays out of the Query cache.
+- Player rank excludes the host and sorts by score descending, join time then participant ID. Hide rank until the roster is available.
+- Keys: `frontend/src/features/quiz-sessions/hooks/quiz-sessions.keys.ts` (`byJoinCode`, `results`, `answerKey`, `report`). Report access precedes standings. HTTP 403 redirects to the forbidden page without retry. The live host and play state is `useState` in the two session hooks, built from pushes: it is a projection of events, not a server read, so it stays out of the Query cache.
 - Participant list updates (join, leave, score) go through `frontend/src/features/quiz-sessions/utils/live-participants.utility.ts`.
 - Realtime: host and participate call `realtimeClient.connect(token)` (user or guest token) and listen with `useRealtime(WebSocketAction.QuizSession, …)` for codes 100–107 (`ParticipantJoined`, `ParticipantLeft`, `Started`, `QuestionStarted`, `QuestionCompleted`, `ScoreUpdated`, `Completed`, `Ended`). Commands go over REST with the `Ws-Connection-Id` header; the hub only pushes.
 - Participate re-joins in `onReconnected` and applies the join response, so a question opened while the connection was down shows up. `QuizSessionCompleted` carries the standings in `results`; after `QuizSessionEnded` (no standings) or a missed end push it loads `GET quiz-sessions/{id}/results`.

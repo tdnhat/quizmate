@@ -1,5 +1,6 @@
 import { APP_ROUTES } from '@/config/app-routes';
-import { IconButton } from '@/shared/ui/icon-button';
+import { Button } from '@/shared/ui/button';
+import { localize } from '@/lib/language';
 import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
 import { Bookmark } from '@/shared/icons';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -37,7 +38,7 @@ export function SavedQuizzesTabView({
 
 	if (isLoading) {
 		return (
-			<div className="grid min-w-0 gap-3">
+			<div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 				{Array.from({ length: 6 }).map((_, idx) => (
 					<Skeleton key={idx} className="h-28 w-full rounded-container" />
 				))}
@@ -61,23 +62,24 @@ export function SavedQuizzesTabView({
 	}
 
 	return (
-		<div className="grid min-w-0 gap-3">
+		<div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{quizzes.map((quiz) => (
 				<QuizCardView
 					heading="h2"
 					key={quiz.id}
 					quiz={quiz}
-					layout="row"
+					layout="saved"
 					actions={
-						<IconButton
+						<Button
 							type="button"
-							className="text-brand"
-							label={LIBRARY_MESSAGES.saved.unsaveButton}
+							variant="outline"
+							size="sm"
+							aria-label={LIBRARY_MESSAGES.saved.unsaveButton}
 							disabled={pending}
 							onClick={() => onUnsave(quiz)}
 						>
-							<Bookmark className="h-4 w-4 fill-current" aria-hidden="true" />
-						</IconButton>
+							{localize('Remove', 'Bỏ lưu')}
+						</Button>
 					}
 				/>
 			))}

@@ -28,6 +28,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         /// <summary>Null or 0 means no time limit.</summary>
         public int? TimeMinutes { get; private set; }
         public QuizDifficulty Difficulty { get; private set; } = QuizDifficulty.Beginner;
+        public ExamSettings? ExamSettings { get; private set; }
         public int PassingScore { get; private set; }
         public bool IsPublic { get; private set; } = true;
         public QuizStatus Status { get; private set; } = QuizStatus.Draft;

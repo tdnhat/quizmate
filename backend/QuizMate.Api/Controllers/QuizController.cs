@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.QuestionBank.Commands.QuestionBank;
-using QuizMate.Application.Quizzes.Commands.QuizGeneration;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Application.Quizzes.Commands.QuizPublishing;
 using QuizMate.Application.Quizzes.Commands.Quizzes;
@@ -12,8 +11,6 @@ using QuizMate.Application.Quizzes.Queries.QuizPublishing;
 using QuizMate.Application.Quizzes.Queries.Quizzes;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuestionBank.Requests;
-using QuizMate.Contracts.QuizGeneration.Requests;
-using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -186,11 +183,6 @@ namespace QuizMate.Api.Controllers
             await _commandDispatcher.SendAsync(new DeleteQuizCommand(id), cancellationToken);
             return NoContent();
         }
-
-        [HttpPost("generate-draft")]
-        [Authorize]
-        public Task<GeneratedQuizDraftResponse> GenerateAiQuiz([FromBody] GenerateQuizRequest request, CancellationToken cancellationToken) =>
-            _commandDispatcher.SendAsync(new GenerateQuizCommand(request), cancellationToken);
 
         [HttpPost("{quizId:int}/questions/import-from-bank")]
         [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]

@@ -4,6 +4,8 @@ import { expect, it, vi } from 'vitest';
 import { formatDuration } from '@/lib/format';
 import { DiscoverContainer } from './discover.container';
 
+vi.mock('@/features/analytics', () => ({ LearningProgress: () => null, useLearning: () => ({ skills: {}, mistakes: {} }) }));
+vi.mock('../views/discover-quizzes.view', () => ({ DiscoverQuizzesView: () => null }));
 const profile = vi.hoisted(() => ({ gradeId: null as number | null }));
 vi.mock('@/shared/auth/use-session', () => ({
 	useSession: () => ({ user: { id: 1, role: 'Student', studentProfile: profile } }),
@@ -21,6 +23,7 @@ vi.mock('../hooks/discover.queries', () => ({
 	useOpenRooms: () => ({}),
 }));
 vi.mock('@/features/library', () => ({
+	StudioOverview: () => null,
 	useMyResults: () => ({
 		data: {
 			items: [1, 2].map((id) => ({
@@ -47,6 +50,7 @@ const home = () => (
 it('replaces setup with the edit link when the session refreshes in place', () => {
 	profile.gradeId = null;
 	const view = render(home());
+	expect(screen.queryByText(/7-day learning streak|Daily quests|Inter-school/i)).not.toBeInTheDocument();
 	expect(screen.getByText('Grade setup')).toBeInTheDocument();
 	profile.gradeId = 1;
 	view.rerender(home());

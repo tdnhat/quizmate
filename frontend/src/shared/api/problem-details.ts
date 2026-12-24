@@ -3,11 +3,19 @@ import { localize } from '@/lib/language';
 import { API_ERROR_MESSAGES, ApiError, isApiError, type PublishValidationError } from './api-error';
 
 interface ProblemDetailsPayload {
+	ruleIndex?: unknown;
+	requested?: unknown;
+	available?: unknown;
+	topicCount?: unknown;
 	title?: string;
 	status?: number;
 	detail?: string;
 	code?: string;
 	errors?: Record<string, string[]> | PublishValidationError[];
+}
+
+function nonNegativeInteger(value: unknown): value is number {
+	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 function parseRetryAfter(headers: Record<string, unknown> | undefined): number | undefined {
@@ -139,8 +147,25 @@ export function parseAxiosErrorToApiError(error: unknown): ApiError {
 					? payload.detail
 					: undefined;
 
+		const { ruleIndex, requested, available, topicCount } = payload;
 		return new ApiError({
 			status,
+			matrixShortage:
+				status === 400 &&
+				payload.code === 'MatrixShortage' &&
+				nonNegativeInteger(ruleIndex) &&
+				nonNegativeInteger(requested) &&
+				nonNegativeInteger(available) &&
+				available < requested
+					? { ruleIndex, requested, available }
+					: undefined,
+			topicCount:
+				status === 409 &&
+				payload.code === 'SubjectHasTopics' &&
+				nonNegativeInteger(topicCount) &&
+				topicCount > 0
+					? topicCount
+					: undefined,
 			title: typeof payload.title === 'string' ? payload.title : error.message,
 			message: resolveStatusMessage(
 				status,

@@ -1,7 +1,7 @@
 import { isVietnamese, localize } from '@/lib/language';
 export const ACCOUNT_LOGIN_MESSAGES = {
-	title: localize('Sign in to QuizMate', 'Đăng nhập vào QuizMate'),
-	subtitle: localize('Use your email or username.', 'Dùng email hoặc tên đăng nhập.'),
+	title: localize('Sign in to QuizMate', 'Đăng nhập'),
+	subtitle: localize('Use your email or username.', 'Dùng email hoặc tên đăng nhập QuizMate của bạn.'),
 	emailLabel: localize('Email or username', 'Email hoặc tên đăng nhập'),
 	emailPlaceholder: localize('Email or username', 'Email hoặc tên đăng nhập'),
 	passwordLabel: localize('Password', 'Mật khẩu'),
@@ -12,7 +12,7 @@ export const ACCOUNT_LOGIN_MESSAGES = {
 	registerLink: localize('Create one', 'Đăng ký'),
 	invalidCredentials: localize(
 		'Check your email or username and password.',
-		'Kiểm tra lại email hoặc tên đăng nhập và mật khẩu.',
+		'Email, tên đăng nhập hoặc mật khẩu không đúng.',
 	),
 	rateLimited: (seconds?: number) =>
 		seconds
@@ -24,29 +24,29 @@ export const ACCOUNT_LOGIN_MESSAGES = {
 					'Bạn đã đăng nhập quá nhiều lần. Vui lòng thử lại sau.',
 				),
 	validation: {
-		emailRequired: localize('Enter your email or username.', 'Nhập email hoặc tên đăng nhập.'),
+		emailRequired: localize('Enter your email or username.', 'Vui lòng nhập thông tin này.'),
 		passwordRequired: localize('Password is required.', 'Vui lòng nhập mật khẩu.'),
 	},
 } as const;
 
 export const ACCOUNT_REGISTER_MESSAGES = {
-	roles: localize('How will you use QuizMate?', 'Bạn dùng QuizMate để làm gì?'),
+	roles: localize('Primary role', 'Vai trò chính'),
 	roleHint: localize(
-		'Choose one or more. You can change your roles in Settings.',
-		'Chọn một hoặc nhiều vai trò. Bạn có thể thay đổi trong Cài đặt.',
+		'Choose one role. You can add others in Settings.',
+		'Chọn một vai trò chính. Bạn có thể kích hoạt thêm vai trò trong Cài đặt.',
 	),
 	roleDescriptions: {
 		Student: localize(
 			'Join classes, take quizzes and review mistakes.',
-			'Tham gia lớp học, làm bài và xem lại lỗi sai.',
+			'Làm bài & ôn tập',
 		),
 		Teacher: localize(
 			'Create classes, assign quizzes and track progress.',
-			'Tạo lớp, giao bài và theo dõi tiến độ.',
+			'Soạn đề & lớp học',
 		),
 		Parent: localize(
 			'Link a child account and follow their progress.',
-			'Liên kết tài khoản của con và theo dõi tiến độ học tập.',
+			'Theo dõi con học',
 		),
 	},
 	defaultRole: localize('Default role', 'Vai trò mặc định'),
@@ -54,10 +54,10 @@ export const ACCOUNT_REGISTER_MESSAGES = {
 		'Choose one of your selected roles.',
 		'Chọn một trong các vai trò đã chọn.',
 	),
-	title: localize('Create an account', 'Tạo tài khoản'),
+	title: localize('Create an account', 'Đăng ký tài khoản'),
 	subtitle: localize(
 		'Join QuizMate to create, share, and play quizzes',
-		'Tham gia QuizMate để tạo, chia sẻ và làm bài trắc nghiệm',
+		'Điền thông tin bên dưới để bắt đầu ngay.',
 	),
 	usernameLabel: localize('Username', 'Tên đăng nhập'),
 	usernamePlaceholder: 'your_username',
@@ -75,30 +75,30 @@ export const ACCOUNT_REGISTER_MESSAGES = {
 		usernameRequired: localize('Username is required.', 'Vui lòng nhập tên đăng nhập.'),
 		usernameMin: localize(
 			'Username must be at least 3 characters.',
-			'Tên đăng nhập cần ít nhất 3 ký tự.',
+			'Tối thiểu 3 ký tự.',
 		),
 		usernameMax: localize(
 			'Username must be at most 30 characters.',
 			'Tên đăng nhập tối đa 30 ký tự.',
 		),
 		emailRequired: localize('Email is required.', 'Vui lòng nhập email.'),
-		emailInvalid: localize('Enter a valid email address.', 'Nhập địa chỉ email hợp lệ.'),
+		emailInvalid: localize('Enter a valid email address.', 'Email không hợp lệ.'),
 		passwordMin: localize(
 			'Password must be at least 8 characters.',
-			'Mật khẩu cần ít nhất 8 ký tự.',
+			'Tối thiểu 8 ký tự.',
 		),
 		confirmPasswordRequired: localize(
 			'Please confirm your password.',
 			'Vui lòng xác nhận mật khẩu.',
 		),
-		passwordsMismatch: localize('Passwords do not match.', 'Mật khẩu không khớp.'),
+		passwordsMismatch: localize('Passwords do not match.', 'Chưa khớp mật khẩu.'),
 	},
 } as const;
 
 export const ACCOUNT_SETTINGS_MESSAGES = {
 	breadcrumbHome: localize('Home', 'Trang chủ'),
 	breadcrumbCurrent: localize('Settings', 'Cài đặt'),
-	title: localize('Account Settings', 'Cài đặt tài khoản'),
+	title: localize('Account Settings', 'Cài đặt hồ sơ cá nhân'),
 	subtitle: localize(
 		'Manage your profile, security and appearance',
 		'Quản lý hồ sơ, bảo mật và giao diện',

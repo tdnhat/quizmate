@@ -19,7 +19,7 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 | **Guest token** | A JWT scoped to one quiz session, handed out by `POST {id}/guest-tokens` (`GuestSessionId` claim, `AuthPolicies.GuestSessionScheme`). |
 | **Access token** | The JWT a user or guest sends; on the hub only, also as `?access_token=`. |
 | **Security stamp** | Identity's per-user stamp; rotating it (password change, role change) revokes every older token (`IUserSecurityStampCache`). |
-| **Rate limit** | A cap on repeated calls (`RateLimitPolicy`: `LoginFailure`, `QuizGeneration`); over it the API answers `429`. |
+| **Rate limit** | A cap on repeated calls (`RateLimitPolicy`: `LoginFailure`, `AiChatMessage`, `ImageUpload`, `CodeRedemption`, `ChildUpgradeEmail`); over it the API answers `429`. |
 
 ## Quizzes and authoring
 
@@ -40,7 +40,10 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 | **Review** | A user's rating and comment on a quiz they completed and do not own (`QuizReview`). One per user per quiz. |
 | **Saved quiz** | A quiz a user bookmarked (`SavedQuiz`, `api/saved-quizzes`). Not a draft. |
 | **Duplicate** | Copy a quiz into a new quiz owned by the caller (`Quiz.Duplicate`, `POST {id}/duplicate`). Not a published copy. |
-| **AI draft** | Questions the AI service writes from a prompt, returned for the owner to edit (`generate-draft`, `IQuizAiService`). Saved only when the owner saves the draft. |
+| **AI conversation** | A persisted multi-turn chat thread owned by one user (`AiConversation`, `api/ai-conversations`), running in `StudioCopilot` or `StudyTutor` mode (`AiConversationMode`). |
+| **AI proposal** | Structured question additions or replacements emitted by `StudioCopilot` inside an assistant message (`AiProposalPayload`, `ProposalStatus`: `None`, `Pending`, `Applied`, `Dismissed`). |
+| **Studio Copilot** | AI chat mode for quiz owners and admins that reads curriculum and draft context and emits validated proposals for preview and explicit apply into an authoring draft (`AiConversationMode.StudioCopilot`). |
+| **Study Tutor** | AI chat mode for learners linked to a topic, released result, or mistake entry (`AiConversationMode.StudyTutor`). Unreleased exam answers are blocked before prompt assembly. |
 
 ## Draft and publish
 
@@ -200,7 +203,7 @@ See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/codi
 
 | Term | Meaning |
 |---|---|
-| **Area** | A slice of the product with its own routes and KB page: `account`, `curriculum`, `quizzes`, `quiz-sessions`, `question-bank`, `classrooms`, `assignments`, `results`, `analytics`, `leaderboards`, `websockets`. |
+| **Area** | A slice of the product with its own routes and KB page: `account`, `ai-chat`, `curriculum`, `quizzes`, `quiz-sessions`, `question-bank`, `classrooms`, `assignments`, `results`, `analytics`, `leaderboards`, `websockets`. |
 | **Feature** | A folder of one area's commands or queries about one thing (`QuizSessions`, `SessionParticipants`, `QuizPublishing`). |
 | **Use case** | One thing a caller can do, one path end to end: controller → dispatcher → handler → feature service. |
 | **Command** | A use case that changes state (`<Verb><Resource>Command`). |

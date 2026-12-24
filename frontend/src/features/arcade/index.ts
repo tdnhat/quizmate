@@ -5,3 +5,4 @@ export {
 	ArcadeSummaryPage,
 	ArcadeTopicPage,
 } from './lazy';
+export { ArcadeSuggestion } from './containers/arcade-suggestion.container';

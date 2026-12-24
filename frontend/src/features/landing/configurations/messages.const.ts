@@ -14,12 +14,12 @@ export const LANDING_MESSAGES = {
 	liveLabel: localize('Live session', 'Phiên trực tiếp'),
 	tryQuestion: localize('Try a sample question', 'Thử trả lời câu hỏi mẫu'),
 	correct: localize(
-		'Correct! Mars is known as the Red Planet.',
-		'Chính xác! Sao Hỏa còn được gọi là Hành tinh Đỏ.',
+		'Correct! (2x − 3)² = 4x² − 12x + 9.',
+		'Chính xác! (2x − 3)² = 4x² − 12x + 9.',
 	),
 	wrong: localize(
-		'Try again. Look for the planet with iron oxide on its surface.',
-		'Thử lại nhé. Hãy tìm hành tinh có oxit sắt trên bề mặt.',
+		'Try again. Use (a − b)² = a² − 2ab + b².',
+		'Thử lại nhé. Áp dụng (a − b)² = a² − 2ab + b².',
 	),
 	search: localize('Search quizzes', 'Tìm bài trắc nghiệm'),
 	searchHint: localize('Try a subject or topic', 'Thử nhập môn học hoặc chủ đề'),
@@ -75,13 +75,89 @@ export const LANDING_MESSAGES = {
 		'Nhập mã trên màn hình của chủ phòng.',
 	),
 	previewQuestionText: localize(
-		'Which planet is known as the Red Planet?',
-		'Hành tinh nào được gọi là Hành tinh Đỏ?',
+		'What is the expansion of (2x − 3)²?',
+		'Khai triển biểu thức (2x − 3)² ta được kết quả nào?',
 	),
-	previewOptions: [
-		localize('Mars', 'Sao Hỏa'),
-		localize('Venus', 'Sao Kim'),
-		localize('Jupiter', 'Sao Mộc'),
-		localize('Mercury', 'Sao Thủy'),
+	previewOptions: ['4x² − 12x + 9', '4x² − 9', '4x² + 12x + 9', '2x² − 12x + 9'],
+	heroBadge: localize(
+		'Interactive learning for students, teachers & parents',
+		'Nền tảng học tập tương tác cho học sinh, giáo viên & phụ huynh',
+	),
+	trustFree: localize('Free for learners', 'Miễn phí cho học sinh'),
+	trustInteractive: localize('Interactive quizzes & AI', 'Quiz tương tác & trợ lý AI'),
+	rolesTitle: localize(
+		'Designed for every role in the learning journey',
+		'Thiết kế riêng cho từng vai trò trong hành trình học tập',
+	),
+	rolesDescription: localize(
+		'Whether reviewing at night, preparing a lesson, or supporting your child, every tool stays clear and approachable.',
+		'Dù bạn ôn bài mỗi tối, chuẩn bị bài giảng trên lớp hay đồng hành cùng con, mọi công cụ đều gọn gàng và dễ dùng.',
+	),
+	roles: [
+		{
+			key: 'student',
+			badge: localize('Student', 'Học sinh'),
+			title: localize('Self-paced, zero pressure', 'Học chủ động, không áp lực'),
+			description: localize(
+				'Practise at your own pace, join live quizzes with a quick code, and revisit tricky questions step by step.',
+				'Tự luyện theo tốc độ riêng, vào phòng thi trực tiếp bằng mã nhanh và ôn lại những câu còn vướng từng bước.',
+			),
+		},
+		{
+			key: 'teacher',
+			badge: localize('Teacher', 'Giáo viên'),
+			title: localize('Author faster with AI Copilot', 'Soạn đề nhanh cùng AI Copilot'),
+			description: localize(
+				'Build rich quizzes in minutes with Studio Copilot, host live sessions, and spot class gaps right away.',
+				'Tạo bài kiểm tra đa dạng trong vài phút với Studio Copilot, tổ chức thi trực tiếp và nhận diện ngay chỗ lớp cần củng cố.',
+			),
+		},
+		{
+			key: 'parent',
+			badge: localize('Parent', 'Phụ huynh'),
+			title: localize('Gentle progress check-ins', 'Đồng hành nhẹ nhàng cùng con'),
+			description: localize(
+				'Follow weekly study habits and mastered skills without turning homework time into stress.',
+				'Nắm bắt thói quen học tập hàng tuần và các kỹ năng con đã vững vàng mà không gây áp lực bài vở.',
+			),
+		},
 	],
+	featuredTitle: localize('Featured interactive quizzes', 'Bộ đề tương tác nổi bật tuần này'),
+	featuredAction: localize('Browse full library', 'Xem toàn bộ thư viện'),
+	featuredQuizzes: [
+		{
+			key: 'math',
+			subject: localize('Mathematics', 'Toán học'),
+			difficulty: 'Intermediate' as const,
+			title: localize(
+				'Pythagorean theorem & real-world uses',
+				'Định lý Pythagore và ứng dụng thực tế',
+			),
+			meta: localize('15 questions · 15 min', '15 câu · 15 phút'),
+			rating: '4.9',
+			search: 'Pythagore',
+		},
+		{
+			key: 'science',
+			subject: localize('Science', 'Khoa học'),
+			difficulty: 'Beginner' as const,
+			title: localize('Water cycle & climate change', 'Chu trình nước và biến đổi khí hậu'),
+			meta: localize('12 questions · 10 min', '12 câu · 10 phút'),
+			rating: '4.9',
+			search: 'Khoa học',
+		},
+		{
+			key: 'english',
+			subject: localize('English', 'Tiếng Anh'),
+			difficulty: 'Beginner' as const,
+			title: localize(
+				'Present perfect vs. past simple',
+				'Thì hiện tại hoàn thành & Quá khứ đơn',
+			),
+			meta: localize('20 questions · 15 min', '20 câu · 15 phút'),
+			rating: '4.8',
+			search: 'Tiếng Anh',
+		},
+	],
+	footerTagline: localize('Warm learning every day', 'Học tập ấm áp mỗi ngày'),
 } as const;

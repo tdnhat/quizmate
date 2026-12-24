@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from '@/shared/icons';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
-import { IconButton } from '@/shared/ui/icon-button';
+import { RowActions } from '@/shared/ui/row-actions';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
@@ -71,12 +71,13 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 
 	return (
 		<>
+			<p className="text-[13px] text-[var(--studio-ink-muted)]">{copy.hint}</p>
 			<ol ref={list} className="min-w-0 space-y-2" aria-label={copy.title}>
 				{rows.map((row, i) => (
 					<li key={row.id} data-order-row={row.id}
-						className={`flex min-w-0 flex-wrap items-center gap-1 rounded-container border p-1 ${drag?.over === row.id
-							? 'border-brand-default bg-brand-subtle' : 'border-border-default'}`}>
-						<div className="flex min-w-0 basis-full items-center gap-1 @lg:flex-1">
+						className={`flex min-w-0 flex-wrap items-center gap-1.5 rounded-[var(--studio-radius-md)] py-1 transition-colors ${drag?.over === row.id
+							? 'bg-[var(--studio-accent-soft)] ring-1 ring-[var(--studio-accent)]' : 'hover:bg-[var(--studio-hover)]'}`}>
+						<div className="flex min-w-0 flex-1 items-center gap-1">
 							<Tooltip delay={300} disabled={disabled || rows.length < 2 || !!drag}>
 								<TooltipTrigger>
 									<button type="button" data-order-handle disabled={disabled || rows.length < 2}
@@ -85,7 +86,7 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 										onClick={(event) => {
 											if (event.detail === 0) event.currentTarget.parentElement?.querySelector('input')?.focus();
 										}}
-										className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-control text-text-secondary focus-visible:outline-2 enabled:cursor-grab enabled:hover:bg-brand-subtle enabled:hover:text-brand-on-subtle enabled:active:cursor-grabbing enabled:active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+										className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-[var(--studio-radius-sm)] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] font-mono text-xs font-semibold tabular-nums text-[var(--studio-ink)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)] enabled:cursor-grab enabled:hover:border-[var(--studio-accent-border)] enabled:hover:bg-[var(--studio-accent-soft)] enabled:hover:text-[var(--studio-accent)] enabled:active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
 										onPointerDown={(event) => {
 											if (disabled || drag || !event.isPrimary || event.button !== 0) return;
 											event.currentTarget.focus({ preventScroll: true });
@@ -118,24 +119,19 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 							</Tooltip>
 							<div className="min-w-0 flex-1">{row.input}</div>
 						</div>
-						<div className="ml-auto flex items-center">
-							<IconButton type="button" className="size-11 md:size-11" label={copy.up(i + 1)}
-								disabled={disabled || i === 0} disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
-								onClick={() => onMove(i, i - 1)}>
-								<ArrowUp className="size-4" aria-hidden="true" />
-							</IconButton>
-							<IconButton type="button" className="size-11 md:size-11" label={copy.down(i + 1)}
-								disabled={disabled || i === rows.length - 1} disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
-								onClick={() => onMove(i, i + 1)}>
-								<ArrowDown className="size-4" aria-hidden="true" />
-							</IconButton>
-							{onRemove && (
-								<IconButton type="button" className="size-11 md:size-11" label={copy.remove(i + 1)}
-									disabled={disabled} onClick={() => setRemoving(row.id)}>
-									<Trash2 className="size-4 text-text-muted" aria-hidden="true" />
-								</IconButton>
-							)}
-						</div>
+						<RowActions
+							ariaLabel={copy.actions(i + 1)}
+							className="size-11 md:size-11"
+							disabled={disabled}
+							items={[
+								{ key: 'up', icon: ArrowUp, label: copy.up(i + 1), disabled: i === 0,
+									disabledReason: UI_MESSAGES.firstItem, onSelect: () => onMove(i, i - 1) },
+								{ key: 'down', icon: ArrowDown, label: copy.down(i + 1), disabled: i === rows.length - 1,
+									disabledReason: UI_MESSAGES.lastItem, onSelect: () => onMove(i, i + 1) },
+								...(onRemove ? [{ key: 'remove', icon: Trash2, label: copy.remove(i + 1), tone: 'danger' as const,
+									onSelect: () => setRemoving(row.id) }] : []),
+							]}
+						/>
 					</li>
 				))}
 			</ol>

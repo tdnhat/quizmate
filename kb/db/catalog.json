@@ -2,9 +2,9 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 38,
+    "entities": 40,
     "events": 1,
-    "jobs": 10,
+    "jobs": 11,
     "hubs": 1
   },
   "contexts": [
@@ -18,6 +18,287 @@
     }
   ],
   "entities": [
+    {
+      "name": "AiConversation",
+      "full": "QuizMate.Domain.AiChat.Entities.AiConversation",
+      "context": "ApplicationDbContext",
+      "area": "unknown",
+      "table": "ai_conversation",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/AiChat/Entities/AiConversation.cs",
+      "files": [
+        "backend/QuizMate.Domain/AiChat/Entities/AiConversation.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/AiChat/AiConversationConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int",
+          "column": "user_id"
+        },
+        {
+          "name": "Mode",
+          "type": "AiConversationMode",
+          "column": "mode",
+          "max_length": 32,
+          "stored_as": "string"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "column": "title"
+        },
+        {
+          "name": "QuizId",
+          "type": "int?",
+          "column": "quiz_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?",
+          "column": "topic_id"
+        },
+        {
+          "name": "ResultId",
+          "type": "int?",
+          "column": "result_id"
+        },
+        {
+          "name": "MistakeEntryId",
+          "type": "int?",
+          "column": "mistake_entry_id"
+        },
+        {
+          "name": "IsArchived",
+          "type": "bool",
+          "column": "is_archived"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Quiz",
+          "type": "Quiz",
+          "many": false
+        },
+        {
+          "name": "Topic",
+          "type": "Topic",
+          "many": false
+        },
+        {
+          "name": "Result",
+          "type": "Result",
+          "many": false
+        },
+        {
+          "name": "MistakeEntry",
+          "type": "MistakeEntry",
+          "many": false
+        },
+        {
+          "name": "Messages",
+          "type": "AiMessage",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "UserId",
+            "IsArchived",
+            "UpdatedAt"
+          ],
+          "unique": false,
+          "name": "ix_ai_conversation_user_id_is_archived_updated_at"
+        },
+        {
+          "properties": [
+            "UserId",
+            "QuizId"
+          ],
+          "unique": false,
+          "name": "ix_ai_conversation_user_id_quiz_id"
+        }
+      ],
+      "check_constraints": [
+        "ck_ai_conversation_mode"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_ai_conversation_users_user_id",
+          "on_delete": "Restrict",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Quiz",
+          "properties": [
+            "QuizId"
+          ],
+          "constraint_name": "fk_ai_conversation_quizzes_quiz_id",
+          "on_delete": "SetNull",
+          "target": "Quiz"
+        },
+        {
+          "navigation": "Topic",
+          "properties": [
+            "TopicId"
+          ],
+          "constraint_name": "fk_ai_conversation_topics_topic_id",
+          "on_delete": "SetNull",
+          "target": "Topic"
+        },
+        {
+          "navigation": "Result",
+          "properties": [
+            "ResultId"
+          ],
+          "constraint_name": "fk_ai_conversation_results_result_id",
+          "on_delete": "SetNull",
+          "target": "Result"
+        },
+        {
+          "navigation": "MistakeEntry",
+          "properties": [
+            "MistakeEntryId"
+          ],
+          "constraint_name": "fk_ai_conversation_mistake_entries_mistake_entry_id",
+          "on_delete": "SetNull",
+          "target": "MistakeEntry"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "AiMessage",
+          "properties": [
+            "ConversationId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AiMessage",
+      "full": "QuizMate.Domain.AiChat.Entities.AiMessage",
+      "context": "ApplicationDbContext",
+      "area": "unknown",
+      "table": "ai_message",
+      "table_source": "explicit",
+      "base": "AuditEntity",
+      "file": "backend/QuizMate.Domain/AiChat/Entities/AiMessage.cs",
+      "files": [
+        "backend/QuizMate.Domain/AiChat/Entities/AiMessage.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/AiChat/AiMessageConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ConversationId",
+          "type": "int",
+          "column": "conversation_id"
+        },
+        {
+          "name": "Role",
+          "type": "AiMessageRole",
+          "column": "role",
+          "max_length": 16,
+          "stored_as": "string"
+        },
+        {
+          "name": "Content",
+          "type": "string",
+          "column": "content"
+        },
+        {
+          "name": "ProposalJson",
+          "type": "string?",
+          "column": "proposal_json",
+          "column_type": "jsonb"
+        },
+        {
+          "name": "ProposalStatus",
+          "type": "AiProposalStatus",
+          "column": "proposal_status",
+          "max_length": 16,
+          "stored_as": "string"
+        },
+        {
+          "name": "InputTokens",
+          "type": "int?",
+          "column": "input_tokens"
+        },
+        {
+          "name": "OutputTokens",
+          "type": "int?",
+          "column": "output_tokens"
+        }
+      ],
+      "inherited_columns": [
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Conversation",
+          "type": "AiConversation",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "ConversationId",
+            "CreatedAt"
+          ],
+          "unique": false,
+          "name": "ix_ai_message_conversation_id_created_at"
+        }
+      ],
+      "check_constraints": [
+        "ck_ai_message_role",
+        "ck_ai_message_proposal_status"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Conversation",
+          "properties": [
+            "ConversationId"
+          ],
+          "constraint_name": "fk_ai_message_ai_conversation_conversation_id",
+          "on_delete": "Cascade",
+          "target": "AiConversation"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
     {
       "name": "Answer",
       "full": "QuizMate.Domain.Quizzes.Entities.Answer",
@@ -224,6 +505,12 @@
       "foreign_keys": [],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "AiConversation",
+          "properties": [
+            "UserId"
+          ]
+        },
         {
           "entity": "ArcadeChallengeProgress",
           "properties": [
@@ -2088,7 +2375,14 @@
         }
       ],
       "query_filter": false,
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "entity": "AiConversation",
+          "properties": [
+            "MistakeEntryId"
+          ]
+        }
+      ]
     },
     {
       "name": "OutboundEmail",
@@ -2556,6 +2850,18 @@
           "type": "string?",
           "column": "grading_config",
           "column_type": "jsonb"
+        },
+        {
+          "name": "OutlineTitle",
+          "type": "string?",
+          "column": "outline_title",
+          "max_length": 160
+        },
+        {
+          "name": "SectionName",
+          "type": "string?",
+          "column": "section_name",
+          "max_length": 160
         },
         {
           "name": "QuizId",
@@ -3063,6 +3369,12 @@
           "stored_as": "string"
         },
         {
+          "name": "ExamSettings",
+          "type": "ExamSettings?",
+          "column": "exam_settings",
+          "column_type": "jsonb"
+        },
+        {
           "name": "PassingScore",
           "type": "int"
         },
@@ -3291,6 +3603,12 @@
       ],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "AiConversation",
+          "properties": [
+            "QuizId"
+          ]
+        },
         {
           "entity": "Assignment",
           "properties": [
@@ -4356,6 +4674,12 @@
       "query_filter": false,
       "referenced_by": [
         {
+          "entity": "AiConversation",
+          "properties": [
+            "ResultId"
+          ]
+        },
+        {
           "entity": "Result",
           "properties": [
             "RetryOfResultId",
@@ -5384,6 +5708,12 @@
       "query_filter": false,
       "referenced_by": [
         {
+          "entity": "AiConversation",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
           "entity": "ArcadeChallenge",
           "properties": [
             "TopicId"
@@ -5542,6 +5872,13 @@
       "recurring": [
         "0 1 * * 1"
       ]
+    },
+    {
+      "name": "ResolvePracticeJob",
+      "full": "QuizMate.Application.Analytics.Jobs.ResolvePracticeJob",
+      "area": "analytics",
+      "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
+      "base": "BaseJob"
     },
     {
       "name": "SendWeeklyDigestJob",

@@ -115,9 +115,10 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var subject = await LoadForChangeAsync(id, cancellationToken);
-            if (await _topicRepo.AnyAsync(topic => topic.SubjectId == id, cancellationToken))
+            var topicCount = await _topicRepo.CountBySubjectAsync(id, cancellationToken);
+            if (topicCount > 0)
             {
-                throw new ConflictException("Cannot delete a subject that has topics.");
+                throw new SubjectHasTopicsException(topicCount);
             }
 
             _subjectRepo.Remove(subject);

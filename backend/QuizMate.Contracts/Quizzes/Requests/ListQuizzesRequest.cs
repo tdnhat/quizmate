@@ -13,6 +13,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public string? SubjectSlug { get; set; }
         public int? TopicId { get; set; }
         public int? Duration { get; set; }
+        public bool PracticeOnly { get; set; }
         public bool? IsPublic { get; set; }
         public string? Difficulty { get; set; }
         public string? Status { get; set; }

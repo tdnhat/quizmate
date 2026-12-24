@@ -7,10 +7,11 @@ import { notify } from '@/shared/notify';
 import { assignmentsApi as api } from '../api/assignments.api';
 import { availability, canStart } from '../configurations/assignment.schema';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { AssignmentFilter, AssignmentInput } from '../models/request/assignment.request';
+import type { AssignmentFilter, AssignmentInput, ManagedSubmissionFilter } from '../models/request/assignment.request';
 import { assignmentKeys as keys } from './assignments.keys';
-export function refreshAssignments(client: QueryClient) {
-	void client.invalidateQueries({ queryKey: keys.all });
+export function refreshAssignments(client: QueryClient, submittedBy?: number) {
+	// Refresh lists and scores without reopening a finished take route during navigation.
+	void client.invalidateQueries({ queryKey: submittedBy ? keys.records(submittedBy) : keys.all });
 	void client.invalidateQueries({ queryKey: quizzesKeys.results() });
 	void client.invalidateQueries({ queryKey: libraryKeys.all });
 }
@@ -126,4 +127,18 @@ export function useCheckAttempt(id: number, expected?: number) {
 			throw new Error(M.locked);
 		return null;
 	}, [id, expected]);
+}
+
+export function useManagedSubmissions(filter: ManagedSubmissionFilter) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: [...keys.records(user?.id ?? 0), 'managed', filter],
+		queryFn: ({ signal }) => api.managed(filter, signal),
+		enabled: !!user,
+		gcTime: 0,
+		staleTime: 0,
+		retry: false,
+		refetchOnWindowFocus: 'always',
+		meta: { skipGlobalError: true },
+	});
 }

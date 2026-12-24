@@ -135,7 +135,7 @@ export function Pagination({
 						<PaginationItem>
 							<PaginationPrevious
 								aria-label={UI_MESSAGES.pagination.previousPage}
-								className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+								className={buttonVariants({ variant: 'secondary', size: 'icon' })}
 							>
 								<ChevronLeft aria-hidden="true" />
 							</PaginationPrevious>
@@ -147,7 +147,7 @@ export function Pagination({
 									aria-label={UI_MESSAGES.pagination.pageLabel(n)}
 									className={cn(
 										buttonVariants({
-											variant: n === page ? 'default' : 'ghost',
+											variant: n === page ? 'default' : 'secondary',
 											size: 'sm',
 										}),
 										'min-w-8 px-2.5',
@@ -160,7 +160,7 @@ export function Pagination({
 						<PaginationItem>
 							<PaginationNext
 								aria-label={UI_MESSAGES.pagination.nextPage}
-								className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+								className={buttonVariants({ variant: 'secondary', size: 'icon' })}
 							>
 								<ChevronRight aria-hidden="true" />
 							</PaginationNext>

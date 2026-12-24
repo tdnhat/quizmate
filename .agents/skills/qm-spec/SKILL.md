@@ -1,31 +1,31 @@
 ---
 name: qm-spec
-description: Define QuizMate requirements, compare product options or plan work before editing. Skip known fixes, fault isolation and settled implementation tasks.
+description: Brainstorm or challenge QuizMate ideas, assess feasibility, define requirements and acceptance criteria, or plan implementation, rollout or QA. Skip fault isolation, known fixes and requests to implement settled behavior.
 ---
 
 # Define the outcome
 
 Follow [shared rules](../../../AGENTS.md).
 
-## When to use
+## Choose the requested output
 
-- Scope a feature, clarify a business rule or assess feasibility.
-- Plan a change, rollout or QA effort without implementing it.
+Read only the references needed for this request. Stop at the requested deliverable.
 
-## When NOT to use
+| Request | Path |
+| --- | --- |
+| Explore, challenge or compare ideas, or resolve an open product rule | [Brainstorm](references/brainstorming.md). Return options, recommendation and remaining decisions. |
+| Define agreed behavior | Write the spec below. Reuse decisions already made. |
+| Plan work | Reuse the spec or state the minimum outcome and checks. [Plan](references/implementation-planning.md), then [review the draft](references/plan-review.md) before handing it off. |
+| Brainstorm and plan | Resolve material choices first, then carry decisions into the spec and reviewed plan. |
 
-- Existing behavior is unexpectedly broken. Use qm-debug.
-- Only the technical pattern is unknown. Use qm-pattern.
-- The outcome is settled and the user wants edits. Choose qm-implement or qm-refactor.
+Route unexplained failures to qm-debug and technical pattern research to qm-pattern. For requested edits with settled behavior use qm-implement or qm-refactor. For standalone review use qm-verify. A local bug with a known fix needs only the [short path](../../../docs/workflow.md#bug-report).
 
-## Work backwards from the user
+## Establish current behavior
 
-1. Check that the issue covers the requested outcome. Treat a related rollout as context only. Preserve existing acceptance criteria (AC) and IDs. Label new criteria as proposals with distinct IDs.
-2. Identify the actor, starting state, action and visible result. Trace one current path to its owner and read-back. For non-product tasks identify the consumer and artifact instead.
-3. Mark scope and exclusions. Compare feasible options only where a choice remains. Flag product decisions that evidence cannot settle.
-4. Give each independent outcome a stable AC ID and an observable check. Include a denied or invalid case when relevant. List affected combinations of roles, types and states.
-5. For a plan, sequence changes by dependency. Identify affected contracts, compatibility, data recovery and rollout only where applicable. For refactors name invariants. For QA specify environments and evidence.
+Check whether the Linear issue actually covers the outcome. Treat adjacent rollouts as context. Use targeted KB guidance and source to trace one action from its caller through the owner to the visible result and any persisted read-back. For tooling identify the consumer and artifact. Cite evidence, identify the remaining gap and distinguish assumptions from confirmed decisions.
 
-## Output
+## Write the spec
 
-Separate current behavior and its evidence from proposals and assumptions. If the capability exists, identify the remaining gap before planning edits. Return AC, open decisions and a separate plan when requested. Stop at the planning boundary.
+Name the actor, starting state, action, visible outcome, business rules and exclusions. Cover relevant UI states, permission boundaries and failure cases. Preserve existing AC IDs and approvals for unchanged scope. Give each new independently failing outcome a distinct proposed ID, precondition, action and observable check. List relevant combinations of roles, types and states.
+
+Keep the spec separate from the technical plan. Return drafts in chat unless authorized to update Linear. Leave implementation, repository files and execution untouched during planning.

@@ -47,7 +47,7 @@ Exceptions propagate unchanged to `ApiExceptionHandler` (`backend/QuizMate.Api/I
 
 ## Outbound calls
 
-Calls to the AI service are signed by `QuizAiServiceHmacHandler` when `QuizAiService:ApiKey` and `QuizAiService:SecretKey` are set: `X-Api-Key`, `X-Timestamp` (Unix seconds) and `X-HMAC-Signature`, the upper-case hex HMAC-SHA256 of `{timestamp}.{raw body}`. The AI service must recompute it over the raw body, compare in constant time and reject timestamps more than 300 seconds away. The [local mock](../../dev/mock-ai-service/server.py) does exactly that, so docker compose exercises the whole check.
+AI chat completions and structured proposals run in-process through `IAiChatRuntime` (`backend/QuizMate.Infrastructure/AiChat/AiChatRuntime.cs`) built on `Microsoft.Extensions.AI` (`IChatClient`). Providers are switched via `AiChat` settings (`Disabled`, `Mock`, `Ollama`, or `OpenAiCompatible`) with an optional fallback provider and OpenTelemetry instrumentation (`sourceName: "QuizMate.AiChat"`). See [AI chat area](../areas/ai-chat.md).
 
 Tracing is off until `Tracing:Url` names an OTLP collector (`Tracing:Protocol` `Grpc` or `HttpProtobuf`). It records incoming requests (not OPTIONS or `/health`), outbound HTTP and PostgreSQL commands, and outbound requests carry `traceparent`.
 

@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { formatDateTime } from '@/lib/format';
+import { localize } from '@/lib/language';
 import { ChevronRight } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 import type { ArcadeHistoryResponse } from '../models/response/arcade.response';
 
 const rowStyles =
-	'flex min-h-14 w-full flex-wrap items-center justify-between gap-3 border-b border-border-default px-4 py-3 text-left sm:p-4 last:border-b-0 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
+	'flex min-h-14 min-w-0 flex-1 flex-wrap items-center justify-between gap-3 px-4 py-3 text-left sm:p-4 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
 
 interface ListProps {
 	entries: ArcadeHistoryResponse[];
@@ -17,9 +18,9 @@ interface ListProps {
 
 export function HistoryList({ entries, topicName }: ListProps) {
 	return (
-		<ul className="rounded-container border border-border-default bg-surface-default">
+		<ul className="divide-y divide-border-default overflow-hidden rounded-container border border-border-default bg-surface-default">
 			{entries.map((entry) => (
-				<li key={entry.id}>
+				<li key={entry.id} className="flex flex-wrap items-center gap-2">
 					<Link to={R.arcadeSummary(entry.id)} className={rowStyles}>
 						<span className="min-w-0 flex-[1_1_10rem] space-y-1">
 							{topicName && (
@@ -44,8 +45,24 @@ export function HistoryList({ entries, topicName }: ListProps) {
 								</span>
 							)}
 						</span>
-						<ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+						{topicName ? (
+							<span className="rounded-control border border-border-control bg-surface px-3 py-2 text-sm font-semibold">
+								{M.summary}
+							</span>
+						) : (
+							<ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+						)}
 					</Link>
+					{topicName && (
+						<Button
+							className="me-4 min-h-11 max-sm:ms-4 max-sm:mb-3 max-sm:w-full"
+							asChild
+						>
+							<Link to={R.arcadeTopic(entry.topicId)}>
+								{localize('Open topic', 'Mở chủ đề')}
+							</Link>
+						</Button>
+					)}
 				</li>
 			))}
 		</ul>
@@ -64,7 +81,7 @@ export function PracticeHistory({
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="type-h2">{M.recent}</h2>
 				{more && (
-					<Button variant="ghost" className="min-h-11" asChild>
+					<Button variant="secondary" className="min-h-11" asChild>
 						<Link to={more}>
 							{M.viewAll}
 							<ChevronRight aria-hidden="true" />

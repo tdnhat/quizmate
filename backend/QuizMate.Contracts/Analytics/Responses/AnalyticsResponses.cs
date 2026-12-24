@@ -30,6 +30,9 @@ namespace QuizMate.Contracts.Analytics.Responses
             };
     }
 
+    public sealed record LearningProgressResponse(int TotalXp, int StreakDays, int QuizzesToday,
+        int DailyLimit, int[] DailyGoals, DateTimeOffset ResetsAt);
+
     public sealed class StudentSkillMapResponse
     {
         public int StudentId { get; set; }
@@ -43,6 +46,9 @@ namespace QuizMate.Contracts.Analytics.Responses
 
     public sealed class MistakeEntryResponse
     {
+        public QuizMate.Contracts.Quizzes.Responses.TakeQuizQuestionResponse? PracticeQuestion { get; set; }
+        public bool CanOpenQuiz { get; set; }
+        public int? ReviewResultId { get; set; }
         public int Id { get; set; }
         public int QuizId { get; set; }
         public int QuestionId { get; set; }
@@ -74,6 +80,7 @@ namespace QuizMate.Contracts.Analytics.Responses
 
     public sealed class ClassKnowledgeHeatmapResponse
     {
+        public bool HasPendingAnalytics { get; set; }
         public int ClassroomId { get; set; }
         public List<HeatmapTopicColumn> Topics { get; set; } = [];
         public List<HeatmapStudentRow> Students { get; set; } = [];

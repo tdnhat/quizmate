@@ -140,7 +140,6 @@ export const UI_MESSAGES = {
 			'Enter the six letters or numbers shown by your host.',
 			'Nhập 6 chữ cái hoặc chữ số mà chủ phòng cung cấp.',
 		),
-		ticketPlaceholder: 'ABC 123',
 		placeholder: localize('Enter join code', 'Nhập mã phòng'),
 		ariaLabel: localize('Session join code', 'Mã tham gia phòng'),
 		submit: localize('Join', 'Tham gia'),

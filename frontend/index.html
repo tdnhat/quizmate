@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="referrer" content="strict-origin" />
@@ -10,15 +10,6 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QuizMate</title>
-    <script>
-      // Apply the saved theme before first paint. Keep the storage key in sync with THEME_PREFERENCE_KEY.
-      try {
-        var mode = localStorage.getItem('quizmate-theme');
-        if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
-      } catch (e) {
-        // Storage blocked: follow the OS preference.
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>

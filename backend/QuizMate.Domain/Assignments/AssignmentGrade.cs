@@ -5,7 +5,7 @@ namespace QuizMate.Domain.Assignments
     public enum SubmissionStatus { NotAssigned, NotStarted, Submitted, Late }
 
     public sealed record AssignmentGrade(int AssignmentId, int StudentId, int AttemptCount,
-        decimal BestScore, decimal MaxScore, DateTime LastSubmittedAt)
+        decimal BestScore, decimal MaxScore, DateTime LastSubmittedAt, int BestResultId, bool IsPassed)
     {
         public double BestPassRate => MaxScore > 0 ? (double)(BestScore / MaxScore) : 0d;
 
@@ -37,6 +37,6 @@ namespace QuizMate.Domain.Assignments
                 })
                 .Join(results, row => row.BestId, result => result.Id, (row, best) =>
                     new AssignmentGrade(row.AssignmentId, row.UserId, row.Count,
-                        best.Score, best.MaxScore, row.Last));
+                        best.Score, best.MaxScore, row.Last, best.Id, best.IsPassed));
     }
 }

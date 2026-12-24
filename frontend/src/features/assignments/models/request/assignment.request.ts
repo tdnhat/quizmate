@@ -22,3 +22,12 @@ export interface AssignmentFilter {
 	mode?: Assignment['mode'];
 	upcoming?: boolean;
 }
+
+export interface ManagedSubmissionFilter {
+	classroom?: string;
+	assignment?: string;
+	student?: string;
+	status?: string;
+	page: number;
+	pageSize: number;
+}

@@ -98,9 +98,6 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
 
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
-
-            services.RemoveAll<IQuizAiService>();
-            services.AddSingleton<IQuizAiService, FakeQuizAiService>();
         });
     }
 }

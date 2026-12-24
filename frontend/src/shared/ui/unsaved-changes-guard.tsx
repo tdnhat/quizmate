@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { localize } from '@/lib/language';
 import { useBlocker } from 'react-router-dom';
 import { UnsavedForms } from '@/shared/hooks/use-unsaved-changes';
 import { ConfirmDialog } from './confirm-dialog';
@@ -14,10 +15,10 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
 			{blocker.state === 'blocked' && (
 				<ConfirmDialog
 					open
-					title="Leave without saving?"
-					message="Changes that haven’t finished saving may be lost."
-					cancelText="Keep editing"
-					confirmText="Leave page"
+					title={localize('Leave without saving?', 'Rời trang khi chưa lưu?')}
+					message={localize('Changes that haven’t finished saving may be lost.', 'Thay đổi chưa lưu có thể bị mất.')}
+					cancelText={localize('Keep editing', 'Tiếp tục sửa')}
+					confirmText={localize('Leave page', 'Rời trang')}
 					tone="danger"
 					onConfirm={() => {
 						leaving.current = true;

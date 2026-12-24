@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -18,6 +19,7 @@ export interface AnswerInputViewProps {
 	onChange: (value: AnswerValue) => void;
 	disabled?: boolean;
 	liveTiles?: boolean;
+	hideEmptyMatchClear?: boolean;
 	/** Called when Enter is pressed in a text answer; leave out where Enter should do nothing. */
 	onSubmit?: () => void;
 }
@@ -29,14 +31,26 @@ export function AnswerInputView({
 	onChange,
 	disabled = false,
 	liveTiles = false,
+	hideEmptyMatchClear = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	const typeLabel = ANSWER_INPUT_MESSAGES.questionTypeLabel[question.questionType];
 	return (
 		<div className="space-y-3">
-			{typeLabel && <p className="text-xs font-medium text-text-muted">{typeLabel}</p>}
+			{typeLabel && (
+				<p
+					className={
+						liveTiles
+							? 'max-lg:sr-only text-xs font-medium text-text-muted'
+							: 'text-xs font-medium text-text-muted'
+					}
+				>
+					{typeLabel}
+				</p>
+			)}
 			<AnswerInputBody
 				liveTiles={liveTiles}
+				hideEmptyMatchClear={hideEmptyMatchClear}
 				question={question}
 				value={value}
 				onChange={onChange}
@@ -47,12 +61,13 @@ export function AnswerInputView({
 	);
 }
 
-function AnswerInputBody({
+export function AnswerInputBody({
 	question,
 	value,
 	onChange,
 	disabled = false,
 	liveTiles = false,
+	hideEmptyMatchClear = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	switch (question.questionType) {
@@ -61,8 +76,8 @@ function AnswerInputBody({
 		case 'MultipleChoice': {
 			const selected = value?.kind === 'choice' ? value.answerIds : [];
 			return (
-				<div className={liveTiles ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5'}>
-					{question.answers.map((answer) => {
+				<div className={liveTiles ? 'grid gap-2.5 sm:grid-cols-2 sm:max-lg:[&_button]:min-h-24' : 'space-y-2.5'}>
+					{question.answers.map((answer, index) => {
 						const isSelected = selected.includes(answer.id);
 						return (
 							<AnswerOption
@@ -71,6 +86,11 @@ function AnswerInputBody({
 								selected={isSelected}
 								multiple={question.questionType === 'MultipleChoice'}
 								compact={liveTiles}
+								letter={
+									liveTiles && index < 26
+										? String.fromCharCode(65 + index)
+										: undefined
+								}
 								disabled={disabled}
 								onSelect={() =>
 									onChange(pickChoice(question.questionType, value, answer.id))
@@ -83,7 +103,24 @@ function AnswerInputBody({
 		}
 
 		case 'FillInTheBlank': {
-			const id = `answer-text-${question.id}`;
+			const id = 'answer-text-' + question.id;
+			if (question.codeInput)
+				return (
+					<label className="grid gap-2">
+						{localize('Code (text comparison only)', 'Mã nguồn (chấm theo văn bản)')}
+						<textarea
+							className="min-h-32 rounded-lg border bg-transparent p-3 font-mono"
+							spellCheck={false}
+							autoCapitalize="off"
+							autoComplete="off"
+							disabled={disabled}
+							value={value?.kind === 'text' ? value.text : ''}
+							onChange={(event) =>
+								onChange({ kind: 'text', text: event.target.value })
+							}
+						/>
+					</label>
+				);
 			return (
 				<div className="space-y-1.5">
 					<Label htmlFor={id}>{ANSWER_INPUT_MESSAGES.textAnswerLabel}</Label>
@@ -170,18 +207,28 @@ function AnswerInputBody({
 										))}
 									</SelectContent>
 								</Select>
-								<IconButton
-									label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
-									disabled={disabled || !matches[answer.id]}
-									onClick={() => {
-										const next = { ...matches };
-										delete next[answer.id];
-										onChange({ kind: 'matching', matches: next });
-										document.getElementById(id)?.focus();
-									}}
+								<div
+									inert={hideEmptyMatchClear && !matches[answer.id]}
+									aria-hidden={hideEmptyMatchClear && !matches[answer.id]}
+									className={
+										hideEmptyMatchClear && !matches[answer.id]
+											? 'invisible'
+											: undefined
+									}
 								>
-									<X aria-hidden="true" />
-								</IconButton>
+									<IconButton
+										label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
+										disabled={disabled || !matches[answer.id]}
+										onClick={() => {
+											const next = { ...matches };
+											delete next[answer.id];
+											onChange({ kind: 'matching', matches: next });
+											document.getElementById(id)?.focus();
+										}}
+									>
+										<X aria-hidden="true" />
+									</IconButton>
+								</div>
 							</div>
 						);
 					})}

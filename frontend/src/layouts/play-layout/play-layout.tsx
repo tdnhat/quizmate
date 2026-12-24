@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useMatch, useNavigate } from 'react-router-dom';
 import { PageLoader } from '@/shared/ui/page-loader';
 
 import { APP_ROUTES } from '@/config/app-routes';
@@ -23,14 +23,34 @@ export function FocusLayout() {
 
 export function PlayLayout({ host = false }: { host?: boolean }) {
 	const navigate = useNavigate();
+	const playing = useMatch('/quizzes/participate/:sessionId');
+	const joining = useMatch('/join/:joinCode');
 	const { isAuthenticated } = useSession();
 	const [leaving, setLeaving] = useState(false);
 	const m = UI_MESSAGES.play;
 	return (
-		<div className="min-h-dvh bg-surface-subtle">
-			<header className="border-b border-border-subtle bg-surface">
-				<div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-					<Brand />
+		<div className="min-h-dvh bg-background-default">
+			<header
+				className={
+					joining || playing
+						? 'hidden lg:block border-b border-border-default bg-surface'
+						: 'border-b border-border-default bg-surface'
+				}
+			>
+				<div
+					className={
+						playing
+							? 'mx-auto flex max-w-7xl items-center justify-end px-4 sm:px-6 lg:h-14 lg:justify-between'
+							: 'mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6'
+					}
+				>
+					{playing ? (
+						<span className="max-lg:hidden">
+							<Brand lightCyan />
+						</span>
+					) : (
+						<Brand lightCyan />
+					)}
 					<Button variant="outline" className="min-h-11" onClick={() => setLeaving(true)}>
 						{m.leave}
 					</Button>

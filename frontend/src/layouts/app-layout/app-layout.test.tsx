@@ -38,6 +38,21 @@ function shell(viewport: string, role?: string, loading = false) {
 }
 
 describe('App shell', () => {
+	it('offers explicit room navigation and restores search focus on Escape', async () => {
+		const user = userEvent.setup();
+		render(shell('desktop', 'Student'));
+		const search = screen.getByRole('searchbox');
+		await user.type(search, 'ab1234');
+		const room = screen.getByRole('link', { name: 'Join room' });
+		expect(room).toHaveAttribute('href', R.joinSession('AB1234'));
+		await user.keyboard('{ArrowUp}');
+		expect(room).toHaveFocus();
+		await user.keyboard('{Escape}');
+		expect(search).toHaveFocus();
+		expect(screen.queryByRole('link', { name: 'Join room' })).not.toBeInTheDocument();
+		expect(screen.queryByText(/1.420 XP/)).not.toBeInTheDocument();
+	});
+
 	it('withholds guest navigation until the session resolves', () => {
 		const { rerender } = render(shell('desktop', undefined, true));
 		expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
@@ -60,7 +75,7 @@ describe('App shell', () => {
 	it.each([
 		['Student', [R.home, R.quizzes, R.assignments, R.learning]],
 		['Teacher', [R.home, R.classrooms, R.library, R.quizCreate]],
-		['Parent', [R.home, R.family, R.quizzes, R.learning]],
+		['Parent', [R.home, R.family, R.home + '#progress', R.home + '#skills']],
 		['Admin', [R.home, R.adminQuizzes, R.adminResults, R.library]],
 	] as const)('partitions %s destinations without duplicates', (role, paths) => {
 		const user = { role };

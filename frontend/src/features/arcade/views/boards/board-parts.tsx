@@ -194,7 +194,7 @@ export function BoardFrame({
 			)}
 			<section
 				aria-label={M.label}
-				className="space-y-5 sm:rounded-container sm:border sm:border-border-default sm:bg-surface-default sm:p-6"
+				className="space-y-5"
 			>
 				<fieldset disabled={busy} className="min-w-0 space-y-4">
 					{children}
@@ -216,7 +216,7 @@ export function BoardFrame({
 					{onUndo && (
 						<Button
 							size="lg"
-							variant="ghost"
+							variant="secondary"
 							className="max-sm:px-3"
 							disabled={busy || !canUndo}
 							onClick={onUndo}
@@ -227,7 +227,7 @@ export function BoardFrame({
 					{onReset && (
 						<Button
 							size="lg"
-							variant="ghost"
+							variant="secondary"
 							className="max-sm:px-3"
 							disabled={busy || !canReset}
 							onClick={onReset}

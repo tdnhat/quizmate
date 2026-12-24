@@ -43,7 +43,7 @@ export function ChallengeBoard({ item, order, answer, busy = false, onCheck }: P
 			<p className="text-text-subtle">{instructions[item.game]}</p>
 			<section
 				aria-label="Challenge"
-				className="space-y-5 rounded-container border border-border-default bg-surface-default p-4 md:p-6"
+				className="space-y-5"
 			>
 				{item.steps && (
 					<div className="grid gap-2">
@@ -174,7 +174,7 @@ export function ChallengeBoard({ item, order, answer, busy = false, onCheck }: P
 				<footer className="sticky bottom-0 flex flex-wrap justify-between gap-2 border-t border-border-default bg-background-sunken py-3">
 					<Button
 						size="lg"
-						variant="ghost"
+						variant="secondary"
 						disabled={values.every((v) => v < 0)}
 						onClick={() => setDraft(empty)}
 					>

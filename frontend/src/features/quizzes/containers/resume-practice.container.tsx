@@ -1,3 +1,4 @@
+import { Kiu } from '@/shared/brand/kiu';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -10,22 +11,39 @@ export function ResumePracticeContainer({ userId }: { userId: number }) {
 	const [confirm, setConfirm] = useState(false);
 	const [draft, setDraft] = useState(() => readPractice(userId));
 	if (!draft || draft.userId !== userId) return null;
+	const saved = Object.keys(draft.answers).length;
+	const total = draft.questionCount;
 	return (
-		<section className="flex flex-wrap items-center gap-3 rounded-2xl border border-brand-border bg-brand-subtle p-5">
-			<div className="min-w-0 flex-1 basis-60">
-				<h2 className="type-caption">
-					{localize('Unfinished practice', 'Bài luyện tập đang làm')}
-				</h2>
-				<p className="type-h3 wrap-anywhere">{draft.title}</p>
-				<p className="text-sm text-text-subtle">
-					{localize('Question ', 'Câu ')}
-					{draft.index + 1}
-				</p>
+		<section className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-border-default bg-surface p-5">
+			<div className="flex w-full items-center gap-4">
+				<div className="hidden rounded-container bg-brand-subtle p-3 sm:block">
+					<Kiu pose={1} className="w-24" />
+				</div>
+				<div className="min-w-0 flex-1">
+					<h2 className="mb-2 inline-block rounded-full bg-brand-subtle px-3 py-1 text-xs font-semibold text-brand-on-subtle">
+						{localize('Unfinished practice', 'Bài luyện tập đang làm')}
+					</h2>
+					<p className="type-h3 wrap-anywhere">{draft.title}</p>
+					<p className="text-sm text-text-subtle">
+						{localize('Question ', 'Câu ')}
+						{draft.index + 1} · {saved}
+						{total ? ` / ${total}` : null}
+						{localize(' saved answers', ' câu đã lưu')}
+					</p>
+					{total && saved <= total && (
+						<progress
+							className="mt-2 h-2 w-full accent-brand-strong"
+							value={saved}
+							max={total}
+							aria-label={localize('Saved answers', 'Số câu đã lưu')}
+						/>
+					)}
+				</div>
 			</div>
-			<Button variant="ghost" onClick={() => setConfirm(true)}>
+			<Button variant="outline" size="sm" onClick={() => setConfirm(true)}>
 				{localize('Discard draft', 'Bỏ bản nháp')}
 			</Button>
-			<Button asChild>
+			<Button asChild className="ms-auto min-h-11 rounded-full px-6">
 				<Link
 					to={
 						APP_ROUTES.quizTake(draft.quizId) +
@@ -33,7 +51,7 @@ export function ResumePracticeContainer({ userId }: { userId: number }) {
 						draft.publishedId
 					}
 				>
-					{localize('Continue', 'Làm tiếp')}
+					{localize('Continue', 'Tiếp tục làm bài')}
 				</Link>
 			</Button>
 			<ConfirmDialog

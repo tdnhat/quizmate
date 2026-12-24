@@ -16,6 +16,9 @@ export function QuestionCountdownView({
 	timeLimitSeconds,
 	className,
 }: QuestionCountdownViewProps) {
+	const clock = [Math.floor(remainingSeconds / 60), remainingSeconds % 60]
+		.map((part) => String(part).padStart(2, '0'))
+		.join(':');
 	const isLow = remainingSeconds <= LOW_TIME_SECONDS;
 
 	return (
@@ -26,11 +29,23 @@ export function QuestionCountdownView({
 					isLow ? 'text-danger' : 'text-text-secondary',
 				)}
 			>
-				<Clock className="h-4 w-4" aria-hidden="true" />
+				<Clock className="hidden lg:block h-4 w-4" aria-hidden="true" />
 				<span aria-live={isLow ? 'polite' : 'off'}>
-					{remainingSeconds > 0
-						? QUIZ_SESSIONS_MESSAGES.countdown.secondsLeft(remainingSeconds)
-						: QUIZ_SESSIONS_MESSAGES.countdown.timeUp}
+					{remainingSeconds > 0 ? (
+						<>
+							<span
+								aria-hidden="true"
+								className="lg:hidden font-mono text-lg font-bold"
+							>
+								{clock}
+							</span>
+							<span className="max-lg:sr-only">
+								{QUIZ_SESSIONS_MESSAGES.countdown.secondsLeft(remainingSeconds)}
+							</span>
+						</>
+					) : (
+						QUIZ_SESSIONS_MESSAGES.countdown.timeUp
+					)}
 				</span>
 			</div>
 			<Progress

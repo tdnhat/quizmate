@@ -5,12 +5,12 @@ import { LANDING_MESSAGES } from '../configurations/messages.const';
 
 export const CtaSectionView = ({ startUrl }: { startUrl: string }) => {
 	return (
-		<section className="border-t border-border-default bg-surface-subtle py-12 sm:py-16">
-			<div className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-text-default">
-				<h2 className="text-text-default text-3xl md:text-4xl font-bold mb-6">
-					{LANDING_MESSAGES.ctaTitle}
-				</h2>
-				<p className="text-lg mb-6 text-text-subtle">{LANDING_MESSAGES.ctaDescription}</p>
+		<section className="mx-auto max-w-7xl px-4 pb-14 sm:px-8">
+			<div className="oli-whisper rounded-(--radius-hero) border border-border-control px-6 py-12 text-center text-text-default sm:px-12 sm:py-14">
+				<h2 className="mb-3 type-h2 text-text-default">{LANDING_MESSAGES.ctaTitle}</h2>
+				<p className="mx-auto mb-8 max-w-xl type-body text-text-subtle">
+					{LANDING_MESSAGES.ctaDescription}
+				</p>
 				<Button asChild size="lg">
 					<Link to={startUrl}>
 						{LANDING_MESSAGES.createQuiz}

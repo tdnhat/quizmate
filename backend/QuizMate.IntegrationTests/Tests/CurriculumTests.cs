@@ -24,6 +24,16 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
         Assert.Contains(subjects, item => item.Name.StartsWith("Mathematics", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("Toán", "Mathematics")]
+    [InlineData("tiếng anh", "English")]
+    public async Task ListSubjects_RecognizesVietnameseDisplayNames(string search, string expected)
+    {
+        var page = await api.Client().GetAsync<PagingResult<SubjectResponse>>(
+            $"/api/subjects?curriculumId=1&search={Uri.EscapeDataString(search)}");
+        Assert.Contains(page.Items, item => item.Name.StartsWith(expected, StringComparison.Ordinal));
+    }
+
     #region Helpers
 
     private static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid().ToString("N")[..12]}";

@@ -42,6 +42,7 @@ export const quizzesApi = {
 			gradeId: filter.gradeId,
 			subjectSlug: filter.subjectSlug,
 			subjectId: filter.subjectId,
+			practiceOnly: filter.practiceOnly,
 			topicId: filter.topicId,
 			duration: filter.duration,
 			isPublic: filter.isPublic,

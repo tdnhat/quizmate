@@ -11,7 +11,6 @@ using Npgsql;
 using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -73,6 +72,87 @@ public sealed class QuizTests(QuizMateApiFactory api)
             AnswerId = question.Answers.First(answer => answer.IsCorrect).Id,
         }).ToList(),
     };
+
+    [Fact]
+    public async Task StudioExam_RestrictsAccessAndConcurrentAttemptsAndRedactsAnswers()
+    {
+        var owner = await api.CreateUserAsync();
+        var student = api.Client(await api.CreateUserAsync());
+        var quiz = await api.CreateQuizAsync(owner);
+        var update = AsUpdateRequest(quiz, "Studio exam");
+        var author = api.Client(owner);
+        update.ExamSettings = new(MaxAttempts: 1);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        update.ExamSettings = new(MaxAttempts: 1, RequireLogin: true, ShuffleQuestions: true, AnswerRelease: "never", EstimatedDifficulty: 6.5m, ExpectedCompletion: 82);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var draft = await author.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
+        Assert.Equal(update.ExamSettings, draft.ExamSettings);
+        var anonymous = await GetQuizAsync(api.Client(), quiz.Id);
+        Assert.Equal("login", anonymous.AccessBlock);
+        Assert.Empty(anonymous.Questions);
+        Assert.NotEmpty((await GetQuizAsync(student, quiz.Id)).Questions);
+        var request = await CorrectResultRequestAsync(draft);
+        var pair = await Task.WhenAll(student.PostAsJsonAsync("/api/results", request), student.PostAsJsonAsync("/api/results", request));
+        var id = await pair.Single(r => r.StatusCode == HttpStatusCode.Created).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        Assert.Contains(pair, r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Equal("attempts", (await GetQuizAsync(student, quiz.Id)).AccessBlock);
+        var result = await student.GetAsync<ResultResponse>($"/api/results/{id}");
+        Assert.True(result.ScoreOnly);
+        Assert.True(result.Score > 0);
+        Assert.False(result.AnswersRevealed);
+        Assert.Empty(result.Quiz.Questions);
+        Assert.Empty(result.ResultAnswers);
+    }
+
+    [Fact]
+    public async Task StudioExam_SavesOutlineAndBlocksEarlyReadsAndSubmissions()
+    {
+        var owner = await api.CreateUserAsync();
+        var author = api.Client(owner);
+        var student = api.Client(await api.CreateUserAsync());
+        var quiz = await api.CreateQuizAsync(owner);
+        var update = AsUpdateRequest(quiz, "Scheduled exam");
+        update.Questions[0].SectionName = "Generics";
+        update.Questions[0].OutlineTitle = "Generic map";
+        var start = DateTimeOffset.UtcNow.AddYears(5);
+        update.ExamSettings = new(OpensAt: start, ClosesAt: start.AddHours(-1));
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        update.ExamSettings = new(OpensAt: start, ClosesAt: start.AddHours(1), AnswerRelease: "afterClose", ShowScore: false);
+        await (await author.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var draft = await author.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
+        Assert.Equal("Generics", draft.Questions.First().SectionName);
+        Assert.Equal("Generic map", draft.Questions.First().OutlineTitle);
+        var take = await GetQuizAsync(student, quiz.Id);
+        Assert.Equal("schedule", take.AccessBlock);
+        Assert.Empty(take.Questions);
+        var submission = await CorrectResultRequestAsync(draft);
+        await (await student.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task StudioExam_CodeInputExposesOnlyModeAndUsesTextGrading()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
+        var update = AsUpdateRequest(quiz, "Code input");
+        var question = update.Questions.Single();
+        question.QuestionType = "FillInTheBlank";
+        question.GradingConfig = """{"codeInput":true,"caseSensitive":true}""";
+        question.Answers = [new UpdateAnswerRequest { Text = "return x;", IsCorrect = true }];
+        await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+        var student = api.Client(await api.CreateUserAsync());
+        var take = await GetQuizAsync(student, quiz.Id);
+        Assert.True(take.Questions.Single().CodeInput);
+        Assert.Empty(take.Questions.Single().Answers);
+        var submission = new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            TimeTaken = 10,
+            ResultAnswers = [new SubmitResultAnswerRequest { QuestionId = take.Questions.Single().Id, TextAnswer = "return x;" }],
+        };
+        var id = await (await student.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        Assert.True((await student.GetAsync<ResultResponse>($"/api/results/{id}")).Score > 0);
+    }
 
     #region Happy cases
 
@@ -390,55 +470,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Theory]
-    [InlineData(int.MaxValue, null, null)]
-    [InlineData(null, int.MaxValue, null)]
-    [InlineData(null, null, int.MaxValue)]
-    public async Task AiGenerate_InvalidContext_ReturnsBadRequest(int? curriculumId, int? gradeId, int? topicId)
-    {
-        var user = await api.CreateUserAsync();
-        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            SubjectId = TestApi.SeededSubjectId,
-            CurriculumId = curriculumId,
-            GradeId = gradeId,
-            TopicId = topicId,
-        });
-
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
-    }
-
-    [Fact]
-    public async Task AiGenerate_ValidRequest_ReturnsGeneratedQuestions()
-    {
-        var user = await api.CreateUserAsync();
-
-        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            Difficulty = "Beginner",
-            SubjectId = TestApi.SeededSubjectId,
-            NumQuestions = 4,
-            IncludeExplanations = true,
-        });
-
-        // A legacy request omits grade and curriculum. Only existing curriculum entities have IDs.
-        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal("Solar system", body.Str("title"));
-        Assert.Equal(TestApi.SeededGradeId, body.Int("gradeId"));
-        Assert.Equal(TestApi.SeededCurriculumId, body.Int("curriculumId"));
-        Assert.Equal(4, body["questions"]!.AsArray().Count);
-        Assert.Equal(TestApi.SeededSubjectId, body.Int("subjectId"));
-        Assert.False(body.AsObject().ContainsKey("id"));
-        Assert.All(body["questions"]!.AsArray(), question =>
-        {
-            Assert.False(question!.AsObject().ContainsKey("id"));
-            Assert.All(question["answers"]!.AsArray(),
-                answer => Assert.False(answer!.AsObject().ContainsKey("id")));
-        });
-    }
-
-    [Theory]
     [InlineData("thumbnails")]
     [InlineData("question-images")]
     public async Task QuizImage_UploadThenOwnerDestroys_ReturnsNoContentAndRemovesImage(string imageType)
@@ -578,31 +609,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.True(api.Images.Exists(url));
-    }
-
-    [Fact]
-    public async Task AiGenerate_OverTheLimit_ReturnsTooManyRequests()
-    {
-        var user = await api.CreateUserAsync();
-        var request = new GenerateQuizRequest
-        {
-            Title = "Solar system",
-            Difficulty = "Beginner",
-            SubjectId = TestApi.SeededSubjectId,
-            NumQuestions = 1,
-        };
-
-        // The default limit: 20 drafts per user an hour
-        for (var draft = 0; draft < 20; draft++)
-        {
-            var allowed = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", request);
-            await allowed.ShouldHaveStatus(HttpStatusCode.OK);
-        }
-
-        var limited = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", request);
-
-        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
-        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
     }
 
     #endregion

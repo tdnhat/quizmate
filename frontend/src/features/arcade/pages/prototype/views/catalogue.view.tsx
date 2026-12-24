@@ -3,7 +3,6 @@ import { BookOpen, ChevronRight } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { SearchBox } from '@/shared/ui/search-box';
-import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 import { topics } from '../fixtures/topics';
 import type { Topic } from '../../../models/challenge.model';
 import type { Progress, Summary } from '../utils/practice';
@@ -72,7 +71,6 @@ export function Catalogue({
 				title="Arcade"
 				eyebrow="Practice prototype"
 				subtitle="Pick a topic for a short mix of activities. Take as much time as you need."
-				actions={<ThemeModeControl isCompact />}
 			/>
 			{recent && (
 				<section className="flex flex-wrap items-center justify-between gap-4 rounded-container border border-border-default bg-surface-default p-5">

@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Assignments;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Common;
+using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;
 using QuizMate.Contracts.Common;
@@ -21,6 +22,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class AnalyticsQueryService : IAnalyticsQueryService
     {
         private readonly IStudentTopicMasteryRepository _studentTopicMasteryRepo;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IMistakeEntryRepository _mistakeEntryRepo;
         private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
         private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
@@ -34,6 +36,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         private readonly TimeProvider _timeProvider;
 
         public AnalyticsQueryService(IStudentTopicMasteryRepository studentTopicMasteryRepo
+            , IQuizPermissionChecker quizPermissions
             , IMistakeEntryRepository mistakeEntryRepo
             , IParentWeeklyDigestRepository parentWeeklyDigestRepo
             , IParentStudentLinkRepository parentStudentLinkRepo
@@ -47,6 +50,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , TimeProvider timeProvider)
         {
             _studentTopicMasteryRepo = studentTopicMasteryRepo;
+            _quizPermissions = quizPermissions;
             _mistakeEntryRepo = mistakeEntryRepo;
             _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
             _parentStudentLinkRepo = parentStudentLinkRepo;
@@ -62,6 +66,33 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
+        public async Task<LearningProgressResponse> GetMyProgressAsync(CancellationToken cancellationToken)
+        {
+            EnsureAuthenticated();
+            const int dailyLimit = 5;
+            const int xpPerQuiz = 10;
+            var studentId = _currentUser.Id;
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            // The immutable submission time, not the worker's clock, determines the Vietnam day.
+            // Read committed events directly so retries and job replays never require a repair write.
+            var today = now.AddHours(7).Date;
+            var days = await _resultRepo.GetQuery(r => r.UserId == studentId && r.AttemptedAt <= now &&
+                    r.Source != ResultSource.Retry && !r.RetryOfResultId.HasValue)
+                .GroupBy(r => r.AttemptedAt.AddHours(7).Date)
+                .Select(group => new { Day = group.Key, Count = group.Select(r => r.QuizId).Distinct().Count() })
+                .ToDictionaryAsync(row => row.Day, row => row.Count, cancellationToken);
+            var total = days.Values.Sum(count => Math.Min(count, dailyLimit) * xpPerQuiz);
+            var cursor = days.ContainsKey(today) ? today : today.AddDays(-1);
+            var streak = 0;
+            while (days.ContainsKey(cursor))
+            {
+                streak++;
+                cursor = cursor.AddDays(-1);
+            }
+            return new(total, streak, days.GetValueOrDefault(today), dailyLimit, [1, 3],
+                new DateTimeOffset(today.AddDays(1).AddHours(-7), TimeSpan.Zero));
+        }
+
         public Task<StudentSkillMapResponse> GetMySkillMapAsync(int? subjectId, CancellationToken cancellationToken)
         {
             EnsureAuthenticated();
@@ -69,23 +100,98 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         }
 
         public async Task<PagingResult<MistakeEntryResponse>> ListMyMistakesAsync(ListMistakesRequest request
-            , CancellationToken cancellationToken)
+            , CancellationToken cancellationToken, int? entryId = null)
         {
             EnsureAuthenticated();
             var studentId = _currentUser.Id;
             var hiddenQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(studentId, cancellationToken);
+            // Solo exam settings live on the frozen publication. Filter before
+            // pagination so even the notebook count respects delayed release.
+            var publications = await _resultRepo.GetQuery(result => result.UserId == studentId
+                    && !result.AssignmentId.HasValue && result.Publication.ExamSettings != null)
+                .Select(result => new { result.PublishedId, result.Publication.ExamSettings })
+                .Distinct()
+                .ToListAsync(cancellationToken);
+            var now = _timeProvider.GetUtcNow();
+            var unreleased = publications.Where(item => item.ExamSettings?.RevealAnswers(now) == false)
+                .Select(item => item.PublishedId).ToList();
             var query = _mistakeEntryRepo.GetByStudentQuery(studentId
                     , request.IncludeResolved
                     , request.SubjectId
                     , request.TopicId
                     , hiddenQuizIds)
+                .Where(entry => !unreleased.Contains(entry.Question.QuizId))
                 .AsNoTracking();
 
-            return await query
+            if (entryId.HasValue) query = query.Where(entry => entry.Id == entryId.Value);
+            var page = await query
                 .OrderByDescending(entry => entry.LastWrongAt)
                 .ThenBy(entry => entry.Id)
                 .Select(MistakeEntryResponse.GetSelection())
                 .ToPagingResultAsync(request, cancellationToken);
+
+            if (page.Items.Count == 0) return page;
+            var quizIds = page.Items.Select(item => item.QuizId).Distinct().ToList();
+            var questionIds = page.Items.Select(item => item.QuestionId).Distinct().ToList();
+            // A classroom grant is not permission to take the authoring quiz independently.
+            // A new publication can also have entirely different questions.
+            var readable = await _quizPermissions.GetReadableQuery()
+                .Where(quiz => quizIds.Contains(quiz.Id) && quiz.Status == QuizStatus.Published)
+                .SelectMany(quiz => quiz.PublishedCopy!.Questions
+                    .Where(question => questionIds.Contains(question.Id))
+                    .Select(question => new { QuizId = quiz.Id, QuestionId = question.Id }))
+                .ToListAsync(cancellationToken);
+            var available = readable.Select(item => (item.QuizId, item.QuestionId)).ToHashSet();
+
+            // Offer a matching owned result, never infer an assignment from the quiz alone.
+            var assigned = _assignmentRepo.GetActiveTargetedByStudentQuery(studentId).Select(a => a.Id);
+            var reviews = await _resultRepo.GetQuery(result => result.UserId == studentId
+                    && result.AssignmentId.HasValue && assigned.Contains(result.AssignmentId.Value)
+                    && quizIds.Contains(result.QuizId))
+                .SelectMany(result => result.ResultAnswers
+                    .Where(answer => !answer.IsCorrect && questionIds.Contains(answer.QuestionId))
+                    .Select(answer => new { result.QuizId, answer.QuestionId, ResultId = result.Id }))
+                .GroupBy(item => new { item.QuizId, item.QuestionId })
+                .Select(group => new { group.Key.QuizId, group.Key.QuestionId, Id = group.Max(item => item.ResultId) })
+                .ToListAsync(cancellationToken);
+            var byQuestion = reviews.ToDictionary(item => (item.QuizId, item.QuestionId), item => item.Id);
+            foreach (var item in page.Items)
+            {
+                var key = (item.QuizId, item.QuestionId);
+                item.CanOpenQuiz = available.Contains(key);
+                if (byQuestion.TryGetValue(key, out var resultId)) item.ReviewResultId = resultId;
+            }
+            // Pin practice to the notebook question, never substitute a newer publication.
+            var eligible = page.Items.Where(item => (item.CanOpenQuiz || item.ReviewResultId.HasValue)
+                    && (!item.IsResolved || entryId.HasValue))
+                .ToDictionary(item => item.QuestionId);
+            if (eligible.Count > 0)
+            {
+                var ids = eligible.Keys.ToArray();
+                var entries = await _mistakeEntryRepo.GetQuery(entry => entry.StudentId == studentId &&
+                        ids.Contains(entry.QuestionId))
+                    .AsNoTracking().Include(entry => entry.Question).ThenInclude(question => question.Answers)
+                    .ToListAsync(cancellationToken);
+                foreach (var entry in entries)
+                {
+                    var question = entry.Question;
+                    var answers = question.Answers.OrderBy(answer => answer.Index).ToList();
+                    if (question.QuestionType == QuestionType.Ordering)
+                        answers = answers.OrderBy(_ => Random.Shared.Next()).ToList();
+                    eligible[question.Id].PracticeQuestion = new(question.Id, question.Text,
+                        question.QuestionType.ToString(), question.ContentFormat.ToString(), question.Points,
+                        null, question.ImageUrl, question.AudioUrl,
+                        question.QuestionType == QuestionType.FillInTheBlank ? [] :
+                            answers.Select(answer => new QuizMate.Contracts.Quizzes.Responses.TakeQuizAnswerResponse(
+                                answer.Id, answer.Text)).ToList(),
+                        question.QuestionType == QuestionType.Matching
+                            ? answers.Where(answer => answer.MatchText != null).Select(answer => answer.MatchText!).Order().ToList()
+                            : [],
+                        question.QuestionType == QuestionType.FillInTheBlank &&
+                            QuizMate.Domain.Quizzes.Entities.Question.UsesCodeInput(question.GradingConfig));
+                }
+            }
+            return page;
         }
 
         public async Task<ClassKnowledgeHeatmapResponse> GetClassroomHeatmapAsync(int classroomId
@@ -98,6 +204,11 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             var students = await _classroomMemberRepo.ListActiveStudentsAsync(classroomId, cancellationToken);
 
             var studentIds = students.Select(student => student.StudentId).ToList();
+            var classAssignments = _assignmentRepo.GetQuery(a => a.ClassroomId == classroomId).Select(a => a.Id);
+            var pending = await _resultRepo.GetQuery(r => !r.AnalyticsProcessed && r.AssignmentId.HasValue &&
+                    classAssignments.Contains(r.AssignmentId.Value) && studentIds.Contains(r.UserId) &&
+                    (!effectiveSubjectId.HasValue || r.Publication.SubjectId == effectiveSubjectId))
+                .AnyAsync(cancellationToken);
             var masteryQuery = _studentTopicMasteryRepo.GetQuery(mastery => studentIds.Contains(mastery.StudentId))
                 .AsNoTracking();
             if (effectiveSubjectId.HasValue)
@@ -155,6 +266,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             return new ClassKnowledgeHeatmapResponse
             {
                 ClassroomId = classroomId,
+                HasPendingAnalytics = pending,
                 Topics = topics,
                 Students = rows,
                 WeakestTopics = topics

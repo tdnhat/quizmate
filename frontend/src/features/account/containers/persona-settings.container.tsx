@@ -35,23 +35,29 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 							{M.roles}
 						</CardTitle>
 					</CardHeader>
-					<CardContent className="space-y-3">
+					<CardContent className="grid gap-3 sm:grid-cols-3">
 						{(['Student', 'Teacher', 'Parent'] as const).map((role) => {
 							const active = hasRole(user, role);
 							const action = active ? M.makeDefault : M.activate;
 							return (
 								<div
 									key={role}
-									className="flex flex-wrap items-center justify-between gap-2"
+									className={
+										'flex flex-wrap items-center justify-between gap-2 rounded-control border p-3 type-small font-semibold ' +
+										(role === user.defaultPersona
+											? 'border-brand-strong bg-brand-subtle/40'
+											: 'bg-surface-subtle')
+									}
 								>
 									<span>{roleLabel(role)}</span>
 									{role === user.defaultPersona ? (
-										<span className="text-sm text-text-secondary">
+										<span className="rounded-full bg-brand-strong px-2 py-1 type-caption text-white">
 											{M.active}
 										</span>
 									) : (
 										<Button
 											type="button"
+											size="sm"
 											variant="outline"
 											disabled={busy}
 											aria-label={action + ' ' + roleLabel(role)}

@@ -17,7 +17,6 @@ Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_
 | Ownership, data and import | [Backend](../../kb/areas/arcade.md) |
 | Routes, boards and recovery | [Frontend](../../kb/frontend/areas/arcade.md) |
 | Development prototypes | [Treasure Island](treasure-island.md) at `/__arcade` and [Classic](classic-prototype.md) at `/__arcade/classic` |
-| Earlier validation | [Pilot evidence](../archive/qa/arcade-rollout.md) and [retired Solo experiment](../archive/README.md) |
 
 The Solo pilot and its build flag were removed. Its results do not describe the current Student campaign.
 

@@ -9,10 +9,27 @@ import {
 	toGenerateQuizRequest,
 	createEmptyAnswer,
 	createEmptyQuestion,
+	duplicateQuestion,
 	toFormValues,
 	toGradingConfig,
 	toSaveDraftRequest,
 } from './quiz-studio-form.mapper';
+
+it('duplicates content without reusing draft or answer identities', () => {
+	const source = createEmptyQuestion('Matching');
+	source.id = 12;
+	source.answers[0].id = 34;
+	source.answers[0].matchText = 'Pair';
+	const copy = duplicateQuestion(source);
+	expect(copy.id).toBeNull();
+	expect(copy.clientKey).not.toBe(source.clientKey);
+	expect(copy.answers[0].matchText).toBe('Pair');
+	copy.answers.forEach((answer, index) => {
+		expect(answer.id).toBeNull();
+		expect(answer.clientKey).not.toBe(source.answers[index].clientKey);
+	});
+	expect(source.answers[0].id).toBe(34);
+});
 
 describe('toSaveDraftRequest', () => {
 	it('sends the stage as a number and ordering positions as orderIndex', () => {

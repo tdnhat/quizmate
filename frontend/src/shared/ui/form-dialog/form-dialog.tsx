@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { Button } from '../button';
 import { ConfirmDialog } from '../confirm-dialog';
@@ -18,6 +18,9 @@ export interface FormDialogProps {
 	title: string;
 	description?: string;
 	submitText?: string;
+	headerSubmit?: boolean;
+	backLabel?: string;
+	singleSubmit?: boolean;
 	cancelText?: string;
 	onSubmit: () => void | Promise<void>;
 	isSubmitting?: boolean;
@@ -41,6 +44,9 @@ export function FormDialog({
 	title,
 	description,
 	submitText = UI_MESSAGES.common.save,
+	headerSubmit = false,
+	backLabel,
+	singleSubmit = false,
 	cancelText = UI_MESSAGES.common.cancel,
 	onSubmit,
 	isSubmitting = false,
@@ -51,6 +57,7 @@ export function FormDialog({
 	children,
 	className,
 }: FormDialogProps) {
+	const formId = useId();
 	const [discardOpen, setDiscardOpen] = useState(false);
 
 	const handleRequestClose = () => {
@@ -88,35 +95,80 @@ export function FormDialog({
 					)}
 				>
 					<DialogHeader>
-						<DialogTitle>{title}</DialogTitle>
+						<div
+							className={
+								headerSubmit
+									? 'flex items-center justify-between gap-2 pr-9'
+									: undefined
+							}
+						>
+							<div className="flex min-w-0 items-center gap-3">
+								{headerSubmit && backLabel && (
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										className="hidden shrink-0 lg:inline-flex"
+										disabled={isSubmitting}
+										onClick={handleRequestClose}
+									>
+										{backLabel}
+									</Button>
+								)}
+								<DialogTitle>{title}</DialogTitle>
+							</div>
+							{headerSubmit && (
+								<Button
+									form={formId}
+									type="submit"
+									disabled={submitDisabled}
+									loading={isSubmitting}
+								>
+									{submitText}
+								</Button>
+							)}
+						</div>
 						{description && <DialogDescription>{description}</DialogDescription>}
 					</DialogHeader>
 
 					<form
+						id={formId}
 						onSubmit={handleFormSubmit}
-						className={scrollBody ? 'flex min-h-0 flex-col gap-2' : 'space-y-4'}
+						className={
+							scrollBody ? 'flex min-h-0 min-w-0 flex-col gap-2' : 'min-w-0 space-y-4'
+						}
 					>
-						<div className={cn('space-y-4', scrollBody && 'min-h-0 overflow-y-auto')}>
+						<div
+							className={cn(
+								'min-w-0 space-y-4',
+								scrollBody && 'min-h-0 overflow-y-auto overflow-x-hidden',
+							)}
+						>
 							{children}
 						</div>
 
-						<DialogFooter className="shrink-0 gap-2 pt-2">
-							<Button
-								type="button"
-								variant="outline"
-								onClick={handleRequestClose}
-								disabled={isSubmitting}
-							>
-								{cancelText}
-							</Button>
-							<Button
-								type="submit"
-								disabled={submitDisabled}
-								loading={isSubmitting}
-							>
-								{submitText}
-							</Button>
-						</DialogFooter>
+						{!headerSubmit && (
+							<DialogFooter className="shrink-0 gap-2 pt-2">
+								{!singleSubmit && (
+									<Button
+										type="button"
+										variant="outline"
+										onClick={handleRequestClose}
+										disabled={isSubmitting}
+									>
+										{cancelText}
+									</Button>
+								)}
+								<Button
+									className={singleSubmit ? 'w-full' : undefined}
+									type="submit"
+									disabled={submitDisabled}
+									loading={isSubmitting}
+								>
+									{submitText}
+								</Button>
+							</DialogFooter>
+						)}
 					</form>
 				</DialogContent>
 			</Dialog>

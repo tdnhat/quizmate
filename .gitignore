@@ -6,3 +6,10 @@ CLAUDE.md
 !/AGENTS.md
 /.agents/*
 !/.agents/skills/
+
+# Local Impeccable bundle and runtime state (keep surface briefs tracked).
+/.agent/
+/.impeccable/hook.cache.json
+/.impeccable/config.local.json
+/.impeccable/mocks/
+/.impeccable/review/

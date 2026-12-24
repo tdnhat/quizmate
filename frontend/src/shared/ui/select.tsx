@@ -39,7 +39,7 @@ export function SelectTrigger({
 		<SDK.SelectTrigger
 			className={cn(
 				fieldStyles,
-				'min-h-11 items-center md:min-h-10 justify-between gap-2 data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
+				'items-center justify-between gap-2 data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
 				className,
 			)}
 			{...props}

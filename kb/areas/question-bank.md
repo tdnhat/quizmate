@@ -40,6 +40,8 @@ No dedicated test class yet; `AnalyticsTests` creates bank items through the API
 
 - Matrix generation fails with `400` when a rule cannot be filled; it does not fall back to fewer questions.
 
+Matrix generation returns HTTP 400 with code MatrixShortage, zero-based ruleIndex, requested and available when a rule cannot be filled. The count excludes items already picked for earlier rules.
+
 ## Read next
 
 - [Curriculum area](curriculum.md)

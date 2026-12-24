@@ -64,6 +64,15 @@ namespace QuizMate.Contracts.Curriculum.Responses
 
     public sealed class SubjectResponse
     {
+        public int? PublicQuizCount { get; set; }
+
+        public SubjectResponse WithPublicQuizCount(int count)
+        {
+            var copy = (SubjectResponse)MemberwiseClone();
+            copy.PublicQuizCount = count;
+            return copy;
+        }
+
         public int Id { get; set; }
         public int GradeId { get; set; }
         public string GradeName { get; set; } = string.Empty;
