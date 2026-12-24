@@ -37,9 +37,7 @@ Portalled controls inherit brand and focus tokens from the active route at the d
 
 Pagination hides both compact and full controls at zero results. Password visibility controls use localized action and field names for both tooltip and accessible label.
 
-Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/design-system/aqua-pop.md) for container widths and focus behavior.
-
-`/__ui` opts into [Kiu](../../../docs/design-system/README.md#g3--kiu) via `data-design="kiu"` and `styles/kiu.css`. It uses the app theme preference, teal tokens, Cal Sans and Alexandria. Query tabs include `learning` (six real answer controls with sample data) and `aqua` (practice). All production layouts share these tokens. StudyTimer accepts a formatter so timed attempts keep the localized remaining-time suffix and hour format. Studio and portals follow the same color scheme.
+The `/__ui` development route follows [Light Cyan](../../../docs/design-system/light-cyan.md) and shares tokens from `frontend/src/styles/tokens.css` and `frontend/src/styles/theme.css`. Studio and portals follow the same light color scheme.
 
 Solo attempts use AttemptAnswerView for choices and AnswerInputView for other formats. Use `AnswerOption` for live choices. It accepts a selection but no answer key. Use `ReviewedOption` only for released answers. `AnswerFeedbackBanner` displays the supplied verdict, including partial credit. `StudyBadge` only formats a supplied label. The caller owns the score and its visibility.
 

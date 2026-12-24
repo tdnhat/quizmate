@@ -20,4 +20,4 @@ related: [architecture/overview, architecture/persistence, architecture/identity
 
 ADR 0004 still governs answer uniqueness. ADR 0005 supersedes the stored completion counter. For ADR 0006 retain feature boundaries and branding, and use the [current UI foundation](frontend-design-system.md).
 
-See [architecture](overview.md) for current behavior and [historical refactor notes](../../docs/archive/README.md) for earlier proposals. Record new decisions in [docs/adr](../../docs/adr/).
+See [architecture](overview.md) for current behavior. Record new decisions in [docs/adr](../../docs/adr/).

@@ -25,4 +25,4 @@ Keep each skill in `.agents/skills/<name>/SKILL.md` with a matching YAML `name`,
 
 ## Earlier work
 
-Use [Linear](https://linear.app/quizmate/team/QUI/all) for active work. The [archive index](archive/README.md) maps old paths in Linear and PRs to dated verification, retired plans and current owners. The [capture route list](../tools/redesign/route-coverage.md) remains input to the visual capture tool.
+Use [Linear](https://linear.app/quizmate/team/QUI/all) for active work. The [capture route list](../tools/redesign/route-coverage.md) remains input to the visual capture tool.

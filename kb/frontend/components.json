@@ -1,11 +1,11 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 393,
+    "component": 390,
     "hook": 152,
     "context": 0,
     "provider": 1,
-    "unused": 27,
+    "unused": 25,
     "unreferencedFiles": 9,
     "unresolvedImports": 0
   },
@@ -48,39 +48,6 @@
       "importedBy": [
         "app-shell"
       ]
-    },
-    {
-      "name": "GalleryVariant",
-      "kind": "component",
-      "file": "frontend/src/app/gallery-variant.tsx",
-      "line": 257,
-      "default": false,
-      "area": "app-shell",
-      "layer": "app",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "NotebookGallery",
-      "kind": "component",
-      "file": "frontend/src/app/notebook-gallery.tsx",
-      "line": 21,
-      "default": false,
-      "area": "app-shell",
-      "layer": "app",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "ResponsiveGallery",
-      "kind": "component",
-      "file": "frontend/src/app/notebook-gallery.tsx",
-      "line": 152,
-      "default": false,
-      "area": "app-shell",
-      "layer": "app",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "RootProviders",
@@ -424,7 +391,7 @@
       "name": "AiChatPanel",
       "kind": "component",
       "file": "frontend/src/features/ai-chat/components/ai-chat-panel.tsx",
-      "line": 39,
+      "line": 38,
       "default": false,
       "area": "shared",
       "layer": "components",
@@ -1420,7 +1387,7 @@
       "name": "SubmissionSummary",
       "kind": "component",
       "file": "frontend/src/features/assignments/views/scores.view.tsx",
-      "line": 110,
+      "line": 129,
       "default": false,
       "area": "assignments",
       "layer": "views",
@@ -1433,7 +1400,7 @@
       "name": "SubmissionsView",
       "kind": "component",
       "file": "frontend/src/features/assignments/views/scores.view.tsx",
-      "line": 160,
+      "line": 179,
       "default": false,
       "area": "assignments",
       "layer": "views",
@@ -1446,7 +1413,7 @@
       "name": "GradebookView",
       "kind": "component",
       "file": "frontend/src/features/assignments/views/scores.view.tsx",
-      "line": 243,
+      "line": 327,
       "default": false,
       "area": "assignments",
       "layer": "views",
@@ -3195,7 +3162,7 @@
       "name": "MatrixDialog",
       "kind": "component",
       "file": "frontend/src/features/question-bank/containers/matrix.container.tsx",
-      "line": 40,
+      "line": 41,
       "default": false,
       "area": "question-bank",
       "layer": "containers",
@@ -3642,7 +3609,7 @@
       "name": "QuestionAdvancedOptionsContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-advanced-options.container.tsx",
-      "line": 24,
+      "line": 28,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3655,7 +3622,7 @@
       "name": "QuestionEditorContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
-      "line": 88,
+      "line": 90,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3669,7 +3636,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 172,
+      "line": 174,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3682,7 +3649,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 2054,
+      "line": 2177,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3695,7 +3662,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 2229,
+      "line": 2360,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3994,7 +3961,7 @@
       "name": "QuestionTypePicker",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/question-type-picker.view.tsx",
-      "line": 19,
+      "line": 30,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -4163,7 +4130,7 @@
       "name": "StudioSettingsWorkspaceView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-settings-workspace.view.tsx",
-      "line": 40,
+      "line": 28,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -4527,7 +4494,7 @@
       "name": "QuizActions",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/admin-quiz-actions.view.tsx",
-      "line": 11,
+      "line": 13,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4750,7 +4717,7 @@
       "name": "ResultQuestionReviewView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/result-question-review.view.tsx",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -5273,7 +5240,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/hooks",
-      "importers": 17,
+      "importers": 18,
       "importedBy": [
         "app-shell",
         "assignments",
@@ -5671,7 +5638,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 17,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -5809,7 +5776,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 115,
+      "importers": 113,
       "importedBy": [
         "account",
         "analytics",
@@ -5839,7 +5806,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 17,
       "importedBy": [
         "account",
         "app-shell",
@@ -5943,7 +5910,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 13,
       "importedBy": [
         "analytics",
         "assignments",
@@ -5951,8 +5918,7 @@
         "family",
         "question-bank",
         "quiz-studio",
-        "quizzes",
-        "shared"
+        "quizzes"
       ]
     },
     {
@@ -6073,7 +6039,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 8,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -6125,7 +6091,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 8,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -6144,12 +6110,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 5,
       "importedBy": [
         "analytics",
         "curriculum-management",
         "discover",
-        "quiz-studio",
         "quizzes",
         "shared"
       ]
@@ -6177,7 +6142,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 8,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -6325,7 +6290,7 @@
       "name": "FormDialog",
       "kind": "component",
       "file": "frontend/src/shared/ui/form-dialog/form-dialog.tsx",
-      "line": 39,
+      "line": 41,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6702,9 +6667,8 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 5,
       "importedBy": [
-        "app-shell",
         "quiz-sessions",
         "reviews",
         "shared"
@@ -6826,9 +6790,8 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 9,
       "importedBy": [
-        "app-shell",
         "arcade",
         "assignments",
         "classrooms",
@@ -7318,10 +7281,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "account",
-        "app-shell",
         "shared"
       ]
     },
@@ -7333,7 +7295,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7347,7 +7309,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7361,7 +7323,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7386,7 +7348,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7400,7 +7362,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7414,7 +7376,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
         "shared"
@@ -7454,10 +7416,8 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
-      "importedBy": [
-        "app-shell"
-      ]
+      "importers": 0,
+      "importedBy": []
     },
     {
       "name": "Textarea",
@@ -7551,13 +7511,13 @@
     }
   ],
   "unreferencedFiles": [
-    "frontend/src/app/gallery-variant.tsx",
-    "frontend/src/app/notebook-gallery.tsx",
     "frontend/src/features/landing/views/cta-section.view.tsx",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx",
     "frontend/src/shared/ui/notebook-panel.ts",
+    "frontend/src/shared/ui/tag-input/index.ts",
+    "frontend/src/shared/ui/tag-input/tag-input.tsx",
     "frontend/src/shared/ui/theme-mode-control/index.ts",
     "frontend/src/shared/ui/theme-mode-control/theme-mode-control.tsx"
   ],
