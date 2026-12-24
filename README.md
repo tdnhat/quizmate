@@ -17,11 +17,11 @@ Live demo: [https://thankful-glacier-086d82100.6.azurestaticapps.net](https://th
 |---|---|
 | Backend | ASP.NET Core 8.0, Entity Framework Core, PostgreSQL, Redis, SignalR, Hangfire |
 | Frontend | React, TypeScript, Tailwind CSS |
-| AI Service | External service via `QuizAiService`. Compose uses the [Python mock](dev/mock-ai-service/server.py). |
+| AI Service | Provider-agnostic AI chat service (`AiChat__Provider=Mock` in Compose). |
 
 ## Quick Start
 
-Run the full local stack (API, frontend, PostgreSQL, Redis, MinIO, and mock AI service) using Docker with Compose v2:
+Run the full local stack (API, frontend, PostgreSQL, Redis, and MinIO) using Docker with Compose v2:
 
 ```bash
 docker compose up -d

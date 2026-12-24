@@ -1,6 +1,6 @@
 # UI/UX Guardrails (Mandatory)
 
-Áp dụng khi triển khai và review UI QuizMate. Xác định người dùng, việc họ cần hoàn thành và trạng thái đang xét. Dùng [quy tắc CR](README.md#consistency-rules), [Aqua Pop](aqua-pop.md), token và [component dùng chung](../../frontend/src/shared/ui/). Các quy ước về CTA, màu và kích thước vùng chạm là lựa chọn của QuizMate.
+Áp dụng khi triển khai và review UI QuizMate. Xác định người dùng, việc họ cần hoàn thành và trạng thái đang xét. Dùng [quy tắc CR](README.md#consistency-rules), [Light Cyan](light-cyan.md), token và [component dùng chung](../../frontend/src/shared/ui/). Các quy ước về CTA, màu và kích thước vùng chạm là lựa chọn của QuizMate.
 
 ## 1. Phân cấp hành động
 
