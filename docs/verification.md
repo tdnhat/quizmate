@@ -20,7 +20,7 @@ For UI changes include the [visual comparison](../.agents/skills/qm-visual-qa/SK
 
 ## Delivery record
 
-Post once in Linear or the PR and link from the other. For one AC use a single line with the same fields. Remove secrets and personal data. Distinguish fixtures from real APIs, emulation from physical devices and inspection from execution.
+For implementation record the [agent decision](workflow.md#self-review-and-cleanup) and reconcile the parent. Post once in Linear or the PR and link from the other. For one AC use a single line with the same fields. Remove secrets and personal data. Distinguish fixtures from real APIs, emulation from physical devices and inspection from execution.
 
 **Delivery** · Issue / commit / PR · environment · role · data source
 

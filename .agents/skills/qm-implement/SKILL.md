@@ -46,4 +46,4 @@ For UI edits follow the [Stitch workflow](../../../docs/workflow.md#ui-design-an
 
 ## Output
 
-Update the issue with progress and handoff evidence. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.
+Update the child with progress and handoff evidence. Complete [self-review](../../../docs/workflow.md#self-review-and-cleanup) and reconcile the epic. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.

@@ -30,4 +30,4 @@ Name the actor, starting state, action, visible outcome, business rules and excl
 
 For UI work, identify affected routes and states. Use [qm-design](../qm-design/SKILL.md) for the design step when in scope. Carry approved references and open decisions into the plan.
 
-Keep the spec separate from the technical plan. Return drafts in chat unless authorized to update Linear. Leave implementation, repository files and execution untouched during planning.
+Organize proposed work by [epic and independently deliverable child](../../../docs/workflow.md#epics-and-issues). Keep the spec separate from the technical plan. Return drafts in chat unless authorized to update Linear. Leave implementation, repository files and execution untouched during planning.

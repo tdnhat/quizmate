@@ -4,8 +4,8 @@
 
 - Start with the requested outcome. For planning or review, leave implementation untouched.
 - Check Linear (`quizmate`, team `QUI`) by ID or topic first. Read the matching issue, decisions and evidence. Verify the workspace before writes. For read-only work report the ID, no match or pending sync.
-- Every implementation requires a [Linear issue](docs/workflow.md#implementation-tracking) before the first edit, regardless of skill. Reuse an open issue covering the same work or create one automatically. Without a confirmed QUI ID, pause edits and continue read-only discovery.
-- An implementation request authorizes issue creation and progress updates for that work. Set In Progress when starting, record blockers and handoff evidence, and include the ID in commits, PRs and the final report.
+- Every implementation requires a [Linear issue](docs/workflow.md#implementation-tracking) before the first edit, regardless of skill. Search by outcome and reuse the matching open child under an [epic](docs/workflow.md#epics-and-issues). Create only missing work, with a complete description and actual Parent link. Without a confirmed QUI ID, pause edits and continue read-only discovery.
+- An implementation request authorizes issue creation and progress updates for that work. Set In Progress only during active work. [Self-review and close](docs/workflow.md#self-review-and-cleanup) verified outcomes without waiting for manual review. Record blockers, reconcile the epic and include the child ID in commits, PRs and the final report.
 - Run builds, project tests and lint only when explicitly requested. Commands in guides grant no permission. Implementation never implies permission to push, deploy or migrate a shared database.
 - Preserve unrelated work. Keep local secrets and runtime logs out of commits.
 
