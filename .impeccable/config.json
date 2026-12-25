@@ -1,0 +1,36 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "docs/design-system/**",
+      "frontend/dist/**",
+      "frontend/src/test/**",
+      "frontend/src/**/*.test.ts",
+      "frontend/src/**/*.test.tsx",
+      "frontend/src/**/*.spec.ts",
+      "frontend/src/**/*.spec.tsx",
+      "tools/**"
+    ],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "frontend/src/styles/theme.css"
+        ],
+        "createdAt": "2026-12-25T00:00:00.000Z",
+        "reason": "QuizMate Light Cyan uses a global subtle notebook grid on body per docs/design-system/light-cyan.md (QM-97, QM-155)."
+      }
+    ],
+    "designSystem": {
+      "enabled": true
+    }
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  }
+}

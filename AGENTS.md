@@ -31,6 +31,7 @@ Use only the requested planning stages. Reuse settled decisions and follow the [
 
 - Follow the [Stitch workflow](docs/workflow.md#ui-design-and-comparison) for screen and interaction changes. Resolve the design with qm-design before dependent edits, implement with qm-implement and compare the rendered result with qm-visual-qa. Reuse approved decisions. Feed the evidence into qm-verify.
 - Apply QuizMate terminology and localization to interface wording.
+- Optional UI polish and deterministic anti-pattern checks use [Impeccable](kb/frontend/architecture/frontend-ui-review.md) with [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and `.impeccable/config.json`; QuizMate Light Cyan, Stitch and CR rules take precedence.
 - Use qm-release for [release work](docs/workflow.md#release). Check automatic deployment and migration triggers before any authorized action.
 
 ## Pattern discovery

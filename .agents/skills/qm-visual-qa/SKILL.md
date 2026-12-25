@@ -11,6 +11,7 @@ Follow [shared rules](../../../AGENTS.md).
 
 - Reuse the [design decision](../../../docs/workflow.md#ui-design-and-comparison). Open the reference and running route at matching dimensions, role, locale, theme and state. Record revision, environment, data source and viewport. For shared primitives inspect representative consumers as well as the gallery.
 - Follow the [UI review guide](../../../kb/frontend/architecture/frontend-ui-review.md) and [guardrails](../../../docs/design-system/ui-ux-guardrails.md). Compare hierarchy, spacing, typography, tokens, icons, wrapping, overflow and action placement. Separate approved adaptations from unexpected differences.
+- Run the optional Impeccable detector (`impeccable detect --changed --json` or a URL/viewport pass) per the [UI review guide](../../../kb/frontend/architecture/frontend-ui-review.md) and triage hits against approved Stitch frames and `ui-ux-guardrails.md`.
 - Exercise affected controls with keyboard and touch where available. Check focus, narrow layouts, long copy, loading, empty, error, retry and success as relevant. For editors reopen the saved draft and distinguish publication. Identify emulation and fixtures explicitly.
 - When a frame covers only one theme or width, assess other variants against approved responsive rules and tokens. Label that evidence separately from direct frame comparison.
 
