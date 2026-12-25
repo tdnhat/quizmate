@@ -18,5 +18,9 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         Task<ParentChildDashboardResponse> GetChildDashboardAsync(int studentId, CancellationToken cancellationToken);
 
         Task<PagingResult<ParentWeeklyDigestResponse>> ListMyWeeklyDigestsAsync(ListWeeklyDigestsRequest request, CancellationToken cancellationToken);
+
+        Task<TeacherDashboardResponse> GetTeacherDashboardAsync(CancellationToken cancellationToken);
+
+        Task<AdminDashboardResponse> GetAdminDashboardAsync(CancellationToken cancellationToken);
     }
 }

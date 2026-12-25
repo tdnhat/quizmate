@@ -93,4 +93,22 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         public Task<PagingResult<ParentWeeklyDigestResponse>> HandleAsync(GetMyWeeklyDigestsQuery query, CancellationToken cancellationToken) =>
             _analyticsQueryService.ListMyWeeklyDigestsAsync(query.Request, cancellationToken);
     }
+
+    public record GetTeacherDashboardQuery : IQuery<TeacherDashboardResponse>;
+
+    internal sealed class GetTeacherDashboardQueryHandler(IAnalyticsQueryService analyticsQueryService)
+        : IQueryHandler<GetTeacherDashboardQuery, TeacherDashboardResponse>
+    {
+        public Task<TeacherDashboardResponse> HandleAsync(GetTeacherDashboardQuery query, CancellationToken cancellationToken) =>
+            analyticsQueryService.GetTeacherDashboardAsync(cancellationToken);
+    }
+
+    public record GetAdminDashboardQuery : IQuery<AdminDashboardResponse>;
+
+    internal sealed class GetAdminDashboardQueryHandler(IAnalyticsQueryService analyticsQueryService)
+        : IQueryHandler<GetAdminDashboardQuery, AdminDashboardResponse>
+    {
+        public Task<AdminDashboardResponse> HandleAsync(GetAdminDashboardQuery query, CancellationToken cancellationToken) =>
+            analyticsQueryService.GetAdminDashboardAsync(cancellationToken);
+    }
 }

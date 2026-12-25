@@ -35,4 +35,20 @@ namespace QuizMate.Application.Results.Commands.Results
         public Task<ResultSubmissionStatusResponse> HandleAsync(AbortResultSubmissionCommand command, CancellationToken cancellationToken) =>
             _resultCommandService.AbortSubmissionAsync(command.ClientSubmissionId, cancellationToken);
     }
+
+    public record UpdateResultFeedbackCommand(int ResultId, UpdateResultFeedbackRequest Request) : ICommand<UpdateResultFeedbackResponse>;
+
+    internal sealed class UpdateResultFeedbackCommandHandler
+        : ICommandHandler<UpdateResultFeedbackCommand, UpdateResultFeedbackResponse>
+    {
+        private readonly IResultCommandService _resultCommandService;
+
+        public UpdateResultFeedbackCommandHandler(IResultCommandService resultCommandService)
+        {
+            _resultCommandService = resultCommandService;
+        }
+
+        public Task<UpdateResultFeedbackResponse> HandleAsync(UpdateResultFeedbackCommand command, CancellationToken cancellationToken) =>
+            _resultCommandService.UpdateFeedbackAsync(command.ResultId, command.Request, cancellationToken);
+    }
 }

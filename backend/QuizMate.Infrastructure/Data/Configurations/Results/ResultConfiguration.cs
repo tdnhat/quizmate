@@ -49,6 +49,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasColumnName("analytics_processed")
                 .HasDefaultValue(false);
 
+            entity.Property(result => result.TeacherFeedback)
+                .HasColumnName("teacher_feedback")
+                .HasMaxLength(Result.MaxTeacherFeedbackLength);
+
+            entity.Property(result => result.FeedbackUpdatedAt)
+                .HasColumnName("feedback_updated_at");
+
             entity.Property(result => result.Score)
                 .HasPrecision(8, 2);
 

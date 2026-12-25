@@ -2764,6 +2764,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("CorrectAnswersCount")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("FeedbackUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("feedback_updated_at");
+
                     b.Property<int>("IncorrectAnswersCount")
                         .HasColumnType("integer");
 
@@ -2793,6 +2797,11 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("source");
+
+                    b.Property<string>("TeacherFeedback")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("teacher_feedback");
 
                     b.Property<int>("TimeTaken")
                         .HasColumnType("integer");

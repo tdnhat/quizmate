@@ -52,5 +52,11 @@ namespace QuizMate.Api.Controllers
             await _commandDispatcher.SendAsync(new DeleteQuestionBankItemCommand(id), cancellationToken);
             return NoContent();
         }
+
+        [HttpPost("matrix-availability")]
+        public Task<MatrixAvailabilityResponse> GetMatrixAvailability(
+            [FromBody] MatrixAvailabilityRequest request,
+            CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetMatrixAvailabilityQuery(request), cancellationToken);
     }
 }

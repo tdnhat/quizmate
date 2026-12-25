@@ -130,7 +130,9 @@ namespace QuizMate.Application.Results.Queries.Results
                              member.Status == ClassroomMemberStatus.Active))));
             }
 
-            var response = await query.Select(ResultResponse.GetSelection(_currentUser.IsAdmin))
+            var includeStudentName = _currentUser.IsAdmin ||
+                _currentUser.IsInRole(QuizMate.Domain.Constants.RoleNames.Teacher);
+            var response = await query.Select(ResultResponse.GetSelection(includeStudentName))
                 .FirstOrDefaultAsync(cancellationToken);
             if (response != null)
             {

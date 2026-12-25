@@ -52,5 +52,13 @@ namespace QuizMate.Api.Controllers
         [HttpPost("submissions/{clientSubmissionId:guid}/abort")]
         public Task<ResultSubmissionStatusResponse> AbortSubmission([FromRoute] Guid clientSubmissionId, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new AbortResultSubmissionCommand(clientSubmissionId), cancellationToken);
+
+        [HttpPut("{id:int}/feedback")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<UpdateResultFeedbackResponse> UpdateFeedback(
+            [FromRoute] int id,
+            [FromBody] UpdateResultFeedbackRequest request,
+            CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new UpdateResultFeedbackCommand(id, request), cancellationToken);
     }
 }
