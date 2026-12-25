@@ -70,6 +70,8 @@ export interface QuizDetailItem {
 	passingScore: number;
 	subjectName?: string;
 	subjectSlug?: string;
+	questionCount: number;
+	accessBlock?: string | null;
 	questions: QuizQuestionPreview[];
 }
 

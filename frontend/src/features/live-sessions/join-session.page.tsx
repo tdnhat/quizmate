@@ -4,6 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { httpClient } from '@/shared/api/http-client';
 import { isApiError } from '@/shared/api/api-error';
+import { realtimeClient } from '@/shared/realtime/realtime-client';
+import { getAccessToken } from '@/shared/auth/token-storage';
 import { setGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
 import { formatJoinCode } from '@/shared/lib/format';
@@ -29,6 +31,7 @@ export default function JoinSessionPage() {
 		setErrorMsg(null);
 		setJoining(true);
 		try {
+			await realtimeClient.disconnect();
 			if (!isAuthenticated) {
 				if (!displayName.trim()) {
 					setErrorMsg('Vui lòng nhập tên hiển thị của bạn.');
@@ -36,21 +39,23 @@ export default function JoinSessionPage() {
 					return;
 				}
 				const guestRes = await httpClient.post<{ token: string; participantId?: number }>(
-					`/quiz-sessions/${sessionInfo.sessionId}/guest-tokens`,
+					`/quiz-sessions/${sessionInfo.id}/guest-tokens`,
 					{ joinCode: normalizedCode, displayName: displayName.trim() },
 					{ authMode: 'none' },
 				);
-				setGuestSession(sessionInfo.sessionId, {
+				setGuestSession(sessionInfo.id, {
 					token: guestRes.data.token,
 					participantId: guestRes.data.participantId,
 					displayName: displayName.trim(),
 				});
+				await realtimeClient.connect(() => guestRes.data.token);
 			} else {
-				await httpClient.post(`/quiz-sessions/${sessionInfo.sessionId}/join`, {
-					joinCode: normalizedCode,
-				});
+				await realtimeClient.connect(getAccessToken);
 			}
-			navigate(APP_ROUTES.participateSession(sessionInfo.sessionId), { replace: true });
+			await httpClient.post(`/quiz-sessions/${sessionInfo.id}/join`, {
+				joinCode: normalizedCode,
+			}, { authMode: isAuthenticated ? 'user' : 'guest', guestSessionId: sessionInfo.id });
+			navigate(APP_ROUTES.participateSession(sessionInfo.id), { replace: true });
 		} catch (err) {
 			setErrorMsg(isApiError(err) ? err.message : 'Không thể tham gia phòng thi lúc này.');
 		} finally {

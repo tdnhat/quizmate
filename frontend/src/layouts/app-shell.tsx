@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import * as React from 'react';
 import { Bell, ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
@@ -199,6 +200,8 @@ export function AppShell() {
 		void switchRole(nextRole).then(() => {
 			setTabletDrawerOpen(false);
 			navigate(APP_ROUTES.home);
+		}).catch(() => {
+			toast.error('Chưa chuyển được vai trò. Hãy thử lại.');
 		});
 	};
 

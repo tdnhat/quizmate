@@ -65,10 +65,10 @@ export default function ArcadeHistoryPage() {
 						{history.map((item) => (
 							<div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-sm">
 								<div>
-									<p className="font-semibold text-white">{item.topicName ?? 'Màn chơi Arcade'}</p>
-									<p className="text-xs text-white/65">{formatLocalDateTime(item.playedAt)}</p>
+									<p className="font-semibold text-white">Màn chơi Arcade</p>
+									<p className="text-xs text-white/65">{formatLocalDateTime(item.finishedAt)}</p>
 								</div>
-								<span className="type-numeric font-bold text-arcade-star">{item.score} điểm</span>
+								<span className="type-numeric font-bold text-arcade-star">{item.firstCorrect}/{item.total} đúng lần đầu</span>
 							</div>
 						))}
 					</div>

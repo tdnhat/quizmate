@@ -55,14 +55,14 @@ export default function HostSessionPage() {
 					/>
 					<h1 className="type-h1 mt-2 text-text-default">{session.quizTitle ?? 'Phòng thi Live'}</h1>
 				</div>
-				<Button variant="danger" onClick={() => setConfirmEnd(true)}>
+				{!isEnded && <Button variant="danger" onClick={() => setConfirmEnd(true)}>
 					<Square className="size-4" aria-hidden="true" />
 					<span>Kết thúc phiên</span>
-				</Button>
+				</Button>}
 			</div>
 
 			{/* Join Ticket */}
-			<Card className="bg-notebook-grid flex flex-col items-center gap-3 border-brand-default/35 p-8 text-center">
+			<Card className="flex flex-col items-center gap-3 border-brand-default/35 p-8 text-center">
 				<p className="text-sm font-medium text-text-subtle">Mã tham gia</p>
 				<p className="join-code-display text-4xl font-extrabold text-brand-strong md:text-5xl">
 					{joinCode}
@@ -103,10 +103,10 @@ export default function HostSessionPage() {
 						<div className="flex flex-wrap gap-2">
 							{participants.map((p) => (
 								<span
-									key={p.id}
+									key={p.participantId}
 									className="rounded-full border border-brand-default/25 bg-brand-subtle px-3.5 py-1.5 text-sm font-medium text-on-brand-subtle"
 								>
-									{p.displayName}
+									{p.username}
 								</span>
 							))}
 						</div>
@@ -120,7 +120,7 @@ export default function HostSessionPage() {
 				<Card className="space-y-4 p-6">
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<h2 className="type-h3 text-text-default">
-							{session.currentQuestion ? session.currentQuestion.text : 'Đang đồng bộ câu hỏi hiện tại...'}
+							{isEnded ? 'Phiên thi đã kết thúc' : session.currentQuestion?.text ?? 'Sẵn sàng mở câu hỏi đầu tiên'}
 						</h2>
 						{!isEnded && (
 							<Button
@@ -128,7 +128,7 @@ export default function HostSessionPage() {
 								isLoading={controls.advance.isPending}
 								onClick={() => controls.advance.mutate()}
 							>
-								<span>Câu tiếp theo</span>
+								<span>{session.currentQuestion ? 'Câu tiếp theo' : 'Mở câu đầu tiên'}</span>
 								<ChevronRight className="size-4" aria-hidden="true" />
 							</Button>
 						)}

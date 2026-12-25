@@ -61,7 +61,7 @@ export default function SettingsPage() {
 			return;
 		}
 		passwordMutation.mutate(
-			{ currentPassword, newPassword, confirmNewPassword },
+			{ currentPassword, newPassword, confirmPassword: confirmNewPassword },
 			{
 				onSuccess: () => {
 					setCurrentPassword('');
@@ -79,6 +79,8 @@ export default function SettingsPage() {
 		void switchRole(role).then(() => {
 			toast.success(`Đã chuyển sang vai trò ${ROLE_META[role].label}`);
 			navigate(APP_ROUTES.home);
+		}).catch(() => {
+			toast.error('Chưa chuyển được vai trò. Hãy thử lại.');
 		});
 	};
 

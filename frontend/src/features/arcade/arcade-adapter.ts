@@ -1,15 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { httpClient } from '@/shared/api/http-client';
 
-export interface ArcadeMiniGame {
-	slug: string;
-	title: string;
-	description: string;
-	mechanic: string;
-	stageCount: number;
-	topicIdHint: number;
-}
-
 export interface ArcadeBadgeItem {
 	slug: string;
 	title: string;
@@ -22,88 +13,47 @@ export interface ArcadeTopicSummary {
 	name: string;
 	slug?: string;
 	description?: string | null;
-	stageCount?: number;
-	starsEarned?: number;
+	challengeCount: number;
+	activeSessionId: number | null;
+	subject: string;
+	grade: string;
 }
 
 export interface ArcadeHistoryItem {
 	id: number;
-	topicId?: number;
-	topicName?: string;
-	score: number;
-	starsEarned?: number;
-	playedAt: string;
+	topicId: number;
+	finishedAt: string;
+	total: number;
+	firstCorrect: number;
+	corrected: number;
 }
 
 export interface ArcadeSessionData {
 	id: number;
-	topicId?: number;
-	topicName?: string;
-	score: number;
-	heartsRemaining?: number;
-	combo?: number;
-	challenges?: Array<{
-		id: number;
+	topicId: number;
+	finishedAt: string | null;
+	items: Array<{
+		position: number;
+		isRetry: boolean;
 		prompt: string;
-		options: Array<{ id: string; text: string }>;
+		slots: number;
+		steps: string[];
+		choices: Array<{ id: number; text: string }>;
+		feedback: { correct: boolean; explanation: string } | null;
 	}>;
 }
 
-export interface ArcadeSummaryData {
-	sessionId: number;
-	topicName?: string;
-	score: number;
-	starsEarned: number;
-	xpEarned?: number;
-	coinsEarned?: number;
-	isNewRecord?: boolean;
+export interface ArcadeSummaryData extends ArcadeHistoryItem {
+	remaining: number;
 }
 
 export interface TreasureIslandState {
-	currentChapter?: number;
-	unlockedNodeIndex?: number;
-	claimedChests?: number[];
-	totalStars?: number;
+	version: number;
+	stars: number[];
+	coins: number[][];
+	run: { level: number; stage: number; misses: number[]; solved?: number[] | null } | null;
+	ended: boolean;
 }
-
-/**
- * Typed catalog for the 4 Arcade mini-games & badge cabinet (be-fe-integration-notes.md §3).
- * Pairs cleanly with real `ArcadeController` endpoints below.
- */
-export const ARCADE_MINI_GAMES: ArcadeMiniGame[] = [
-	{
-		slug: 'phan-xa-60s',
-		title: 'Phản Xạ 60s',
-		description: 'Trả lời siêu tốc trong 60 giây để nối dài chuỗi combo.',
-		mechanic: 'Tốc độ',
-		stageCount: 6,
-		topicIdHint: 1,
-	},
-	{
-		slug: 'xuong-ghep-manh',
-		title: 'Xưởng Ghép Mảnh',
-		description: 'Ghép cặp khái niệm và công thức chính xác để mở rương thưởng.',
-		mechanic: 'Ghép nối',
-		stageCount: 6,
-		topicIdHint: 2,
-	},
-	{
-		slug: 'tho-san-loi-sai',
-		title: 'Thợ Săn Lỗi Sai',
-		description: 'Phát hiện bước giải sai ẩn trong các bài toán quen thuộc.',
-		mechanic: 'Phân tích',
-		stageCount: 5,
-		topicIdHint: 3,
-	},
-	{
-		slug: 'ke-la-mat',
-		title: 'Kẻ Lạ Mặt',
-		description: 'Tìm phần tử khác biệt quy luật trong bộ dữ liệu.',
-		mechanic: 'Suy luận',
-		stageCount: 5,
-		topicIdHint: 4,
-	},
-];
 
 export const ARCADE_BADGES: ArcadeBadgeItem[] = [
 	{ slug: 'tia-chop-60s', title: 'Tia chớp 60s', condition: 'Đạt 10 câu đúng trong 1 màn Phản Xạ', unlocked: false },
@@ -132,8 +82,8 @@ export function useArcadeTopicDetailQuery(topicId: string | undefined) {
 export function useCreateArcadeSessionMutation() {
 	return useMutation({
 		mutationFn: async (topicId: number) => {
-			const res = await httpClient.post<{ id?: number } | number>('/arcade/sessions', { topicId });
-			return typeof res.data === 'number' ? res.data : (res.data.id ?? 1);
+			const res = await httpClient.post<number>('/arcade/sessions', { topicId });
+			return res.data;
 		},
 	});
 }
@@ -157,7 +107,7 @@ export function useArcadeSummaryQuery(sessionId: string | undefined) {
 export function useArcadeHistoryQuery() {
 	return useQuery({
 		queryKey: ['arcade-history'],
-		queryFn: async () => (await httpClient.get<ArcadeHistoryItem[]>('/arcade/history')).data,
+		queryFn: async () => (await httpClient.get<{ items: ArcadeHistoryItem[] }>('/arcade/history')).data.items,
 	});
 }
 
@@ -172,8 +122,8 @@ export function useUpdateTreasureIslandMutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (state: TreasureIslandState) => httpClient.put('/arcade/treasure-island', state),
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: ['arcade-treasure-island'] });
+		onSettled: async () => {
+			await queryClient.invalidateQueries({ queryKey: ['arcade-treasure-island'] });
 		},
 	});
 }

@@ -32,6 +32,7 @@ function isAnswered(question: TakeQuestionItem, entry: DraftAnswerEntry | undefi
 			return entry.answerId !== undefined;
 		case 'MultipleChoice':
 			return (entry.selectedAnswerIds?.length ?? 0) > 0;
+		case 'FillInTheBlank':
 		case 'FillInBlank':
 		case 'ShortAnswer':
 			return Boolean(entry.textAnswer?.trim());
@@ -316,7 +317,7 @@ export function QuizRunner({
 						</div>
 					)}
 
-					{(question.questionType === 'FillInBlank' || question.questionType === 'ShortAnswer') && (
+					{(['FillInTheBlank', 'FillInBlank', 'ShortAnswer'].includes(question.questionType)) && (
 						<Input
 							aria-label="Nhập câu trả lời"
 							value={currentEntry.textAnswer ?? ''}

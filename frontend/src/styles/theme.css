@@ -53,21 +53,6 @@
 	}
 }
 
-.bg-notebook-grid {
-	background-color: var(--background-default);
-	background-image:
-		linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-		linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-		linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-		linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
-	background-size:
-		96px 96px,
-		96px 96px,
-		24px 24px,
-		24px 24px;
-	background-position: -1px -1px;
-}
-
 .arcade-stage {
 	background-color: var(--arcade-stage-deep);
 	background-image: radial-gradient(

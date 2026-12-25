@@ -1,11 +1,13 @@
 import * as React from 'react';
+import { useSubjectsQuery } from '@/features/discover/discover.api';
+import toast from 'react-hot-toast';
 import { Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { ATTEMPT_SOURCE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatDuration, formatLocalDateTime, formatPercent } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
-import { Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '@/shared/ui';
 import {
 	useCreateSmartPracticeMutation,
 	useMistakesQuery,
@@ -22,14 +24,17 @@ export default function LearningPage() {
 	const { data: skillMap, isLoading: skillLoading } = useSkillMapQuery();
 	const { data: mistakes, isLoading: mistakesLoading } = useMistakesQuery();
 	const { data: history, isLoading: historyLoading } = useMyResultsQuery();
+	const [subject, setSubject] = React.useState('');
+	const { data: subjects } = useSubjectsQuery();
 	const smartPractice = useCreateSmartPracticeMutation();
 
 	const handleStartSmartPractice = () => {
 		smartPractice.mutate(
-			{ questionCount: 10 },
+			{ questionCount: 10, subjectId: Number(subject) },
 			{
+				onError: () => toast.error('Chưa tạo được bài luyện. Hãy thử môn khác hoặc thử lại sau.'),
 				onSuccess: (data) => {
-					navigate(APP_ROUTES.quizTake(data.quizId));
+					navigate(APP_ROUTES.quizTake(data.quizId) + '?source=SmartPractice');
 				},
 			},
 		);
@@ -45,8 +50,13 @@ export default function LearningPage() {
 						<Button asChild variant="secondary">
 							<Link to={APP_ROUTES.aiTutor}>Hỏi Gia sư AI</Link>
 						</Button>
+						<Select aria-label="Môn luyện thông minh" className="max-w-56" value={subject} onChange={(e) => setSubject(e.target.value)}>
+							<option value="">Chọn môn luyện tập</option>
+							{subjects?.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+						</Select>
 						<Button
 							variant="primary"
+							disabled={!subject}
 							onClick={handleStartSmartPractice}
 							isLoading={smartPractice.isPending}
 						>

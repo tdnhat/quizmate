@@ -17,8 +17,8 @@ Classroom assignments for students and teachers, timed attempt runner, submissio
 ## Key files
 
 - `frontend/src/features/assignments/assignments.api.ts` — assignment CRUD, attempt queries, submissions, and `useSaveTeacherFeedbackMutation`.
-- `frontend/src/features/assignments/assignments.page.tsx` — assignment list.
-- `frontend/src/features/assignments/assignment-detail.page.tsx` — assignment overview and actions.
+- `frontend/src/features/assignments/assignments.page.tsx` — assignment list and whole-class practice creation from published quizzes on the teacher classroom route.
+- `frontend/src/features/assignments/assignment-detail.page.tsx` — assignment overview and actions. Assignment results link back here so the class policy controls the next attempt.
 - `frontend/src/features/assignments/assignment-take.page.tsx` — focused timed attempt screen.
 - `frontend/src/features/assignments/submissions.page.tsx` — teacher submissions list.
-- `frontend/src/features/assignments/submission-detail.page.tsx` — submission breakdown and teacher feedback editor.
+- `frontend/src/features/assignments/submission-detail.page.tsx` — resolves the best result from assignment submissions by student ID, then loads the breakdown and teacher feedback editor.

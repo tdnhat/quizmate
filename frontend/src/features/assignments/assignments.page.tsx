@@ -1,12 +1,62 @@
+import { useState } from 'react';
+import { useSession } from '@/shared/auth/use-session';
+import { useMyStudioQuizzesQuery } from '@/features/studio/studio.api';
 import { ClipboardList } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { ASSIGNMENT_MODE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatLocalDateTime } from '@/shared/lib/format';
-import { Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
-import { useAssignmentsQuery } from './assignments.api';
+import { Alert, Button, Dialog, DialogContent, FieldWrapper, Input, Select, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { useAssignmentsQuery, useCreateClassPractice } from './assignments.api';
+
+function ClassPractice({ classroomId }: { classroomId: string }) {
+	const [open, setOpen] = useState(false);
+	const [quiz, setQuiz] = useState('');
+	const [title, setTitle] = useState('');
+	const navigate = useNavigate();
+	const create = useCreateClassPractice(classroomId);
+	const { data, isLoading, isError } = useMyStudioQuizzesQuery();
+	const published = data?.items.filter((item) => item.publishedId && item.status !== 'Archived') ?? [];
+
+	return (
+		<>
+			<Button onClick={() => { create.reset(); setOpen(true); }}>Giao bài luyện tập</Button>
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent title="Giao bài luyện tập cho cả lớp">
+					<form className="space-y-4" onSubmit={(event) => {
+						event.preventDefault();
+						if (!quiz || !title.trim() || create.isPending) return;
+						create.mutate({ quizId: Number(quiz), title: title.trim() }, {
+							onSuccess: (id) => navigate(APP_ROUTES.assignment(id)),
+						});
+					}}>
+						{(isError || create.isError) && <Alert tone="danger">Chưa thể giao bài. Kiểm tra bộ đề và thử lại.</Alert>}
+						<FieldWrapper id="practice-quiz" label="Bộ đề đã xuất bản" required>
+							<Select id="practice-quiz" value={quiz} required onChange={(e) => {
+								setQuiz(e.target.value);
+								setTitle(published.find((item) => String(item.id) === e.target.value)?.title ?? '');
+							}}>
+								<option value="">{isLoading ? 'Đang tải…' : published.length ? 'Chọn bộ đề' : 'Chưa có bộ đề đã xuất bản'}</option>
+								{published.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+							</Select>
+						</FieldWrapper>
+						<FieldWrapper id="practice-title" label="Tên bài tập" required>
+							<Input id="practice-title" value={title} required onChange={(e) => setTitle(e.target.value)} />
+						</FieldWrapper>
+						<p className="text-sm text-text-muted">Mở ngay cho cả lớp, không giới hạn thời hạn và số lượt làm.</p>
+						<div className="flex justify-end gap-2">
+							<Button type="button" variant="secondary" onClick={() => setOpen(false)}>Hủy</Button>
+							<Button type="submit" disabled={!quiz || !title.trim()} isLoading={create.isPending}>Giao bài</Button>
+						</div>
+					</form>
+				</DialogContent>
+			</Dialog>
+		</>
+	);
+}
 
 export default function AssignmentsPage() {
+	const { activeRole } = useSession();
 	const { classroomId } = useParams();
 	const { data, isLoading } = useAssignmentsQuery(classroomId);
 
@@ -15,6 +65,7 @@ export default function AssignmentsPage() {
 			<PageHeader
 				title={classroomId ? 'Bài tập theo lớp' : 'Bài tập'}
 				description="Theo dõi hạn nộp và trạng thái bài tập lớp"
+				actions={classroomId && activeRole === 'Teacher' ? <ClassPractice classroomId={classroomId} /> : undefined}
 				breadcrumbs={
 					classroomId
 						? [

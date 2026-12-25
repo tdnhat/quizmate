@@ -31,6 +31,7 @@ export const QUESTION_TYPE_LABELS: Record<string, string> = {
 	SingleChoice: 'Một lựa chọn',
 	MultipleChoice: 'Nhiều lựa chọn',
 	TrueFalse: 'Đúng / Sai',
+	FillInTheBlank: 'Điền đáp án',
 	FillInBlank: 'Điền đáp án',
 	ShortAnswer: 'Điền đáp án',
 	Matching: 'Ghép nối',

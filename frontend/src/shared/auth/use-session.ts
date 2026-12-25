@@ -13,9 +13,10 @@ function resolveAvailableRoles(user: SessionUser | null): AppRole[] {
 		user.personas && user.personas.length > 0 ? user.personas : [user.defaultPersona ?? user.role];
 	const unique = new Set<AppRole>();
 	for (const entry of rawList) {
-		unique.add(resolveAppRole(entry));
+		// User is the base identity role, not an activated Student persona.
+		if (entry === 'Student' || entry === 'Teacher' || entry === 'Parent') unique.add(entry);
 	}
-	return Array.from(unique);
+	return unique.size ? Array.from(unique) : [resolveAppRole(user.defaultPersona ?? user.role)];
 }
 
 export function useSession() {
@@ -53,7 +54,7 @@ export function useSession() {
 	const switchRole = useCallback(
 		async (nextRole: AppRole) => {
 			if (!resolvedUser || nextRole === 'Admin') return;
-			await httpClient.patch('/auth/me/default-persona', { persona: nextRole });
+			await httpClient.patch('/auth/me/default-persona', { persona: { Student: 0, Teacher: 1, Parent: 2 }[nextRole] });
 			queryClient.setQueryData<SessionUser | null>(sessionKeys.me(), (prev) =>
 				prev ? { ...prev, defaultPersona: nextRole } : prev,
 			);

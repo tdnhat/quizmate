@@ -112,20 +112,20 @@ export default function AssignmentDetailPage() {
 								<div key={sub.studentId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
 									<div className="min-w-0">
 										<p className="truncate font-semibold text-sm text-text-default">
-											{sub.studentDisplayName}
+											{sub.displayName}
 										</p>
 										<p className="type-caption text-text-muted">
-											{sub.submittedAt ? `Nộp lúc ${formatLocalDateTime(sub.submittedAt)}` : 'Chưa nộp bài'}
+											{sub.lastSubmittedAt ? `Nộp lúc ${formatLocalDateTime(sub.lastSubmittedAt)}` : 'Chưa nộp bài'}
 										</p>
 									</div>
 									<div className="flex items-center gap-3">
-										{sub.resultId ? (
+										{sub.bestResultId ? (
 											<>
 												<span className="type-numeric text-sm font-bold text-brand-strong">
-													{sub.score ?? 0}/{sub.maxScore ?? 0}
+													{sub.bestScore ?? 0}/{sub.maxScore ?? 0}
 												</span>
 												<Button asChild variant="secondary" size="sm">
-													<Link to={`${APP_ROUTES.submission(assignment.id, sub.studentId)}?resultId=${sub.resultId}`}>
+													<Link to={`${APP_ROUTES.submission(assignment.id, sub.studentId)}?resultId=${sub.bestResultId}`}>
 														Xem & nhận xét
 													</Link>
 												</Button>

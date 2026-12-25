@@ -44,7 +44,11 @@ export default function QuizResultsPage() {
 								<span>Hỏi Gia sư AI</span>
 							</Link>
 						</Button>
-						{quizId && (
+						{result.assignmentId ? (
+							<Button asChild variant="primary">
+								<Link to={APP_ROUTES.assignment(result.assignmentId)}>Về bài tập</Link>
+							</Button>
+						) : quizId && result.canRetake && (
 							<Button asChild variant="primary">
 								<Link to={APP_ROUTES.quizTake(quizId)}>
 									<RotateCcw className="size-4" aria-hidden="true" />

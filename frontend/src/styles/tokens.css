@@ -39,8 +39,8 @@
 	--danger-foreground: var(--on-danger-container);
 
 	/* Notebook Grid Accent (A4: global light background override per light-cyan.md) */
-	--grid-minor: #d9ecf4;
-	--grid-major: #a9d5e6;
+	--grid-minor: rgba(14, 116, 144, 0.05);
+	--grid-major: rgba(14, 116, 144, 0.11);
 
 	/* Arcade Web-Game Surface (exception for 04 Arcade stages) */
 	--arcade-stage-deep: #072a36;

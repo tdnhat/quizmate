@@ -18,25 +18,36 @@ export interface AssignmentItem {
 
 export interface SubmissionSummaryItem {
 	studentId: number;
-	studentDisplayName: string;
-	resultId?: number | null;
-	score?: number | null;
+	displayName: string;
+	bestResultId?: number | null;
+	bestScore?: number | null;
 	maxScore?: number | null;
-	submittedAt?: string | null;
+	lastSubmittedAt?: string | null;
 	isSubmitted?: boolean;
 }
 
 export interface ManagedSubmissionItem {
 	assignmentId: number;
-	assignmentTitle: string;
+	title: string;
 	classroomName?: string;
 	studentId: number;
-	studentDisplayName: string;
-	resultId?: number | null;
-	score?: number | null;
+	displayName: string;
+	attemptCount: number;
+	bestScore?: number | null;
 	maxScore?: number | null;
 	isPassed?: boolean;
-	submittedAt?: string | null;
+	lastSubmittedAt?: string | null;
+}
+
+export function useCreateClassPractice(classroomId: string) {
+	const cache = useQueryClient();
+	return useMutation({
+		mutationFn: async (payload: { quizId: number; title: string }) => {
+			const { data } = await httpClient.post<number>(`/classrooms/${classroomId}/assignments`, payload);
+			return data;
+		},
+		onSuccess: () => cache.invalidateQueries({ queryKey: ['assignments', classroomId] }),
+	});
 }
 
 export function useAssignmentsQuery(classroomId?: string) {

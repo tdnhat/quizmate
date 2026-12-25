@@ -66,14 +66,14 @@ export function useQuizzesQuery(params: QuizListParams) {
 	return useQuery({
 		queryKey: ['quizzes', params],
 		queryFn: async () => {
-			const res = await httpClient.get<PagingResult<QuizSummaryItem>>('/quizzes', {
+			const res = await httpClient.get<{ items: QuizSummaryItem[]; totalCount: number }>('/quizzes', {
 				params: {
 					search: params.search || undefined,
 					subjectId: params.subjectId || undefined,
 					topicId: params.topicId || undefined,
 					difficulty: params.difficulty || undefined,
 					sortBy: params.sortBy || undefined,
-					pageNumber: params.pageNumber ?? 1,
+					page: params.pageNumber ?? 1,
 					pageSize: params.pageSize ?? 20,
 				},
 			});

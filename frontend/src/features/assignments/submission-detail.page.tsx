@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { useResultDetailQuery } from '@/features/learning/learning.api';
 import { isApiError } from '@/shared/api/api-error';
@@ -17,16 +17,16 @@ import {
 	StatusBadge,
 	Textarea,
 } from '@/shared/ui';
-import { useSaveTeacherFeedbackMutation } from './assignments.api';
+import { useAssignmentSubmissionsQuery, useSaveTeacherFeedbackMutation } from './assignments.api';
 
 /**
  * 06.28–06.30: Submission Detail & Teacher Feedback wired to BE P0-1 (`GET /api/results/:id` & `PUT /api/results/:id/feedback`).
  * Never renders "read-only" banners or internal endpoint names.
  */
 export default function SubmissionDetailPage() {
-	const { assignmentId } = useParams();
-	const [searchParams] = useSearchParams();
-	const resultId = searchParams.get('resultId') ?? undefined;
+	const { assignmentId, studentId } = useParams();
+	const submissions = useAssignmentSubmissionsQuery(assignmentId, true);
+	const resultId = submissions.data?.find((row) => row.studentId === Number(studentId))?.bestResultId?.toString();
 
 	const { data: result, isLoading, isError } = useResultDetailQuery(resultId);
 	const saveFeedback = useSaveTeacherFeedbackMutation(resultId);
@@ -39,7 +39,7 @@ export default function SubmissionDetailPage() {
 		}
 	}, [result?.teacherFeedback]);
 
-	if (isLoading) return <Skeleton className="h-64 w-full" />;
+	if (submissions.isLoading || isLoading) return <Skeleton className="h-64 w-full" />;
 	if (isError || !result) {
 		return <LoadError kind="not-found" title="Không tìm thấy chi tiết bài nộp" />;
 	}

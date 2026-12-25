@@ -29,7 +29,10 @@ export function useSubmitResultMutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (payload: SubmitResultPayload) => {
-			const res = await httpClient.post<number>('/results', payload);
+			const res = await httpClient.post<number>('/results', {
+				...payload,
+				source: { Solo: 0, Assignment: 1, SmartPractice: 2, Retry: 3 }[payload.source],
+			});
 			return res.data;
 		},
 		onSuccess: () => {
@@ -87,7 +90,7 @@ export function useMistakesQuery(pageNumber = 1, pageSize = 20) {
 
 export function useCreateSmartPracticeMutation() {
 	return useMutation({
-		mutationFn: async (payload: { questionCount?: number; subjectId?: number }) => {
+		mutationFn: async (payload: { questionCount?: number; subjectId: number }) => {
 			const res = await httpClient.post<{ quizId: number }>('/analytics/smart-practice', payload);
 			return res.data;
 		},

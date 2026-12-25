@@ -43,6 +43,9 @@ export interface UpdateStudentProfilePayload {
 }
 
 export interface PublicSubjectSummary {
+	gradeId: number;
+	curriculumId: number;
+	educationStage: string;
 	id: number;
 	name: string;
 	slug: string;
@@ -59,7 +62,12 @@ export async function loginApi(payload: LoginPayload): Promise<LoginResponse> {
 }
 
 export async function registerApi(payload: RegisterPayload): Promise<RegisterResponse> {
-	const res = await httpClient.post<RegisterResponse>('/auth/register', payload, {
+	const persona = { Student: 0, Teacher: 1, Parent: 2 };
+	const res = await httpClient.post<RegisterResponse>('/auth/register', {
+		...payload,
+		personas: payload.personas.map((role) => persona[role]),
+		defaultPersona: persona[payload.defaultPersona],
+	}, {
 		authMode: 'none',
 	});
 	return res.data;
@@ -70,7 +78,11 @@ export async function completeManagedUpgradeApi(payload: CompleteUpgradePayload)
 }
 
 export async function updateStudentProfileApi(payload: UpdateStudentProfilePayload): Promise<void> {
-	await httpClient.put('/auth/me/student-profile', payload);
+	const stages: Record<string, number> = { Primary: 0, LowerSecondary: 1, UpperSecondary: 2, HigherEd: 3, Professional: 4 };
+	await httpClient.put('/auth/me/student-profile', {
+		...payload,
+		educationStage: payload.educationStage ? stages[payload.educationStage] : payload.educationStage,
+	});
 }
 
 export async function fetchFeaturedSubjects(): Promise<PublicSubjectSummary[]> {

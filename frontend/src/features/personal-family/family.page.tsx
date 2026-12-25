@@ -142,11 +142,11 @@ export default function FamilyPage() {
 			{isParent ? (
 				<>
 					{inviteCodeData && (
-						<Card className="bg-notebook-grid flex flex-wrap items-center justify-between gap-4 border-brand-default/35 p-5">
+						<Card className="flex flex-wrap items-center justify-between gap-4 border-brand-default/35 p-5">
 							<div>
 								<p className="type-caption text-text-subtle">Mã mời liên kết gia đình</p>
 								<p className="join-code-display mt-1 text-2xl font-extrabold text-brand-strong">
-									{formatJoinCode(inviteCodeData.code)}
+									{formatJoinCode(inviteCodeData.inviteCode)}
 								</p>
 								<p className="mt-1 type-caption text-text-muted">
 									Hết hạn lúc {formatLocalDateTime(inviteCodeData.expiresAt)}
@@ -155,7 +155,7 @@ export default function FamilyPage() {
 							<Button
 								variant="secondary"
 								onClick={() => {
-									void navigator.clipboard?.writeText(formatJoinCode(inviteCodeData.code));
+									void navigator.clipboard?.writeText(formatJoinCode(inviteCodeData.inviteCode));
 									toast.success('Đã sao chép mã mời');
 								}}
 							>

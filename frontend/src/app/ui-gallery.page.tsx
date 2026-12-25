@@ -471,7 +471,7 @@ export default function UiGalleryPage() {
 								onRetry={() => window.location.reload()}
 							/>
 						</div>
-						<Card className="bg-notebook-grid flex flex-col items-center gap-3 p-8 text-center">
+						<Card className="flex flex-col items-center gap-3 p-8 text-center">
 							<span className="type-numeric text-3xl font-extrabold text-brand-strong">403</span>
 							<p className="type-h3 text-text-default">Bạn không có quyền truy cập trang này</p>
 							<Button asChild variant="secondary">

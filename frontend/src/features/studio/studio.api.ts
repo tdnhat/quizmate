@@ -209,7 +209,11 @@ export function useGenerateFromMatrixMutation() {
 			scope: string;
 			rules: Array<{ topicId: number; cognitiveLevel: string; count: number }>;
 		}) => {
-			const res = await httpClient.post<number>('/quizzes/generate-from-matrix', payload);
+			const levels: Record<string, number> = { Remember: 0, Understand: 1, Apply: 2, Analyze: 3 };
+			const res = await httpClient.post<number>('/quizzes/generate-from-matrix', {
+				...payload,
+				rules: payload.rules.map((rule) => ({ ...rule, cognitiveLevel: levels[rule.cognitiveLevel] })),
+			});
 			return res.data;
 		},
 		onSuccess: () => {

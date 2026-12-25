@@ -19,8 +19,8 @@ export default function SubmissionsPage() {
 
 	const rows = React.useMemo(() => {
 		const items = data?.items ?? [];
-		if (filter === 'submitted') return items.filter((item) => Boolean(item.resultId));
-		if (filter === 'missing') return items.filter((item) => !item.resultId);
+		if (filter === 'submitted') return items.filter((item) => Boolean(item.attemptCount));
+		if (filter === 'missing') return items.filter((item) => !item.attemptCount);
 		return items;
 	}, [data?.items, filter]);
 
@@ -28,14 +28,14 @@ export default function SubmissionsPage() {
 		{
 			key: 'student',
 			header: 'Học sinh',
-			cell: (row) => <span className="font-semibold text-text-default">{row.studentDisplayName}</span>,
+			cell: (row) => <span className="font-semibold text-text-default">{row.displayName}</span>,
 		},
 		{
 			key: 'assignment',
 			header: 'Bài tập',
 			cell: (row) => (
 				<div>
-					<p className="text-sm text-text-default">{row.assignmentTitle}</p>
+					<p className="text-sm text-text-default">{row.title}</p>
 					{row.classroomName && <p className="type-caption text-text-muted">{row.classroomName}</p>}
 				</div>
 			),
@@ -46,7 +46,7 @@ export default function SubmissionsPage() {
 			align: 'right',
 			cell: (row) => (
 				<span className="type-numeric font-bold text-brand-strong">
-					{row.resultId ? `${row.score ?? 0}/${row.maxScore ?? 0}` : '—'}
+					{row.attemptCount ? `${row.bestScore ?? 0}/${row.maxScore ?? 0}` : '—'}
 				</span>
 			),
 		},
@@ -55,8 +55,8 @@ export default function SubmissionsPage() {
 			header: 'Trạng thái',
 			cell: (row) => (
 				<StatusBadge
-					label={row.resultId ? 'Đã nộp' : 'Chưa nộp'}
-					tone={row.resultId ? 'success' : 'neutral'}
+					label={row.attemptCount ? 'Đã nộp' : 'Chưa nộp'}
+					tone={row.attemptCount ? 'success' : 'neutral'}
 				/>
 			),
 		},
@@ -65,9 +65,9 @@ export default function SubmissionsPage() {
 			header: 'Thao tác',
 			align: 'right',
 			cell: (row) =>
-				row.resultId ? (
+				row.attemptCount ? (
 					<Link
-						to={`${APP_ROUTES.submission(row.assignmentId, row.studentId)}?resultId=${row.resultId}`}
+						to={APP_ROUTES.submission(row.assignmentId, row.studentId)}
 						className="text-sm font-semibold text-brand-strong hover:underline"
 					>
 						Nhận xét
@@ -81,12 +81,12 @@ export default function SubmissionsPage() {
 	const handleExportCsv = () => {
 		const header = ['Hoc sinh', 'Bai tap', 'Lop', 'Diem', 'Toi da', 'Thoi gian nop'];
 		const body = rows.map((r) => [
-			r.studentDisplayName,
-			r.assignmentTitle,
+			r.displayName,
+			r.title,
 			r.classroomName ?? '',
-			r.score ?? '',
+			r.bestScore ?? '',
 			r.maxScore ?? '',
-			r.submittedAt ? formatLocalDateTime(r.submittedAt) : 'Chua nop',
+			r.lastSubmittedAt ? formatLocalDateTime(r.lastSubmittedAt) : 'Chua nop',
 		]);
 		const csv = [header, ...body].map((line) => line.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\n');
 		const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
@@ -139,15 +139,15 @@ export default function SubmissionsPage() {
 					renderMobileCard={(row) => (
 						<div className="flex items-center justify-between gap-3">
 							<div className="min-w-0">
-								<p className="truncate font-semibold text-sm text-text-default">{row.studentDisplayName}</p>
-								<p className="truncate type-caption text-text-muted">{row.assignmentTitle}</p>
+								<p className="truncate font-semibold text-sm text-text-default">{row.displayName}</p>
+								<p className="truncate type-caption text-text-muted">{row.title}</p>
 							</div>
-							{row.resultId ? (
+							{row.attemptCount ? (
 								<Link
-									to={`${APP_ROUTES.submission(row.assignmentId, row.studentId)}?resultId=${row.resultId}`}
+									to={APP_ROUTES.submission(row.assignmentId, row.studentId)}
 									className="type-numeric text-sm font-bold text-brand-strong hover:underline shrink-0"
 								>
-									{row.score ?? 0}/{row.maxScore ?? 0}
+									{row.bestScore ?? 0}/{row.maxScore ?? 0}
 								</Link>
 							) : (
 								<StatusBadge label="Chưa nộp" tone="neutral" />

@@ -22,6 +22,7 @@ export interface TakeQuizPayload {
 	timeMinutes?: number | null;
 	passingScore: number;
 	subjectName?: string;
+	accessBlock?: string | null;
 	questions: TakeQuestionItem[];
 }
 
@@ -77,6 +78,7 @@ export interface ResultDetailResponse {
 	timeTaken: number;
 	scoreOnly: boolean;
 	answersRevealed: boolean;
+	assignmentId?: number | null;
 	canRetake: boolean;
 	canRetryMissed: boolean;
 	teacherFeedback?: string | null;

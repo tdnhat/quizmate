@@ -96,9 +96,7 @@ export function useCurriculumsQuery() {
 	return useQuery({
 		queryKey: ['admin-curriculums'],
 		queryFn: async () => {
-			const res = await httpClient.get<PagingResult<CurriculumNode>>('/curriculums', {
-				params: { pageNumber: 1, pageSize: 50 },
-			});
+			const res = await httpClient.get<CurriculumNode[]>('/curriculums');
 			return res.data;
 		},
 	});

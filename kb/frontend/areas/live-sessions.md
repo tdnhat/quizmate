@@ -16,7 +16,7 @@ Realtime classroom sessions using SignalR (`shared/realtime/realtime-client.ts`)
 
 ## Key files
 
-- `frontend/src/features/live-sessions/live.api.ts` — session creation, lookup by join code, host controls, and report queries.
+- `frontend/src/features/live-sessions/live.api.ts` — session creation, lookup by join code, host controls and reports. Synchronizes the active question through join or host-subscription when the connection, status or question changes. Combines report counts with results for rankings.
 - `frontend/src/features/live-sessions/host-picker.page.tsx` and `host-config.page.tsx` — select quiz and configure session rules.
 - `frontend/src/features/live-sessions/host-session.page.tsx` — host lobby and live control room.
 - `frontend/src/features/live-sessions/join-session.page.tsx` and `participate-session.page.tsx` — participant join and play flows (guests allowed).

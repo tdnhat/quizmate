@@ -102,7 +102,7 @@ export default function LandingPage() {
 						</div>
 					</div>
 
-					<Card className="bg-notebook-grid border-brand-default/30 p-6 lg:col-span-5">
+					<Card className="border-brand-default/30 p-6 lg:col-span-5">
 						<div className="flex items-center gap-2.5 text-brand-strong">
 							<Radio className="size-5" aria-hidden="true" />
 							<h2 className="type-h3 text-text-default">Vào phòng thi Live</h2>

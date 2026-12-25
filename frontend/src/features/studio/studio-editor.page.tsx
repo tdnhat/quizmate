@@ -154,6 +154,11 @@ export default function StudioEditorPage() {
 						<Sparkles className="size-4" aria-hidden="true" />
 						<span className="hidden sm:inline">Trợ lý AI</span>
 					</Button>
+					{!isDirty && quizId && (
+						<Button asChild variant="secondary" size="sm">
+							<Link to={APP_ROUTES.questionBank + '?quizId=' + quizId}>Ngân hàng</Link>
+						</Button>
+					)}
 					<Button variant="secondary" size="sm" onClick={handleSave} isLoading={saveDraft.isPending}>
 						<Save className="size-4" aria-hidden="true" />
 						<span className="hidden sm:inline">Lưu</span>

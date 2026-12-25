@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { CheckSquare, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useSearchParams } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/routes';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COGNITIVE_LEVEL_LABELS, QUESTION_TYPE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { cn } from '@/shared/lib/cn';
 import { formatPercent } from '@/shared/lib/format';
@@ -10,6 +11,7 @@ import { useImportFromBankMutation, useQuestionBankQuery } from './studio.api';
 
 /** 08.07–08.09 & 08.13–08.18: Question Bank with usage stats, bulk select & custom topic labels. */
 export default function QuestionBankPage() {
+	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const targetQuizId = searchParams.get('quizId');
 
@@ -29,9 +31,11 @@ export default function QuestionBankPage() {
 		importMutation.mutate(
 			{ quizId: Number(targetQuizId), questionBankItemIds: selectedIds },
 			{
+				onError: () => toast.error('Chưa chèn được câu hỏi. Hãy mở lại bản nháp và thử lại.'),
 				onSuccess: () => {
 					toast.success(`Đã chèn ${selectedIds.length} câu hỏi vào bộ đề`);
 					setSelectedIds([]);
+					navigate(APP_ROUTES.quizEdit(targetQuizId));
 				},
 			},
 		);
@@ -49,9 +53,9 @@ export default function QuestionBankPage() {
 							<span>Chèn ({selectedIds.length})</span>
 						</Button>
 					) : (
-						<Button variant="primary" onClick={() => toast('Tính năng tạo câu nhanh đang sẵn sàng trong Studio')}>
+						<Button variant="primary" onClick={() => navigate(targetQuizId ? APP_ROUTES.quizEdit(targetQuizId) : APP_ROUTES.studio)}>
 							<Plus className="size-4" aria-hidden="true" />
-							<span>Thêm câu hỏi</span>
+							<span>{targetQuizId ? 'Về bản nháp' : 'Mở Studio để soạn câu'}</span>
 						</Button>
 					)
 				}

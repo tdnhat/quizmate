@@ -1,3 +1,4 @@
+import { quizAccessMessage } from '@/shared/quiz-access';
 import * as React from 'react';
 import { Bookmark, BookmarkCheck, Clock, Play, Radio, Star, Trophy } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -65,6 +66,7 @@ export default function QuizDetailPage() {
 		);
 	}
 
+	const restriction = quizAccessMessage(quiz.accessBlock, quiz.questions.length);
 	const canHost = isAuthenticated && (activeRole === 'Teacher' || activeRole === 'Admin');
 
 	return (
@@ -105,19 +107,19 @@ export default function QuizDetailPage() {
 								</Link>
 							</Button>
 						)}
-						<Button asChild variant="primary">
+						{!restriction && <Button asChild variant="primary">
 							<Link to={APP_ROUTES.quizTake(quiz.id)}>
 								<Play className="size-4" aria-hidden="true" />
 								<span>Bắt đầu tự luyện</span>
 							</Link>
-						</Button>
+						</Button>}
 					</>
 				}
 				tabs={
 					<div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Chi tiết bộ đề">
 						{(
 							[
-								{ id: 'preview', label: `Xem trước (${quiz.questions.length})` },
+								{ id: 'preview', label: restriction ? 'Xem trước' : `Xem trước (${quiz.questions.length})` },
 								{ id: 'leaderboard', label: 'Bảng xếp hạng' },
 								{ id: 'reviews', label: `Đánh giá (${reviewSummary?.totalReviews ?? 0})` },
 							] as Array<{ id: DetailTab; label: string }>
@@ -146,7 +148,7 @@ export default function QuizDetailPage() {
 			<Card className="flex flex-wrap items-center gap-6 p-4">
 				<div>
 					<p className="type-caption text-text-muted">Số câu hỏi</p>
-					<p className="type-numeric text-base font-bold text-text-default">{quiz.questions.length}</p>
+					<p className="type-numeric text-base font-bold text-text-default">{quiz.questionCount}</p>
 				</div>
 				<div>
 					<p className="type-caption text-text-muted">Thời lượng</p>
@@ -172,7 +174,8 @@ export default function QuizDetailPage() {
 
 			{activeTab === 'preview' && (
 				<div className="space-y-3">
-					{quiz.questions.slice(0, 10).map((question, idx) => (
+					{restriction && <p role="status">{restriction}</p>}
+					{!restriction && quiz.questions.slice(0, 10).map((question, idx) => (
 						<Card key={question.id} className="space-y-2 p-4">
 							<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
 								<span className="type-numeric font-semibold text-brand-strong">

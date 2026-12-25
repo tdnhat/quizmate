@@ -67,7 +67,7 @@ export default function AdminCurriculumPage() {
 					{/* Level 1 */}
 					<Card className="space-y-2 p-3">
 						<p className="px-2 text-xs font-semibold text-text-muted">1. Chương trình</p>
-						{(curriculums?.items ?? []).map((item) => (
+						{(curriculums ?? []).map((item) => (
 							<div
 								key={item.id}
 								className={cn(
@@ -103,7 +103,7 @@ export default function AdminCurriculumPage() {
 					<Card className="space-y-2 p-3">
 						<p className="px-2 text-xs font-semibold text-text-muted">2. Khối lớp</p>
 						{grades.length === 0 ? (
-							<p className="px-2 py-4 text-xs text-text-muted">Chọn chương trình học</p>
+							<p className="px-2 py-4 text-xs text-text-muted">{curriculumId ? 'Chưa có khối lớp' : 'Chọn chương trình học'}</p>
 						) : (
 							grades.map((item) => (
 								<div
@@ -141,7 +141,7 @@ export default function AdminCurriculumPage() {
 					<Card className="space-y-2 p-3">
 						<p className="px-2 text-xs font-semibold text-text-muted">3. Môn học</p>
 						{subjects.length === 0 ? (
-							<p className="px-2 py-4 text-xs text-text-muted">Chọn khối lớp</p>
+							<p className="px-2 py-4 text-xs text-text-muted">{gradeId ? 'Chưa có môn học' : 'Chọn khối lớp'}</p>
 						) : (
 							subjects.map((item) => (
 								<div
@@ -176,7 +176,7 @@ export default function AdminCurriculumPage() {
 					<Card className="space-y-2 p-3">
 						<p className="px-2 text-xs font-semibold text-text-muted">4. Chủ đề</p>
 						{topics.length === 0 ? (
-							<p className="px-2 py-4 text-xs text-text-muted">Chọn môn học</p>
+							<p className="px-2 py-4 text-xs text-text-muted">{subjectId ? 'Chưa có chủ đề' : 'Chọn môn học'}</p>
 						) : (
 							topics.map((item) => (
 								<div key={item.id} className="flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm hover:bg-surface-subtle">

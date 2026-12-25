@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { isApiError } from '@/shared/api/api-error';
+import { sessionKeys } from '@/shared/auth/session.queries';
 import { cn } from '@/shared/lib/cn';
 import { Alert, BrandLogo, Button, Card, FieldWrapper, Textarea } from '@/shared/ui';
 import { fetchFeaturedSubjects, updateStudentProfileApi } from './auth.api';
@@ -11,7 +12,7 @@ const EDUCATION_STAGES = [
 	{ value: 'Primary', label: 'Tiểu học' },
 	{ value: 'LowerSecondary', label: 'THCS' },
 	{ value: 'UpperSecondary', label: 'THPT' },
-	{ value: 'HigherEducation', label: 'Đại học / Tự học' },
+	{ value: 'HigherEd', label: 'Đại học / Tự học' },
 ];
 
 export default function OnboardingPage() {
@@ -20,15 +21,21 @@ export default function OnboardingPage() {
 	const [learningGoal, setLearningGoal] = React.useState('');
 	const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 	const navigate = useNavigate();
+	const cache = useQueryClient();
 
 	const { data: subjects = [] } = useQuery({
 		queryKey: ['onboarding-subjects'],
 		queryFn: fetchFeaturedSubjects,
 	});
 
+	const available = subjects.filter((subject) => subject.educationStage === stage);
+	const selectedGrade = available.find((subject) => favoriteSubjectIds.includes(subject.id));
 	const mutation = useMutation({
 		mutationFn: updateStudentProfileApi,
-		onSuccess: () => navigate(APP_ROUTES.home, { replace: true }),
+		onSuccess: async () => {
+			await cache.invalidateQueries({ queryKey: sessionKeys.me() });
+			navigate(APP_ROUTES.home, { replace: true });
+		},
 		onError: (err) => {
 			setErrorMsg(isApiError(err) ? err.message : 'Không thể lưu thiết lập học tập.');
 		},
@@ -44,6 +51,8 @@ export default function OnboardingPage() {
 		setErrorMsg(null);
 		mutation.mutate({
 			educationStage: stage,
+			gradeId: selectedGrade?.gradeId,
+			curriculumId: selectedGrade?.curriculumId,
 			favoriteSubjectIds,
 			learningGoal: learningGoal.trim() || null,
 			onboardingDismissed: true,
@@ -82,7 +91,10 @@ export default function OnboardingPage() {
 								<button
 									key={item.value}
 									type="button"
-									onClick={() => setStage(item.value)}
+									onClick={() => {
+										if (stage !== item.value) setFavoriteSubjectIds([]);
+										setStage(item.value);
+									}}
 									aria-pressed={stage === item.value}
 									className={cn(
 										'min-h-[44px] rounded-control border px-3 text-sm font-medium transition-colors cursor-pointer',
@@ -97,20 +109,21 @@ export default function OnboardingPage() {
 						</div>
 					</fieldset>
 
-					{subjects.length > 0 && (
+					{available.length > 0 && (
 						<fieldset className="space-y-2">
-							<legend className="text-sm font-medium text-text-default">Môn học quan tâm</legend>
+							<legend className="text-sm font-medium text-text-default">Môn học quan tâm (cùng khối lớp)</legend>
 							<div className="flex flex-wrap gap-2">
-								{subjects.map((subject) => {
+								{available.map((subject) => {
 									const selected = favoriteSubjectIds.includes(subject.id);
 									return (
 										<button
 											key={subject.id}
 											type="button"
+											disabled={Boolean(selectedGrade && selectedGrade.gradeId !== subject.gradeId)}
 											onClick={() => toggleSubject(subject.id)}
 											aria-pressed={selected}
 											className={cn(
-												'min-h-[40px] rounded-full border px-4 text-sm font-medium transition-colors cursor-pointer',
+												'min-h-[40px] disabled:opacity-40 rounded-full border px-4 text-sm font-medium transition-colors cursor-pointer',
 												selected
 													? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
 													: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',

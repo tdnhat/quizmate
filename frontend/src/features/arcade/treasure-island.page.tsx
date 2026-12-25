@@ -1,140 +1,104 @@
-import { ArrowLeft, Gift, Lock, Skull, Star } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Gift, Lock, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
-import { cn } from '@/shared/lib/cn';
-import { Button } from '@/shared/ui';
-import { useTreasureIslandQuery, useUpdateTreasureIslandMutation } from './arcade-adapter';
+import { Button, ShellSkeleton } from '@/shared/ui';
+import { useTreasureIslandQuery, useUpdateTreasureIslandMutation, type TreasureIslandState } from './arcade-adapter';
+import { levels, rules, solution } from './island-puzzles';
 
-const ISLAND_NODES = [
-	{ index: 0, title: 'Bến cảng Số Học', type: 'stage' },
-	{ index: 1, title: 'Rừng Phương Trình', type: 'stage' },
-	{ index: 2, title: 'Rương Báu Chương 1', type: 'chest' },
-	{ index: 3, title: 'Vịnh Hình Học', type: 'stage' },
-	{ index: 4, title: 'Thủ lĩnh Đảo Xanh', type: 'boss' },
-];
+const starsWon = (mask: number) => [1, 2, 4].filter((bit) => mask & bit).length;
 
-/**
- * 04.16–04.18: Focused Treasure Island Map.
- * Desktop/Tablet: horizontal curved strip; Mobile: vertical winding path + bottom objective bar.
- */
 export default function TreasureIslandPage() {
-	const navigate = useNavigate();
-	const { data: state } = useTreasureIslandQuery();
-	const updateState = useUpdateTreasureIslandMutation();
+	const { data, isLoading } = useTreasureIslandQuery();
+	const save = useUpdateTreasureIslandMutation();
+	const [picked, setPicked] = useState<number[]>([]);
+	if (isLoading) return <ShellSkeleton />;
+	if (!data) return <Link to={APP_ROUTES.arcade}>Không tải được tiến trình. Về sảnh Arcade</Link>;
 
-	const unlockedIndex = state?.unlockedNodeIndex ?? 2;
-	const claimedChests = state?.claimedChests ?? [];
+	const { stars, coins, run } = data;
+	const level = run?.level ?? 0;
+	const stage = run?.solved ? [0, 1, 2].find((i) => !run.solved?.includes(i)) ?? 3 : run?.stage ?? 0;
+	const puzzle = levels[level]?.puzzles[stage];
+	const target = puzzle ? solution(puzzle) : [];
+	const total = stars.reduce((sum, mask) => sum + starsWon(mask), 0);
 
-	const handleClaimChest = (nodeIndex: number) => {
-		if (claimedChests.includes(nodeIndex)) return;
-		updateState.mutate(
-			{
-				...state,
-				claimedChests: [...claimedChests, nodeIndex],
-			},
-			{ onSuccess: () => toast.success('Đã mở rương thưởng! +50 xu') },
-		);
-	};
+	function persist(next: TreasureIslandState, message: string) {
+		save.mutate(next, {
+			onSuccess: () => { setPicked([]); toast.success(message); },
+			onError: () => { setPicked([]); toast.error('Chưa lưu được. Kiểm tra tiến trình mới nhất rồi thử lại.'); },
+		});
+	}
+
+	function check() {
+		if (!data || !run || !puzzle) return;
+		const correct = picked.every((n, i) => puzzle.kind === 'sequence' ? target[i] === n : target.includes(n));
+		const misses = [...run.misses];
+		if (!correct) {
+			misses[stage] = (misses[stage] ?? 0) + 1;
+			save.mutate({ ...data, run: { ...run, misses } }, {
+				onSuccess: () => { setPicked([]); toast(rules[puzzle.rule][1]); },
+				onError: () => toast.error('Chưa lưu được lượt chơi. Hãy thử lại.'),
+			});
+			return;
+		}
+		const collected = coins.map((items, i) => i === level ? [...new Set([...items, stage])] : items);
+		const solved = run.solved ? [...run.solved, stage] : null;
+		persist({ ...data, coins: collected, run: { ...run, solved, stage: run.stage + 1 } }, 'Chính xác! Đã lưu tiến trình.');
+	}
+
+	function claim() {
+		if (!data || !run || run.stage !== 3) return;
+		const earned = 1 | (coins[level]?.length === 3 ? 2 : 0) | (run.misses.some(Boolean) ? 0 : 4);
+		const updated = stars.map((mask, i) => i === level ? mask | earned : mask);
+		persist({ ...data, stars: updated, run: null, ended: data.ended || level === levels.length - 1 }, 'Đã mở rương và lưu thành tích.');
+	}
 
 	return (
-		<div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-6 pb-28 text-white">
-			<div className="flex items-center justify-between gap-3">
-				<div className="flex items-center gap-3">
-					<Link
-						to={APP_ROUTES.arcade}
-						className="inline-flex size-10 items-center justify-center rounded-control border border-white/20 bg-white/10 text-white hover:bg-white/20"
-						aria-label="Quay lại Sảnh Arcade"
-					>
-						<ArrowLeft className="size-5" />
-					</Link>
-					<div>
-						<h1 className="type-h1 text-white">Bản đồ Đảo Kho Báu</h1>
-						<p className="text-sm text-white/70">Chương {state?.currentChapter ?? 1}</p>
-					</div>
-				</div>
-				<span className="inline-flex items-center gap-1.5 rounded-full bg-arcade-star/20 px-3.5 py-1.5 type-numeric text-sm font-bold text-arcade-star">
-					<Star className="size-4 fill-arcade-star" aria-hidden="true" />
-					{state?.totalStars ?? 5} sao
-				</span>
-			</div>
-
-			{/* Responsive Path: vertical on mobile (04.18), horizontal grid on md+ (04.16/04.17) */}
-			<div className="flex flex-col gap-4 md:grid md:grid-cols-5 md:items-center">
-				{ISLAND_NODES.map((node, idx) => {
-					const unlocked = node.index <= unlockedIndex;
-					const claimed = claimedChests.includes(node.index);
+		<main className="mx-auto max-w-5xl space-y-6 px-4 py-10 text-white">
+			<Link to={APP_ROUTES.arcade} className="text-arcade-glow">← Về sảnh Arcade</Link>
+			<header className="flex flex-wrap justify-between gap-3">
+				<h1 className="type-h1">Bản đồ Đảo Kho Báu</h1>
+				<span className="inline-flex items-center gap-2 text-arcade-star"><Star />{total} sao</span>
+			</header>
+			<div className="grid gap-4 md:grid-cols-5">
+				{levels.map((island, i) => {
+					const locked = i > 0 && !stars[i - 1];
 					return (
-						<div
-							key={node.index}
-							className={cn(
-								'flex items-center gap-4 rounded-xl border p-4 md:flex-col md:text-center',
-								idx % 2 === 1 && 'ml-8 md:ml-0 md:mt-10',
-								unlocked
-									? 'border-arcade-glow/40 bg-white/10'
-									: 'border-white/15 bg-white/[0.03] opacity-60',
+						<section key={island.name} className="space-y-3 rounded-xl border border-arcade-glow/25 bg-white/5 p-4">
+							{locked ? <Lock /> : <Gift className="text-arcade-star" />}
+							<h2 className="font-bold">{island.name}</h2>
+							<p>{starsWon(stars[i] ?? 0)}/3 sao · {coins[i]?.length}/3 xu</p>
+							{!locked && !run && (
+								<Button variant="arcade" disabled={save.isPending}
+									onClick={() => persist({ ...data, run: { level: i, stage: 0, misses: [0, 0, 0] } }, 'Đã bắt đầu thử thách.')}>
+									{stars[i] ? 'Chơi lại' : 'Chinh phục'}
+								</Button>
 							)}
-						>
-							<span
-								className={cn(
-									'flex size-12 shrink-0 items-center justify-center rounded-full border-2 font-bold',
-									node.type === 'chest'
-										? 'border-arcade-coin bg-arcade-coin/20 text-arcade-coin'
-										: node.type === 'boss'
-											? 'border-arcade-heart bg-arcade-heart/20 text-arcade-heart'
-											: 'border-arcade-glow bg-arcade-glow/20 text-arcade-glow',
-								)}
-							>
-								{!unlocked ? (
-									<Lock className="size-5" />
-								) : node.type === 'chest' ? (
-									<Gift className="size-5" />
-								) : node.type === 'boss' ? (
-									<Skull className="size-5" />
-								) : (
-									<span className="type-numeric">{node.index + 1}</span>
-								)}
-							</span>
-							<div className="min-w-0 flex-1 space-y-2">
-								<p className="font-display text-sm font-bold text-white">{node.title}</p>
-								{unlocked && node.type === 'chest' ? (
-									<Button
-										variant="arcade"
-										size="sm"
-										disabled={claimed}
-										onClick={() => handleClaimChest(node.index)}
-									>
-										{claimed ? 'Đã nhận' : 'Mở rương'}
-									</Button>
-								) : unlocked ? (
-									<Button
-										variant="arcade"
-										size="sm"
-										onClick={() => navigate(APP_ROUTES.arcadeSession(node.index + 1))}
-									>
-										Chinh phục
-									</Button>
-								) : null}
-							</div>
-						</div>
+						</section>
 					);
 				})}
 			</div>
-
-			{/* Mobile bottom objective bar (04.18) */}
-			<div className="fixed inset-x-0 bottom-0 z-30 border-t border-arcade-glow/25 bg-arcade-nav-bg p-4 md:hidden">
-				<div className="flex items-center justify-between gap-3">
-					<div className="min-w-0">
-						<p className="text-[11px] font-bold text-arcade-glow">Mục tiêu hiện tại</p>
-						<p className="truncate text-sm font-bold text-white">
-							{ISLAND_NODES[Math.min(unlockedIndex, ISLAND_NODES.length - 1)]?.title}
-						</p>
-					</div>
-					<Button variant="arcade" size="sm" onClick={() => navigate(APP_ROUTES.arcadeSession(unlockedIndex + 1))}>
-						Vào chơi
-					</Button>
-				</div>
-			</div>
-		</div>
+			{run && (
+				<section className="space-y-4 rounded-xl border border-arcade-glow/30 bg-white/5 p-5">
+					<h2 className="type-h2">{levels[level]?.name}</h2>
+					{puzzle ? (
+						<>
+							<p>Thử thách {run.stage + 1}/3 · Chọn {target.length} {rules[puzzle.rule][0]}{puzzle.kind === 'sequence' ? ' theo thứ tự tăng dần' : ''}.</p>
+							<div className="flex flex-wrap gap-3">
+								{puzzle.values.map((n) => (
+									<Button key={n} disabled={save.isPending} variant={picked.includes(n) ? 'arcade' : 'secondary'}
+										onClick={() => setPicked(picked.includes(n) ? picked.filter((x) => x !== n) : [...picked, n].slice(-target.length))}>
+										{n}
+									</Button>
+								))}
+							</div>
+							<p>Đã chọn {picked.join(' → ') || '—'}</p>
+							<Button variant="arcade" disabled={save.isPending || picked.length !== target.length} onClick={check}>Kiểm tra</Button>
+						</>
+					) : <Button disabled={save.isPending} variant="arcade" onClick={claim}>Mở rương</Button>}
+				</section>
+			)}
+		</main>
 	);
 }

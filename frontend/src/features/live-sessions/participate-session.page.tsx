@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { httpClient } from '@/shared/api/http-client';
 import { getGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
-import { getAccessToken } from '@/shared/auth/token-storage';
+import toast from 'react-hot-toast';
 import { realtimeClient } from '@/shared/realtime/realtime-client';
 import { cn } from '@/shared/lib/cn';
 import { Card, LoadError, ShellSkeleton } from '@/shared/ui';
@@ -18,17 +18,16 @@ export default function ParticipateSessionPage() {
 	const [selectedAnswerId, setSelectedAnswerId] = React.useState<number | null>(null);
 	const [submitted, setSubmitted] = React.useState(false);
 
-	const { data: session, isLoading, isError, refetch } = useLiveSessionQuery(sessionId, isGuest);
+	const { data: session, isLoading, isError, refetch } = useLiveSessionQuery(sessionId, isGuest, true);
 
 	React.useEffect(() => {
-		if (!isAuthenticated) return;
-		void realtimeClient.connect(getAccessToken).catch(() => {});
-		return realtimeClient.subscribe(() => {
-			setSubmitted(false);
-			setSelectedAnswerId(null);
-			void refetch();
-		});
-	}, [isAuthenticated, refetch]);
+		return realtimeClient.subscribe(() => { void refetch(); });
+	}, [refetch]);
+
+	React.useEffect(() => {
+		setSubmitted(Boolean(session?.answered));
+		setSelectedAnswerId(null);
+	}, [session?.currentQuestion?.questionId, session?.answered]);
 
 	if (isLoading) return <ShellSkeleton />;
 	if (isError || !session) {
@@ -48,18 +47,19 @@ export default function ParticipateSessionPage() {
 		try {
 			await httpClient.post(
 				`/quiz-sessions/${session.id}/answers`,
-				{ questionId: question.id, answerId },
+				{ questionId: question.questionId, answerId },
 				{ authMode: isGuest ? 'guest' : 'user', guestSessionId: session.id },
 			);
 		} catch {
 			setSubmitted(false);
+			toast.error('Chưa gửi được đáp án. Hãy thử lại.');
 		}
 	};
 
 	return (
 		<div className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-6 px-4 py-8">
 			{!question ? (
-				<Card className="bg-notebook-grid space-y-2 p-10 text-center">
+				<Card className="space-y-2 p-10 text-center">
 					<h1 className="type-h2 text-text-default">{session.quizTitle ?? 'Phòng thi Live'}</h1>
 					<p className="text-sm text-text-subtle">
 						{session.status === 'Ended' || session.status === 'Completed'

@@ -120,7 +120,7 @@ export default function QuizzesPage() {
 					<Pagination
 						page={page}
 						pageSize={pageSize}
-						totalItems={data.totalItems}
+						totalItems={data.totalCount}
 						onPageChange={(nextPage) => updateParams({ page: String(nextPage) }, false)}
 						onPageSizeChange={(nextSize) => updateParams({ pageSize: String(nextSize) })}
 					/>

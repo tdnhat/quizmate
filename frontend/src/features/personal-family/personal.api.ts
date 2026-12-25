@@ -21,7 +21,7 @@ export interface LinkedParentItem {
 }
 
 export interface FamilyInviteCodeResponse {
-	code: string;
+	inviteCode: string;
 	expiresAt: string;
 }
 
@@ -74,7 +74,7 @@ export function useChangePasswordMutation() {
 		mutationFn: async (payload: {
 			currentPassword: string;
 			newPassword: string;
-			confirmNewPassword: string;
+			confirmPassword: string;
 		}) => {
 			await httpClient.post('/auth/me/change-password', payload);
 		},
@@ -116,7 +116,7 @@ export function useAcceptInviteCodeMutation() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (code: string) => {
-			const res = await httpClient.post('/family/links/accept', { code });
+			const res = await httpClient.post('/family/links/accept', { inviteCode: code });
 			return res.data;
 		},
 		onSuccess: () => {

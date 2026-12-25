@@ -17,7 +17,7 @@ export function EmptyState({ variant, title, description, action, className }: E
 	return (
 		<div
 			className={cn(
-				'bg-notebook-grid flex flex-col items-center justify-center rounded-md border border-border-subtle px-6 py-12 text-center',
+				'flex flex-col items-center justify-center rounded-md border border-border-subtle bg-surface-default px-6 py-12 text-center',
 				className,
 			)}
 		>
