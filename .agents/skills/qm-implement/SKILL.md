@@ -30,11 +30,11 @@ Before editing, [track the work in Linear](../../../docs/workflow.md#implementat
 
 | Change | Starting point |
 | --- | --- |
-| .NET operation | [Conventions](../../../kb/architecture/coding-conventions.md), [CQRS](../../../kb/architecture/cqrs.md), [HTTP](../../../kb/architecture/api-endpoints.md) |
-| Data or access | [Persistence](../../../kb/architecture/persistence.md), [Permissions](../../../kb/patterns/permission-check.md), [Transactions](../../../kb/patterns/transaction-boundary.md) |
-| UI or client data | [Design system](../../../kb/architecture/frontend-design-system.md), [Frontend patterns](../../../kb/frontend/patterns/) |
+| .NET operation | [Conventions](../../../kb/backend/architecture/coding-conventions.md), [CQRS](../../../kb/backend/architecture/cqrs.md), [HTTP](../../../kb/backend/architecture/api-endpoints.md) |
+| Data or access | [Persistence](../../../kb/backend/architecture/persistence.md), [Permissions](../../../kb/backend/patterns/permission-check.md), [Transactions](../../../kb/backend/patterns/transaction-boundary.md) |
+| UI or client data | [Design system](../../../kb/frontend/architecture/frontend-design-system.md), [Frontend patterns](../../../kb/frontend/patterns/) |
 | Screen or interaction changes | Apply the [mandatory UI/UX guardrails](../../../docs/design-system/ui-ux-guardrails.md) before choosing controls. For editors, separate checklist results from inline errors and distinguish saved drafts from published versions. Revisit the relevant verification scenarios after editing. |
-| Background or live flow | [Jobs and realtime](../../../kb/architecture/jobs-and-realtime.md) |
+| Background or live flow | [Jobs and realtime](../../../kb/backend/architecture/jobs-and-realtime.md) |
 
 For UI edits follow the [Stitch workflow](../../../docs/workflow.md#ui-design-and-comparison). Reuse the confirmed reference or resolve gaps with qm-design before dependent edits. After editing, pass the rendered route and reference to qm-visual-qa.
 

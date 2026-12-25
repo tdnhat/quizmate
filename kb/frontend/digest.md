@@ -7,6 +7,8 @@ updated: 2026-12-25
 
 # QuizMate Frontend Digest
 
+[Knowledge base](../README.md) · [Shared contracts](../shared/README.md) · [Frontend areas](areas/) · [UI implementation](architecture/frontend-design-system.md)
+
 Greenfield React 19 + TypeScript + Vite 6 + Tailwind CSS v4 frontend using the **Light Cyan** design system (`frontend/README.md`).
 
 ## App Shell & Routing

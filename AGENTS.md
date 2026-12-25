@@ -30,7 +30,7 @@ Use only the requested planning stages. Reuse settled decisions and follow the [
 ## UI and release
 
 - Follow the [Stitch workflow](docs/workflow.md#ui-design-and-comparison) for screen and interaction changes. Resolve the design with qm-design before dependent edits, implement with qm-implement and compare the rendered result with qm-visual-qa. Reuse approved decisions. Feed the evidence into qm-verify.
-- For explicit website style extraction use [getdesign](.agents/skills/getdesign/SKILL.md). For interface wording use [taste-copywriting](.agents/skills/taste-copywriting/SKILL.md). Apply QuizMate terminology and localization.
+- Apply QuizMate terminology and localization to interface wording.
 - Use qm-release for [release work](docs/workflow.md#release). Check automatic deployment and migration triggers before any authorized action.
 
 ## Pattern discovery
@@ -39,10 +39,10 @@ Before adopting an unfamiliar pattern, library integration or architecture, chec
 
 ## Context and handoff
 
-- From the root run `python3 -B tools/kb.py area <key> --compact` or `fe-area <key> --compact`. Use `digest --list` or `fe-digest --list` then `--section <topic>` for missing context. Reuse relevant context in this session. Expand on uncertainty. Confirm behavior in source.
+- Choose a layer in [KB](kb/README.md). From the root run `python3 -B tools/kb.py area <key> --compact` or `fe-area <key> --compact`. Use `digest --list` or `fe-digest --list` then `--section <topic>` for missing context. Reuse relevant context in this session. Expand on uncertainty. Confirm behavior in source.
 - For cross-stack work trace one user action end to end. Review retries and recovery for realtime or jobs.
 - Follow the nearest maintained example. Use the [documentation map](docs/README.md) and [glossary](glossary.md) for targeted lookups. Skip historical plans, previous QA runs and whole generated catalogs by default.
-- For schema, backfills or snapshots consult [EF migrations](kb/patterns/ef-migration.md). For autosave, publication or runtime revisions consult [draft and publish](kb/patterns/draft-publish.md). Apply these boundaries during planning and review too.
+- For schema, backfills or snapshots consult [EF migrations](kb/backend/patterns/ef-migration.md). For autosave, publication or runtime revisions consult [draft and publish](kb/shared/patterns/draft-publish.md). Apply these boundaries during planning and review too.
 - Keep scope and stable AC IDs in Linear. Consult the [workflow](docs/workflow.md) for lifecycle questions. Update changed KB behavior. For indexed facts run `python3 -B tools/kb.py generate`, inspect the diff and run `python3 -B tools/kb.py check`. Never hand-edit catalogs.
 - Report each AC once with [evidence and verdict](docs/verification.md#delivery-record), contract changes and risks. Distinguish local work, merge and release.
 

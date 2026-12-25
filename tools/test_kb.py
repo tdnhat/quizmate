@@ -130,13 +130,13 @@ class KbScannerAndCheckTests(unittest.TestCase):
         kb.ROOT = root
         kb.BACKEND = root / "backend"
         kb.KB = root / "kb"
-        kb.CATALOG = kb.KB / "api" / "catalog.json"
-        kb.DTOS = kb.KB / "api" / "dtos.json"
-        kb.OVERLAY = kb.KB / "api" / "overlay.json"
-        kb.DB_CATALOG = kb.KB / "db" / "catalog.json"
-        kb.REFERENCES = kb.KB / "areas" / "references.json"
-        kb.METRICS = kb.KB / "areas" / "metrics.json"
-        kb.INDEX = kb.KB / "index" / "kb-index.json"
+        kb.CATALOG = kb.KB / "shared" / "api" / "catalog.json"
+        kb.DTOS = kb.KB / "shared" / "api" / "dtos.json"
+        kb.OVERLAY = kb.KB / "shared" / "api" / "overlay.json"
+        kb.DB_CATALOG = kb.KB / "backend" / "db" / "catalog.json"
+        kb.REFERENCES = kb.KB / "backend" / "areas" / "references.json"
+        kb.METRICS = kb.KB / "backend" / "areas" / "metrics.json"
+        kb.INDEX = kb.KB / "shared" / "index" / "kb-index.json"
 
     def _write(self, root: Path, rel_path: str, content: str):
         p = root / rel_path
@@ -382,11 +382,11 @@ public sealed record NestedItem(string Label);
             root = Path(tmp)
             self._point_to_temp(root)
             self._write(root, "backend/QuizMate.Api/Controllers/PingController.cs", "namespace QuizMate.Api.Controllers;\n[Route(\"api/ping\")]\npublic sealed class PingController : ControllerBase { [HttpGet] public string Get() => \"ok\"; }\n")
-            self._write(root, "kb/digest.md", "# Digest\n\nSee `backend/does/not/exist.cs`.\n")
-            self._write(root, "kb/api/overlay.json", json.dumps({"operations": {"Missing.Op": {"status": "legacy"}}}) + "\n")
+            self._write(root, "kb/backend/digest.md", "# Digest\n\nSee `backend/does/not/exist.cs`.\n")
+            self._write(root, "kb/shared/api/overlay.json", json.dumps({"operations": {"Missing.Op": {"status": "legacy"}}}) + "\n")
             self._write(
                 root,
-                "kb/patterns/bad.md",
+                "kb/backend/patterns/bad.md",
                 "---\nkind: pattern\nname: wrong-name\n---\n\nbody\n",
             )
             buf = io.StringIO()

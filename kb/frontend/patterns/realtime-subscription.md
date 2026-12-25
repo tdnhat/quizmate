@@ -4,7 +4,7 @@ name: realtime-subscription
 applies_to: [live-sessions]
 exemplar: [frontend/src/shared/realtime/realtime-client.ts, frontend/src/features/live-sessions/host-session.page.tsx]
 target: "SignalR hub lifecycle and typed numeric message codes"
-related: [patterns/realtime-push]
+related: [backend/patterns/realtime-push]
 owner: frontend
 status: as-built
 updated: 2026-12-25

@@ -13,7 +13,7 @@ Start with the approved criteria or bug reproduction. Choose only relevant check
 | API or persistence | Verify role, ownership, invalid or stale writes, response and persisted state. Check compatibility and rollback when data changes. |
 | Studio publication | Distinguish draft and published IDs. Confirm completion, refresh and the next edit. Queue acceptance alone is insufficient. |
 | Realtime or jobs | Check duplicate delivery, delayed completion, reconnect and authoritative read-back as applicable. |
-| UI | Check relevant roles, viewport, keyboard, focus and loading, empty, error and success states. Follow the [UI review guide](../kb/architecture/frontend-ui-review.md). |
+| UI | Check relevant roles, viewport, keyboard, focus and loading, empty, error and success states. Follow the [UI review guide](../kb/frontend/architecture/frontend-ui-review.md). |
 | Refactor or rollout | Compare preserved contracts or record each required route, environment and exception. Link the previous baseline. |
 
 For UI changes include the [visual comparison](../.agents/skills/qm-visual-qa/SKILL.md) reference, observed route and state, viewport, theme and approved differences. Distinguish direct Stitch comparisons from checks against component rules.

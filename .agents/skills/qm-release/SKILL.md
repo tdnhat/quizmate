@@ -12,7 +12,7 @@ Follow [shared rules](../../../AGENTS.md).
 Default to read-only. Resolve [QM child IDs](../../../docs/workflow.md#linear-identifiers) from the release commits and PRs. Identify the exact revision, target environment, merge and CI evidence, pending AC, waivers and owner. Compare the [deployment guide](../../../docs/container-deployment.md) with the current [release workflow](../../../.github/workflows/release.yml) and its called workflows. Check whether a run already exists.
 
 - A push to main triggers Release. Manual dispatch on main also runs the backend migration path. Render may deploy independently. Check compatibility while old and new clients, API and schema coexist.
-- For data changes consult [migration guidance](../../../kb/patterns/ef-migration.md). Verify target alignment without exposing secrets, backup evidence, restore feasibility and rollback compatibility.
+- For data changes consult [migration guidance](../../../kb/backend/patterns/ef-migration.md). Verify target alignment without exposing secrets, backup evidence, restore feasibility and rollback compatibility.
 - Identify the prior working artifacts, rollback owner and stop conditions. If reverting the app would break the schema, document a forward repair or approved recovery plan.
 
 ## Execute only within authorization

@@ -4,13 +4,13 @@
 | --- | --- |
 | How do I take a Linear issue through delivery? | [Issue IDs](workflow.md#linear-identifiers) · [Epic and child issues](workflow.md#epics-and-issues) · [Self-review](workflow.md#self-review-and-cleanup) · [Quizmate issues](https://linear.app/quizmate/team/QM/all) |
 | Which rules and workflows apply? | [Root instructions and task selector](../AGENTS.md) · [Domain terms](../glossary.md) |
-| How does a feature work? | [Backend digest](../kb/digest.md) · [Frontend digest](../kb/frontend/digest.md) · [KB schemas and retrieval](../kb/README.md) |
-| Where are implementation examples? | [Backend patterns](../kb/patterns/) · [Frontend setup](../frontend/README.md) · [Architecture](../kb/architecture/overview.md) |
-| Which UI rules apply? | [Visual standard](design-system/README.md) · [Interaction rules](design-system/README.md#consistency-rules) · [Runtime components](../kb/architecture/frontend-design-system.md) · [UI review](../kb/architecture/frontend-ui-review.md) |
+| How does a feature work? | [Backend digest](../kb/backend/digest.md) · [Frontend digest](../kb/frontend/digest.md) · [KB schemas and retrieval](../kb/README.md) |
+| Where are implementation examples? | [Backend patterns](../kb/backend/patterns/) · [Frontend setup](../frontend/README.md) · [Architecture](../kb/backend/architecture/overview.md) |
+| Which UI rules apply? | [Visual standard](design-system/README.md) · [Interaction rules](design-system/README.md#consistency-rules) · [Runtime components](../kb/frontend/architecture/frontend-design-system.md) · [UI review](../kb/frontend/architecture/frontend-ui-review.md) |
 | How do I verify a change? | [Acceptance checklist](verification.md) · [Visual capture tools](../tools/redesign/README.md) · [Deployment](container-deployment.md) |
-| What is available in Arcade? | [Student routes and prototypes](arcade/README.md) · [Backend](../kb/areas/arcade.md) · [Frontend](../kb/frontend/areas/arcade.md) |
-| Where is the rationale? | [Decision index](../kb/architecture/decisions.md) · [ADRs](adr/) |
-| What changed? | [Changelog](../CHANGELOG.md) · [API history](../kb/api/changes.md) |
+| What is available in Arcade? | [Student routes and prototypes](arcade/README.md) · [Backend](../kb/backend/areas/arcade.md) · [Frontend](../kb/frontend/areas/arcade.md) |
+| Where is the rationale? | [Decision index](../kb/shared/architecture/decisions.md) · [ADRs](adr/) |
+| What changed? | [Changelog](../CHANGELOG.md) · [API history](../kb/shared/api/changes.md) |
 
 ## QuizMate documentation standard
 

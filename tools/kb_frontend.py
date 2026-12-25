@@ -4,7 +4,7 @@ Imported by `tools/kb.py`; not run on its own. Generates, under `kb/frontend/`:
 
   components.json   every exported component, hook, context and provider, with its importers (dead code has none)
   routes.json       the composed React Router table: path -> element -> file, layouts and auth gate around it
-  api/usage.json    every HTTP call site joined to a backend operationId from kb/api/catalog.json, the operations
+  api/usage.json    every HTTP call site joined to a backend operationId from kb/shared/api/catalog.json, the operations
                     no frontend code calls, and the realtime message codes each file handles
   areas.json        metrics per frontend area (files, lines, hooks, Query use, raw palette classes, dead exports)
 

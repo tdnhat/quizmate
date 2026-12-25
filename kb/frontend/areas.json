@@ -4,11 +4,12 @@
     "app-shell": {
       "metrics": {
         "files": 8,
-        "lines": 1721,
+        "lines": 1724,
         "filesOver300": 3,
         "components": 6,
         "useQuery": 1,
         "useState": 11,
+        "toast": 1,
         "filesWithVietnamese": 5
       },
       "folders": [
@@ -24,15 +25,15 @@
     },
     "shared": {
       "metrics": {
-        "files": 33,
-        "lines": 2278,
+        "files": 34,
+        "lines": 2294,
         "components": 32,
         "hooks": 4,
         "useQuery": 1,
         "useState": 1,
         "httpCallSites": 2,
         "hexClasses": 2,
-        "filesWithVietnamese": 10,
+        "filesWithVietnamese": 11,
         "testFiles": 3,
         "unusedExports": 2
       },
@@ -44,6 +45,7 @@
         "shared/constants",
         "shared/hooks",
         "shared/lib",
+        "shared/quiz-access.ts",
         "shared/realtime",
         "shared/ui",
         "test/setup.ts",
@@ -53,7 +55,7 @@
     "admin": {
       "metrics": {
         "files": 5,
-        "lines": 808,
+        "lines": 806,
         "components": 4,
         "hooks": 9,
         "useQuery": 7,
@@ -69,17 +71,16 @@
     },
     "arcade": {
       "metrics": {
-        "files": 7,
-        "lines": 832,
+        "files": 8,
+        "lines": 692,
         "components": 6,
         "hooks": 8,
         "useQuery": 6,
         "useMutation": 2,
-        "useState": 9,
-        "httpCallSites": 8,
-        "toast": 5,
-        "hexClasses": 1,
-        "filesWithVietnamese": 7
+        "useState": 5,
+        "httpCallSites": 9,
+        "toast": 4,
+        "filesWithVietnamese": 8
       },
       "folders": [
         "features/arcade"
@@ -88,13 +89,13 @@
     "assignments": {
       "metrics": {
         "files": 6,
-        "lines": 753,
+        "lines": 815,
         "components": 5,
-        "hooks": 7,
+        "hooks": 8,
         "useQuery": 5,
-        "useMutation": 4,
-        "useState": 5,
-        "httpCallSites": 9,
+        "useMutation": 5,
+        "useState": 8,
+        "httpCallSites": 10,
         "toast": 3,
         "filesWithVietnamese": 5
       },
@@ -105,7 +106,7 @@
     "auth-public": {
       "metrics": {
         "files": 7,
-        "lines": 1064,
+        "lines": 1089,
         "components": 7,
         "useQuery": 2,
         "useMutation": 4,
@@ -137,7 +138,7 @@
     "discover": {
       "metrics": {
         "files": 9,
-        "lines": 1334,
+        "lines": 1339,
         "components": 7,
         "hooks": 14,
         "useQuery": 13,
@@ -154,14 +155,15 @@
     "learning": {
       "metrics": {
         "files": 7,
-        "lines": 1452,
+        "lines": 1488,
         "filesOver300": 1,
         "components": 5,
         "hooks": 10,
         "useQuery": 7,
         "useMutation": 3,
-        "useState": 11,
+        "useState": 12,
         "httpCallSites": 10,
+        "toast": 1,
         "filesWithVietnamese": 6
       },
       "folders": [
@@ -172,16 +174,15 @@
     "live-sessions": {
       "metrics": {
         "files": 7,
-        "lines": 725,
+        "lines": 764,
         "components": 6,
         "hooks": 6,
         "useQuery": 4,
         "useMutation": 4,
         "useState": 11,
-        "httpCallSites": 11,
-        "toast": 2,
-        "filesWithVietnamese": 6,
-        "silentCatches": 1
+        "httpCallSites": 13,
+        "toast": 3,
+        "filesWithVietnamese": 6
       },
       "folders": [
         "features/live-sessions"
@@ -190,7 +191,7 @@
     "personal-family": {
       "metrics": {
         "files": 5,
-        "lines": 1114,
+        "lines": 1116,
         "filesOver300": 1,
         "components": 4,
         "hooks": 14,
@@ -198,7 +199,7 @@
         "useMutation": 9,
         "useState": 22,
         "httpCallSites": 14,
-        "toast": 11,
+        "toast": 12,
         "filesWithVietnamese": 4
       },
       "folders": [
@@ -208,7 +209,7 @@
     "studio": {
       "metrics": {
         "files": 6,
-        "lines": 1573,
+        "lines": 1586,
         "filesOver300": 2,
         "components": 5,
         "hooks": 11,
