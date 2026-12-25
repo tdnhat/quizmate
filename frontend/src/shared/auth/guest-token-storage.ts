@@ -1,42 +1,40 @@
-export interface GuestSessionData {
-	sessionId: number;
-	joinCode: string;
-	guestId: string;
-	displayName: string;
+interface GuestSessionEntry {
 	token: string;
-	expiresAt: string;
+	participantId?: number;
+	displayName?: string;
 }
 
-const storageKey = (sessionId: number) => `quizmate:guest-session:${sessionId}`;
+function keyFor(sessionId: number): string {
+	return `quizmate:guest-session:${sessionId}`;
+}
 
-export function saveGuestSession(data: GuestSessionData): void {
+export function getGuestSession(sessionId: number): GuestSessionEntry | null {
 	try {
-		window.sessionStorage.setItem(storageKey(data.sessionId), JSON.stringify(data));
-	} catch (error) {
-		console.error('Failed to save guest session:', error);
+		const raw = window.sessionStorage.getItem(keyFor(sessionId));
+		if (!raw) return null;
+		const parsed = JSON.parse(raw) as Partial<GuestSessionEntry>;
+		if (typeof parsed.token !== 'string' || !parsed.token) return null;
+		return {
+			token: parsed.token,
+			participantId: parsed.participantId,
+			displayName: parsed.displayName,
+		};
+	} catch {
+		return null;
 	}
 }
 
-export function getGuestSession(sessionId: number): GuestSessionData | null {
+export function setGuestSession(sessionId: number, entry: GuestSessionEntry): void {
 	try {
-		const raw = window.sessionStorage.getItem(storageKey(sessionId));
-		if (!raw) return null;
-
-		const parsed = JSON.parse(raw) as GuestSessionData;
-		if (!parsed.token || !parsed.expiresAt || Date.parse(parsed.expiresAt) <= Date.now()) {
-			window.sessionStorage.removeItem(storageKey(sessionId));
-			return null;
-		}
-		return parsed;
+		window.sessionStorage.setItem(keyFor(sessionId), JSON.stringify(entry));
 	} catch {
-		window.sessionStorage.removeItem(storageKey(sessionId));
-		return null;
+		// Ignore storage errors
 	}
 }
 
 export function clearGuestSession(sessionId: number): void {
 	try {
-		window.sessionStorage.removeItem(storageKey(sessionId));
+		window.sessionStorage.removeItem(keyFor(sessionId));
 	} catch {
 		// Ignore storage errors
 	}

@@ -4530,6 +4530,16 @@
         {
           "name": "IsPassed",
           "type": "bool"
+        },
+        {
+          "name": "TeacherFeedback",
+          "type": "string?",
+          "column": "teacher_feedback"
+        },
+        {
+          "name": "FeedbackUpdatedAt",
+          "type": "DateTime?",
+          "column": "feedback_updated_at"
         }
       ],
       "inherited_columns": [

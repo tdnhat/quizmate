@@ -36,10 +36,10 @@
     },
     "question-bank": {
       "controllers": 1,
-      "operations": 5,
+      "operations": 6,
       "compatibility_routes": 0,
       "commands": 5,
-      "queries": 2,
+      "queries": 3,
       "entities": 2,
       "events": 0,
       "jobs": 0,
@@ -80,9 +80,9 @@
     },
     "results": {
       "controllers": 1,
-      "operations": 6,
+      "operations": 7,
       "compatibility_routes": 0,
-      "commands": 2,
+      "commands": 3,
       "queries": 4,
       "entities": 3,
       "events": 1,
@@ -91,10 +91,10 @@
     },
     "analytics": {
       "controllers": 1,
-      "operations": 8,
+      "operations": 10,
       "compatibility_routes": 0,
       "commands": 4,
-      "queries": 6,
+      "queries": 8,
       "entities": 3,
       "events": 0,
       "jobs": 5,
@@ -146,7 +146,7 @@
       "tests": 0
     },
     "QuizMate.Contracts": {
-      "cs_files": 100,
+      "cs_files": 106,
       "migrations": 0,
       "tests": 0
     },
@@ -156,8 +156,8 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 160,
-      "migrations": 18,
+      "cs_files": 162,
+      "migrations": 19,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {

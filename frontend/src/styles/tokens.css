@@ -1,150 +1,77 @@
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/500.css';
-@import '@fontsource/be-vietnam-pro/600.css';
-@import '@fontsource/be-vietnam-pro/700.css';
-:root {
-	--grid-minor: #d9ecf4;
-	--grid-major: #a9d5e6;
-	--grid-margin: #e89b9b;
-	--doodle-cyan: var(--brand-default);
-	--doodle-amber: #d97706;
-	--doodle-sage: var(--success-default);
-	--oli-cell-sm: 16px;
-	--oli-cell-md: 20px;
-	--oli-cell-lg: 24px;
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource-variable/jetbrains-mono";
 
-	--space-section: var(--space-8);
-	--duration-instant: 80ms;
-	--duration-fast: 140ms;
-	--duration-base: 200ms;
-	--duration-slow: 320ms;
-	--font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-	--space-0: 0;
-	--space-1: 4px;
-	--space-2: 8px;
-	--space-3: 12px;
-	--space-4: 16px;
-	--space-5: 20px;
-	--space-6: 24px;
-	--space-8: 32px;
-	--space-10: 40px;
-	--space-12: 48px;
-	--space-16: 64px;
-	--space-inline-xs: var(--space-1);
-	--space-inline-sm: var(--space-2);
-	--space-stack-sm: var(--space-3);
-	--space-stack-md: var(--space-4);
-	--space-stack-lg: var(--space-6);
-	--space-page-x-mobile: var(--space-4);
-	--space-page-x-desktop: var(--space-8);
-	--radius-none: 0;
-	--primitive-radius-full: 9999px;
-	/* QuizMate — Light Cyan palette (from Stitch DESIGN.md) */
+:root {
+	/* Brand (Cyan duy nhất — Light Mode Only) */
+	--brand-strong: #005a71;
+	--brand-default: #0e7490;
+	--brand-subtle: #def4ff;
+	--on-brand-strong: #ffffff;
+	--on-brand-default: #ffffff;
+	--on-brand-subtle: #003544;
+	--focus-ring: #0e7490;
+
+	/* Neutrals */
 	--background-default: #f7fafc;
-	--background-sunken: #f1f4f6;
 	--surface-default: #ffffff;
+	--surface-subtle: #f1f4f6;
 	--surface-muted: #e6e8eb;
-	--scrim: rgb(24 28 30 / 35%);
-	--popover: var(--surface-default);
 	--text-default: #181c1e;
 	--text-subtle: #3f484c;
 	--text-muted: #6f787d;
-	--brand-default: #0e7490;
-	--brand-strong: #005a71;
-	--text-on-brand: #ffffff;
-	--brand-subtle: #def4ff;
-	--brand-on-subtle: #003544;
-	--border-default: #e2e8ec;
 	--border-control: #c5d0d6;
-	--focus-ring: var(--brand-default);
-	--danger-default: #ba1a1a;
-	--danger-subtle: #ffdad6;
-	--danger-hover: #93000a;
-	--destructive: var(--danger-default);
-	--success-default: #15803d;
-	--success-subtle: #dcfce7;
-	--attention-default: #b45309;
-	--warning-subtle: #fef3c7;
-	--grid-line: color-mix(in srgb, var(--brand-default) 12%, transparent);
-	--success-on-subtle: #14532d;
-	--warning-on-subtle: #78350f;
-	--font-family-display: 'Plus Jakarta Sans Variable', 'Be Vietnam Pro', system-ui, sans-serif;
-	--font-family-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-	--size-display: 2.75rem;
-	--type-display: 800 var(--size-display)/3.25rem var(--font-family-display);
-	--type-h1: 700 2rem/2.5rem var(--font-family-display);
-	--type-h2: 700 1.375rem/1.875rem var(--font-family-display);
-	--type-h3: 700 1.125rem/1.625rem var(--font-family-display);
-	--type-question: 700 1.25rem/1.875rem var(--font-family-display);
-	--type-body: 400 0.9375rem/1.5rem var(--font-family-sans);
-	--type-small: 400 0.8125rem/1.25rem var(--font-family-sans);
-	--type-caption: 600 0.75rem/1rem var(--font-family-sans);
-	--type-numeric: 600 0.9375rem/1.25rem var(--font-family-mono);
-	--primitive-radius-sm: 12px;
-	--primitive-radius-md: 20px;
-	--radius-control: var(--primitive-radius-sm);
-	--radius-container: var(--primitive-radius-md);
-	--radius-pill: var(--primitive-radius-full);
-	--radius-hero: 24px;
-	--radius-overlay: 16px;
-	--control-target: 44px;
-	--page-width: 74rem;
-	--duration-press: 120ms;
-	--duration-celebrate: 540ms;
-	--elevation-raised: none;
-	--elevation-overlay: 0 8px 24px -4px rgb(24 28 30 / 8%);
-	--hero-surface: #003544;
-	--hero-glow: #0e7490;
-	--hero-text: #ffffff;
-	--hero-accent: #81d1f0;
-	--hero-highlight: #ffdcbd;
-	--hero-secondary: #d3f1ff;
-	--hero-action: #81d1f0;
-	--hero-on-action: #003544;
+	--border-subtle: #e2e8ec;
 
-	/* Resolve Studio aliases here so its portals and editor share the same palette. */
-	--studio-bg-deep: var(--background-sunken);
-	--studio-bg: var(--background-default);
-	--studio-surface-subtle: var(--background-default);
-	--studio-surface: var(--surface-default);
-	--studio-hover: var(--surface-muted);
-	--studio-overlay: var(--surface-default);
-	--studio-border: var(--border-default);
-	--studio-border-strong: var(--border-control);
-	--studio-ink: var(--text-default);
-	--studio-ink-muted: var(--text-subtle);
-	--studio-ink-subtle: var(--text-muted);
-	--studio-accent: var(--brand-default);
-	--studio-accent-hover: var(--brand-strong);
-	--studio-accent-bright: var(--brand-on-subtle);
-	--studio-accent-soft: var(--brand-subtle);
-	--studio-accent-border: var(--brand-default);
-	--studio-error: var(--danger-default);
-	--studio-error-soft: var(--danger-subtle);
-	--studio-error-border: var(--danger-default);
-	--studio-warning: var(--attention-default);
-	--studio-warning-soft: var(--warning-subtle);
-	--studio-warning-border: var(--attention-default);
-	--studio-success: var(--success-default);
-	--studio-success-soft: var(--success-subtle);
-	--studio-success-border: var(--success-default);
-	--mastery-1: #def4ff;
-	--mastery-2: #a5e3fc;
-	--mastery-3: #38bdf8;
-	--mastery-4: #0e7490;
-	--mastery-5: #005a71;
-	@media (max-width: 47.99rem) {
-		--space-section: var(--space-6);
-		--size-display: 1.875rem;
-		--type-display: 800 var(--size-display)/2.375rem var(--font-family-display);
-		--type-h1: 700 1.5rem/2rem var(--font-family-display);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		--duration-instant: 0ms;
-		--duration-fast: 0ms;
-		--duration-base: 0ms;
-		--duration-slow: 0ms;
-		--duration-press: 0ms;
-		--duration-celebrate: 0ms;
-	}
+	/* Semantic Status */
+	--success-default: #15803d;
+	--success-container: #dcfce7;
+	--on-success-container: #14532d;
+	--warning-default: #b45309;
+	--warning-container: #fef3c7;
+	--on-warning-container: #78350f;
+	--danger-default: #ba1a1a;
+	--danger-container: #ffdad6;
+	--on-danger-container: #93000a;
+	--danger-foreground: var(--on-danger-container);
+
+	/* Notebook Grid Accent (A4: global light background override per light-cyan.md) */
+	--grid-minor: #d9ecf4;
+	--grid-major: #a9d5e6;
+
+	/* Arcade Web-Game Surface (exception for 04 Arcade stages) */
+	--arcade-stage-deep: #072a36;
+	--arcade-stage-mid: #0b3c4d;
+	--arcade-nav-bg: #06222c;
+	--arcade-glow: #22d3ee;
+	--arcade-star: #f59e0b;
+	--arcade-coin: #fbbf24;
+	--arcade-heart: #f43f5e;
+
+	/* Radius */
+	--radius-sm: 8px;
+	--radius-control: 12px;
+	--radius-md: 16px;
+	--radius-lg: 20px;
+	--radius-xl: 24px;
+
+	/* Elevation & Overlay */
+	--shadow-overlay: 0 12px 32px -8px rgba(24, 28, 30, 0.14);
+	--scrim: rgba(24, 28, 30, 0.35);
+
+	/* Layout Dimensions */
+	--sidebar-width: 256px;
+	--tablet-rail-width: 72px;
+	--topbar-height-desktop: 64px;
+	--topbar-height-mobile: 56px;
+	--bottom-nav-height: 64px;
+	--page-max-width: 1200px;
+
+	/* Typography */
+	--font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+	--font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+	--font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 }

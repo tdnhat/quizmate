@@ -47,7 +47,7 @@ Use `python3 -B tools/kb.py check-docs` for local Markdown paths, heading links 
 
 ## Frontend area keys
 
-The [frontend digest](frontend/digest.md#4-areas) owns the area list and backend mappings. For a new feature add its key to `FEATURE_AREAS` in [the scanner](../tools/kb_frontend.py), a page under `frontend/areas/` and a digest entry. The scanner builds `AREA_PREFIXES` from these keys plus shell and shared paths.
+The [frontend digest](frontend/digest.md) owns the area list and backend mappings. For a new feature add its key to `FEATURE_AREAS` in [the scanner](../tools/kb_frontend.py), a page under `frontend/areas/` and a digest entry. The scanner builds `AREA_PREFIXES` from these keys plus shell and shared paths.
 
 ## Layout
 

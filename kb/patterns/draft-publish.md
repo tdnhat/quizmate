@@ -12,7 +12,7 @@ updated: 2026-12-19
 
 ## When
 
-Changing authoring, autosave, publication or runtime revision selection. Trace the editable ID, published ID, concurrency token and tracking ID through [Studio](../frontend/areas/quiz-studio.md), save response, executor and each reader.
+Changing authoring, autosave, publication or runtime revision selection. Trace the editable ID, published ID, concurrency token and tracking ID through [Studio](../frontend/areas/studio.md), save response, executor and each reader.
 
 ## Exemplar
 

@@ -1,7 +1,13 @@
-import { language } from '@/lib/language';
-import '@/styles/tailwind.css';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from '@/app/app';
+import { RouterProvider } from 'react-router-dom';
+import { router } from './app/router';
+import './styles/tokens.css';
+import './styles/theme.css';
+import './styles/tailwind.css';
 
-document.documentElement.lang = language;
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+	<StrictMode>
+		<RouterProvider router={router} />
+	</StrictMode>,
+);

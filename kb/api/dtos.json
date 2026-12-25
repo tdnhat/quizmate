@@ -19,6 +19,43 @@
         }
       ]
     },
+    "AdminDashboardResponse": {
+      "file": "backend/QuizMate.Contracts/Analytics/Responses/AdminDashboardResponse.cs",
+      "fields": [
+        {
+          "name": "PublicQuizzesCount",
+          "type": "int"
+        },
+        {
+          "name": "PublicQuizzesWeeklyDelta",
+          "type": "int"
+        },
+        {
+          "name": "AttemptsLast30Days",
+          "type": "int"
+        },
+        {
+          "name": "PassRateLast30Days",
+          "type": "double"
+        },
+        {
+          "name": "ActiveUsersByRole",
+          "type": "Dictionary<string, int>"
+        },
+        {
+          "name": "CurriculumTopicsCount",
+          "type": "int"
+        },
+        {
+          "name": "PendingApprovalCount",
+          "type": "int"
+        },
+        {
+          "name": "ReportedQuizzesCount",
+          "type": "int"
+        }
+      ]
+    },
     "AiConversationDetailsResponse": {
       "file": "backend/QuizMate.Contracts/AiChat/Responses/AiConversationDetailsResponse.cs",
       "fields": [
@@ -197,6 +234,10 @@
         {
           "name": "Action",
           "type": "string?"
+        },
+        {
+          "name": "QuestionIndices",
+          "type": "List<int>?"
         }
       ]
     },
@@ -2780,6 +2821,65 @@
         }
       ]
     },
+    "MatrixAvailabilityCell": {
+      "file": "backend/QuizMate.Contracts/QuestionBank/Responses/MatrixAvailabilityResponse.cs",
+      "fields": [
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "CognitiveLevel",
+          "type": "string"
+        },
+        {
+          "name": "AvailableCount",
+          "type": "int"
+        }
+      ]
+    },
+    "MatrixAvailabilityRequest": {
+      "file": "backend/QuizMate.Contracts/QuestionBank/Requests/MatrixAvailabilityRequest.cs",
+      "fields": [
+        {
+          "name": "SubjectId",
+          "type": "int"
+        },
+        {
+          "name": "Scope",
+          "type": "string?"
+        },
+        {
+          "name": "QuestionType",
+          "type": "QuestionType?"
+        },
+        {
+          "name": "TopicIds",
+          "type": "List<int>?"
+        }
+      ]
+    },
+    "MatrixAvailabilityResponse": {
+      "file": "backend/QuizMate.Contracts/QuestionBank/Responses/MatrixAvailabilityResponse.cs",
+      "fields": [
+        {
+          "name": "SubjectId",
+          "type": "int"
+        },
+        {
+          "name": "Scope",
+          "type": "string"
+        },
+        {
+          "name": "Cells",
+          "type": "List<MatrixAvailabilityCell>"
+        },
+        {
+          "name": "TotalAvailable",
+          "type": "int"
+        }
+      ]
+    },
     "MistakeEntryResponse": {
       "file": "backend/QuizMate.Contracts/Analytics/Responses/AnalyticsResponses.cs",
       "fields": [
@@ -4234,6 +4334,14 @@
           "type": "int"
         },
         {
+          "name": "TeacherFeedback",
+          "type": "string?"
+        },
+        {
+          "name": "FeedbackUpdatedAt",
+          "type": "DateTime?"
+        },
+        {
           "name": "ScoreOnly",
           "type": "bool"
         },
@@ -5145,6 +5253,39 @@
       ],
       "base": "QuizSummaryResponse"
     },
+    "TeacherDashboardResponse": {
+      "file": "backend/QuizMate.Contracts/Analytics/Responses/TeacherDashboardResponse.cs",
+      "fields": [
+        {
+          "name": "ActiveClassCount",
+          "type": "int"
+        },
+        {
+          "name": "TotalStudents",
+          "type": "int"
+        },
+        {
+          "name": "WeeklySubmissions",
+          "type": "int"
+        },
+        {
+          "name": "WeeklySubmissionsDeltaPercent",
+          "type": "double"
+        },
+        {
+          "name": "OpenAssignmentCount",
+          "type": "int"
+        },
+        {
+          "name": "PendingJoinRequestsCount",
+          "type": "int"
+        },
+        {
+          "name": "WeakTopicsCount",
+          "type": "int"
+        }
+      ]
+    },
     "TeacherProfileResponse": {
       "file": "backend/QuizMate.Contracts/Account/Responses/FamilyResponses.cs",
       "fields": [
@@ -5748,6 +5889,32 @@
         {
           "name": "IsPublic",
           "type": "bool"
+        }
+      ]
+    },
+    "UpdateResultFeedbackRequest": {
+      "file": "backend/QuizMate.Contracts/Results/Requests/UpdateResultFeedbackRequest.cs",
+      "fields": [
+        {
+          "name": "Feedback",
+          "type": "string?"
+        }
+      ]
+    },
+    "UpdateResultFeedbackResponse": {
+      "file": "backend/QuizMate.Contracts/Results/Responses/UpdateResultFeedbackResponse.cs",
+      "fields": [
+        {
+          "name": "ResultId",
+          "type": "int"
+        },
+        {
+          "name": "TeacherFeedback",
+          "type": "string?"
+        },
+        {
+          "name": "FeedbackUpdatedAt",
+          "type": "DateTime?"
         }
       ]
     },

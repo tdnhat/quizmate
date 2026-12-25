@@ -1,126 +1,189 @@
-'use client';
-
-import { UI_MESSAGES } from './ui-messages.const';
 import * as React from 'react';
-import * as DialogPrimitive from '@ui-sdk/react/dialog';
-import { XIcon } from 'lucide-react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { cn } from '@/shared/lib/cn';
+import { Button } from './button';
+import { IconButton } from './icon-button';
 
-import { cn } from '@/lib/cn';
+export const Dialog = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
+export const DialogClose = DialogPrimitive.Close;
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
-	return <DialogPrimitive.Dialog data-slot="dialog" {...props} />;
-}
-
-function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.DialogTrigger>) {
-	return <DialogPrimitive.DialogTrigger data-slot="dialog-trigger" {...props} />;
-}
-
-function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.DialogClose>) {
-	return <DialogPrimitive.DialogClose data-slot="dialog-close" {...props} />;
-}
-
-function DialogOverlay({
-	className,
-	...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogBackdrop>) {
+function DragHandle() {
 	return (
-		<DialogPrimitive.DialogBackdrop
-			data-slot="dialog-overlay"
-			className={cn(
-				'motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 z-50 bg-(--scrim)',
-				className,
-			)}
-			{...props}
-		/>
+		<div className="flex justify-center pt-2 pb-1 md:hidden" aria-hidden="true">
+			<span className="h-1.5 w-10 rounded-full bg-border-control" />
+		</div>
 	);
 }
 
-function DialogContent({
-	className,
-	children,
-	...props
-}: Omit<React.ComponentProps<typeof DialogPrimitive.DialogContent>, 'children'> & {
-	children?: React.ReactNode;
-}) {
-	return (
-		<>
-			<DialogOverlay />
-			<DialogPrimitive.DialogContent
-				data-slot="dialog-content"
+export interface DialogContentProps
+	extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+	title: string;
+	description?: string;
+	footer?: React.ReactNode;
+	size?: 'sm' | 'md' | 'lg';
+}
+
+const dialogSizeMap = {
+	sm: 'md:max-w-[420px]',
+	md: 'md:max-w-[560px]',
+	lg: 'md:max-w-[720px]',
+};
+
+/**
+ * Responsive Dialog: transforms into a Bottom Sheet with drag handle on mobile (<768px)
+ * and uses the Light Cyan scrim `rgba(24, 28, 30, 0.35)`.
+ */
+export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
+	({ title, description, footer, size = 'md', children, className, ...props }, ref) => (
+		<DialogPrimitive.Portal>
+			<DialogPrimitive.Overlay className="scrim-overlay fixed inset-0 z-50 backdrop-blur-[1px]" />
+			<DialogPrimitive.Content
+				ref={ref}
 				className={cn(
-					'max-h-[calc(100dvh-2rem)] max-sm:p-4 overflow-y-auto bg-surface text-text-primary motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 fixed inset-auto m-0 top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] content-start w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-(--radius-overlay) border p-6 shadow-overlay duration-200 md:max-w-lg max-md:top-auto max-md:bottom-0 max-md:translate-y-0 max-md:max-w-full max-md:rounded-t-container max-md:rounded-b-none max-md:pb-[max(1rem,env(safe-area-inset-bottom))]',
+					'fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-[20px] border border-border-subtle bg-surface-default shadow-overlay focus:outline-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-md',
+					dialogSizeMap[size],
 					className,
 				)}
 				{...props}
 			>
-				<div
-					aria-hidden="true"
-					className="mx-auto mb-1 h-1 w-10 rounded-full bg-border-control md:hidden"
-				/>
-				{children}
-				<DialogPrimitive.DialogClose className="ring-offset-background focus:ring-ring data-open:bg-accent data-open:text-muted-foreground absolute top-1 right-1 grid size-11 place-items-center rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
-					<XIcon />
-					<span className="sr-only">{UI_MESSAGES.common.close}</span>
-				</DialogPrimitive.DialogClose>
-			</DialogPrimitive.DialogContent>
-		</>
-	);
+				<DragHandle />
+				<div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4">
+					<div className="min-w-0">
+						<DialogPrimitive.Title className="type-h3 text-text-default">
+							{title}
+						</DialogPrimitive.Title>
+						{description && (
+							<DialogPrimitive.Description className="mt-1 text-sm text-text-subtle">
+								{description}
+							</DialogPrimitive.Description>
+						)}
+					</div>
+					<DialogPrimitive.Close asChild>
+						<IconButton label="Đóng hộp thoại">
+							<X className="size-4" />
+						</IconButton>
+					</DialogPrimitive.Close>
+				</div>
+				<div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+				{footer && (
+					<div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle px-5 py-3.5">
+						{footer}
+					</div>
+				)}
+			</DialogPrimitive.Content>
+		</DialogPrimitive.Portal>
+	),
+);
+DialogContent.displayName = 'DialogContent';
+
+export interface ConfirmDialogProps {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	title: string;
+	description: string;
+	confirmLabel: string;
+	cancelLabel?: string;
+	destructive?: boolean;
+	isLoading?: boolean;
+	errorMessage?: string;
+	onConfirm: () => void;
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
+/** CR-22: Always explains who/what is affected; renders mobile bottom-sheet with drag handle. */
+export function ConfirmDialog({
+	open,
+	onOpenChange,
+	title,
+	description,
+	confirmLabel,
+	cancelLabel = 'Hủy',
+	destructive = false,
+	isLoading = false,
+	errorMessage,
+	onConfirm,
+}: ConfirmDialogProps) {
 	return (
-		<div
-			data-slot="dialog-header"
-			className={cn('flex flex-col gap-2 pr-8 text-left', className)}
-			{...props}
-		/>
+		<Dialog open={open} onOpenChange={onOpenChange}>
+			<DialogContent
+				size="sm"
+				title={title}
+				description={description}
+				footer={
+					<>
+						<Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isLoading}>
+							{cancelLabel}
+						</Button>
+						<Button
+							variant={destructive ? 'danger' : 'primary'}
+							onClick={onConfirm}
+							isLoading={isLoading}
+						>
+							{confirmLabel}
+						</Button>
+					</>
+				}
+			>
+				{errorMessage && (
+					<p role="alert" className="rounded-control border border-danger-default/40 bg-danger-container/40 px-3 py-2 text-sm font-medium text-danger-foreground">
+						{errorMessage}
+					</p>
+				)}
+			</DialogContent>
+		</Dialog>
 	);
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="dialog-footer"
-			className={cn('flex flex-col-reverse gap-2 md:flex-row md:justify-end', className)}
-			{...props}
-		/>
-	);
+export interface SheetContentProps
+	extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+	title: string;
+	description?: string;
+	side?: 'right' | 'left' | 'bottom';
+	footer?: React.ReactNode;
 }
 
-function DialogTitle({
-	className,
-	...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogTitle>) {
-	return (
-		<DialogPrimitive.DialogTitle
-			data-slot="dialog-title"
-			className={cn('text-lg leading-snug font-semibold', className)}
-			{...props}
-		/>
-	);
-}
-
-function DialogDescription({
-	className,
-	...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogDescription>) {
-	return (
-		<DialogPrimitive.DialogDescription
-			data-slot="dialog-description"
-			className={cn('text-muted-foreground text-sm', className)}
-			{...props}
-		/>
-	);
-}
-
-export {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogOverlay,
-	DialogTitle,
-	DialogTrigger,
-};
+export const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
+	({ title, description, side = 'right', footer, children, className, ...props }, ref) => (
+		<DialogPrimitive.Portal>
+			<DialogPrimitive.Overlay className="scrim-overlay fixed inset-0 z-50 backdrop-blur-[1px]" />
+			<DialogPrimitive.Content
+				ref={ref}
+				className={cn(
+					'fixed z-50 flex flex-col border-border-subtle bg-surface-default shadow-overlay focus:outline-none',
+					side === 'right' && 'inset-y-0 right-0 w-full max-w-[440px] border-l',
+					side === 'left' && 'inset-y-0 left-0 w-full max-w-[300px] border-r',
+					side === 'bottom' && 'inset-x-0 bottom-0 max-h-[82dvh] rounded-t-xl border-t',
+					className,
+				)}
+				{...props}
+			>
+				{side === 'bottom' && <DragHandle />}
+				<div className="flex items-start justify-between gap-3 border-b border-border-subtle px-5 py-4">
+					<div className="min-w-0">
+						<DialogPrimitive.Title className="type-h3 text-text-default">
+							{title}
+						</DialogPrimitive.Title>
+						{description && (
+							<DialogPrimitive.Description className="mt-1 text-xs text-text-subtle">
+								{description}
+							</DialogPrimitive.Description>
+						)}
+					</div>
+					<DialogPrimitive.Close asChild>
+						<IconButton label="Đóng bảng trượt">
+							<X className="size-4" />
+						</IconButton>
+					</DialogPrimitive.Close>
+				</div>
+				<div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+				{footer && (
+					<div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle px-5 py-3.5">
+						{footer}
+					</div>
+				)}
+			</DialogPrimitive.Content>
+		</DialogPrimitive.Portal>
+	),
+);
+SheetContent.displayName = 'SheetContent';

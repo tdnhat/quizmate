@@ -1,11 +1,10 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { API_BASE_URL } from '@/config/env';
-import { language } from '@/lib/language';
 import { getGuestSession } from '@/shared/auth/guest-token-storage';
 import { getAccessToken } from '@/shared/auth/token-storage';
+import { WS_CONNECTION_ID_HEADER } from '@/shared/realtime/realtime-codes';
+import { realtimeClient } from '@/shared/realtime/realtime-client';
 import { parseAxiosErrorToApiError } from './problem-details';
-import { WS_CONNECTION_ID_HEADER } from './realtime/realtime-codes';
-import { realtimeClient } from './realtime/realtime-client';
 
 declare module 'axios' {
 	export interface AxiosRequestConfig {
@@ -28,7 +27,7 @@ export const httpClient = axios.create({
 	timeout: 15_000,
 	headers: {
 		'Content-Type': 'application/json',
-		'Accept-Language': language,
+		'Accept-Language': 'vi-VN',
 	},
 });
 
@@ -54,7 +53,6 @@ httpClient.interceptors.request.use(
 		if (connectionId && !config.headers[WS_CONNECTION_ID_HEADER]) {
 			config.headers[WS_CONNECTION_ID_HEADER] = connectionId;
 		}
-
 		return config;
 	},
 	(error) => Promise.reject(error),
@@ -64,9 +62,7 @@ httpClient.interceptors.response.use(
 	(response) => response,
 	(error: unknown) => {
 		const apiError = parseAxiosErrorToApiError(error);
-
-		const isGuestRequest =
-			axios.isAxiosError(error) && error.config?.authMode === 'guest';
+		const isGuestRequest = axios.isAxiosError(error) && error.config?.authMode === 'guest';
 
 		if (
 			apiError.status === 401 &&
@@ -83,7 +79,6 @@ httpClient.interceptors.response.use(
 				});
 			}
 		}
-
 		return Promise.reject(apiError);
 	},
 );

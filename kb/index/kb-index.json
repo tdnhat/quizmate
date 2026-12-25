@@ -37,25 +37,18 @@
     "digest.md",
     "frontend/api/usage.json",
     "frontend/areas.json",
-    "frontend/areas/account.md",
-    "frontend/areas/analytics.md",
+    "frontend/areas/admin.md",
     "frontend/areas/app-shell.md",
     "frontend/areas/arcade.md",
     "frontend/areas/assignments.md",
+    "frontend/areas/auth-public.md",
     "frontend/areas/classrooms.md",
-    "frontend/areas/curriculum-management.md",
-    "frontend/areas/curriculum.md",
     "frontend/areas/discover.md",
-    "frontend/areas/family.md",
-    "frontend/areas/landing.md",
-    "frontend/areas/leaderboards.md",
-    "frontend/areas/library.md",
-    "frontend/areas/question-bank.md",
-    "frontend/areas/quiz-sessions.md",
-    "frontend/areas/quiz-studio.md",
-    "frontend/areas/quizzes.md",
-    "frontend/areas/reviews.md",
+    "frontend/areas/learning.md",
+    "frontend/areas/live-sessions.md",
+    "frontend/areas/personal-family.md",
     "frontend/areas/shared.md",
+    "frontend/areas/studio.md",
     "frontend/components.json",
     "frontend/digest.md",
     "frontend/overlay.json",
@@ -85,7 +78,7 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 175,
+  "operations": 179,
   "db": {
     "contexts": 1,
     "entities": 40,
@@ -699,65 +692,38 @@
   "frontend": {
     "areas": [
       {
-        "file": "frontend/areas/account.md",
+        "file": "frontend/areas/admin.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
+          "Key files",
+          "Notes"
         ],
-        "area": "account",
+        "area": "admin",
         "routes": [
-          "/login",
-          "/register",
-          "/settings"
-        ]
-      },
-      {
-        "file": "frontend/areas/analytics.md",
-        "headings": [
-          "Owns"
-        ],
-        "area": "analytics",
-        "routes": [
-          "/learning",
-          "/classrooms/:classroomId/heatmap"
+          "/admin/quizzes",
+          "/admin/results",
+          "/admin/results/:resultId",
+          "/admin/curriculum"
         ]
       },
       {
         "file": "frontend/areas/app-shell.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next",
-          "Interface language"
+          "Key files",
+          "References"
         ],
         "area": "app-shell",
         "routes": [
-          "/forbidden",
-          "/404",
-          "*"
+          "/home"
         ]
       },
       {
         "file": "frontend/areas/arcade.md",
         "headings": [
           "Owns",
-          "Flag and routes",
-          "Game library and checkpoint recovery",
-          "Layout",
-          "Session state",
-          "Board behavior",
-          "Hazards",
-          "Tests",
-          "Odd board instructions"
+          "Key files",
+          "Notes"
         ],
         "area": "arcade",
         "routes": [
@@ -766,258 +732,138 @@
           "/arcade/topics/:topicId",
           "/arcade/sessions/:sessionId",
           "/arcade/sessions/:sessionId/summary",
-          "/arcade/history",
-          "/__arcade",
-          "/__arcade/classic"
+          "/arcade/history"
         ]
       },
       {
         "file": "frontend/areas/assignments.md",
         "headings": [
           "Owns",
-          "Attempt lifecycle",
-          "Home and realtime"
+          "Key files"
         ],
         "area": "assignments",
         "routes": [
-          "/submissions",
           "/assignments",
-          "/classrooms/:classroomId/assignments",
           "/assignments/:assignmentId",
-          "/assignments/:assignmentId/take"
+          "/assignments/:assignmentId/take",
+          "/classrooms/:classroomId/assignments",
+          "/submissions",
+          "/assignments/:assignmentId/submissions/:studentId"
+        ]
+      },
+      {
+        "file": "frontend/areas/auth-public.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "auth-public",
+        "routes": [
+          "/",
+          "/login",
+          "/register",
+          "/onboarding",
+          "/account/complete-upgrade",
+          "/forbidden",
+          "*"
         ]
       },
       {
         "file": "frontend/areas/classrooms.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Models"
+          "Key files"
         ],
         "area": "classrooms",
         "routes": [
           "/classrooms",
-          "/classrooms/:classroomId"
-        ]
-      },
-      {
-        "file": "frontend/areas/curriculum-management.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "curriculum-management",
-        "routes": [
-          "/admin/curriculum"
-        ]
-      },
-      {
-        "file": "frontend/areas/curriculum.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next",
-          "Vietnam interface"
-        ],
-        "area": "curriculum",
-        "routes": [
-          "/subjects",
-          "/subjects/:slug"
+          "/classrooms/:classroomId",
+          "/classrooms/:classroomId/heatmap"
         ]
       },
       {
         "file": "frontend/areas/discover.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
+          "Key files"
         ],
         "area": "discover",
         "routes": [
-          "/home"
+          "/subjects",
+          "/subjects/:slug",
+          "/quizzes",
+          "/quizzes/all",
+          "/quizzes/by-slug/:slug",
+          "/quizzes/:quizId",
+          "/quizzes/:quizId/reviews/:reviewId"
         ]
       },
       {
-        "file": "frontend/areas/family.md",
+        "file": "frontend/areas/learning.md",
         "headings": [
           "Owns",
-          "Access and freshness"
+          "Key files"
         ],
-        "area": "family",
+        "area": "learning",
         "routes": [
-          "/family",
-          "/account/complete-upgrade"
+          "/quizzes/:quizId/take",
+          "/quizzes/:quizId/results/:resultId",
+          "/learning",
+          "/tutor"
         ]
       },
       {
-        "file": "frontend/areas/landing.md",
+        "file": "frontend/areas/live-sessions.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
+          "Key files"
         ],
-        "area": "landing",
-        "routes": [
-          "/"
-        ]
-      },
-      {
-        "file": "frontend/areas/leaderboards.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "leaderboards",
-        "routes": []
-      },
-      {
-        "file": "frontend/areas/library.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "library",
+        "area": "live-sessions",
         "routes": [
           "/library/host",
-          "/library"
-        ]
-      },
-      {
-        "file": "frontend/areas/question-bank.md",
-        "headings": [
-          "Owns",
-          "List navigation",
-          "Integration",
-          "Filters and cache"
-        ],
-        "area": "question-bank",
-        "routes": [
-          "/question-bank"
-        ]
-      },
-      {
-        "file": "frontend/areas/quiz-sessions.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "quiz-sessions",
-        "routes": [
+          "/quizzes/:quizId/host",
+          "/quiz-sessions/:sessionId/host",
           "/join/:joinCode",
           "/quizzes/participate/:sessionId",
-          "/quizzes/:quizId/host",
           "/quiz-sessions/:sessionId/report"
         ]
       },
       {
-        "file": "frontend/areas/quiz-studio.md",
+        "file": "frontend/areas/personal-family.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Data and state",
-          "Exam authoring",
-          "Routes and access",
-          "Hazards",
-          "Grade shortcut",
-          "Read next"
+          "Key files"
         ],
-        "area": "quiz-studio",
+        "area": "personal-family",
         "routes": [
-          "/studio",
-          "/studio/quizzes/:id",
-          "/quizzes/create",
-          "/quizzes/:id/edit"
-        ]
-      },
-      {
-        "file": "frontend/areas/quizzes.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Admin lists",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Pending submissions",
-          "Read next",
-          "Submission and review"
-        ],
-        "area": "quizzes",
-        "routes": [
-          "/quizzes",
-          "/quizzes/all",
-          "/quizzes/:quizId",
-          "/quizzes/:quizId/take",
-          "/quizzes/:quizId/results/:resultId",
-          "/quizzes/by-slug/:slug",
-          "/admin/quizzes",
-          "/admin/results",
-          "/admin/results/:resultId"
-        ]
-      },
-      {
-        "file": "frontend/areas/reviews.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "reviews",
-        "routes": [
-          "/quizzes/:quizId/reviews/:reviewId"
+          "/library",
+          "/settings",
+          "/family"
         ]
       },
       {
         "file": "frontend/areas/shared.md",
         "headings": [
           "Owns",
-          "Layout",
-          "Studio theme and gallery",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
+          "Key files"
         ],
         "area": "shared",
         "routes": []
+      },
+      {
+        "file": "frontend/areas/studio.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "studio",
+        "routes": [
+          "/studio",
+          "/studio/matrix",
+          "/studio/quizzes/:id",
+          "/question-bank",
+          "/question-bank/:itemId"
+        ]
       }
     ],
     "patterns": [
@@ -1025,173 +871,118 @@
         "file": "frontend/patterns/admin-table.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "admin-table",
         "exemplar": [
-          "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-          "frontend/src/features/curriculum-management/views/subject-table.view.tsx",
-          "frontend/src/features/curriculum-management/models/view/subject-filter.model.ts"
+          "frontend/src/features/admin/admin-quizzes.page.tsx",
+          "frontend/src/shared/ui/data-table.tsx"
         ]
       },
       {
         "file": "frontend/patterns/api-errors-and-feedback.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "api-errors-and-feedback",
         "exemplar": [
-          "frontend/src/shared/api/http-client.ts",
-          "frontend/src/shared/api/problem-details.ts",
-          "frontend/src/shared/notify/notify.ts",
-          "frontend/src/app/query-client.ts"
+          "frontend/src/shared/api/api-error.ts",
+          "frontend/src/shared/api/problem-details.ts"
         ]
       },
       {
         "file": "frontend/patterns/api-module.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "api-module",
         "exemplar": [
-          "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-          "frontend/src/config/api-endpoints.ts"
+          "frontend/src/shared/api/http-client.ts",
+          "frontend/src/features/studio/studio.api.ts"
         ]
       },
       {
         "file": "frontend/patterns/dialog-and-confirm.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "dialog-and-confirm",
         "exemplar": [
-          "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
-          "frontend/src/shared/ui/form-dialog/form-dialog.tsx",
-          "frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx"
+          "frontend/src/shared/ui/dialog.tsx"
         ]
       },
       {
         "file": "frontend/patterns/list-states.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "list-states",
         "exemplar": [
-          "frontend/src/shared/ui/empty-state/empty-state.tsx",
-          "frontend/src/shared/ui/load-error/load-error.tsx",
-          "frontend/src/shared/ui/page-loader/page-loader.tsx",
-          "frontend/src/features/curriculum-management/views/subject-table.view.tsx"
+          "frontend/src/shared/ui/system-states.tsx"
         ]
       },
       {
         "file": "frontend/patterns/page-and-container.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "page-and-container",
         "exemplar": [
-          "frontend/src/features/curriculum-management/lazy.ts",
-          "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-          "frontend/src/features/curriculum-management/views/subject-table.view.tsx",
-          "frontend/src/features/curriculum-management/index.ts"
+          "frontend/src/features/discover/quizzes.page.tsx",
+          "frontend/src/features/studio/studio-editor.page.tsx"
         ]
       },
       {
         "file": "frontend/patterns/query-hooks.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "query-hooks",
         "exemplar": [
-          "frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts",
-          "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts"
+          "frontend/src/features/discover/discover.api.ts",
+          "frontend/src/app/providers.tsx"
         ]
       },
       {
         "file": "frontend/patterns/realtime-subscription.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "realtime-subscription",
         "exemplar": [
-          "frontend/src/features/leaderboards/hooks/leaderboards.queries.ts",
-          "frontend/src/shared/api/realtime/use-realtime.ts",
-          "frontend/src/shared/api/realtime/realtime-client.ts"
+          "frontend/src/shared/realtime/realtime-client.ts",
+          "frontend/src/features/live-sessions/host-session.page.tsx"
         ]
       },
       {
         "file": "frontend/patterns/route-and-guard.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "route-and-guard",
         "exemplar": [
           "frontend/src/app/router.tsx",
-          "frontend/src/shared/auth/require-auth.tsx",
-          "frontend/src/shared/auth/require-guest.tsx",
-          "frontend/src/shared/auth/require-role.tsx"
+          "frontend/src/shared/auth/guards.tsx"
         ]
       },
       {
         "file": "frontend/patterns/zod-form.md",
         "headings": [
           "When",
-          "Exemplar",
-          "Steps",
-          "Checks",
-          "Gotchas",
-          "Related"
+          "Steps"
         ],
         "name": "zod-form",
         "exemplar": [
-          "frontend/src/features/curriculum-management/configurations/subject-form.schema.ts",
-          "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
-          "frontend/src/shared/forms/form-field.tsx",
-          "frontend/src/shared/forms/use-api-form-errors.ts"
+          "frontend/src/features/auth-public/login.page.tsx",
+          "frontend/src/shared/ui/form-fields.tsx"
         ]
       }
     ]

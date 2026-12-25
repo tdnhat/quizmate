@@ -44,7 +44,7 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 - `QuizResponse.GetSelection()` includes the authoring row's `xmin`. Result history supplies a constant zero to the shared projection so the draft version is omitted. Keep the PostgreSQL transaction ID out of conditional expressions with integer literals.
 - `SaveDraft` initializes `HasUnpublishedChanges` from `IsPublished()`. Before first publication the flag is false but `HasContentToPublish()` is true. Given the latest copy, `RefreshPublicationState` sets the flag to `changes.Details || changes.Questions` (including ordered questions and answers). Reverting content clears it. Visibility is independent.
 - Publishing or discarding clears the flag. Discard restores the publication as fresh draft rows and preserves visibility, the publication pointer and earlier attempts.
-- Check management rights and the expected version before changing a draft. See [API changes](../api/changes.md) for request locations and [Studio](../frontend/areas/quiz-studio.md) for conflict recovery.
+- Check management rights and the expected version before changing a draft. See [API changes](../api/changes.md) for request locations and [Studio](../frontend/areas/studio.md) for conflict recovery.
 
 ## Jobs and realtime
 

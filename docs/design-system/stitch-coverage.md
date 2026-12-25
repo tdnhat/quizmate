@@ -1,6 +1,6 @@
 # QM-96 · Đối chiếu Stitch P0–P5
 
-Nguồn đối chiếu là [canvas](https://stitch.google.com/projects/13547456861229714327), [router](../../frontend/src/app/router.tsx) và [route constants](../../frontend/src/config/app-routes.ts). Bảng ghi nhận tên frame ứng viên, không xác nhận mọi biến thể trong từng frame. Mốc review hiện tại là P5 (QM-100), trước P6.
+Nguồn đối chiếu là [canvas](https://stitch.google.com/projects/13547456861229714327), [router](../../frontend/src/app/router.tsx) và [route constants](../../frontend/src/config/routes.ts). Bảng ghi nhận tên frame ứng viên, không xác nhận mọi biến thể trong từng frame. Mốc review hiện tại là P5 (QM-100), trước P6.
 
 | Route | Frame |
 |---|---|

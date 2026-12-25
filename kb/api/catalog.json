@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 175,
+    "operations": 179,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 18
@@ -517,6 +517,27 @@
       "style": "cqrs"
     },
     {
+      "operationId": "Analytics.GetAdminDashboard",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetAdminDashboard",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/admin/dashboard",
+      "params": [],
+      "response": "AdminDashboardResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
       "operationId": "Analytics.GetChildDashboard",
       "area": "analytics",
       "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
@@ -660,6 +681,28 @@
       "auth": {
         "anonymous": false,
         "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetTeacherDashboard",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetTeacherDashboard",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/teacher/dashboard",
+      "params": [],
+      "response": "TeacherDashboardResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2979,6 +3022,34 @@
       "style": "cqrs"
     },
     {
+      "operationId": "QuestionBank.GetMatrixAvailability",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "GetMatrixAvailability",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "POST",
+      "route": "api/question-bank/matrix-availability",
+      "params": [
+        {
+          "name": "request",
+          "type": "MatrixAvailabilityRequest",
+          "source": "body"
+        }
+      ],
+      "response": "MatrixAvailabilityResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
       "operationId": "QuestionBank.DeleteItem",
       "area": "question-bank",
       "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
@@ -4567,6 +4638,39 @@
       "auth": {
         "anonymous": false,
         "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.UpdateFeedback",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "UpdateFeedback",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "PUT",
+      "route": "api/results/{id:int}/feedback",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateResultFeedbackRequest",
+          "source": "body"
+        }
+      ],
+      "response": "UpdateResultFeedbackResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },

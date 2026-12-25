@@ -35,31 +35,24 @@ ENTRY_FILES = {"main.tsx", "vite-env.d.ts", "test/setup.ts"}
 def is_test(src_rel: str) -> bool:
     return src_rel.endswith((".test.ts", ".test.tsx")) or src_rel.startswith("test/")
 ROUTER_ROOT = "app/router.tsx"
-APP_ROUTES_FILE = "config/app-routes.ts"
+APP_ROUTES_FILE = "config/routes.ts"
 ENDPOINTS_FILE = "config/api-endpoints.ts"
-REALTIME_CODES_FILE = "shared/api/realtime/realtime-codes.ts"
+REALTIME_CODES_FILE = "shared/realtime/realtime-codes.ts"
 EXTS = (".ts", ".tsx")
 
 # Area of a file under frontend/src. A feature folder is its own area; the rest is app-shell or shared.
 # Keys follow the glossary and, where one exists, the backend area of the same name.
 FEATURE_AREAS = (
-    "account",
-    "family",
-    "analytics",
+    "admin",
     "arcade",
     "assignments",
+    "auth-public",
     "classrooms",
-    "curriculum",
-    "curriculum-management",
     "discover",
-    "landing",
-    "leaderboards",
-    "library",
-    "quiz-sessions",
-    "quiz-studio",
-    "question-bank",
-    "quizzes",
-    "reviews",
+    "learning",
+    "live-sessions",
+    "personal-family",
+    "studio",
 )
 AREA_PREFIXES: list[tuple[str, str]] = [(f"features/{k}/", k) for k in FEATURE_AREAS] + [
     ("app/", "app-shell"),

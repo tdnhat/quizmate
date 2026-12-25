@@ -44,7 +44,7 @@ All live client actions go over REST (`QuizSessionController`, `QuizLeaderboardC
 
 ## Hazards
 
-- Never renumber existing `WebSocketEnum.MessageContentType` values; frontend clients (`frontend/src/shared/api/realtime/realtime-codes.ts`) depend on those numeric codes.
+- Never renumber existing `WebSocketEnum.MessageContentType` values; frontend clients (`frontend/src/shared/realtime/realtime-codes.ts`) depend on those numeric codes.
 - `WebSocketHub` must inject only `ICommandDispatcher` and `ILogger<WebSocketHub>`.
 
 ## Read next

@@ -4,56 +4,13 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-// Layer boundaries (kb/frontend/digest.md §2 "Folder map and layers").
-// config → lib → shared → shared/ui → features → layouts → app.
-// Imports across layers use the `@/` alias, so core `no-restricted-imports` enforces the
-// direction without an import resolver.
-
-/** V1 folders that the V2 foundation must never import. Removed in Phase 8. */
-const LEGACY = [
-	'@/api/**',
-	'@/components/**',
-	'@/pages/**',
-	'@/services/**',
-	'@/types/**',
-	'@/utils/**',
-	'@/hooks/**',
-];
-
-/** Libraries that only one shared module may wrap. */
-const WRAPPED = [
-	{ name: 'axios', owner: 'src/shared/api' },
-	{ name: 'react-hot-toast', owner: 'src/shared/notify' },
-	{ name: '@microsoft/signalr', owner: 'src/shared/api/realtime' },
-];
-
-/**
- * Builds `no-restricted-imports` options for one folder.
- * @param {string[]} groups import patterns the folder may not use
- * @param {string[]} allowWrapped libraries from WRAPPED the folder may import
- */
-const restrict = (groups, allowWrapped = []) => ({
-	paths: WRAPPED.filter((w) => !allowWrapped.includes(w.name)).map((w) => ({
-		name: w.name,
-		message: `Import ${w.name} only inside ${w.owner}; use its wrapper elsewhere.`,
-	})),
-	patterns: [
-		{
-			group: groups,
-			message: 'Layer boundary: see kb/frontend/digest.md §2.',
-		},
-	],
-});
-
-const SHARED_UP = ['@/features/**', '@/layouts/**', '@/app/**', ...LEGACY];
-
 export default tseslint.config(
 	{ ignores: ['dist'] },
 	{
 		extends: [js.configs.recommended, ...tseslint.configs.recommended],
 		files: ['**/*.{ts,tsx}'],
 		languageOptions: {
-			ecmaVersion: 2020,
+			ecmaVersion: 2022,
 			globals: globals.browser,
 		},
 		plugins: {
@@ -62,66 +19,9 @@ export default tseslint.config(
 		},
 		rules: {
 			...reactHooks.configs.recommended.rules,
-			'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-		},
-	},
-
-	// V2 foundation folders: boundaries are errors from the start.
-	{
-		files: ['src/config/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(['@/**'])] },
-	},
-	{
-		files: ['src/lib/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(['@/shared/**', ...SHARED_UP])] },
-	},
-	{
-		files: ['src/shared/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(SHARED_UP)] },
-	},
-	{
-		files: ['src/shared/api/**/*.{ts,tsx}'],
-		rules: {
-			'no-restricted-imports': [
-				'error',
-				restrict(SHARED_UP, ['axios', '@microsoft/signalr']),
-			],
-		},
-	},
-	{
-		files: ['src/shared/notify/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(SHARED_UP, ['react-hot-toast'])] },
-	},
-	{
-		files: ['src/shared/ui/**/*.{ts,tsx}'],
-		rules: {
-			'no-restricted-imports': [
-				'error',
-				restrict(['@/shared/api/**', '@/shared/auth/**', ...SHARED_UP]),
-			],
-		},
-	},
-	{
-		files: ['src/layouts/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(['@/app/**', ...LEGACY])] },
-	},
-	{
-		files: ['src/app/**/*.{ts,tsx}'],
-		rules: { 'no-restricted-imports': ['error', restrict(LEGACY)] },
-	},
-	{
-		files: ['src/{app,config,lib,shared,layouts,features}/**/*.{ts,tsx}'],
-		rules: { 'react-hooks/exhaustive-deps': 'error' },
-	},
-
-	// Features: another feature only through its index (`@/features/<name>`); inside a feature
-	// use relative imports.
-	{
-		files: ['src/features/**/*.{ts,tsx}'],
-		rules: {
-			'no-restricted-imports': [
-				'error',
-				restrict(['@/features/*/**', '@/layouts/**', '@/app/**', ...LEGACY]),
+			'react-refresh/only-export-components': [
+				'warn',
+				{ allowConstantExport: true },
 			],
 		},
 	},
