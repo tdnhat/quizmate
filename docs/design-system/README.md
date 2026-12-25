@@ -9,6 +9,7 @@ Runtime tokens and components:
 - Semantic theme mappings: [theme.css](../../frontend/src/styles/theme.css)
 - Shared React UI primitives: `frontend/src/shared/ui`
 - Screen/route mapping: [stitch-coverage.md](stitch-coverage.md)
+- BE & FE integration notes (Draft): [be-fe-integration-notes.md](be-fe-integration-notes.md)
 
 ## Quy tắc khi triển khai
 
