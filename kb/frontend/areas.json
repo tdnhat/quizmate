@@ -4,11 +4,11 @@
     "app-shell": {
       "metrics": {
         "files": 8,
-        "lines": 1724,
+        "lines": 1776,
         "filesOver300": 3,
         "components": 6,
         "useQuery": 1,
-        "useState": 11,
+        "useState": 13,
         "toast": 1,
         "filesWithVietnamese": 5
       },
@@ -25,9 +25,9 @@
     },
     "shared": {
       "metrics": {
-        "files": 34,
-        "lines": 2294,
-        "components": 32,
+        "files": 36,
+        "lines": 2376,
+        "components": 37,
         "hooks": 4,
         "useQuery": 1,
         "useState": 1,
@@ -55,7 +55,7 @@
     "admin": {
       "metrics": {
         "files": 5,
-        "lines": 806,
+        "lines": 810,
         "components": 4,
         "hooks": 9,
         "useQuery": 7,
@@ -72,14 +72,15 @@
     "arcade": {
       "metrics": {
         "files": 8,
-        "lines": 692,
+        "lines": 755,
         "components": 6,
         "hooks": 8,
         "useQuery": 6,
         "useMutation": 2,
-        "useState": 5,
+        "useState": 6,
         "httpCallSites": 9,
         "toast": 4,
+        "paletteClasses": 1,
         "filesWithVietnamese": 8
       },
       "folders": [
@@ -89,12 +90,12 @@
     "assignments": {
       "metrics": {
         "files": 6,
-        "lines": 815,
+        "lines": 828,
         "components": 5,
         "hooks": 8,
         "useQuery": 5,
         "useMutation": 5,
-        "useState": 8,
+        "useState": 9,
         "httpCallSites": 10,
         "toast": 3,
         "filesWithVietnamese": 5
@@ -106,7 +107,7 @@
     "auth-public": {
       "metrics": {
         "files": 7,
-        "lines": 1089,
+        "lines": 1091,
         "components": 7,
         "useQuery": 2,
         "useMutation": 4,
@@ -121,7 +122,7 @@
     "classrooms": {
       "metrics": {
         "files": 5,
-        "lines": 899,
+        "lines": 880,
         "components": 4,
         "hooks": 10,
         "useQuery": 7,
@@ -137,15 +138,15 @@
     },
     "discover": {
       "metrics": {
-        "files": 9,
-        "lines": 1339,
+        "files": 10,
+        "lines": 1301,
         "components": 7,
         "hooks": 14,
         "useQuery": 13,
         "useMutation": 1,
-        "useState": 4,
+        "useState": 3,
         "httpCallSites": 14,
-        "filesWithVietnamese": 7
+        "filesWithVietnamese": 8
       },
       "folders": [
         "features/discover",
@@ -155,7 +156,7 @@
     "learning": {
       "metrics": {
         "files": 7,
-        "lines": 1488,
+        "lines": 1509,
         "filesOver300": 1,
         "components": 5,
         "hooks": 10,
@@ -174,7 +175,7 @@
     "live-sessions": {
       "metrics": {
         "files": 7,
-        "lines": 764,
+        "lines": 770,
         "components": 6,
         "hooks": 6,
         "useQuery": 4,
@@ -182,6 +183,7 @@
         "useState": 11,
         "httpCallSites": 13,
         "toast": 3,
+        "paletteClasses": 4,
         "filesWithVietnamese": 6
       },
       "folders": [
@@ -191,15 +193,15 @@
     "personal-family": {
       "metrics": {
         "files": 5,
-        "lines": 1116,
+        "lines": 1136,
         "filesOver300": 1,
         "components": 4,
         "hooks": 14,
         "useQuery": 5,
         "useMutation": 9,
-        "useState": 22,
+        "useState": 23,
         "httpCallSites": 14,
-        "toast": 12,
+        "toast": 13,
         "filesWithVietnamese": 4
       },
       "folders": [
@@ -209,7 +211,7 @@
     "studio": {
       "metrics": {
         "files": 6,
-        "lines": 1586,
+        "lines": 1572,
         "filesOver300": 2,
         "components": 5,
         "hooks": 11,

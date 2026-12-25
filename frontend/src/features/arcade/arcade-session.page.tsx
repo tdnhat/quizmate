@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { APP_ROUTES } from '@/config/routes';
 import { httpClient } from '@/shared/api/http-client';
-import { Button, ShellSkeleton } from '@/shared/ui';
+import { Alert, Button, ShellSkeleton } from '@/shared/ui';
 import { useArcadeSessionQuery } from './arcade-adapter';
 
 export default function ArcadeSessionPage() {
@@ -57,9 +57,9 @@ export default function ArcadeSessionPage() {
 			<Link to={APP_ROUTES.arcade} className="self-start text-arcade-glow">← Rời màn chơi</Link>
 			{previous && <p role="status">{previous.correct ? 'Chính xác!' : 'Chưa chính xác.'} {previous.explanation}</p>}
 			{item ? (
-				<section className="space-y-5 rounded-xl border border-arcade-glow/30 bg-white/5 p-5">
-					<p className="text-arcade-glow">Thử thách {item.position + 1}/{data.items.length}</p>
-					<h1 className="type-h2">{item.prompt}</h1>
+				<section className="space-y-5 rounded-xl border border-arcade-glow/30 bg-white/10 p-5 shadow-xl backdrop-blur sm:p-8">
+					<p className="text-center text-arcade-glow">Thử thách {item.position + 1}/{data.items.length}</p>
+					<h1 className="type-h2 text-center">{item.prompt}</h1>
 					{item.steps.map((label, i) => (
 						<Button key={i} variant={step === i ? 'arcade' : 'secondary'} onClick={() => setStep(i)}>
 							Bước {i + 1}. {label}
@@ -79,7 +79,7 @@ export default function ArcadeSessionPage() {
 							);
 						})}
 					</div>
-					<Button variant="arcade" disabled={busy || answer.length !== item.slots} onClick={() => void send('answers')}>Trả lời</Button>
+					<Button variant="arcade" className="w-full sm:mx-auto sm:flex sm:w-fit" disabled={busy || answer.length !== item.slots} onClick={() => void send('answers')}>Trả lời</Button>
 				</section>
 			) : (
 				<div className="flex flex-wrap gap-3">
@@ -87,7 +87,7 @@ export default function ArcadeSessionPage() {
 					<Button variant="arcade" disabled={busy} onClick={() => void send('finish')}>Xem kết quả</Button>
 				</div>
 			)}
-			{failed && <p role="alert">Chưa đồng bộ được lượt chơi. Kiểm tra tiến trình rồi thử lại.</p>}
+			{failed && <Alert tone="danger">Chưa đồng bộ được lượt chơi. Kiểm tra tiến trình rồi thử lại.</Alert>}
 		</main>
 	);
 }

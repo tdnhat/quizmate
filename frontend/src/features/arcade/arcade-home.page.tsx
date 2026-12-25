@@ -1,13 +1,11 @@
 import { Coins, Compass, Flame, Gamepad2, Star, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
-import { useSession } from '@/shared/auth/use-session';
 import { Button } from '@/shared/ui';
 import { useArcadeHistoryQuery, useArcadeTopicsQuery } from './arcade-adapter';
 
-/** 04.01–04.03: Standalone Ocean Dark Web-Game Arcade Hub. */
+/** 04.01–04.03: Arcade hub with a light desktop shell and ocean stage. */
 export default function ArcadeHomePage() {
-	const { user } = useSession();
 	const { data: topics = [] } = useArcadeTopicsQuery();
 	const { data: history = [] } = useArcadeHistoryQuery();
 
@@ -15,20 +13,21 @@ export default function ArcadeHomePage() {
 	const corrected = history.reduce((sum, item) => sum + item.corrected, 0);
 
 	return (
-		<div className="arcade-stage -mx-4 -my-5 space-y-6 rounded-none px-4 py-6 text-white md:mx-0 md:my-0 md:rounded-xl md:p-7">
+		<div className="-mx-4 -my-5 space-y-6 bg-arcade-stage-deep px-4 py-6 text-white md:mx-0 md:my-0 md:rounded-xl md:p-7 lg:bg-transparent lg:p-0 lg:text-text-default">
 			{/* Player Profile Hero */}
-			<div className="flex flex-col gap-4 rounded-xl border border-arcade-glow/25 bg-white/5 p-5 sm:flex-row sm:items-center sm:justify-between">
-				<div className="space-y-1">
+			<div className="arcade-stage grid gap-5 rounded-xl border border-arcade-glow/25 p-5 sm:grid-cols-3 sm:p-7">
+				<div className="space-y-3 sm:col-span-2">
 					<span className="inline-flex items-center gap-1.5 rounded-full bg-arcade-glow/20 px-3 py-1 text-xs font-bold text-arcade-glow">
 						<Gamepad2 className="size-3.5" aria-hidden="true" />
 						Sảnh Game Arcade
 					</span>
-					<h1 className="type-h1 text-white">Xin chào, {user?.displayName ?? 'Người chơi'}!</h1>
+					<h1 className="type-h1 text-white">Đảo Kho Báu</h1>
 					<p className="text-sm text-white/75">
 						Chinh phục các thử thách theo chủ đề và săn rương thưởng trên Đảo Kho Báu.
 					</p>
 				</div>
-				<div className="flex flex-wrap items-center gap-3">
+				<img src="/light-cyan/arcade-islands.svg" alt="" className="row-span-2 hidden w-full self-center rounded-md bg-black/25 sm:block" />
+				<div className="flex flex-wrap items-center gap-3 sm:col-span-2">
 					<span className="inline-flex items-center gap-1.5 rounded-full bg-arcade-star/20 px-3 py-1.5 type-numeric text-sm font-bold text-arcade-star">
 						<Star className="size-4 fill-arcade-star" aria-hidden="true" />
 						{firstCorrect} câu đúng lần đầu gần đây
@@ -49,20 +48,21 @@ export default function ArcadeHomePage() {
 			{/* 4 Mini-Game Cards */}
 			<section className="space-y-3">
 				<div className="flex items-center justify-between gap-2">
-					<h2 className="type-h2 text-white">Chủ đề Arcade</h2>
-					<Link to={APP_ROUTES.arcadeHistory} className="text-sm font-semibold text-arcade-glow hover:underline">
+					<h2 className="type-h2 text-white lg:text-text-default">Kho mini-game độc lập</h2>
+					<Link to={APP_ROUTES.arcadeHistory} className="text-sm font-semibold text-arcade-glow hover:underline lg:text-brand-strong">
 						Thành tích & lịch sử
 					</Link>
 				</div>
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					{topics.map((game) => {
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
+					{topics.map((game, index) => {
 						const topicId = game.id;
 						return (
 							<Link
 								key={game.id}
 								to={APP_ROUTES.arcadeTopic(topicId)}
-								className="group flex flex-col gap-3 rounded-xl border border-arcade-glow/20 bg-white/5 p-5 transition-all hover:border-arcade-glow/60 hover:bg-white/10"
+								className="group overflow-hidden rounded-md border border-arcade-glow/20 bg-white/5 transition-colors hover:border-arcade-glow/60 lg:border-border-subtle lg:bg-surface-default lg:hover:border-brand-default"
 							>
+								<div className={index % 2 === 0 ? 'space-y-2 bg-linear-to-br from-arcade-stage-deep to-brand-strong p-5' : 'space-y-2 bg-linear-to-br from-arcade-stage-mid to-emerald-800 p-5'}>
 								<div className="flex items-center justify-between">
 									<span className="rounded-full bg-arcade-glow/15 px-2.5 py-0.5 text-[11px] font-bold text-arcade-glow">
 										{game.grade}
@@ -71,7 +71,8 @@ export default function ArcadeHomePage() {
 								</div>
 								<h3 className="font-display text-base font-bold text-white">{game.name}</h3>
 								<p className="flex-1 text-xs leading-relaxed text-white/75">{game.subject}</p>
-								<span className="inline-flex items-center gap-1 text-xs font-bold text-arcade-star">
+								</div>
+								<span className="m-4 inline-flex items-center gap-1 text-sm font-bold text-arcade-star lg:text-brand-strong">
 									<Flame className="size-3.5" aria-hidden="true" />
 									{game.activeSessionId ? 'Tiếp tục' : 'Vào chơi'} →
 								</span>
@@ -81,26 +82,26 @@ export default function ArcadeHomePage() {
 				</div>
 			</section>
 
-			{/* Weekly Leaderboard Card */}
-			<section className="rounded-xl border border-white/15 bg-white/5 p-5">
+			{/* Recent sessions */}
+			<section className="rounded-xl border border-white/15 bg-white/5 p-5 lg:border-border-subtle lg:bg-surface-default">
 				<div className="flex items-center gap-2">
 					<Trophy className="size-5 text-arcade-star" aria-hidden="true" />
-					<h2 className="type-h3 text-white">Bảng xếp hạng tuần</h2>
+					<h2 className="type-h3 text-white lg:text-text-default">Các lượt chơi gần đây</h2>
 				</div>
 				{history.length > 0 ? (
 					<div className="mt-3 divide-y divide-white/10">
 						{history.slice(0, 5).map((item, idx) => (
 							<div key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-								<span className="text-white/90">
-									<strong className="type-numeric mr-2 text-arcade-glow">#{idx + 1}</strong>
+								<span className="text-white/90 lg:text-text-default">
+									<strong className="type-numeric mr-2 text-arcade-glow lg:text-brand-strong">#{idx + 1}</strong>
 									Màn chơi Arcade
 								</span>
-								<span className="type-numeric font-bold text-arcade-star">{item.firstCorrect}/{item.total} đúng lần đầu</span>
+								<span className="type-numeric font-bold text-arcade-star lg:text-brand-strong">{item.firstCorrect}/{item.total} đúng lần đầu</span>
 							</div>
 						))}
 					</div>
 				) : (
-					<p className="mt-3 text-sm text-white/70">
+					<p className="mt-3 text-sm text-white/70 lg:text-text-subtle">
 						Hãy hoàn thành ải đầu tiên để ghi tên lên bảng xếp hạng tuần!
 					</p>
 				)}

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { APP_ROUTES } from '@/config/routes';
 import { isApiError } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
-import { Alert, BrandLogo, Button, Card, FieldWrapper, Input } from '@/shared/ui';
+import { IconButton, Alert, BrandLogo, Button, Card, FieldWrapper, Input } from '@/shared/ui';
 import { loginApi } from './auth.api';
 
 const loginSchema = z.object({
@@ -128,14 +128,16 @@ export default function LoginPage() {
 									className="pr-11"
 									{...register('password')}
 								/>
-								<button
-									type="button"
-									onClick={() => setShowPassword((prev) => !prev)}
-									aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-									className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-sm text-text-muted hover:text-text-default cursor-pointer"
-								>
-									{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-								</button>
+								<div className="absolute inset-y-0 right-0 flex items-center">
+									<IconButton
+										type="button"
+										onClick={() => setShowPassword((prev) => !prev)}
+										label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+										className="rounded-sm text-text-muted"
+									>
+										{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+									</IconButton>
+								</div>
 							</div>
 						</FieldWrapper>
 

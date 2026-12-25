@@ -7,7 +7,7 @@ import {
 } from '@/features/learning/learning.api';
 import { useBreakpoint } from '@/shared/hooks/use-breakpoint';
 import { cn } from '@/shared/lib/cn';
-import { Alert, Button, Card, IconButton, Input, Textarea } from '@/shared/ui';
+import { PromptChip, Alert, Button, Card, IconButton, Input, Textarea } from '@/shared/ui';
 import { useApplyAiProposalMutation } from '../studio.api';
 
 interface ProposedQuestionItem {
@@ -246,14 +246,12 @@ export function StudioAiPanel({
 						<p className="type-caption text-text-muted">Gợi ý nhanh</p>
 						<div className="flex flex-wrap gap-2">
 							{QUICK_CHIPS.map((chip) => (
-								<button
+								<PromptChip
 									key={chip}
-									type="button"
 									onClick={() => void handleGenerate(chip)}
-									className="rounded-full border border-border-control bg-surface-default px-3 py-1.5 text-xs font-medium text-text-subtle hover:border-brand-default hover:text-brand-strong cursor-pointer"
 								>
 									{chip}
-								</button>
+								</PromptChip>
 							))}
 						</div>
 					</div>

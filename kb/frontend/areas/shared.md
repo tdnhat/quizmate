@@ -23,3 +23,4 @@ Cross-feature foundation: HTTP client, error normalization, auth guards/storage,
 - `frontend/src/shared/lib/` — `cn.ts`, `format.ts` (`Asia/Ho_Chi_Minh`, uppercase join codes).
 - `frontend/src/shared/hooks/` — `use-breakpoint.ts`, `use-unsaved-changes.ts`.
 - `frontend/src/shared/ui/` — barrel `index.ts` exporting `Button`, `Card`, `DataTable`, `Dialog`, `ConfirmDialog`, `EmptyState`, `LoadError`, `Pagination`, `StatusBadge`, `ArcadeHudBar`, and form controls.
+- Use `Tabs` with TabList and TabPanel for local panels. Keep route navigation as links. FilterChip exposes selection through aria-pressed. PromptChip runs an action without a selected state.

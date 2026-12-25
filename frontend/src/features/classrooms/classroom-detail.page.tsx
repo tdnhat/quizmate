@@ -5,9 +5,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { useSession } from '@/shared/auth/use-session';
 import { CLASS_MEMBER_STATUS_META, getEnumMeta } from '@/shared/constants/enums';
-import { cn } from '@/shared/lib/cn';
 import { formatJoinCode } from '@/shared/lib/format';
 import {
+	Tabs,
+	TabList,
+	TabPanel,
 	Button,
 	Card,
 	ConfirmDialog,
@@ -47,7 +49,7 @@ export default function ClassroomDetailPage() {
 	}
 
 	return (
-		<div className="space-y-6">
+		<Tabs<ClassTab> value={tab} onValueChange={setTab} className="space-y-6">
 			<PageHeader
 				title={classroom.name}
 				description={classroom.description ?? undefined}
@@ -79,34 +81,13 @@ export default function ClassroomDetailPage() {
 					) : undefined
 				}
 				tabs={
-					<div className="flex gap-1" role="tablist">
-						<button
-							type="button"
-							role="tab"
-							aria-selected={tab === 'members'}
-							onClick={() => setTab('members')}
-							className={cn(
-								'min-h-[44px] border-b-2 px-4 text-sm font-medium cursor-pointer',
-								tab === 'members' ? 'border-brand-default text-brand-strong font-semibold' : 'border-transparent text-text-subtle',
-							)}
-						>
-							Thành viên ({members.length})
-						</button>
-						{isTeacher && (
-							<button
-								type="button"
-								role="tab"
-								aria-selected={tab === 'groups'}
-								onClick={() => setTab('groups')}
-								className={cn(
-									'min-h-[44px] border-b-2 px-4 text-sm font-medium cursor-pointer',
-									tab === 'groups' ? 'border-brand-default text-brand-strong font-semibold' : 'border-transparent text-text-subtle',
-								)}
-							>
-								Nhóm học tập ({groups.length})
-							</button>
-						)}
-					</div>
+					<TabList
+						label="Lớp học"
+						items={[
+							{ id: 'members', label: <>Thành viên ({members.length})</> },
+							{ id: 'groups', label: <>Nhóm học tập ({groups.length})</> },
+						]}
+					/>
 				}
 			/>
 
@@ -134,8 +115,8 @@ export default function ClassroomDetailPage() {
 				)}
 			</Card>
 
-			{tab === 'members' && (
-				members.length > 0 ? (
+			<TabPanel value="members">
+				{members.length > 0 ? (
 					<Card className="divide-y divide-border-subtle p-0 overflow-hidden">
 						{members.map((member) => {
 							const meta = getEnumMeta(CLASS_MEMBER_STATUS_META, member.status);
@@ -182,11 +163,11 @@ export default function ClassroomDetailPage() {
 						title="Chưa có thành viên nào"
 						description="Chia sẻ Mã tham gia phía trên để học sinh gia nhập lớp học."
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
-			{tab === 'groups' && (
-				groups.length > 0 ? (
+			<TabPanel value="groups">
+				{groups.length > 0 ? (
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{groups.map((group) => (
 							<Card key={group.id} className="p-4">
@@ -201,8 +182,8 @@ export default function ClassroomDetailPage() {
 						title="Chưa có nhóm học tập"
 						description="Phân nhóm giúp giao bài tập theo từng mức độ năng lực."
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
 			<ConfirmDialog
 				open={confirmArchive}
@@ -260,6 +241,6 @@ export default function ClassroomDetailPage() {
 					});
 				}}
 			/>
-		</div>
+		</Tabs>
 	);
 }

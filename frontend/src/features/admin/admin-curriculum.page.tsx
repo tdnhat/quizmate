@@ -3,7 +3,7 @@ import { ChevronRight, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { isApiError } from '@/shared/api/api-error';
 import { cn } from '@/shared/lib/cn';
-import { Card, ConfirmDialog, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { IconButton, Card, ConfirmDialog, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
 import {
 	useCurriculumsQuery,
 	useDeleteCurriculumItemMutation,
@@ -71,7 +71,7 @@ export default function AdminCurriculumPage() {
 							<div
 								key={item.id}
 								className={cn(
-									'flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm',
+									'flex items-center justify-between gap-2 rounded-control px-2.5 py-0.5 text-sm',
 									curriculumId === item.id ? 'bg-brand-subtle text-on-brand-subtle font-semibold' : 'hover:bg-surface-subtle',
 								)}
 							>
@@ -87,14 +87,15 @@ export default function AdminCurriculumPage() {
 									<span className="truncate">{item.name}</span>
 									<ChevronRight className="size-4 shrink-0" />
 								</button>
-								<button
+								<IconButton
 									type="button"
-									aria-label={`Xóa ${item.name}`}
+									label={`Xóa ${item.name}`}
 									onClick={() => setDeleteTarget({ entity: 'curriculums', id: item.id, name: item.name })}
-									className="p-1 text-text-muted hover:text-danger-foreground cursor-pointer"
+									variant="danger"
+									className="text-text-muted hover:text-danger-foreground"
 								>
 									<Trash2 className="size-3.5" />
-								</button>
+								</IconButton>
 							</div>
 						))}
 					</Card>
@@ -109,7 +110,7 @@ export default function AdminCurriculumPage() {
 								<div
 									key={item.id}
 									className={cn(
-										'flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm',
+										'flex items-center justify-between gap-2 rounded-control px-2.5 py-0.5 text-sm',
 										gradeId === item.id ? 'bg-brand-subtle text-on-brand-subtle font-semibold' : 'hover:bg-surface-subtle',
 									)}
 								>
@@ -124,14 +125,15 @@ export default function AdminCurriculumPage() {
 										<span className="truncate">{item.name}</span>
 										<ChevronRight className="size-4 shrink-0" />
 									</button>
-									<button
+									<IconButton
 										type="button"
-										aria-label={`Xóa ${item.name}`}
+										label={`Xóa ${item.name}`}
 										onClick={() => setDeleteTarget({ entity: 'grades', id: item.id, name: item.name })}
-										className="p-1 text-text-muted hover:text-danger-foreground cursor-pointer"
+										variant="danger"
+										className="text-text-muted hover:text-danger-foreground"
 									>
 										<Trash2 className="size-3.5" />
-									</button>
+									</IconButton>
 								</div>
 							))
 						)}
@@ -147,7 +149,7 @@ export default function AdminCurriculumPage() {
 								<div
 									key={item.id}
 									className={cn(
-										'flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm',
+										'flex items-center justify-between gap-2 rounded-control px-2.5 py-0.5 text-sm',
 										subjectId === item.id ? 'bg-brand-subtle text-on-brand-subtle font-semibold' : 'hover:bg-surface-subtle',
 									)}
 								>
@@ -159,14 +161,15 @@ export default function AdminCurriculumPage() {
 										<span className="truncate">{item.name}</span>
 										<ChevronRight className="size-4 shrink-0" />
 									</button>
-									<button
+									<IconButton
 										type="button"
-										aria-label={`Xóa ${item.name}`}
+										label={`Xóa ${item.name}`}
 										onClick={() => setDeleteTarget({ entity: 'subjects', id: item.id, name: item.name })}
-										className="p-1 text-text-muted hover:text-danger-foreground cursor-pointer"
+										variant="danger"
+										className="text-text-muted hover:text-danger-foreground"
 									>
 										<Trash2 className="size-3.5" />
-									</button>
+									</IconButton>
 								</div>
 							))
 						)}
@@ -179,18 +182,19 @@ export default function AdminCurriculumPage() {
 							<p className="px-2 py-4 text-xs text-text-muted">{subjectId ? 'Chưa có chủ đề' : 'Chọn môn học'}</p>
 						) : (
 							topics.map((item) => (
-								<div key={item.id} className="flex items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm hover:bg-surface-subtle">
+								<div key={item.id} className="flex items-center justify-between gap-2 rounded-control px-2.5 py-0.5 text-sm hover:bg-surface-subtle">
 									<span className="truncate">{item.name}</span>
 									<div className="flex items-center gap-1.5">
 										<StatusBadge label={item.isActive ? 'Bật' : 'Ẩn'} tone={item.isActive ? 'success' : 'neutral'} />
-										<button
+										<IconButton
 											type="button"
-											aria-label={`Xóa ${item.name}`}
+											label={`Xóa ${item.name}`}
 											onClick={() => setDeleteTarget({ entity: 'topics', id: item.id, name: item.name })}
-											className="p-1 text-text-muted hover:text-danger-foreground cursor-pointer"
+											variant="danger"
+											className="text-text-muted hover:text-danger-foreground"
 										>
 											<Trash2 className="size-3.5" />
-										</button>
+										</IconButton>
 									</div>
 								</div>
 							))

@@ -2,7 +2,7 @@ import { ArrowLeft, Play } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { Button } from '@/shared/ui';
+import { Alert, Button } from '@/shared/ui';
 import {
 	useArcadeTopicsQuery,
 	useArcadeTopicDetailQuery,
@@ -29,8 +29,8 @@ export default function ArcadeTopicPage() {
 	};
 
 	return (
-		<div className="arcade-stage -mx-4 -my-5 space-y-6 px-4 py-6 text-white md:mx-0 md:my-0 md:rounded-xl md:p-7">
-			<div className="flex items-center gap-3">
+		<div className="space-y-5 rounded-md bg-arcade-stage-deep p-4 text-white lg:bg-transparent lg:p-0 lg:text-text-default">
+			<div className="arcade-stage flex items-center gap-4 rounded-md p-6">
 				<Link
 					to={APP_ROUTES.arcade}
 					className="inline-flex size-10 items-center justify-center rounded-control border border-white/20 bg-white/10 text-white hover:bg-white/20"
@@ -45,30 +45,31 @@ export default function ArcadeTopicPage() {
 			</div>
 
 			{/* Horizontal Mini-Game Switcher */}
-			<div className="flex gap-2 overflow-x-auto pb-1">
+			<div className="grid gap-3 sm:grid-cols-2">
 				{topics.map((game) => (
 					<Link
 						key={game.id}
 						to={APP_ROUTES.arcadeTopic(game.id)}
 						className={cn(
-							'min-h-[40px] shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors',
+							'flex min-h-24 flex-col justify-between gap-3 rounded-md border p-4 text-sm font-bold transition-colors',
 							String(game.id) === topicId
-								? 'border-arcade-glow bg-arcade-glow/20 text-arcade-glow'
-								: 'border-white/20 bg-white/5 text-white/80 hover:bg-white/15',
+								? 'border-arcade-glow bg-arcade-glow/20 text-arcade-glow lg:border-brand-default lg:bg-brand-subtle lg:text-brand-strong'
+								: 'border-white/20 bg-white/5 text-white/80 hover:bg-white/15 lg:border-border-subtle lg:bg-surface-default lg:text-text-default lg:hover:border-brand-default',
 						)}
 					>
 						{game.name}
+						<span className="text-xs font-medium">{game.grade} · {game.challengeCount} thử thách</span>
 					</Link>
 				))}
 			</div>
 
-			<div className="space-y-4 rounded-xl border border-arcade-glow/25 bg-white/5 p-5">
+			<div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-arcade-glow/25 bg-white/5 p-5 lg:border-border-subtle lg:bg-surface-default">
 				<p>{topic?.challengeCount} thử thách</p>
 				<Button variant="arcade" disabled={!topic} isLoading={createSession.isPending} onClick={handlePlay}>
 					<Play className="size-4" aria-hidden="true" />
 					{topic?.activeSessionId ? 'Tiếp tục' : 'Bắt đầu ải'}
 				</Button>
-				{createSession.isError && <p role="alert">Chưa mở được lượt chơi. Hãy thử lại.</p>}
+				{createSession.isError && <Alert tone="danger">Chưa mở được lượt chơi. Hãy thử lại.</Alert>}
 			</div>
 		</div>
 	);

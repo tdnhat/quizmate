@@ -92,10 +92,21 @@ export default function SettingsPage() {
 	return (
 		<div className="mx-auto max-w-3xl space-y-6">
 			<PageHeader
-				title="Cài đặt hồ sơ"
+				title={activeRole === 'Student' ? 'Cài đặt hồ sơ cá nhân' : 'Cài đặt hồ sơ'}
 				description="Quản lý thông tin tài khoản, bảo mật và vai trò sử dụng"
 			/>
 
+			{activeRole === 'Student' && (
+				<Card className="flex items-center gap-4 p-5">
+					<span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-default text-lg font-bold text-on-brand-default">
+						{user?.displayName?.trim().split(/\s+/).slice(-2).map((word) => word[0]).join('').toUpperCase() || 'HS'}
+					</span>
+					<div className="min-w-0">
+						<h2 className="type-h3 truncate">{user?.displayName}</h2>
+						<p className="text-sm text-text-subtle">{ROLE_META[activeRole].label}</p>
+					</div>
+				</Card>
+			)}
 			{/* Section 05.06: Role switcher (interactive when >=2 roles, static badge when 1 role) */}
 			<Card className="space-y-3 p-5">
 				<div className="flex items-center justify-between gap-2">

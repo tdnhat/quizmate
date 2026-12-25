@@ -2,9 +2,8 @@ import * as React from 'react';
 import { CalendarClock, CheckCheck, Flame, Sparkles, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
-import { cn } from '@/shared/lib/cn';
 import { formatLocalDate, formatPercent, formatWeeklyDigestSchedule } from '@/shared/lib/format';
-import { Button, Card, EmptyState, KpiCard, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { FilterChip, Button, Card, EmptyState, KpiCard, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
 import {
 	useChildDashboardQuery,
 	useLinkedChildrenQuery,
@@ -61,19 +60,14 @@ export default function ParentHomePage() {
 					{/* Child Selector */}
 					<div className="flex gap-2 overflow-x-auto pb-1">
 						{children.map((child) => (
-							<button
+							<FilterChip
 								key={child.studentId}
-								type="button"
 								onClick={() => setSelectedStudentId(child.studentId)}
-								className={cn(
-									'min-h-[42px] shrink-0 rounded-full border px-4 text-sm font-medium transition-colors cursor-pointer',
-									selectedStudentId === child.studentId
-										? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
-										: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-								)}
+								selected={selectedStudentId === child.studentId}
+								className="min-h-[42px]"
 							>
 								{child.displayName}
-							</button>
+							</FilterChip>
 						))}
 					</div>
 

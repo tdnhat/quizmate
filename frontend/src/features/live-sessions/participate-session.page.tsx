@@ -57,9 +57,9 @@ export default function ParticipateSessionPage() {
 	};
 
 	return (
-		<div className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-6 px-4 py-8">
+		<div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background-default px-4 py-8 max-sm:bg-arcade-stage-deep">
 			{!question ? (
-				<Card className="space-y-2 p-10 text-center">
+				<Card className="w-full max-w-2xl space-y-2 p-10 text-center">
 					<h1 className="type-h2 text-text-default">{session.quizTitle ?? 'Phòng thi Live'}</h1>
 					<p className="text-sm text-text-subtle">
 						{session.status === 'Ended' || session.status === 'Completed'
@@ -68,28 +68,32 @@ export default function ParticipateSessionPage() {
 					</p>
 				</Card>
 			) : (
-				<Card className="space-y-5 p-6">
-					<h1 className="type-question text-text-default">{question.text}</h1>
+				<Card className="w-full max-w-4xl space-y-6 p-5 max-sm:border-transparent max-sm:bg-transparent max-sm:text-white sm:p-8">
+					<p className="text-sm font-semibold text-brand-strong max-sm:text-arcade-glow">{session.quizTitle}</p>
+					<h1 className="type-question text-text-default max-sm:text-white">{question.text}</h1>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						{question.answers.map((opt) => (
+						{question.answers.map((opt, index) => (
 							<button
 								key={opt.id}
 								type="button"
 								disabled={submitted}
+								aria-pressed={selectedAnswerId === opt.id}
 								onClick={() => void handleAnswer(opt.id)}
 								className={cn(
-									'flex min-h-[60px] items-center justify-center rounded-control border px-4 py-3 text-center text-sm font-semibold transition-colors cursor-pointer',
+									'flex min-h-[60px] items-center gap-3 rounded-control border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer',
 									selectedAnswerId === opt.id
-										? 'border-brand-default bg-brand-subtle text-on-brand-subtle ring-1 ring-brand-default/30'
-										: 'border-border-control bg-surface-default text-text-default hover:bg-surface-subtle',
+										? 'border-brand-default bg-brand-subtle text-on-brand-subtle ring-2 ring-brand-default'
+										: 'border-border-control bg-surface-default text-text-default hover:bg-surface-subtle max-lg:text-white',
+									selectedAnswerId !== opt.id && ['max-lg:bg-rose-700', 'max-lg:bg-sky-700', 'max-lg:bg-amber-700', 'max-lg:bg-emerald-700'][index % 4],
 								)}
 							>
+								<span className="grid size-8 shrink-0 place-items-center rounded-full border border-current">{String.fromCharCode(65 + index)}</span>
 								{opt.text}
 							</button>
 						))}
 					</div>
 					{submitted && (
-						<p className="inline-flex items-center gap-2 text-sm font-medium text-brand-strong">
+						<p className="inline-flex items-center gap-2 text-sm font-medium text-brand-strong max-sm:text-arcade-glow">
 							<CheckCircle2 className="size-4" aria-hidden="true" />
 							Đã gửi câu trả lời. Đang chờ chuyển câu...
 						</p>

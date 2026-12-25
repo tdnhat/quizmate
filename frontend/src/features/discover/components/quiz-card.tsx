@@ -1,7 +1,9 @@
-import { BookOpen, Clock, Star, Users } from 'lucide-react';
+import { Clock, Star, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { cn } from '@/shared/lib/cn';
 import { Card } from '@/shared/ui';
+import { subjectCover } from './subject-cover';
 import type { QuizSummaryItem } from '../discover.types';
 
 const DIFFICULTY_LABELS: Record<string, string> = {
@@ -10,31 +12,32 @@ const DIFFICULTY_LABELS: Record<string, string> = {
 	Advanced: 'Nâng cao',
 };
 
-export function QuizCard({ quiz }: { quiz: QuizSummaryItem }) {
+export function QuizCard({ quiz, compact = false }: { quiz: QuizSummaryItem; compact?: boolean }) {
 	return (
 		<Link to={APP_ROUTES.quizDetail(quiz.id)} className="block h-full">
-			<Card variant="interactive" className="flex h-full flex-col overflow-hidden p-0">
-				<div className="relative h-32 w-full bg-gradient-to-br from-brand-subtle to-surface-subtle">
-					{quiz.thumbnail ? (
-						<img
-							src={quiz.thumbnail}
-							alt={quiz.title}
-							className="h-full w-full object-cover"
-							loading="lazy"
-						/>
-					) : (
-						<div className="flex h-full w-full items-center justify-center text-brand-strong/70">
-							<BookOpen className="size-10" aria-hidden="true" />
-						</div>
-					)}
-					<span className="absolute left-3 top-3 rounded-full border border-border-subtle bg-surface-default/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand-strong">
-						{quiz.subjectName || 'Tổng hợp'}
-					</span>
+			<Card variant="interactive" className={cn('flex h-full flex-col overflow-hidden p-0', compact && 'max-sm:flex-row max-sm:items-center max-sm:gap-3 max-sm:p-3')}>
+				<div className={cn('relative aspect-[2.2] w-full shrink-0 overflow-hidden bg-brand-subtle', compact && 'max-sm:h-20 max-sm:w-24 max-sm:rounded-control')}>
+					<img
+						src={quiz.thumbnail || subjectCover(quiz.subjectName)}
+						alt=""
+						className="size-full object-cover"
+						loading="lazy"
+						onError={(event) => {
+							const fallback = subjectCover(quiz.subjectName);
+							if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback;
+						}}
+					/>
+					<div className="absolute inset-x-3 top-3 hidden justify-between gap-1 text-xs font-semibold sm:flex">
+						<span className="truncate rounded-full bg-surface-default/95 px-2 py-1 text-brand-strong">{quiz.subjectName || 'Tổng hợp'} {quiz.gradeName}</span>
+						<span className="shrink-0 rounded-full bg-surface-default/95 px-2 py-1 text-text-subtle">{DIFFICULTY_LABELS[quiz.difficulty] ?? 'Cơ bản'}</span>
+					</div>
 				</div>
-				<div className="flex flex-1 flex-col gap-2 p-4">
-					<h3 className="line-clamp-2 font-display text-sm font-bold text-text-default clamp-vi">
+				<div className={cn('flex min-w-0 flex-1 flex-col gap-2 p-4', compact && 'max-sm:p-0')}>
+					<p className="text-xs font-semibold text-brand-strong sm:hidden">{quiz.subjectName} · {DIFFICULTY_LABELS[quiz.difficulty] ?? 'Cơ bản'}</p>
+					<h3 className="line-clamp-2 font-display text-base font-bold text-text-default clamp-vi">
 						{quiz.title}
 					</h3>
+					{quiz.description && <p className="hidden text-sm text-text-subtle sm:line-clamp-2">{quiz.description}</p>}
 					<div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-subtle">
 						<span className="type-numeric font-medium text-text-default">
 							{quiz.questionCount} câu
@@ -56,12 +59,7 @@ export function QuizCard({ quiz }: { quiz: QuizSummaryItem }) {
 							</span>
 						)}
 					</div>
-					<div className="flex items-center justify-between border-t border-border-subtle pt-2 text-[11px] text-text-muted">
-						<span className="truncate">{quiz.owner?.displayName ?? 'QuizMate'}</span>
-						<span className="font-medium text-brand-strong">
-							{DIFFICULTY_LABELS[quiz.difficulty] ?? 'Cơ bản'}
-						</span>
-					</div>
+
 				</div>
 			</Card>
 		</Link>

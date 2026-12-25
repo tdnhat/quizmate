@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { ASSIGNMENT_MODE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatLocalDateTime } from '@/shared/lib/format';
-import { Alert, Button, Dialog, DialogContent, FieldWrapper, Input, Select, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { FilterChip, Alert, Button, Dialog, DialogContent, FieldWrapper, Input, Select, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
 import { useAssignmentsQuery, useCreateClassPractice } from './assignments.api';
 
 function ClassPractice({ classroomId }: { classroomId: string }) {
@@ -59,11 +59,20 @@ export default function AssignmentsPage() {
 	const { activeRole } = useSession();
 	const { classroomId } = useParams();
 	const { data, isLoading } = useAssignmentsQuery(classroomId);
+	const mine = activeRole === 'Student' && !classroomId;
+	const [filter, setFilter] = useState('all');
+	const items = data?.items ?? [];
+	const filters = [
+		{ id: 'all', label: 'Tất cả', rows: items },
+		{ id: 'open', label: 'Đang mở', rows: items.filter((item) => item.status !== 'Closed') },
+		{ id: 'closed', label: 'Đã đóng', rows: items.filter((item) => item.status === 'Closed') },
+	];
+	const visible = mine ? filters.find((entry) => entry.id === filter)?.rows ?? items : items;
 
 	return (
 		<div className="space-y-6">
 			<PageHeader
-				title={classroomId ? 'Bài tập theo lớp' : 'Bài tập'}
+				title={classroomId ? 'Bài tập theo lớp' : mine ? 'Bài tập của tôi' : 'Bài tập'}
 				description="Theo dõi hạn nộp và trạng thái bài tập lớp"
 				actions={classroomId && activeRole === 'Teacher' ? <ClassPractice classroomId={classroomId} /> : undefined}
 				breadcrumbs={
@@ -77,14 +86,23 @@ export default function AssignmentsPage() {
 				}
 			/>
 
+			{mine && !isLoading && (
+				<div className="flex gap-2 overflow-x-auto pb-1">
+					{filters.map((entry) => (
+						<FilterChip key={entry.id} selected={entry.id === filter} onClick={() => setFilter(entry.id)}>
+							{entry.label} ({entry.rows.length})
+						</FilterChip>
+					))}
+				</div>
+			)}
 			{isLoading ? (
 				<div className="space-y-3">
 					<Skeleton className="h-24 w-full" />
 					<Skeleton className="h-24 w-full" />
 				</div>
-			) : data && data.items.length > 0 ? (
+			) : visible.length > 0 ? (
 				<div className="space-y-3">
-					{data.items.map((item) => (
+					{visible.map((item) => (
 						<Link key={item.id} to={APP_ROUTES.assignment(item.id)} className="block">
 							<Card variant="interactive" className="flex flex-wrap items-center justify-between gap-3 p-4">
 								<div className="flex items-start gap-3 min-w-0">
@@ -99,12 +117,13 @@ export default function AssignmentsPage() {
 										</p>
 									</div>
 								</div>
-								<div className="flex items-center gap-2">
+								<div className="flex flex-wrap items-center gap-2">
 									<StatusBadge label={getEnumLabel(ASSIGNMENT_MODE_LABELS, item.mode, 'Luyện tập')} tone="info" />
 									<StatusBadge
 										label={item.status === 'Closed' ? 'Đã đóng' : 'Đang mở'}
 										tone={item.status === 'Closed' ? 'neutral' : 'success'}
 									/>
+									{mine && <span className="rounded-control bg-brand-default px-4 py-2 text-sm font-semibold text-on-brand-default">{item.status === 'Closed' ? 'Xem chi tiết' : 'Mở bài tập'}</span>}
 								</div>
 							</Card>
 						</Link>
@@ -113,7 +132,7 @@ export default function AssignmentsPage() {
 			) : (
 				<EmptyState
 					variant="no-data"
-					title="Chưa có bài tập nào"
+					title={mine && filter !== 'all' ? 'Không có bài tập trong nhóm này' : 'Chưa có bài tập nào'}
 					description="Bài tập mới giao trong lớp học sẽ hiển thị tại đây."
 				/>
 			)}

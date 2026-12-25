@@ -77,18 +77,20 @@ export default function JoinSessionPage() {
 	}
 
 	return (
-		<div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-			<div className="w-full max-w-[440px] space-y-6">
-				<div className="flex justify-center">
+		<div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10 max-sm:bg-arcade-stage-deep">
+			<div className="w-full max-w-lg space-y-6">
+				<div className="absolute inset-x-0 top-0 flex h-16 items-center border-b border-border-subtle bg-surface-default px-6">
 					<BrandLogo />
 				</div>
-				<Card className="space-y-5 p-6">
+				<Card className="mt-16 space-y-5 p-6 sm:p-8">
 					<div className="text-center">
-						<span className="join-code-display inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-3 py-1 text-xs font-bold text-on-brand-subtle">
+						<h1 className="type-h1">Tham gia phòng thi Live</h1>
+						<p className="mt-2 text-sm text-text-subtle">{sessionInfo.quizTitle}</p>
+						<span className="join-code-display mt-5 inline-flex w-full items-center justify-center gap-3 rounded-control border border-border-subtle bg-surface-subtle p-4 text-2xl font-bold text-brand-strong">
 							<Radio className="size-3.5" aria-hidden="true" />
 							{normalizedCode}
 						</span>
-						<h1 className="type-h2 mt-3 text-text-default">{sessionInfo.quizTitle}</h1>
+
 						<p className="mt-1 text-sm text-text-subtle">Sẵn sàng tham gia cùng cả lớp</p>
 					</div>
 					{errorMsg && <Alert tone="danger">{errorMsg}</Alert>}
@@ -104,7 +106,7 @@ export default function JoinSessionPage() {
 							</FieldWrapper>
 						)}
 						<Button type="submit" variant="primary" size="lg" className="w-full" isLoading={joining}>
-							Vào phòng thi
+							Vào phòng chờ
 						</Button>
 					</form>
 				</Card>

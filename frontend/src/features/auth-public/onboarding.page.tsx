@@ -65,14 +65,14 @@ export default function OnboardingPage() {
 
 	return (
 		<div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-			<div className="w-full max-w-[560px] space-y-6">
+			<div className="w-full max-w-3xl space-y-6">
 				<div className="flex justify-center">
 					<BrandLogo />
 				</div>
 
 				<Card className="space-y-6 p-6 sm:p-8">
-					<div className="space-y-1 text-center">
-						<h1 className="type-h1 text-text-default">Thiết lập mục tiêu học tập</h1>
+					<div className="space-y-1 text-left">
+						<h1 className="type-h1 text-text-default">Cá nhân hóa trải nghiệm học của bạn</h1>
 						<p className="text-sm text-text-subtle">
 							Giúp QuizMate gợi ý bộ đề phù hợp hơn với bạn
 						</p>
@@ -97,7 +97,7 @@ export default function OnboardingPage() {
 									}}
 									aria-pressed={stage === item.value}
 									className={cn(
-										'min-h-[44px] rounded-control border px-3 text-sm font-medium transition-colors cursor-pointer',
+										'min-h-16 rounded-control border px-3 text-sm font-medium transition-colors cursor-pointer',
 										stage === item.value
 											? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
 											: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
@@ -112,7 +112,7 @@ export default function OnboardingPage() {
 					{available.length > 0 && (
 						<fieldset className="space-y-2">
 							<legend className="text-sm font-medium text-text-default">Môn học quan tâm (cùng khối lớp)</legend>
-							<div className="flex flex-wrap gap-2">
+							<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
 								{available.map((subject) => {
 									const selected = favoriteSubjectIds.includes(subject.id);
 									return (
@@ -123,7 +123,7 @@ export default function OnboardingPage() {
 											onClick={() => toggleSubject(subject.id)}
 											aria-pressed={selected}
 											className={cn(
-												'min-h-[40px] disabled:opacity-40 rounded-full border px-4 text-sm font-medium transition-colors cursor-pointer',
+												'min-h-[40px] disabled:opacity-40 rounded-control border px-3 text-sm font-medium transition-colors cursor-pointer',
 												selected
 													? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
 													: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',

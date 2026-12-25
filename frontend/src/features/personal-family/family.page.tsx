@@ -36,6 +36,7 @@ export default function FamilyPage() {
 	const isParent = activeRole === 'Parent' || activeRole === 'Admin';
 
 	const [inviteCodeData, setInviteCodeData] = React.useState<FamilyInviteCodeResponse | null>(null);
+	const [inviteOpen, setInviteOpen] = React.useState(false);
 	const [acceptCode, setAcceptCode] = React.useState('');
 	const [acceptError, setAcceptError] = React.useState<string | null>(null);
 
@@ -84,6 +85,7 @@ export default function FamilyPage() {
 		acceptInvite.mutate(normalized, {
 			onSuccess: () => {
 				setAcceptCode('');
+				setInviteOpen(false);
 				toast.success('Đã liên kết với phụ huynh');
 			},
 			onError: (err) => {
@@ -117,7 +119,7 @@ export default function FamilyPage() {
 	return (
 		<div className="space-y-6">
 			<PageHeader
-				title="Liên kết gia đình"
+				title={isParent ? 'Liên kết gia đình' : 'Gia đình & Phụ huynh'}
 				description={
 					isParent
 						? 'Tạo mã mời liên kết hoặc quản lý tài khoản học tập của con'
@@ -135,7 +137,9 @@ export default function FamilyPage() {
 								<span>Tạo tài khoản con</span>
 							</Button>
 						</>
-					) : undefined
+					) : (
+						<Button onClick={() => setInviteOpen(true)}><Link2 className="size-4" /> Nhập mã mời gia đình</Button>
+					)
 				}
 			/>
 
@@ -226,24 +230,26 @@ export default function FamilyPage() {
 				</>
 			) : (
 				<>
-					<Card className="space-y-4 p-5">
-						<h2 className="type-h3 text-text-default">Nhập mã mời từ phụ huynh</h2>
-						{acceptError && <Alert tone="danger">{acceptError}</Alert>}
-						<form onSubmit={handleAcceptInvite} className="flex flex-wrap items-end gap-3">
-							<FieldWrapper id="family-invite-input" label="Mã mời" className="min-w-[220px] flex-1">
-								<Input
-									id="family-invite-input"
-									value={acceptCode}
-									onChange={(e) => setAcceptCode(e.target.value)}
-									placeholder="Ví dụ: FAM9K2"
-									className="join-code-display"
-								/>
-							</FieldWrapper>
-							<Button type="submit" variant="primary" isLoading={acceptInvite.isPending}>
-								Xác nhận liên kết
-							</Button>
-						</form>
-					</Card>
+					<Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+						<DialogContent title="Nhập mã mời gia đình" description="Nhập mã mời được hiển thị trong tài khoản Phụ huynh để kết nối hai tài khoản.">
+							{acceptError && <Alert tone="danger">{acceptError}</Alert>}
+							<form onSubmit={handleAcceptInvite} className="flex flex-wrap items-end gap-3">
+								<FieldWrapper id="family-invite-input" label="Mã mời" className="min-w-[220px] flex-1">
+									<Input
+										autoFocus
+										id="family-invite-input"
+										value={acceptCode}
+										onChange={(e) => setAcceptCode(e.target.value)}
+										placeholder="Ví dụ: FAM9K2"
+										className="join-code-display text-center"
+									/>
+								</FieldWrapper>
+								<Button type="submit" variant="primary" isLoading={acceptInvite.isPending}>
+									Xác nhận liên kết
+								</Button>
+							</form>
+						</DialogContent>
+					</Dialog>
 
 					{parentsLoading ? (
 						<Skeleton className="h-32 w-full" />
@@ -271,7 +277,7 @@ export default function FamilyPage() {
 						<EmptyState
 							variant="no-data"
 							title="Chưa liên kết với phụ huynh nào"
-							description="Nhập mã mời phía trên khi bạn muốn chia sẻ báo cáo học tập tuần."
+							description="Chọn “Nhập mã mời gia đình” khi bạn muốn chia sẻ báo cáo học tập tuần."
 						/>
 					)}
 				</>

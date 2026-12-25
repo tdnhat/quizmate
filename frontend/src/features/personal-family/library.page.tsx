@@ -1,12 +1,14 @@
+import toast from 'react-hot-toast';
+import { useToggleSavedQuizMutation } from '@/features/discover/discover.api';
+import type { QuizSummaryItem } from '@/features/discover/discover.types';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { QuizCard } from '@/features/discover/components/quiz-card';
 import { useMyResultsQuery } from '@/features/learning/learning.api';
 import { ATTEMPT_SOURCE_LABELS, getEnumLabel } from '@/shared/constants/enums';
-import { cn } from '@/shared/lib/cn';
 import { formatDuration, formatLocalDateTime } from '@/shared/lib/format';
-import { Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { Tabs, TabList, TabPanel, Button, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
 import { useSavedQuizzesQuery } from './personal.api';
 
 type LibraryTab = 'saved' | 'history';
@@ -17,48 +19,31 @@ export default function LibraryPage() {
 	const { data: history, isLoading: historyLoading } = useMyResultsQuery();
 
 	return (
-		<div className="space-y-6">
+		<Tabs<LibraryTab> value={tab} onValueChange={setTab} className="space-y-6">
 			<PageHeader
 				title="Thư viện cá nhân"
 				description="Bộ đề bạn đã lưu và các lượt làm bài gần đây"
 				tabs={
-					<div className="flex gap-1" role="tablist">
-						{(
-							[
-								{ id: 'saved', label: 'Bộ đề đã lưu' },
-								{ id: 'history', label: 'Đã làm gần đây' },
-							] as Array<{ id: LibraryTab; label: string }>
-						).map((item) => (
-							<button
-								key={item.id}
-								type="button"
-								role="tab"
-								aria-selected={tab === item.id}
-								onClick={() => setTab(item.id)}
-								className={cn(
-									'min-h-[44px] border-b-2 px-4 text-sm font-medium transition-colors cursor-pointer',
-									tab === item.id
-										? 'border-brand-default text-brand-strong font-semibold'
-										: 'border-transparent text-text-subtle hover:text-text-default',
-								)}
-							>
-								{item.label}
-							</button>
-						))}
-					</div>
+					<TabList
+						label="Thư viện"
+						items={[
+							{ id: 'saved', label: 'Đã lưu' },
+							{ id: 'history', label: 'Lịch sử làm bài' },
+						]}
+					/>
 				}
 			/>
 
-			{tab === 'saved' && (
-				savedLoading ? (
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<TabPanel value="saved">
+				{savedLoading ? (
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						<Skeleton className="h-56 w-full" />
 						<Skeleton className="h-56 w-full" />
 					</div>
 				) : saved && saved.items.length > 0 ? (
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{saved.items.map((quiz) => (
-							<QuizCard key={quiz.id} quiz={quiz} />
+							<SavedQuiz key={quiz.id} quiz={quiz} />
 						))}
 					</div>
 				) : (
@@ -72,11 +57,11 @@ export default function LibraryPage() {
 							</Button>
 						}
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
-			{tab === 'history' && (
-				historyLoading ? (
+			<TabPanel value="history">
+				{historyLoading ? (
 					<Skeleton className="h-48 w-full" />
 				) : history && history.items.length > 0 ? (
 					<Card className="divide-y divide-border-subtle p-0 overflow-hidden">
@@ -107,8 +92,33 @@ export default function LibraryPage() {
 						title="Chưa có lịch sử làm bài"
 						description="Bắt đầu luyện tập để xem kết quả tại đây."
 					/>
-				)
-			)}
-		</div>
+				)}
+			</TabPanel>
+		</Tabs>
+	);
+}
+
+function SavedQuiz({ quiz }: { quiz: QuizSummaryItem }) {
+	const toggle = useToggleSavedQuizMutation(String(quiz.id));
+	return (
+		<article className="flex flex-col gap-2">
+			<div className="flex-1">
+				<QuizCard compact quiz={quiz} />
+			</div>
+			<div className="flex gap-2">
+				<Button asChild className="flex-1">
+					<Link to={APP_ROUTES.quizTake(quiz.id)}>Làm bài</Link>
+				</Button>
+				<Button
+					variant="secondary"
+					disabled={toggle.isPending}
+					onClick={() => toggle.mutate(undefined, {
+						onError: () => toast.error('Không thể bỏ lưu bộ đề. Vui lòng thử lại.'),
+					})}
+				>
+					Bỏ lưu
+				</Button>
+			</div>
+		</article>
 	);
 }

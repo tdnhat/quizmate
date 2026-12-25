@@ -11,6 +11,7 @@ import {
 import { formatJoinCode, formatWeeklyDigestSchedule } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import {
+	FilterChip,
 	Alert,
 	ArcadeHudBar,
 	BrandLogo,
@@ -349,19 +350,14 @@ export default function UiGalleryPage() {
 							</div>
 							<div className="flex flex-wrap items-center gap-2">
 								{['Tất cả', 'Bản nháp', 'Đã xuất bản', 'Có thay đổi chưa xuất bản', 'Đã lưu trữ'].map((chip) => (
-									<button
+									<FilterChip
 										key={chip}
-										type="button"
 										onClick={() => setActiveChip(chip)}
-										className={cn(
-											'min-h-[36px] rounded-full border px-3.5 text-xs font-medium transition-colors cursor-pointer',
-											activeChip === chip
-												? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
-												: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-										)}
+										selected={activeChip === chip}
+										className="min-h-9 px-3.5 text-xs"
 									>
 										{chip}
-									</button>
+									</FilterChip>
 								))}
 							</div>
 						</Card>

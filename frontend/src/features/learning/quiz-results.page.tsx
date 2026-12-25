@@ -29,6 +29,14 @@ export default function QuizResultsPage() {
 
 	return (
 		<div className="space-y-6">
+			<Card className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:p-7">
+				<div
+					className="grid size-24 shrink-0 place-items-center rounded-full p-2"
+					style={{ background: 'conic-gradient(var(--' + (result.isPassed ? 'success-default' : 'danger-default') + ') ' + Math.min(100, Math.max(0, result.score / Math.max(result.maxScore, 1) * 100)) + '%, var(--surface-muted) 0)' }}
+				>
+					<span className="type-numeric grid size-full place-items-center rounded-full bg-surface-default text-xl font-bold">{result.score}</span>
+				</div>
+				<div className="min-w-0 flex-1">
 			<PageHeader
 				title={`Kết quả: ${result.quiz.title}`}
 				description={`${sourceLabel} · ${formatLocalDateTime(result.attemptedAt)}`}
@@ -60,6 +68,8 @@ export default function QuizResultsPage() {
 				}
 			/>
 
+				</div>
+			</Card>
 			<Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
 				<div>
 					<p className="type-caption text-text-muted">Điểm số</p>

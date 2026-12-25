@@ -76,8 +76,8 @@ export default function QuizzesPage() {
 	return (
 		<div className="space-y-5">
 			<PageHeader
-				title="Tất cả bộ đề"
-				description="Tìm kiếm, lọc theo môn học và mức độ khó phù hợp"
+				title="Khám phá bộ đề"
+				description={data ? data.totalCount + ' bộ đề phù hợp' : 'Tìm kiếm, lọc theo môn học và mức độ khó phù hợp'}
 			/>
 
 			<ListToolbar
@@ -103,7 +103,7 @@ export default function QuizzesPage() {
 			/>
 
 			{isLoading ? (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{Array.from({ length: 8 }).map((_, idx) => (
 						<Skeleton key={idx} className="h-60 w-full" />
 					))}
@@ -112,7 +112,7 @@ export default function QuizzesPage() {
 				<LoadError kind="network" onRetry={() => void refetch()} />
 			) : data && data.items.length > 0 ? (
 				<>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{data.items.map((quiz) => (
 							<QuizCard key={quiz.id} quiz={quiz} />
 						))}

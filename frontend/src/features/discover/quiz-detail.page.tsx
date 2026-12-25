@@ -1,3 +1,4 @@
+import { subjectCover } from './components/subject-cover';
 import { quizAccessMessage } from '@/shared/quiz-access';
 import * as React from 'react';
 import { Bookmark, BookmarkCheck, Clock, Play, Radio, Star, Trophy } from 'lucide-react';
@@ -10,8 +11,7 @@ import {
 	getEnumLabel,
 } from '@/shared/constants/enums';
 import { formatDuration, formatLocalDateTime } from '@/shared/lib/format';
-import { cn } from '@/shared/lib/cn';
-import { Button, Card, EmptyState, LoadError, PageHeader, Skeleton } from '@/shared/ui';
+import { Tabs, TabList, TabPanel, Button, Card, EmptyState, LoadError, PageHeader, Skeleton } from '@/shared/ui';
 import {
 	useQuizDetailQuery,
 	useQuizLeaderboardQuery,
@@ -34,7 +34,7 @@ export default function QuizDetailPage() {
 	const toggleSave = useToggleSavedQuizMutation(quizId);
 	const { data: leaderboard, isLoading: leaderboardLoading } = useQuizLeaderboardQuery(
 		quizId,
-		activeTab === 'leaderboard' && isAuthenticated,
+		(activeTab === 'leaderboard' || activeRole === 'Student') && isAuthenticated,
 	);
 	const { data: reviews, isLoading: reviewsLoading } = useQuizReviewsQuery(
 		quizId,
@@ -70,109 +70,121 @@ export default function QuizDetailPage() {
 	const canHost = isAuthenticated && (activeRole === 'Teacher' || activeRole === 'Admin');
 
 	return (
-		<div className="space-y-6">
-			<PageHeader
-				title={quiz.title}
-				description={quiz.description ?? undefined}
-				breadcrumbs={[
-					{ label: 'Bộ đề', to: APP_ROUTES.quizzesAll },
-					{ label: quiz.title },
-				]}
-				actions={
-					<>
-						{isAuthenticated && (
-							<Button
-								variant="secondary"
-								onClick={() => toggleSave.mutate()}
-								disabled={toggleSave.isPending}
-							>
-								{savedStatus?.isSaved ? (
-									<>
-										<BookmarkCheck className="size-4 text-brand-strong" aria-hidden="true" />
-										<span>Đã lưu</span>
-									</>
-								) : (
-									<>
-										<Bookmark className="size-4" aria-hidden="true" />
-										<span>Lưu bộ đề</span>
-									</>
+		<Tabs<DetailTab> value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+			<div className={activeRole === 'Student' ? 'grid items-start gap-5 lg:grid-cols-3' : ''}>
+				<div className="min-w-0 space-y-5 lg:col-span-2">
+					{activeRole === 'Student' && (
+						<div className="relative overflow-hidden rounded-md">
+							<img className="h-40 w-full object-cover sm:h-52" alt="" src={quiz.thumbnail || subjectCover(quiz.subjectName)} />
+							<div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-5 pb-5 pt-14 text-white">
+								<p className="text-sm">{quiz.subjectName}</p>
+								<h1 className="type-h1">{quiz.title}</h1>
+							</div>
+						</div>
+					)}
+					<PageHeader
+						title={activeRole === 'Student' ? 'Thông tin bộ đề' : quiz.title}
+						description={quiz.description ?? undefined}
+						breadcrumbs={[
+							{ label: 'Bộ đề', to: APP_ROUTES.quizzesAll },
+							{ label: quiz.title },
+						]}
+						actions={
+							<>
+								{isAuthenticated && (
+									<Button
+										variant="secondary"
+										onClick={() => toggleSave.mutate()}
+										disabled={toggleSave.isPending}
+									>
+										{savedStatus?.isSaved ? (
+											<>
+												<BookmarkCheck className="size-4 text-brand-strong" aria-hidden="true" />
+												<span>Đã lưu</span>
+											</>
+										) : (
+											<>
+												<Bookmark className="size-4" aria-hidden="true" />
+												<span>Lưu bộ đề</span>
+											</>
+										)}
+									</Button>
 								)}
-							</Button>
-						)}
-						{canHost && (
-							<Button asChild variant="secondary">
-								<Link to={APP_ROUTES.quizHost(quiz.id)}>
-									<Radio className="size-4" aria-hidden="true" />
-									<span>Mở phòng Live</span>
-								</Link>
-							</Button>
-						)}
-						{!restriction && <Button asChild variant="primary">
-							<Link to={APP_ROUTES.quizTake(quiz.id)}>
-								<Play className="size-4" aria-hidden="true" />
-								<span>Bắt đầu tự luyện</span>
-							</Link>
-						</Button>}
-					</>
-				}
-				tabs={
-					<div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Chi tiết bộ đề">
-						{(
-							[
-								{ id: 'preview', label: restriction ? 'Xem trước' : `Xem trước (${quiz.questions.length})` },
-								{ id: 'leaderboard', label: 'Bảng xếp hạng' },
-								{ id: 'reviews', label: `Đánh giá (${reviewSummary?.totalReviews ?? 0})` },
-							] as Array<{ id: DetailTab; label: string }>
-						).map((tab) => (
-							<button
-								key={tab.id}
-								type="button"
-								role="tab"
-								aria-selected={activeTab === tab.id}
-								onClick={() => setActiveTab(tab.id)}
-								className={cn(
-									'min-h-[44px] shrink-0 border-b-2 px-4 text-sm font-medium transition-colors cursor-pointer',
-									activeTab === tab.id
-										? 'border-brand-default text-brand-strong font-semibold'
-										: 'border-transparent text-text-subtle hover:text-text-default',
+								{canHost && (
+									<Button asChild variant="secondary">
+										<Link to={APP_ROUTES.quizHost(quiz.id)}>
+											<Radio className="size-4" aria-hidden="true" />
+											<span>Mở phòng Live</span>
+										</Link>
+									</Button>
 								)}
-							>
-								{tab.label}
-							</button>
-						))}
-					</div>
-				}
-			/>
+								{!restriction && <Button asChild variant="primary">
+									<Link to={APP_ROUTES.quizTake(quiz.id)}>
+										<Play className="size-4" aria-hidden="true" />
+										<span>Bắt đầu tự luyện</span>
+									</Link>
+								</Button>}
+							</>
+						}
+						tabs={
+							<TabList
+								label="Chi tiết bộ đề"
+								items={[
+									{ id: 'preview', label: restriction ? 'Xem trước' : `Xem trước (${quiz.questions.length})` },
+									{ id: 'leaderboard', label: 'Bảng xếp hạng' },
+									{ id: 'reviews', label: `Đánh giá (${reviewSummary?.totalReviews ?? 0})` },
+								]}
+							/>
+						}
+					/>
 
-			{/* Metadata strip */}
-			<Card className="flex flex-wrap items-center gap-6 p-4">
-				<div>
-					<p className="type-caption text-text-muted">Số câu hỏi</p>
-					<p className="type-numeric text-base font-bold text-text-default">{quiz.questionCount}</p>
+					{/* Metadata strip */}
+					<Card className="flex flex-wrap items-center gap-6 p-4">
+						<div>
+							<p className="type-caption text-text-muted">Số câu hỏi</p>
+							<p className="type-numeric text-base font-bold text-text-default">{quiz.questionCount}</p>
+						</div>
+						<div>
+							<p className="type-caption text-text-muted">Thời lượng</p>
+							<p className="inline-flex items-center gap-1 type-numeric text-base font-bold text-text-default">
+								<Clock className="size-4 text-brand-strong" aria-hidden="true" />
+								{quiz.timeMinutes ? `${quiz.timeMinutes} phút` : 'Không giới hạn'}
+							</p>
+						</div>
+						<div>
+							<p className="type-caption text-text-muted">Điểm đạt</p>
+							<p className="type-numeric text-base font-bold text-text-default">{quiz.passingScore}%</p>
+						</div>
+						<div>
+							<p className="type-caption text-text-muted">Đánh giá</p>
+							<p className="inline-flex items-center gap-1 type-numeric text-base font-bold text-warning-default">
+								<Star className="size-4 fill-warning-default" aria-hidden="true" />
+								{reviewSummary && reviewSummary.totalReviews > 0
+									? reviewSummary.averageRating.toFixed(1)
+									: '—'}
+							</p>
+						</div>
+					</Card>
 				</div>
-				<div>
-					<p className="type-caption text-text-muted">Thời lượng</p>
-					<p className="inline-flex items-center gap-1 type-numeric text-base font-bold text-text-default">
-						<Clock className="size-4 text-brand-strong" aria-hidden="true" />
-						{quiz.timeMinutes ? `${quiz.timeMinutes} phút` : 'Không giới hạn'}
-					</p>
-				</div>
-				<div>
-					<p className="type-caption text-text-muted">Điểm đạt</p>
-					<p className="type-numeric text-base font-bold text-text-default">{quiz.passingScore}%</p>
-				</div>
-				<div>
-					<p className="type-caption text-text-muted">Đánh giá</p>
-					<p className="inline-flex items-center gap-1 type-numeric text-base font-bold text-warning-default">
-						<Star className="size-4 fill-warning-default" aria-hidden="true" />
-						{reviewSummary && reviewSummary.totalReviews > 0
-							? reviewSummary.averageRating.toFixed(1)
-							: '—'}
-					</p>
-				</div>
-			</Card>
+				{activeRole === 'Student' && activeTab !== 'leaderboard' && (
+					<Card className="space-y-4 p-5 lg:sticky lg:top-24">
+						<h2 className="type-h3 flex items-center gap-2"><Trophy className="size-5 text-warning-default" /> Bảng xếp hạng</h2>
+						{leaderboardLoading ? <Skeleton className="h-24" /> : leaderboard?.items.length ? (
+							<ol className="space-y-2">
+								{leaderboard.items.slice(0, 3).map((entry) => (
+									<li key={entry.userId} className="flex items-center gap-2 rounded-control bg-surface-subtle p-3 text-sm">
+										<strong className="text-brand-strong">#{entry.rank}</strong>
+										<span className="min-w-0 flex-1 truncate">{entry.displayName}</span>
+										<strong className="type-numeric">{entry.bestScore}/{entry.maxScore}</strong>
+									</li>
+								))}
+							</ol>
+						) : <p className="text-sm text-text-subtle">Chưa có dữ liệu bảng xếp hạng</p>}
+					</Card>
+				)}
+			</div>
 
-			{activeTab === 'preview' && (
+			<TabPanel value="preview">
 				<div className="space-y-3">
 					{restriction && <p role="status">{restriction}</p>}
 					{!restriction && quiz.questions.slice(0, 10).map((question, idx) => (
@@ -191,10 +203,10 @@ export default function QuizDetailPage() {
 						</Card>
 					))}
 				</div>
-			)}
+			</TabPanel>
 
-			{activeTab === 'leaderboard' && (
-				!isAuthenticated ? (
+			<TabPanel value="leaderboard">
+				{!isAuthenticated ? (
 					<EmptyState
 						variant="no-data"
 						title="Đăng nhập để xem bảng xếp hạng"
@@ -236,11 +248,11 @@ export default function QuizDetailPage() {
 						title="Chưa có dữ liệu bảng xếp hạng"
 						description="Hãy là người đầu tiên hoàn thành bộ đề này."
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
-			{activeTab === 'reviews' && (
-				reviewsLoading ? (
+			<TabPanel value="reviews">
+				{reviewsLoading ? (
 					<Skeleton className="h-40 w-full" />
 				) : reviews && reviews.items.length > 0 ? (
 					<div className="space-y-3">
@@ -270,8 +282,8 @@ export default function QuizDetailPage() {
 						title="Chưa có đánh giá nào"
 						description="Hoàn thành bộ đề để chia sẻ cảm nhận của bạn."
 					/>
-				)
-			)}
-		</div>
+				)}
+			</TabPanel>
+		</Tabs>
 	);
 }

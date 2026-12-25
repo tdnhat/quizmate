@@ -2,9 +2,8 @@ import * as React from 'react';
 import { Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
-import { cn } from '@/shared/lib/cn';
 import { formatLocalDateTime } from '@/shared/lib/format';
-import { Button, DataTable, EmptyState, PageHeader, Skeleton, StatusBadge, type ColumnDef } from '@/shared/ui';
+import { FilterChip, Button, DataTable, EmptyState, PageHeader, Skeleton, StatusBadge, type ColumnDef } from '@/shared/ui';
 import { useManagedSubmissionsQuery, type ManagedSubmissionItem } from './assignments.api';
 
 const FILTERS = [
@@ -113,19 +112,13 @@ export default function SubmissionsPage() {
 
 			<div className="flex flex-wrap gap-2">
 				{FILTERS.map((item) => (
-					<button
+					<FilterChip
 						key={item.key}
-						type="button"
 						onClick={() => setFilter(item.key)}
-						className={cn(
-							'min-h-[38px] rounded-full border px-4 text-sm font-medium cursor-pointer',
-							filter === item.key
-								? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
-								: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-						)}
+						selected={filter === item.key}
 					>
 						{item.label}
-					</button>
+					</FilterChip>
 				))}
 			</div>
 

@@ -1,15 +1,16 @@
 import toast from 'react-hot-toast';
 import * as React from 'react';
-import { Bell, ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
+import { Radio, Search, Bell, ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { APP_ROUTES } from '@/config/routes';
+import { formatJoinCode } from '@/shared/lib/format';
 import { fetchNotifications } from '@/shared/api/notifications-adapter';
 import { useSession } from '@/shared/auth/use-session';
 import { ROLE_META, type AppRole } from '@/shared/constants/enums';
 import { cn } from '@/shared/lib/cn';
-import { BrandLogo, Dialog, IconButton, SheetContent } from '@/shared/ui';
+import { Button, DialogContent, Input, BrandLogo, Dialog, IconButton, SheetContent } from '@/shared/ui';
 import { MOBILE_TABS_BY_ROLE, SIDEBAR_NAV_BY_ROLE } from './nav-config';
 
 function RoleSwitcherCard({
@@ -134,10 +135,10 @@ function NotificationBellButton() {
 	return (
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger asChild>
-				<button
+				<IconButton
 					type="button"
-					aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : 'Thông báo'}
-					className="relative inline-flex size-11 items-center justify-center rounded-control text-text-subtle hover:bg-surface-subtle hover:text-text-default cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+					label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : 'Thông báo'}
+					className="relative"
 				>
 					<Bell className="size-5" />
 					{unread > 0 && (
@@ -145,7 +146,7 @@ function NotificationBellButton() {
 							{unread > 99 ? '99+' : unread}
 						</span>
 					)}
-				</button>
+				</IconButton>
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
 				<DropdownMenu.Content
@@ -184,6 +185,43 @@ function NotificationBellButton() {
  * - Tablet (768–1023px): 72px icon rail + working TabletDrawer trigger + 64px sticky topbar
  * - Mobile (<768px): 56px sticky topbar + Fixed 64px Bottom Tab Bar (pb-20 on main)
  */
+function StudentTools() {
+	const navigate = useNavigate();
+	const [open, setOpen] = React.useState(false);
+	const [code, setCode] = React.useState('');
+	return (
+		<>
+			<form
+				role="search"
+				className="relative hidden w-full max-w-md md:block"
+				onSubmit={(event) => {
+					event.preventDefault();
+					const q = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+					navigate(APP_ROUTES.quizzesAll + '?' + new URLSearchParams({ q }));
+				}}
+			>
+				<Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+				<Input name="q" type="search" aria-label="Tìm bộ đề" placeholder="Tìm bộ đề, môn học hoặc chủ đề…" className="bg-surface-subtle pl-10" />
+			</form>
+			<Button className="ml-auto" variant="secondary" size="sm" onClick={() => setOpen(true)}>
+				<Radio className="size-4 text-brand-strong" /><span className="hidden lg:inline">Vào phòng</span> Live
+			</Button>
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent title="Vào phòng Live">
+					<form className="space-y-4" onSubmit={(event) => {
+						event.preventDefault();
+						const normalized = formatJoinCode(code);
+						if (normalized.length >= 4) navigate(APP_ROUTES.joinSession(normalized));
+					}}>
+						<Input autoFocus aria-label="Mã tham gia" placeholder="Nhập mã tham gia" value={code} onChange={(event) => setCode(event.target.value)} className="join-code-display" />
+						<Button type="submit" className="w-full" disabled={formatJoinCode(code).length < 4}>Vào phòng</Button>
+					</form>
+				</DialogContent>
+			</Dialog>
+		</>
+	);
+}
+
 export function AppShell() {
 	const [tabletDrawerOpen, setTabletDrawerOpen] = React.useState(false);
 	const { user, activeRole, availableRoles, switchRole, clearSession } = useSession();
@@ -193,6 +231,18 @@ export function AppShell() {
 	const sidebarItems = SIDEBAR_NAV_BY_ROLE[activeRole];
 	const mobileTabs = MOBILE_TABS_BY_ROLE[activeRole];
 	const roleMeta = ROLE_META[activeRole];
+	const student = activeRole === 'Student';
+	const studentHome = student && location.pathname === APP_ROUTES.home;
+	const studentSection = student && ({
+		subjects: 'Môn học',
+		quizzes: location.pathname.includes('/results/') ? 'Kết quả bài làm' : 'Tất cả bộ đề',
+		learning: 'Bản đồ kỹ năng & Sổ tay câu sai',
+		assignments: 'Bài tập của tôi',
+		library: 'Thư viện cá nhân',
+		settings: 'Cài đặt hồ sơ cá nhân',
+		family: 'Gia đình & Phụ huynh',
+		arcade: 'Sảnh Game Arcade',
+	} as Record<string, string>)[location.pathname.split('/')[1] ?? ''];
 	const isArcadeRoute = location.pathname.startsWith(APP_ROUTES.arcade);
 	const displayName = user?.displayName ?? 'Khách';
 
@@ -211,7 +261,7 @@ export function AppShell() {
 	};
 
 	return (
-		<div className="flex min-h-dvh w-full">
+		<div className={cn("flex min-h-dvh w-full", student && "bg-background-default")}>
 			{/* Desktop Sidebar (256px) */}
 			<aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border-subtle bg-surface-default lg:flex">
 				<div className="flex h-16 items-center border-b border-border-subtle px-5">
@@ -336,7 +386,7 @@ export function AppShell() {
 			{/* Main Column */}
 			<div className="flex min-w-0 flex-1 flex-col">
 				<header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default/95 px-4 backdrop-blur md:h-16 md:px-6">
-					<div className="flex items-center gap-2 min-w-0 lg:hidden">
+					<div className={cn("flex items-center gap-2 min-w-0", student ? "md:hidden" : "lg:hidden")}>
 						<Link to={APP_ROUTES.home} className="shrink-0">
 							<BrandLogo compact roleLabel={roleMeta.badgeText} />
 						</Link>
@@ -344,9 +394,11 @@ export function AppShell() {
 							QuizMate
 						</span>
 					</div>
-					<div className="hidden lg:block text-xs font-medium text-text-muted">
-						Không gian học tập · {roleMeta.label}
-					</div>
+					{studentHome ? <StudentTools /> : (
+						<div className={cn('hidden truncate font-semibold', student ? 'md:block' : 'text-xs font-medium text-text-muted lg:block')}>
+							{studentSection || ('Không gian học tập · ' + roleMeta.label)}
+						</div>
+					)}
 					<div className="flex items-center gap-1.5">
 						<NotificationBellButton />
 					</div>
@@ -355,6 +407,10 @@ export function AppShell() {
 				<main
 					className={cn(
 						'mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-4 py-5 pb-20 md:px-6 md:py-6 md:pb-6',
+						student && 'lg:px-8 lg:py-7',
+						student && 'max-w-[1160px]',
+						student && /^\/(settings|family|assignments\/)/.test(location.pathname) && 'max-w-4xl',
+						student && location.pathname === APP_ROUTES.assignments && 'max-w-[1060px]',
 					)}
 				>
 					<Outlet />

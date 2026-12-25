@@ -17,7 +17,7 @@ Saved quiz library, profile/password settings, parent-child linking (`Mã mời`
 ## Key files
 
 - `frontend/src/features/personal-family/personal.api.ts` — saved quizzes, profile/password, family linking, child dashboard, and weekly digest hooks.
-- `frontend/src/features/personal-family/library.page.tsx` — saved quizzes list.
+- `frontend/src/features/personal-family/library.page.tsx` — saved quizzes with play and unsave actions, and attempt history.
 - `frontend/src/features/personal-family/settings.page.tsx` — profile and security settings.
 - `frontend/src/features/personal-family/family.page.tsx` — parent/student link management.
 - `frontend/src/features/personal-family/parent-home.page.tsx` — Parent dashboard rendered at `/home`.

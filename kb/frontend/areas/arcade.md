@@ -22,7 +22,7 @@ Ocean Dark Web-Game lobby, topic progression, interactive mini-game session, sum
 - `frontend/src/features/arcade/arcade-session.page.tsx` — server-graded turns, resume and mistake retry.
 - `frontend/src/features/arcade/arcade-summary.page.tsx` — first-pass and corrected counts from the finished session.
 - `frontend/src/features/arcade/arcade-history.page.tsx` — completed run history.
-- `frontend/src/features/arcade/treasure-island.page.tsx` — Treasure Island map with five levels, versioned checkpoints and earned stars. Puzzle rules live in `island-puzzles.ts`.
+- `frontend/src/features/arcade/treasure-island.page.tsx` — Treasure Island map with five selectable levels, a puzzle preview, versioned checkpoints and earned stars. Puzzle rules live in `island-puzzles.ts`.
 
 ## Notes
 

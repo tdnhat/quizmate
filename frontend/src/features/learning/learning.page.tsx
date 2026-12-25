@@ -7,7 +7,7 @@ import { APP_ROUTES } from '@/config/routes';
 import { ATTEMPT_SOURCE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatDuration, formatLocalDateTime, formatPercent } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
-import { Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '@/shared/ui';
+import { Tabs, TabList, TabPanel, Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '@/shared/ui';
 import {
 	useCreateSmartPracticeMutation,
 	useMistakesQuery,
@@ -26,6 +26,7 @@ export default function LearningPage() {
 	const { data: history, isLoading: historyLoading } = useMyResultsQuery();
 	const [subject, setSubject] = React.useState('');
 	const { data: subjects } = useSubjectsQuery();
+	const ranked = [...(skillMap?.items ?? [])].sort((a, b) => b.masteryScore - a.masteryScore);
 	const smartPractice = useCreateSmartPracticeMutation();
 
 	const handleStartSmartPractice = () => {
@@ -41,9 +42,9 @@ export default function LearningPage() {
 	};
 
 	return (
-		<div className="space-y-6">
+		<Tabs<LearningTab> value={activeTab} onValueChange={setActiveTab} className="space-y-6">
 			<PageHeader
-				title="Kỹ năng & Câu sai"
+				title="Bản đồ kỹ năng & Sổ tay câu sai"
 				description="Theo dõi độ thành thạo theo chủ đề, ôn lại câu hay sai và xem lịch sử làm bài"
 				actions={
 					<>
@@ -66,48 +67,48 @@ export default function LearningPage() {
 					</>
 				}
 				tabs={
-					<div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Phân mục học tập">
-						{(
-							[
-								{ id: 'skills', label: 'Bản đồ kỹ năng' },
-								{ id: 'mistakes', label: 'Sổ tay câu sai' },
-								{ id: 'history', label: 'Lịch sử làm bài' },
-							] as Array<{ id: LearningTab; label: string }>
-						).map((tab) => (
-							<button
-								key={tab.id}
-								type="button"
-								role="tab"
-								aria-selected={activeTab === tab.id}
-								onClick={() => setActiveTab(tab.id)}
-								className={cn(
-									'min-h-[44px] shrink-0 border-b-2 px-4 text-sm font-medium transition-colors cursor-pointer',
-									activeTab === tab.id
-										? 'border-brand-default text-brand-strong font-semibold'
-										: 'border-transparent text-text-subtle hover:text-text-default',
-								)}
-							>
-								{tab.label}
-							</button>
-						))}
-					</div>
+					<TabList
+						label="Phân mục học tập"
+						items={[
+							{ id: 'skills', label: 'Bản đồ kỹ năng' },
+							{ id: 'mistakes', label: 'Sổ tay câu sai' },
+							{ id: 'history', label: 'Lịch sử làm bài' },
+						]}
+					/>
 				}
 			/>
 
-			{activeTab === 'skills' && (
-				skillLoading ? (
+			<TabPanel value="skills">
+				{skillLoading ? (
 					<Skeleton className="h-64 w-full" />
 				) : skillMap && skillMap.items.length > 0 ? (
 					<div className="space-y-4">
-						<Card className="flex items-center justify-between p-5">
+						<div className="grid gap-3 lg:grid-cols-3">
+							<Card className="flex flex-col-reverse justify-center gap-3 p-5 sm:flex-row sm:items-center">
 							<div>
-								<p className="text-sm font-semibold text-text-default">Độ thành thạo tổng thể</p>
+								<p className="text-sm font-semibold text-text-default">Độ thành thạo chung</p>
 								<p className="type-caption text-text-muted">Tính trên toàn bộ chủ đề bạn đã luyện tập</p>
 							</div>
 							<span className="type-numeric text-3xl font-bold text-brand-strong">
 								{formatPercent(skillMap.overallMastery)}
 							</span>
-						</Card>
+							</Card>
+							{[
+								{ title: 'Điểm mạnh', topics: ranked.filter((item) => item.masteryScore >= 80).slice(0, 3) },
+								{ title: 'Cần cải thiện', topics: ranked.filter((item) => item.masteryScore < 80).reverse().slice(0, 3) },
+							].map(({ title, topics }) => (
+								<Card key={title} className="space-y-2 p-5">
+									<h2 className="type-h3">{title}</h2>
+									{topics.length === 0 && <p className="type-caption text-text-muted">Chưa có chủ đề</p>}
+									{topics.map((item) => (
+										<div key={item.topicId} className="flex justify-between gap-2 text-sm">
+											<span className="truncate">{item.topicName}</span>
+											<strong className={item.masteryScore >= 80 ? 'text-success-default' : 'text-danger-foreground'}>{formatPercent(item.masteryScore)}</strong>
+										</div>
+									))}
+								</Card>
+							))}
+						</div>
 						<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
 							{skillMap.items.map((item) => (
 								<Card key={item.topicId} className="space-y-2 p-4">
@@ -145,11 +146,11 @@ export default function LearningPage() {
 						title="Chưa có dữ liệu kỹ năng"
 						description="Hoàn thành ít nhất một bộ đề để hệ thống phân tích điểm mạnh và điểm cần cải thiện."
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
-			{activeTab === 'mistakes' && (
-				mistakesLoading ? (
+			<TabPanel value="mistakes">
+				{mistakesLoading ? (
 					<Skeleton className="h-56 w-full" />
 				) : mistakes && mistakes.items.length > 0 ? (
 					<div className="space-y-3">
@@ -180,11 +181,11 @@ export default function LearningPage() {
 						title="Sổ tay câu sai đang trống"
 						description="Tuyệt vời! Bạn chưa có câu hỏi nào cần ôn lại."
 					/>
-				)
-			)}
+				)}
+			</TabPanel>
 
-			{activeTab === 'history' && (
-				historyLoading ? (
+			<TabPanel value="history">
+				{historyLoading ? (
 					<Skeleton className="h-56 w-full" />
 				) : history && history.items.length > 0 ? (
 					<Card className="divide-y divide-border-subtle p-0 overflow-hidden">
@@ -218,8 +219,8 @@ export default function LearningPage() {
 						title="Chưa có lịch sử làm bài"
 						description="Các lượt tự luyện và bài tập lớp sẽ xuất hiện tại đây."
 					/>
-				)
-			)}
-		</div>
+				)}
+			</TabPanel>
+		</Tabs>
 	);
 }

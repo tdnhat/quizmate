@@ -5,9 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { useSubjectsQuery } from '@/features/discover/discover.api';
 import { QUIZ_STATUS_META, getEnumMeta } from '@/shared/constants/enums';
-import { cn } from '@/shared/lib/cn';
 import { formatLocalDateTime } from '@/shared/lib/format';
 import {
+	FilterChip,
 	Button,
 	Card,
 	Dialog,
@@ -121,19 +121,14 @@ export default function StudioHomePage() {
 								{ key: 'Published', label: 'Đã xuất bản' },
 							] as Array<{ key: StudioFilter; label: string }>
 						).map((tab) => (
-							<button
+							<FilterChip
 								key={tab.key}
-								type="button"
 								onClick={() => setFilter(tab.key)}
-								className={cn(
-									'min-h-[36px] rounded-full border px-3.5 text-xs font-medium cursor-pointer',
-									filter === tab.key
-										? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
-										: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-								)}
+								selected={filter === tab.key}
+								className="min-h-9 px-3.5 text-xs"
 							>
 								{tab.label}
-							</button>
+							</FilterChip>
 						))}
 					</div>
 				</div>

@@ -4,9 +4,8 @@ import toast from 'react-hot-toast';
 import { APP_ROUTES } from '@/config/routes';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COGNITIVE_LEVEL_LABELS, QUESTION_TYPE_LABELS, getEnumLabel } from '@/shared/constants/enums';
-import { cn } from '@/shared/lib/cn';
 import { formatPercent } from '@/shared/lib/format';
-import { Button, Card, EmptyState, ListToolbar, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import { FilterChip, Button, Card, EmptyState, ListToolbar, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
 import { useImportFromBankMutation, useQuestionBankQuery } from './studio.api';
 
 /** 08.07–08.09 & 08.13–08.18: Question Bank with usage stats, bulk select & custom topic labels. */
@@ -70,19 +69,13 @@ export default function QuestionBankPage() {
 							{ key: 'Public', label: 'Công khai' },
 						] as Array<{ key: 'All' | 'Mine' | 'Public'; label: string }>
 					).map((tab) => (
-						<button
+						<FilterChip
 							key={tab.key}
-							type="button"
 							onClick={() => setScope(tab.key)}
-							className={cn(
-								'min-h-[38px] rounded-full border px-4 text-sm font-medium cursor-pointer',
-								scope === tab.key
-									? 'border-brand-default bg-brand-subtle text-on-brand-subtle font-semibold'
-									: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-							)}
+							selected={scope === tab.key}
 						>
 							{tab.label}
-						</button>
+						</FilterChip>
 					))}
 				</div>
 				<ListToolbar

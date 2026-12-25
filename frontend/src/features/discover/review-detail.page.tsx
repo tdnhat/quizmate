@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { formatLocalDateTime } from '@/shared/lib/format';
 import { Button, Card, LoadError, PageHeader, Skeleton } from '@/shared/ui';
-import { useQuizReviewDetailQuery } from './discover.api';
+import { useQuizReviewDetailQuery, useQuizReviewSummaryQuery } from './discover.api';
 
 export default function ReviewDetailPage() {
 	const { quizId, reviewId } = useParams();
+	const { data: summary } = useQuizReviewSummaryQuery(quizId);
 	const { data: review, isLoading, isError } = useQuizReviewDetailQuery(quizId, reviewId);
 
 	if (isLoading) {
@@ -20,13 +21,24 @@ export default function ReviewDetailPage() {
 	return (
 		<div className="space-y-5">
 			<PageHeader
-				title="Chi tiết đánh giá"
+				title="Đánh giá & phản hồi"
 				breadcrumbs={[
 					{ label: 'Bộ đề', to: APP_ROUTES.quizzesAll },
 					{ label: 'Chi tiết bộ đề', to: APP_ROUTES.quizDetail(quizId) },
 					{ label: 'Đánh giá' },
 				]}
 			/>
+			{summary && summary.totalReviews > 0 && (
+				<Card className="flex flex-wrap items-center justify-center gap-5 p-6">
+					<strong className="type-display text-brand-strong">{summary.averageRating.toFixed(1)}</strong>
+					<div>
+						<div className="flex gap-1 text-warning-default" aria-hidden="true">
+							{[1, 2, 3, 4, 5].map((star) => <Star key={star} className={star <= Math.round(summary.averageRating) ? 'fill-current' : ''} />)}
+						</div>
+						<p className="text-sm text-text-subtle">{summary.totalReviews} đánh giá</p>
+					</div>
+				</Card>
+			)}
 			<Card className="space-y-4 p-6">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<div>

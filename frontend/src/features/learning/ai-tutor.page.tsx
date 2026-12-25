@@ -3,7 +3,7 @@ import { ArrowLeft, MessageSquarePlus, Send, Sparkles } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { Alert, Button, Input } from '@/shared/ui';
+import { PromptChip, Alert, Button, Input } from '@/shared/ui';
 import {
 	streamAiMessage,
 	useAiConversationDetailQuery,
@@ -92,7 +92,7 @@ export default function AiTutorPage() {
 	};
 
 	return (
-		<div className="flex h-dvh flex-col">
+		<div className="flex h-dvh flex-col bg-background-default">
 			{/* Focused Header */}
 			<header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default px-4 md:h-16 md:px-6">
 				<div className="flex items-center gap-3 min-w-0">
@@ -123,7 +123,7 @@ export default function AiTutorPage() {
 
 			<div className="flex min-h-0 flex-1">
 				{/* Desktop conversation history rail */}
-				<aside className="hidden w-64 shrink-0 flex-col border-r border-border-subtle bg-surface-default p-3 lg:flex">
+				<aside className="hidden w-64 shrink-0 flex-col border-r border-border-subtle bg-surface-default p-3 md:flex">
 					<p className="px-2 pb-2 text-xs font-semibold text-text-muted">Phiên trò chuyện gần đây</p>
 					<div className="flex-1 space-y-1 overflow-y-auto">
 						{(conversations?.items ?? []).map((conv) => (
@@ -145,7 +145,7 @@ export default function AiTutorPage() {
 				</aside>
 
 				{/* Chat Panel */}
-				<main className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col px-4 py-4">
+				<main className="mx-auto flex min-w-0 max-w-4xl flex-1 flex-col px-4 py-4">
 					<div className="flex-1 space-y-4 overflow-y-auto pb-4">
 						{errorMsg && (
 							<Alert tone="danger" title="Chưa nhận được phản hồi">
@@ -164,14 +164,13 @@ export default function AiTutorPage() {
 								</p>
 								<div className="mt-5 flex flex-wrap justify-center gap-2">
 									{QUICK_PROMPTS.map((prompt) => (
-										<button
+										<PromptChip
 											key={prompt}
-											type="button"
 											onClick={() => void handleSend(prompt)}
-											className="min-h-[38px] rounded-full border border-border-control bg-surface-default px-3.5 text-xs font-medium text-text-default hover:border-brand-default hover:bg-brand-subtle/40 cursor-pointer"
+											className="min-h-[38px] px-3.5 text-text-default hover:bg-brand-subtle/40 hover:text-text-default"
 										>
 											{prompt}
-										</button>
+										</PromptChip>
 									))}
 								</div>
 							</div>
@@ -213,13 +212,14 @@ export default function AiTutorPage() {
 							e.preventDefault();
 							void handleSend();
 						}}
-						className="flex items-center gap-2 border-t border-border-subtle pt-3"
+						className="flex items-center gap-2 rounded-md border border-border-subtle bg-surface-default p-3"
 					>
 						<label htmlFor="tutor-input" className="sr-only">
 							Câu hỏi gửi Gia sư AI
 						</label>
 						<Input
 							id="tutor-input"
+							className="border-transparent bg-transparent"
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
 							placeholder="Nhập câu hỏi của bạn..."

@@ -41,7 +41,8 @@ export default function AssignmentDetailPage() {
 	const isClosed = assignment.status === 'Closed';
 
 	return (
-		<div className="space-y-6">
+		<div className={activeRole === 'Student' ? 'space-y-6 rounded-md border border-border-subtle bg-surface-default p-5 sm:p-8' : 'space-y-6'}>
+			{activeRole === 'Student' && assignment.classroomName && <StatusBadge tone="info" label={assignment.classroomName} />}
 			<PageHeader
 				title={assignment.title}
 				description={assignment.instructions ?? undefined}
@@ -80,7 +81,7 @@ export default function AssignmentDetailPage() {
 				}
 			/>
 
-			<Card className="flex flex-wrap items-center gap-6 p-5">
+			<Card className={activeRole === 'Student' ? 'grid grid-cols-2 gap-4 bg-surface-subtle p-4 sm:grid-cols-4' : 'flex flex-wrap items-center gap-6 p-5'}>
 				<div>
 					<p className="type-caption text-text-muted">Chế độ</p>
 					<StatusBadge label={getEnumLabel(ASSIGNMENT_MODE_LABELS, assignment.mode, 'Luyện tập')} tone="info" />
