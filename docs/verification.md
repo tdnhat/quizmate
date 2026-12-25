@@ -16,6 +16,8 @@ Start with the approved criteria or bug reproduction. Choose only relevant check
 | UI | Check relevant roles, viewport, keyboard, focus and loading, empty, error and success states. Follow the [UI review guide](../kb/architecture/frontend-ui-review.md). |
 | Refactor or rollout | Compare preserved contracts or record each required route, environment and exception. Link the previous baseline. |
 
+For UI changes include the [visual comparison](../.agents/skills/qm-visual-qa/SKILL.md) reference, observed route and state, viewport, theme and approved differences. Distinguish direct Stitch comparisons from checks against component rules.
+
 ## Delivery record
 
 Post once in Linear or the PR and link from the other. For one AC use a single line with the same fields. Remove secrets and personal data. Distinguish fixtures from real APIs, emulation from physical devices and inspection from execution.

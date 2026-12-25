@@ -28,4 +28,6 @@ Check whether the Linear issue actually covers the outcome. Treat adjacent rollo
 
 Name the actor, starting state, action, visible outcome, business rules and exclusions. Cover relevant UI states, permission boundaries and failure cases. Preserve existing AC IDs and approvals for unchanged scope. Give each new independently failing outcome a distinct proposed ID, precondition, action and observable check. List relevant combinations of roles, types and states.
 
+For UI work, identify affected routes and states. Use [qm-design](../qm-design/SKILL.md) for the design step when in scope. Carry approved references and open decisions into the plan.
+
 Keep the spec separate from the technical plan. Return drafts in chat unless authorized to update Linear. Leave implementation, repository files and execution untouched during planning.

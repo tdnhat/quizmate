@@ -36,6 +36,8 @@ Before editing, [track the work in Linear](../../../docs/workflow.md#implementat
 | Screen or interaction changes | Apply the [mandatory UI/UX guardrails](../../../docs/design-system/ui-ux-guardrails.md) before choosing controls. For editors, separate checklist results from inline errors and distinguish saved drafts from published versions. Revisit the relevant verification scenarios after editing. |
 | Background or live flow | [Jobs and realtime](../../../kb/architecture/jobs-and-realtime.md) |
 
+For UI edits follow the [Stitch workflow](../../../docs/workflow.md#ui-design-and-comparison). Reuse the confirmed reference or resolve gaps with qm-design before dependent edits. After editing, pass the rendered route and reference to qm-visual-qa.
+
 ## Make the change
 
 1. Implement the smallest complete path. Update dependent callers and read-back together. Preserve unrelated behavior.

@@ -38,6 +38,8 @@ Trace a real caller before reporting an issue. Choose relevant probes only.
 
 For an explicitly requested C# static audit, [check-conventions.sh](scripts/check-conventions.sh) identifies leads. Confirm each in source.
 
+For rendered UI comparisons use [qm-visual-qa](../qm-visual-qa/SKILL.md). Reuse its evidence alongside functional checks. For live rollout evidence use [qm-release](../qm-release/SKILL.md).
+
 ## Output
 
 Lead with findings by severity, location, trigger, impact and smallest correction. If none, state coverage gaps. For acceptance use the [delivery record](../../../docs/verification.md#delivery-record). Distinguish tests written from checks executed.

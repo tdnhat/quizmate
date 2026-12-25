@@ -37,6 +37,17 @@ Use [qm-spec](../.agents/skills/qm-spec/SKILL.md) for the requested stages. Keep
 3. **Plan.** Trace the caller, operation, persisted effect and read-back. Order independently verifiable outcomes by dependency. Map each to AC, affected files, reuse, contract changes, risks and checks. Skip unaffected layers.
 4. **Review.** Before handoff, check coverage, dependencies, recovery and whether another engineer could execute the plan. Flag blocked work. Confirm material scope changes and risks with the decision owner. Existing explicit approval covers unchanged scope. Split independently deliverable outcomes into linked issues when necessary.
 
+## UI design and comparison
+
+1. For a new screen or changed interaction, use [qm-design](../.agents/skills/qm-design/SKILL.md) after defining the user outcome and before planning dependent implementation. Match each affected route, role and state to the confirmed Stitch frame or approved export. Use the [design system](design-system/README.md) for shared controls and variants.
+2. Reuse existing approvals. For new screens or material changes to layout or interaction, resolve the proposed design with the decision owner before coding that part. Record the reference, decision and agreed differences on the tracked issue. If a frame is missing, prepare a prompt or propose a documented fallback for approval. Continue independent work. Planning alone leaves Linear and Stitch unchanged unless explicitly requested.
+3. For a local correction restoring an approved frame or component rule, use the short bug path and cite the existing reference. No new frame or approval is needed for unchanged decisions.
+4. Apply [qm-implement](../.agents/skills/qm-implement/SKILL.md) and the [guardrails](design-system/ui-ux-guardrails.md). Compare the running UI with [qm-visual-qa](../.agents/skills/qm-visual-qa/SKILL.md) before handoff. Include pending comparisons in the same AC record as functional verification.
+
+## Release
+
+Use [qm-release](../.agents/skills/qm-release/SKILL.md) for readiness, recovery planning and live verification. Check automatic triggers before a change reaches main. Track rollout evidence separately from issue completion. A release request must cover the target and any associated migration before triggering the combined workflow.
+
 ## Bug Report
 
 For a local bug with an agreed rule and no contract, data, permission or concurrency risk, keep four items in one issue: problem, reproduction with expected and actual results, cause and fix, regression AC with evidence. Reuse approval. Skip a separate plan.

@@ -16,13 +16,22 @@ Open one skill per step by deliverable. Reuse findings. For diagnosis plus repai
 | Current objective | Skill |
 | --- | --- |
 | Brainstorm, challenge an idea, define scope or prepare a reviewed plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
+| Map UI flows, review Stitch designs or prepare missing frames | [qm-design](.agents/skills/qm-design/SKILL.md) |
 | Research GitHub or adopt an approach without a local precedent | [qm-pattern](.agents/skills/qm-pattern/SKILL.md) |
 | Deliver defined behavior, a confirmed fix, tooling or docs | [qm-implement](.agents/skills/qm-implement/SKILL.md) |
 | Isolate a fault or slowdown | [qm-debug](.agents/skills/qm-debug/SKILL.md) |
 | Restructure or optimize with unchanged behavior | [qm-refactor](.agents/skills/qm-refactor/SKILL.md) |
 | Review, audit, write tests or verify acceptance | [qm-verify](.agents/skills/qm-verify/SKILL.md) |
+| Compare rendered UI with approved designs | [qm-visual-qa](.agents/skills/qm-visual-qa/SKILL.md) |
+| Assess release readiness, rollback or an authorized rollout | [qm-release](.agents/skills/qm-release/SKILL.md) |
 
 Use only the requested planning stages. Reuse settled decisions and follow the [short bug path](docs/workflow.md#bug-report) for local fixes.
+
+## UI and release
+
+- Follow the [Stitch workflow](docs/workflow.md#ui-design-and-comparison) for screen and interaction changes. Resolve the design with qm-design before dependent edits, implement with qm-implement and compare the rendered result with qm-visual-qa. Reuse approved decisions. Feed the evidence into qm-verify.
+- For explicit website style extraction use [getdesign](.agents/skills/getdesign/SKILL.md). For interface wording use [taste-copywriting](.agents/skills/taste-copywriting/SKILL.md). Apply QuizMate terminology and localization.
+- Use qm-release for [release work](docs/workflow.md#release). Check automatic deployment and migration triggers before any authorized action.
 
 ## Pattern discovery
 

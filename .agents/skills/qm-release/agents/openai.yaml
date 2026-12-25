@@ -1,0 +1,3 @@
+interface:
+  display_name: "QuizMate Release readiness"
+  short_description: "Review rollout risks and verify QuizMate releases"
