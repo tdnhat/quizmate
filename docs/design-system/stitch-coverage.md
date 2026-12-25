@@ -1,6 +1,6 @@
-# QUI-96 · Đối chiếu Stitch P0–P5
+# QM-96 · Đối chiếu Stitch P0–P5
 
-Nguồn đối chiếu là [canvas](https://stitch.google.com/projects/13547456861229714327), [router](../../frontend/src/app/router.tsx) và [route constants](../../frontend/src/config/app-routes.ts). Bảng ghi nhận tên frame ứng viên, không xác nhận mọi biến thể trong từng frame. Mốc review hiện tại là P5 (QUI-100), trước P6.
+Nguồn đối chiếu là [canvas](https://stitch.google.com/projects/13547456861229714327), [router](../../frontend/src/app/router.tsx) và [route constants](../../frontend/src/config/app-routes.ts). Bảng ghi nhận tên frame ứng viên, không xác nhận mọi biến thể trong từng frame. Mốc review hiện tại là P5 (QM-100), trước P6.
 
 | Route | Frame |
 |---|---|
@@ -46,7 +46,7 @@ Gallery chọn mobile dưới 640px, tablet từ 640 đến dưới 1024px và d
 
 Mẫu xác nhận, drawer, toast, trạng thái lỗi và nút nghiệp vụ minh họa hình thức. Không gọi API hoặc thay đổi dữ liệu thật. Không suy ra việc đã hoàn tất các route ứng dụng từ Gallery. Mốc review trước P3 chỉ bao gồm foundation và /__ui.
 
-## P3 · QUI-98
+## P3 · QM-98
 
 | Frame bổ sung trên Stitch | Phạm vi triển khai |
 | --- | --- |
@@ -58,7 +58,7 @@ Mẫu xác nhận, drawer, toast, trạng thái lỗi và nút nghiệp vụ min
 
 Dùng các luồng hiện có. Đăng nhập Google, thông báo và chuyển đổi phiên khách trong mẫu chưa có API tương ứng. Trang nâng cấp vẫn cần liên kết chứa token. Các trang nghiệp vụ bên trong khung dùng chung chờ review P3.
 
-## P4 · QUI-99
+## P4 · QM-99
 
 Stitch đã tạo năm frame kết hợp desktop sáng và mobile tối. Dùng token của Foundation và Gallery cho cả hai theme.
 
@@ -72,7 +72,7 @@ Stitch đã tạo năm frame kết hợp desktop sáng và mobile tối. Dùng t
 
 Giữ các thao tác và dữ liệu thật của ứng dụng. Không suy ra thứ hạng tạm tính từ điểm cá nhân. Dùng lại Kiu theo tư thế có sẵn. Các trang học sinh dùng chung thành phần với bài tập và một số trang khác. Phần giáo viên tiếp tục ở P5.
 
-## P5 · QUI-100
+## P5 · QM-100
 
 Mỗi frame bổ sung ghép bản desktop sáng và mobile tối. Foundation và UI Gallery cung cấp token cho hai theme. Các mã bên dưới là node trên canvas Stitch.
 

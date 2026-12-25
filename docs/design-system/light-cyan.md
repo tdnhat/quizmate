@@ -1,4 +1,4 @@
-# Light Cyan · QUI-97
+# Light Cyan · QM-97
 
 `00.01` (`stitch_quizmate_learning_platform_ui_ux/00.01_quizmate_h_th_ng_thi_t_k_light_mode.md`) quyết định màu, kiểu chữ, khoảng cách và trạng thái. Dùng các khung Stitch trong `stitch_quizmate_learning_platform_ui_ux/` để đối chiếu bố cục. Hợp đồng backend quyết định dữ liệu và quyền. Chỉ dùng dữ liệu minh họa ở Gallery. Giữ bản dịch sản phẩm.
 

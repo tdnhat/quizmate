@@ -1,8 +1,14 @@
 # Delivering a QuizMate change
 
-**Current guidance** · [Team QUI](https://linear.app/quizmate/team/QUI/all) · [Agent permissions](../AGENTS.md) · [Verification](verification.md)
+**Current guidance** · [Team QM](https://linear.app/quizmate/team/QM/all) · [Agent permissions](../AGENTS.md) · [Verification](verification.md)
 
 Keep one live spec in the issue description. A shared Linear document can hold decisions spanning several issues. Link it from each issue and keep local acceptance criteria there. Use comments for review decisions and evidence. Avoid per-task Markdown files and duplicate status tables.
+
+## Linear identifiers
+
+Use the child ID returned by [team QM](https://linear.app/quizmate/team/QM/all) for commits, PRs, delivery records and reports. For example, work on `QM-120` under epic `QM-112` uses `QM-120` in the commit subject. Follow the [Git naming examples](../AGENTS.md#git-naming) for new branches.
+
+When an older branch, commit or ticket uses a previous team prefix, look up the same issue number under QM. Confirm the team, title and scope before linking it. Preserve historical Git references and use the current Linear URL for new links. Reuse the same issue across the rename.
 
 ## Implementation tracking
 

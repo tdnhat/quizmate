@@ -42,4 +42,4 @@ For rendered UI comparisons use [qm-visual-qa](../qm-visual-qa/SKILL.md). Reuse 
 
 ## Output
 
-Lead with findings by severity, location, trigger, impact and smallest correction. If none, state coverage gaps. For tracked implementation apply [self-review and cleanup](../../../docs/workflow.md#self-review-and-cleanup) without waiting for manual sign-off. Keep standalone reviews read-only. For acceptance use the [delivery record](../../../docs/verification.md#delivery-record). Distinguish tests written from checks executed.
+Lead with findings by severity, location, trigger, impact and smallest correction. If none, state coverage gaps. For tracked implementation record the [QM child ID](../../../docs/workflow.md#linear-identifiers) and apply [self-review and cleanup](../../../docs/workflow.md#self-review-and-cleanup) without waiting for manual sign-off. Keep standalone reviews read-only. For acceptance use the [delivery record](../../../docs/verification.md#delivery-record). Distinguish tests written from checks executed.

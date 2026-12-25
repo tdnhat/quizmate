@@ -1,4 +1,4 @@
-# QuizMate design system — Light Cyan (QUI-97)
+# QuizMate design system — Light Cyan (QM-97)
 
 Use [Light Cyan](light-cyan.md) and the Stitch specification (`stitch_quizmate_learning_platform_ui_ux/00.01_quizmate_h_th_ng_thi_t_k_light_mode.md`) as the visual source of truth. Open [Gallery](../../frontend/src/app/ui-gallery.page.tsx) at `/__ui` in development to inspect shared components. Apply [UI/UX Guardrails](ui-ux-guardrails.md) and the consistency rules below when implementing or reviewing UI.
 

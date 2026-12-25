@@ -22,7 +22,7 @@ Route unexplained failures to qm-debug and technical pattern research to qm-patt
 
 ## Establish current behavior
 
-Check whether the Linear issue actually covers the outcome. Treat adjacent rollouts as context. Use targeted KB guidance and source to trace one action from its caller through the owner to the visible result and any persisted read-back. For tooling identify the consumer and artifact. Cite evidence, identify the remaining gap and distinguish assumptions from confirmed decisions.
+Resolve [current and historical issue references](../../../docs/workflow.md#linear-identifiers). Check whether the QM issue actually covers the outcome. Treat adjacent rollouts as context. Use targeted KB guidance and source to trace one action from its caller through the owner to the visible result and any persisted read-back. For tooling identify the consumer and artifact. Cite evidence, identify the remaining gap and distinguish assumptions from confirmed decisions.
 
 ## Write the spec
 
