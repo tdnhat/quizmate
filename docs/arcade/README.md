@@ -14,7 +14,7 @@ Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_
 
 | Need | Reference |
 | --- | --- |
-| Ownership, data and import | [Backend](../../kb/areas/arcade.md) |
+| Ownership, data and import | [Backend](../../kb/backend/areas/arcade.md) |
 | Routes, boards and recovery | [Frontend](../../kb/frontend/areas/arcade.md) |
 | Development prototypes | [Treasure Island](treasure-island.md) at `/__arcade` and [Classic](classic-prototype.md) at `/__arcade/classic` |
 

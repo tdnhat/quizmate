@@ -1,15 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { ACCOUNT_ENDPOINTS } from '@/config/api-endpoints';
 import { httpClient } from '@/shared/api/http-client';
 import { getAccessToken } from './token-storage';
 
 export interface SessionUser {
+	id: number;
+	email: string | null;
+	userName: string | null;
+	displayName: string;
+	avatarUrl: string;
+	phoneNumber: string | null;
+	role: string;
 	personas?: string[];
 	defaultPersona?: string;
 	isManagedChild?: boolean;
 	preferredLocale?: string;
+	createdAt: string;
 	studentProfile?: {
-		educationStage: import('@/shared/types/enums').EducationStage | null;
+		educationStage: string | null;
 		curriculumId: number | null;
 		gradeId: number | null;
 		learningGoal: string | null;
@@ -21,15 +28,6 @@ export interface SessionUser {
 		specialization: string | null;
 		organizationName: string | null;
 	} | null;
-	id: number;
-	email: string | null;
-	userName: string | null;
-	displayName: string;
-	avatarUrl: string;
-	phoneNumber: string | null;
-	role: string;
-	createdAt: string;
-	token?: string;
 }
 
 export const sessionKeys = {
@@ -38,7 +36,7 @@ export const sessionKeys = {
 };
 
 export async function fetchCurrentUser(): Promise<SessionUser> {
-	const response = await httpClient.get<SessionUser>(ACCOUNT_ENDPOINTS.me);
+	const response = await httpClient.get<SessionUser>('/auth/me');
 	return response.data;
 }
 

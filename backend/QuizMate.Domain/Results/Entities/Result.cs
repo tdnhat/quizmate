@@ -26,6 +26,8 @@ namespace QuizMate.Domain.Results.Entities
         public DateTime AttemptedAt { get; private set; }
         public int TimeTaken { get; private set; } // Seconds
         public bool IsPassed { get; private set; }
+        public string? TeacherFeedback { get; private set; }
+        public DateTime? FeedbackUpdatedAt { get; private set; }
         public double PassRate => MaxScore > 0 ? (double)(Score / MaxScore) : 0;
 
         public virtual AppUser User { get; protected set; } = null!;

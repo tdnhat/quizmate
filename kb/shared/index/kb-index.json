@@ -1,0 +1,991 @@
+{
+  "schema": "quizmate-be-kb-index/1",
+  "files": [
+    "README.md",
+    "backend/architecture/api-endpoints.md",
+    "backend/architecture/coding-conventions.md",
+    "backend/architecture/cqrs.md",
+    "backend/architecture/domain-model.md",
+    "backend/architecture/identity-and-permissions.md",
+    "backend/architecture/jobs-and-realtime.md",
+    "backend/architecture/layering.md",
+    "backend/architecture/overview.md",
+    "backend/architecture/persistence.md",
+    "backend/areas/account.md",
+    "backend/areas/ai-chat.md",
+    "backend/areas/analytics.md",
+    "backend/areas/arcade.md",
+    "backend/areas/assignments.md",
+    "backend/areas/classrooms.md",
+    "backend/areas/curriculum.md",
+    "backend/areas/leaderboards.md",
+    "backend/areas/metrics.json",
+    "backend/areas/question-bank.md",
+    "backend/areas/quiz-sessions.md",
+    "backend/areas/quizzes.md",
+    "backend/areas/references.json",
+    "backend/areas/results.md",
+    "backend/areas/websockets.md",
+    "backend/db/catalog.json",
+    "backend/digest.md",
+    "backend/patterns/background-job.md",
+    "backend/patterns/command-endpoint.md",
+    "backend/patterns/domain-event.md",
+    "backend/patterns/ef-migration.md",
+    "backend/patterns/entity-and-repository.md",
+    "backend/patterns/errors-and-status-codes.md",
+    "backend/patterns/integration-test.md",
+    "backend/patterns/pagination.md",
+    "backend/patterns/permission-check.md",
+    "backend/patterns/query-endpoint.md",
+    "backend/patterns/realtime-push.md",
+    "backend/patterns/transaction-boundary.md",
+    "frontend/api/usage.json",
+    "frontend/architecture/frontend-design-system.md",
+    "frontend/architecture/frontend-ui-review.md",
+    "frontend/areas.json",
+    "frontend/areas/admin.md",
+    "frontend/areas/app-shell.md",
+    "frontend/areas/arcade.md",
+    "frontend/areas/assignments.md",
+    "frontend/areas/auth-public.md",
+    "frontend/areas/classrooms.md",
+    "frontend/areas/discover.md",
+    "frontend/areas/learning.md",
+    "frontend/areas/live-sessions.md",
+    "frontend/areas/personal-family.md",
+    "frontend/areas/shared.md",
+    "frontend/areas/studio.md",
+    "frontend/components.json",
+    "frontend/digest.md",
+    "frontend/overlay.json",
+    "frontend/patterns/admin-table.md",
+    "frontend/patterns/api-errors-and-feedback.md",
+    "frontend/patterns/api-module.md",
+    "frontend/patterns/dialog-and-confirm.md",
+    "frontend/patterns/list-states.md",
+    "frontend/patterns/page-and-container.md",
+    "frontend/patterns/query-hooks.md",
+    "frontend/patterns/realtime-subscription.md",
+    "frontend/patterns/route-and-guard.md",
+    "frontend/patterns/zod-form.md",
+    "frontend/routes.json",
+    "shared/README.md",
+    "shared/api/catalog.json",
+    "shared/api/changes.md",
+    "shared/api/dtos.json",
+    "shared/api/overlay.json",
+    "shared/architecture/decisions.md",
+    "shared/index/kb-index.json",
+    "shared/patterns/draft-publish.md"
+  ],
+  "operations": 179,
+  "db": {
+    "contexts": 1,
+    "entities": 40,
+    "events": 1,
+    "jobs": 11,
+    "hubs": 1
+  },
+  "architecture": [
+    {
+      "file": "backend/architecture/api-endpoints.md",
+      "headings": [
+        "Resource and route conventions",
+        "Status codes and responses",
+        "Changing a published route",
+        "Read next"
+      ],
+      "title": "HTTP endpoints and API conventions"
+    },
+    {
+      "file": "backend/architecture/coding-conventions.md",
+      "headings": [
+        "Naming across layers",
+        "C# formatting and visibility",
+        "Database naming and enums",
+        "Read next"
+      ],
+      "title": "Coding conventions"
+    },
+    {
+      "file": "backend/architecture/cqrs.md",
+      "headings": [
+        "Dispatchers and messages",
+        "Feature services and registration",
+        "Read/write separation",
+        "Read next"
+      ],
+      "title": "CQRS dispatch and feature services"
+    },
+    {
+      "file": "backend/architecture/domain-model.md",
+      "headings": [
+        "Base types",
+        "Encapsulation and partial classes",
+        "Lazy-loading proxies",
+        "Pragmatic DDD boundaries",
+        "Question type strategies",
+        "Read next"
+      ],
+      "title": "Domain model and Pragmatic DDD"
+    },
+    {
+      "file": "backend/architecture/identity-and-permissions.md",
+      "headings": [
+        "Authentication and JWT",
+        "Current user (`ICurrentUser`)",
+        "Authorization and resource access",
+        "Rate limiting",
+        "Read next"
+      ],
+      "title": "Identity, authentication, and permissions"
+    },
+    {
+      "file": "backend/architecture/jobs-and-realtime.md",
+      "headings": [
+        "Domain events and transaction-aware job enqueueing",
+        "Hangfire topology and job rules",
+        "Worker configuration",
+        "SignalR (`WebSocketHub`) and Redis backplane",
+        "Read next"
+      ],
+      "title": "Background jobs and realtime updates"
+    },
+    {
+      "file": "backend/architecture/layering.md",
+      "headings": [
+        "Solution projects",
+        "Feature placement",
+        "Placement guardrails",
+        "Read next"
+      ],
+      "title": "Layering and project structure"
+    },
+    {
+      "file": "backend/architecture/overview.md",
+      "headings": [
+        "Principles",
+        "Request flow",
+        "Startup and host pipeline",
+        "Outbound calls",
+        "Read next"
+      ],
+      "title": "Architecture overview"
+    },
+    {
+      "file": "backend/architecture/persistence.md",
+      "headings": [
+        "DbContext, repositories, and Unit of Work",
+        "Transactions and unique constraints",
+        "LINQ vs raw SQL",
+        "Delete behaviour and migrations",
+        "Redis caching and locks",
+        "Read next"
+      ],
+      "title": "Persistence and caching"
+    },
+    {
+      "file": "frontend/architecture/frontend-design-system.md",
+      "headings": [
+        "Frontend UI implementation",
+        "Development workflow"
+      ],
+      "title": "Frontend UI implementation"
+    },
+    {
+      "file": "frontend/architecture/frontend-ui-review.md",
+      "headings": [
+        "Frontend UI review",
+        "Development workflow",
+        "Skill source"
+      ],
+      "title": "Frontend UI review"
+    },
+    {
+      "file": "shared/architecture/decisions.md",
+      "headings": [
+        "ADR index (`docs/adr/`)"
+      ],
+      "title": "Architecture decision index"
+    }
+  ],
+  "areas": [
+    {
+      "file": "backend/areas/account.md",
+      "headings": [
+        "Learning preferences",
+        "Vietnam defaults",
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "account",
+      "style": "cqrs",
+      "route_prefix": "api/auth"
+    },
+    {
+      "file": "backend/areas/ai-chat.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Streaming and proposal re-ask",
+        "Permissions and Exam-mode guard",
+        "Read next"
+      ],
+      "area": "ai-chat",
+      "style": "cqrs",
+      "route_prefix": "api/ai-conversations"
+    },
+    {
+      "file": "backend/areas/analytics.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next",
+        "Notebook access"
+      ],
+      "area": "analytics",
+      "style": "cqrs",
+      "route_prefix": "api/analytics"
+    },
+    {
+      "file": "backend/areas/arcade.md",
+      "headings": [
+        "Standalone game progress",
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Catalogue and history",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "arcade",
+      "style": "cqrs",
+      "route_prefix": "api/arcade"
+    },
+    {
+      "file": "backend/areas/assignments.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next",
+        "Gradebook and home"
+      ],
+      "area": "assignments",
+      "style": "cqrs",
+      "route_prefix": "api/assignments"
+    },
+    {
+      "file": "backend/areas/classrooms.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next",
+        "Commands and roster reads"
+      ],
+      "area": "classrooms",
+      "style": "cqrs",
+      "route_prefix": "api/classrooms"
+    },
+    {
+      "file": "backend/areas/curriculum.md",
+      "headings": [
+        "Vietnam defaults",
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "curriculum",
+      "style": "cqrs",
+      "route_prefix": "api/curriculums"
+    },
+    {
+      "file": "backend/areas/leaderboards.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "leaderboards",
+      "style": "cqrs",
+      "route_prefix": "api/quizzes/{quizId:int}/leaderboard"
+    },
+    {
+      "file": "backend/areas/question-bank.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next",
+        "Scope and sampling"
+      ],
+      "area": "question-bank",
+      "style": "cqrs",
+      "route_prefix": "api/question-bank"
+    },
+    {
+      "file": "backend/areas/quiz-sessions.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "quiz-sessions",
+      "style": "cqrs",
+      "route_prefix": "api/quiz-sessions"
+    },
+    {
+      "file": "backend/areas/quizzes.md",
+      "headings": [
+        "Visibility",
+        "Vietnam defaults",
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Draft revisions",
+        "Jobs and realtime",
+        "Uploads",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Studio exam settings",
+        "Read next"
+      ],
+      "area": "quizzes",
+      "style": "cqrs",
+      "route_prefix": "api/quizzes"
+    },
+    {
+      "file": "backend/areas/results.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next",
+        "Review order"
+      ],
+      "area": "results",
+      "style": "cqrs",
+      "route_prefix": "api/results"
+    },
+    {
+      "file": "backend/areas/websockets.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "websockets",
+      "style": "cqrs",
+      "route_prefix": "/hubs/websocket"
+    }
+  ],
+  "patterns": [
+    {
+      "file": "shared/patterns/draft-publish.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "draft-publish",
+      "applies_to": [
+        "quizzes"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Publishing/QuizPublishExecutor.cs",
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizPublishTracking.cs",
+        "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizConfiguration.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/background-job.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "background-job",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Leaderboards/Jobs/UpdateQuizLeaderboardJob.cs",
+        "backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/command-endpoint.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "command-endpoint",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommands.cs",
+        "backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs",
+        "backend/QuizMate.Api/Controllers/QuizReviewController.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/domain-event.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "domain-event",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Domain/Results/DomainEvents/ResultSubmittedDomainEvent.cs",
+        "backend/QuizMate.Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/ef-migration.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "ef-migration",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizReviewConfiguration.cs",
+        "backend/QuizMate.Infrastructure/Migrations/20261210104105_InitialV2.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/entity-and-repository.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "entity-and-repository",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs",
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizReview.Partial.cs",
+        "backend/QuizMate.Infrastructure/Repositories/Quizzes/QuizReviewRepository.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/errors-and-status-codes.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "errors-and-status-codes",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Api/Infrastructure/ApiExceptionHandler.cs",
+        "backend/QuizMate.Domain/Exceptions/ConflictException.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/integration-test.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "integration-test",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.IntegrationTests/Tests/QuizReviewTests.cs",
+        "backend/QuizMate.IntegrationTests/Infrastructure/QuizMateApiFactory.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/pagination.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "pagination",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Common/QueryableExtensions.cs",
+        "backend/QuizMate.Contracts/Common/PagingRequest.cs",
+        "backend/QuizMate.Contracts/Common/PagingResult.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/permission-check.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "permission-check",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/IQuizPermissionChecker.cs",
+        "backend/QuizMate.Application/Quizzes/QuizPermissionChecker.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/query-endpoint.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "query-endpoint",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueries.cs",
+        "backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs",
+        "backend/QuizMate.Contracts/QuizReviews/Responses/QuizReviewResponse.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/realtime-push.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "realtime-push",
+      "applies_to": [
+        "quizzes",
+        "quiz-sessions",
+        "leaderboards",
+        "websockets"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Leaderboards/Realtime/QuizLeaderboardRealtimePusher.cs",
+        "backend/QuizMate.Api/Hubs/WebSocketHub.cs"
+      ]
+    },
+    {
+      "file": "backend/patterns/transaction-boundary.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "transaction-boundary",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Infrastructure/Data/UnitOfWorkBase.cs",
+        "backend/QuizMate.Infrastructure/Hangfire/TransactionalJobFlushInterceptor.cs"
+      ]
+    }
+  ],
+  "frontend": {
+    "areas": [
+      {
+        "file": "frontend/areas/admin.md",
+        "headings": [
+          "Owns",
+          "Key files",
+          "Notes"
+        ],
+        "area": "admin",
+        "routes": [
+          "/admin/quizzes",
+          "/admin/results",
+          "/admin/results/:resultId",
+          "/admin/curriculum"
+        ]
+      },
+      {
+        "file": "frontend/areas/app-shell.md",
+        "headings": [
+          "Owns",
+          "Key files",
+          "References"
+        ],
+        "area": "app-shell",
+        "routes": [
+          "/home"
+        ]
+      },
+      {
+        "file": "frontend/areas/arcade.md",
+        "headings": [
+          "Owns",
+          "Key files",
+          "Notes"
+        ],
+        "area": "arcade",
+        "routes": [
+          "/arcade",
+          "/arcade/treasure-island",
+          "/arcade/topics/:topicId",
+          "/arcade/sessions/:sessionId",
+          "/arcade/sessions/:sessionId/summary",
+          "/arcade/history"
+        ]
+      },
+      {
+        "file": "frontend/areas/assignments.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "assignments",
+        "routes": [
+          "/assignments",
+          "/assignments/:assignmentId",
+          "/assignments/:assignmentId/take",
+          "/classrooms/:classroomId/assignments",
+          "/submissions",
+          "/assignments/:assignmentId/submissions/:studentId"
+        ]
+      },
+      {
+        "file": "frontend/areas/auth-public.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "auth-public",
+        "routes": [
+          "/",
+          "/login",
+          "/register",
+          "/onboarding",
+          "/account/complete-upgrade",
+          "/forbidden",
+          "*"
+        ]
+      },
+      {
+        "file": "frontend/areas/classrooms.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "classrooms",
+        "routes": [
+          "/classrooms",
+          "/classrooms/:classroomId",
+          "/classrooms/:classroomId/heatmap"
+        ]
+      },
+      {
+        "file": "frontend/areas/discover.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "discover",
+        "routes": [
+          "/subjects",
+          "/subjects/:slug",
+          "/quizzes",
+          "/quizzes/all",
+          "/quizzes/by-slug/:slug",
+          "/quizzes/:quizId",
+          "/quizzes/:quizId/reviews/:reviewId"
+        ]
+      },
+      {
+        "file": "frontend/areas/learning.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "learning",
+        "routes": [
+          "/quizzes/:quizId/take",
+          "/quizzes/:quizId/results/:resultId",
+          "/learning",
+          "/tutor"
+        ]
+      },
+      {
+        "file": "frontend/areas/live-sessions.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "live-sessions",
+        "routes": [
+          "/library/host",
+          "/quizzes/:quizId/host",
+          "/quiz-sessions/:sessionId/host",
+          "/join/:joinCode",
+          "/quizzes/participate/:sessionId",
+          "/quiz-sessions/:sessionId/report"
+        ]
+      },
+      {
+        "file": "frontend/areas/personal-family.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "personal-family",
+        "routes": [
+          "/library",
+          "/settings",
+          "/family"
+        ]
+      },
+      {
+        "file": "frontend/areas/shared.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "shared",
+        "routes": []
+      },
+      {
+        "file": "frontend/areas/studio.md",
+        "headings": [
+          "Owns",
+          "Key files"
+        ],
+        "area": "studio",
+        "routes": [
+          "/studio",
+          "/studio/matrix",
+          "/studio/quizzes/:id",
+          "/question-bank",
+          "/question-bank/:itemId"
+        ]
+      }
+    ],
+    "patterns": [
+      {
+        "file": "frontend/patterns/admin-table.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "admin-table",
+        "exemplar": [
+          "frontend/src/features/admin/admin-quizzes.page.tsx",
+          "frontend/src/shared/ui/data-table.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/api-errors-and-feedback.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "api-errors-and-feedback",
+        "exemplar": [
+          "frontend/src/shared/api/api-error.ts",
+          "frontend/src/shared/api/problem-details.ts"
+        ]
+      },
+      {
+        "file": "frontend/patterns/api-module.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "api-module",
+        "exemplar": [
+          "frontend/src/shared/api/http-client.ts",
+          "frontend/src/features/studio/studio.api.ts"
+        ]
+      },
+      {
+        "file": "frontend/patterns/dialog-and-confirm.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "dialog-and-confirm",
+        "exemplar": [
+          "frontend/src/shared/ui/dialog.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/list-states.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "list-states",
+        "exemplar": [
+          "frontend/src/shared/ui/system-states.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/page-and-container.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "page-and-container",
+        "exemplar": [
+          "frontend/src/features/discover/quizzes.page.tsx",
+          "frontend/src/features/studio/studio-editor.page.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/query-hooks.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "query-hooks",
+        "exemplar": [
+          "frontend/src/features/discover/discover.api.ts",
+          "frontend/src/app/providers.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/realtime-subscription.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "realtime-subscription",
+        "exemplar": [
+          "frontend/src/shared/realtime/realtime-client.ts",
+          "frontend/src/features/live-sessions/host-session.page.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/route-and-guard.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "route-and-guard",
+        "exemplar": [
+          "frontend/src/app/router.tsx",
+          "frontend/src/shared/auth/guards.tsx"
+        ]
+      },
+      {
+        "file": "frontend/patterns/zod-form.md",
+        "headings": [
+          "When",
+          "Steps"
+        ],
+        "name": "zod-form",
+        "exemplar": [
+          "frontend/src/features/auth-public/login.page.tsx",
+          "frontend/src/shared/ui/form-fields.tsx"
+        ]
+      }
+    ]
+  }
+}

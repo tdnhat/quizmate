@@ -10,5 +10,7 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
         Task<PagingResult<QuestionBankItemResponse>> ListAsync(ListQuestionBankRequest request, CancellationToken cancellationToken);
 
         Task<QuestionBankItemResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+        Task<MatrixAvailabilityResponse> GetMatrixAvailabilityAsync(MatrixAvailabilityRequest request, CancellationToken cancellationToken);
     }
 }

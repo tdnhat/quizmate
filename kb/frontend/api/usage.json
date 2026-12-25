@@ -1,1751 +1,1208 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 173,
-    "matched": 171,
-    "unmatched": 0,
-    "dynamic": 2,
-    "operationsCalled": 168,
-    "operationsUncalled": 7
+    "callSites": 113,
+    "matched": 109,
+    "unmatched": 3,
+    "dynamic": 1,
+    "operationsCalled": 105,
+    "operationsUncalled": 74
   },
   "calls": [
     {
-      "verb": "POST",
-      "url": "auth/me/personas",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 19,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.ActivatePersona",
-      "route": "api/auth/me/personas"
-    },
-    {
-      "verb": "PATCH",
-      "url": "auth/me/default-persona",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 25,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.SetDefaultPersona",
-      "route": "api/auth/me/default-persona"
-    },
-    {
-      "verb": "PUT",
-      "url": "auth/me/student-profile",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 28,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.UpdateStudentProfile",
-      "route": "api/auth/me/student-profile"
-    },
-    {
-      "verb": "PUT",
-      "url": "auth/me/teacher-profile",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 31,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.UpdateTeacherProfile",
-      "route": "api/auth/me/teacher-profile"
+      "verb": "GET",
+      "url": "/analytics/admin/dashboard",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 41,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Analytics.GetAdminDashboard",
+      "route": "api/analytics/admin/dashboard"
     },
     {
       "verb": "GET",
-      "url": "auth/me",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 34,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.GetMe",
-      "route": "api/auth/me"
-    },
-    {
-      "verb": "PUT",
-      "url": "auth/me",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 39,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.UpdateProfile",
-      "route": "api/auth/me"
+      "url": "/quizzes/management",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 51,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Quiz.GetManageQuizzes",
+      "route": "api/quizzes/management"
     },
     {
       "verb": "POST",
-      "url": "auth/me/avatar",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 46,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.UploadAvatar",
-      "route": "api/auth/me/avatar"
+      "url": "/quizzes/{}/archive",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 67,
+      "function": "mutationFn",
+      "area": "admin",
+      "operationId": "Quiz.ArchiveQuiz",
+      "route": "api/quizzes/{id:int}/archive"
+    },
+    {
+      "verb": "POST",
+      "url": "/quizzes/{}/reactivate",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 71,
+      "function": "mutationFn",
+      "area": "admin",
+      "operationId": "Quiz.ReactivateQuiz",
+      "route": "api/quizzes/{id:int}/reactivate"
+    },
+    {
+      "verb": "GET",
+      "url": "/results",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 81,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Result.GetAllResults",
+      "route": "api/results"
+    },
+    {
+      "verb": "GET",
+      "url": "/curriculums",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 99,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Curriculum.GetAllCurriculums",
+      "route": "api/curriculums"
+    },
+    {
+      "verb": "GET",
+      "url": "/curriculums/{}/grades",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 109,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Curriculum.GetGradesByCurriculum",
+      "route": "api/curriculums/{curriculumId:int}/grades"
+    },
+    {
+      "verb": "GET",
+      "url": "/grades/{}/subjects",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 117,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Grade.GetSubjectsByGrade",
+      "route": "api/grades/{gradeId:int}/subjects"
+    },
+    {
+      "verb": "GET",
+      "url": "/subjects/{}/topics",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 125,
+      "function": "queryFn",
+      "area": "admin",
+      "operationId": "Subject.GetTopicsBySubject",
+      "route": "api/subjects/{subjectId:int}/topics"
     },
     {
       "verb": "DELETE",
-      "url": "auth/me/avatar",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 53,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.DestroyAvatar",
-      "route": "api/auth/me/avatar"
-    },
-    {
-      "verb": "POST",
-      "url": "auth/register",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 57,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.Register",
-      "route": "api/auth/register"
-    },
-    {
-      "verb": "POST",
-      "url": "auth/login",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 66,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.Login",
-      "route": "api/auth/login"
-    },
-    {
-      "verb": "POST",
-      "url": "auth/me/change-password",
-      "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 73,
-      "function": null,
-      "area": "account",
-      "operationId": "Account.ChangePassword",
-      "route": "api/auth/me/change-password"
+      "url": "/{}/{}",
+      "file": "frontend/src/features/admin/admin.api.ts",
+      "line": 133,
+      "function": "mutationFn",
+      "area": "admin",
+      "operationId": null
     },
     {
       "verb": "GET",
-      "url": "ai-conversations",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 52,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.List",
-      "route": "api/ai-conversations"
-    },
-    {
-      "verb": "POST",
-      "url": "ai-conversations",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 59,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.Create",
-      "route": "api/ai-conversations"
-    },
-    {
-      "verb": "GET",
-      "url": "ai-conversations/{}",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 67,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.GetById",
-      "route": "api/ai-conversations/{id:int}"
-    },
-    {
-      "verb": "PATCH",
-      "url": "ai-conversations/{}",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 74,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.Rename",
-      "route": "api/ai-conversations/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "ai-conversations/{}/archive",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 82,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.Archive",
-      "route": "api/ai-conversations/{id:int}/archive"
-    },
-    {
-      "verb": "POST",
-      "url": "ai-conversations/{}/messages/{}/apply",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 90,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.ApplyProposal",
-      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/apply"
-    },
-    {
-      "verb": "POST",
-      "url": "ai-conversations/{}/messages/{}/dismiss",
-      "file": "frontend/src/features/ai-chat/api/ai-chat.api.ts",
-      "line": 98,
-      "function": "parseErrorResponse",
-      "area": "shared",
-      "operationId": "AiConversation.DismissProposal",
-      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/dismiss"
-    },
-    {
-      "verb": "GET",
-      "url": "analytics/progress/mine",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 23,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Analytics.GetMyProgress",
-      "route": "api/analytics/progress/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "analytics/skill-map/mine",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 27,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Analytics.GetMySkillMap",
-      "route": "api/analytics/skill-map/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "analytics/mistakes/mine",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 34,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Analytics.GetMyMistakes",
-      "route": "api/analytics/mistakes/mine"
-    },
-    {
-      "verb": "POST",
-      "url": "analytics/mistakes/check",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 44,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Analytics.CheckMistake",
-      "route": "api/analytics/mistakes/check"
-    },
-    {
-      "verb": "POST",
-      "url": "analytics/smart-practice",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 47,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Analytics.CreateSmartPractice",
-      "route": "api/analytics/smart-practice"
-    },
-    {
-      "verb": "GET",
-      "url": "classrooms/{}/heatmap",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 52,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Classroom.GetHeatmap",
-      "route": "api/classrooms/{id:int}/heatmap"
-    },
-    {
-      "verb": "POST",
-      "url": "classrooms/{}/remedial-assignments",
-      "file": "frontend/src/features/analytics/api/analytics.api.ts",
-      "line": 59,
-      "function": null,
-      "area": "analytics",
-      "operationId": "Classroom.CreateRemedialAssignment",
-      "route": "api/classrooms/{id:int}/remedial-assignments"
-    },
-    {
-      "verb": "GET",
-      "url": "arcade/treasure-island",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 18,
-      "function": null,
-      "area": "arcade",
-      "operationId": "Arcade.Treasure",
-      "route": "api/arcade/treasure-island"
-    },
-    {
-      "verb": "PUT",
-      "url": "arcade/treasure-island",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 21,
-      "function": null,
-      "area": "arcade",
-      "operationId": "Arcade.SaveTreasure",
-      "route": "api/arcade/treasure-island"
-    },
-    {
-      "verb": "GET",
-      "url": "arcade/topics",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 24,
-      "function": null,
+      "url": "/arcade/topics",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 70,
+      "function": "queryFn",
       "area": "arcade",
       "operationId": "Arcade.Topics",
       "route": "api/arcade/topics"
     },
     {
       "verb": "GET",
-      "url": "arcade/topics/{}",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 28,
-      "function": null,
+      "url": "/arcade/topics/{}",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 78,
+      "function": "queryFn",
       "area": "arcade",
       "operationId": "Arcade.Topic",
       "route": "api/arcade/topics/{id:int}"
     },
     {
       "verb": "POST",
-      "url": "arcade/sessions",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 32,
-      "function": null,
+      "url": "/arcade/sessions",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 85,
+      "function": "mutationFn",
       "area": "arcade",
       "operationId": "Arcade.Start",
       "route": "api/arcade/sessions"
     },
     {
       "verb": "GET",
-      "url": "arcade/sessions/{}",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 36,
-      "function": null,
+      "url": "/arcade/sessions/{}",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 95,
+      "function": "queryFn",
       "area": "arcade",
       "operationId": "Arcade.Session",
       "route": "api/arcade/sessions/{id:int}"
     },
     {
-      "verb": "POST",
-      "url": "arcade/sessions/{}/answers",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 41,
-      "function": null,
-      "area": "arcade",
-      "operationId": "Arcade.Check",
-      "route": "api/arcade/sessions/{id:int}/answers"
-    },
-    {
-      "verb": "POST",
-      "url": "arcade/sessions/{}/retry",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 45,
-      "function": null,
-      "area": "arcade",
-      "operationId": "Arcade.Retry",
-      "route": "api/arcade/sessions/{id:int}/retry"
-    },
-    {
-      "verb": "POST",
-      "url": "arcade/sessions/{}/finish",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 48,
-      "function": null,
-      "area": "arcade",
-      "operationId": "Arcade.Finish",
-      "route": "api/arcade/sessions/{id:int}/finish"
-    },
-    {
       "verb": "GET",
-      "url": "arcade/sessions/{}/summary",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 52,
-      "function": null,
+      "url": "/arcade/sessions/{}/summary",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 103,
+      "function": "queryFn",
       "area": "arcade",
       "operationId": "Arcade.Summary",
       "route": "api/arcade/sessions/{id:int}/summary"
     },
     {
       "verb": "GET",
-      "url": "arcade/history",
-      "file": "frontend/src/features/arcade/api/arcade.api.ts",
-      "line": 58,
-      "function": null,
+      "url": "/arcade/history",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 110,
+      "function": "queryFn",
       "area": "arcade",
       "operationId": "Arcade.History",
       "route": "api/arcade/history"
     },
     {
       "verb": "GET",
-      "url": "assignments/submissions",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 10,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.GetManagedSubmissions",
-      "route": "api/assignments/submissions"
+      "url": "/arcade/treasure-island",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 117,
+      "function": "queryFn",
+      "area": "arcade",
+      "operationId": "Arcade.Treasure",
+      "route": "api/arcade/treasure-island"
     },
     {
-      "verb": "GET",
-      "url": "assignments/mine",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 16,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.GetMyAssignments",
-      "route": "api/assignments/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "classrooms/{}/assignments",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 24,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Classroom.GetClassroomAssignments",
-      "route": "api/classrooms/{id:int}/assignments"
+      "verb": "PUT",
+      "url": "/arcade/treasure-island",
+      "file": "frontend/src/features/arcade/arcade-adapter.ts",
+      "line": 124,
+      "function": "mutationFn",
+      "area": "arcade",
+      "operationId": "Arcade.SaveTreasure",
+      "route": "api/arcade/treasure-island"
     },
     {
       "verb": "POST",
-      "url": "classrooms/{}/assignments",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 31,
-      "function": null,
+      "url": "/arcade/sessions/{}/{}",
+      "file": "frontend/src/features/arcade/arcade-session.page.tsx",
+      "line": 34,
+      "function": "send",
+      "area": "arcade",
+      "operationId": null
+    },
+    {
+      "verb": "POST",
+      "url": "/classrooms/{}/assignments",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 46,
+      "function": "mutationFn",
       "area": "assignments",
       "operationId": "Classroom.CreateAssignment",
       "route": "api/classrooms/{id:int}/assignments"
     },
     {
       "verb": "GET",
-      "url": "classrooms/{}/gradebook",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 34,
-      "function": null,
+      "url": null,
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 58,
+      "function": "queryFn",
       "area": "assignments",
-      "operationId": "Classroom.GetGradebook",
-      "route": "api/classrooms/{id:int}/gradebook"
+      "operationId": null,
+      "dynamic": "url"
     },
     {
       "verb": "GET",
-      "url": "assignments/{}",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 37,
-      "function": null,
+      "url": "/assignments/{}",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 71,
+      "function": "queryFn",
       "area": "assignments",
       "operationId": "Assignment.GetAssignmentById",
       "route": "api/assignments/{id:int}"
     },
     {
-      "verb": "PUT",
-      "url": "assignments/{}",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 40,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.UpdateAssignment",
-      "route": "api/assignments/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "assignments/{}/close",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 43,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.CloseAssignment",
-      "route": "api/assignments/{id:int}/close"
-    },
-    {
-      "verb": "POST",
-      "url": "assignments/{}/reopen",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 46,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.ReopenAssignment",
-      "route": "api/assignments/{id:int}/reopen"
-    },
-    {
-      "verb": "DELETE",
-      "url": "assignments/{}",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 49,
-      "function": null,
-      "area": "assignments",
-      "operationId": "Assignment.DeleteAssignment",
-      "route": "api/assignments/{id:int}"
-    },
-    {
       "verb": "GET",
-      "url": "assignments/{}/take",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 52,
-      "function": null,
+      "url": "/assignments/{}/take",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 82,
+      "function": "queryFn",
       "area": "assignments",
       "operationId": "Assignment.TakeAssignment",
       "route": "api/assignments/{id:int}/take"
     },
     {
       "verb": "GET",
-      "url": "assignments/{}/submissions",
-      "file": "frontend/src/features/assignments/api/assignments.api.ts",
-      "line": 55,
-      "function": null,
+      "url": "/assignments/{}/submissions",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 93,
+      "function": "queryFn",
       "area": "assignments",
       "operationId": "Assignment.GetSubmissions",
       "route": "api/assignments/{id:int}/submissions"
     },
     {
       "verb": "GET",
-      "url": "classrooms/teaching",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 9,
-      "function": null,
+      "url": "/assignments/submissions",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 103,
+      "function": "queryFn",
+      "area": "assignments",
+      "operationId": "Assignment.GetManagedSubmissions",
+      "route": "api/assignments/submissions"
+    },
+    {
+      "verb": "POST",
+      "url": "/assignments/{}/close",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 119,
+      "function": "mutationFn",
+      "area": "assignments",
+      "operationId": "Assignment.CloseAssignment",
+      "route": "api/assignments/{id:int}/close"
+    },
+    {
+      "verb": "POST",
+      "url": "/assignments/{}/reopen",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 123,
+      "function": "mutationFn",
+      "area": "assignments",
+      "operationId": "Assignment.ReopenAssignment",
+      "route": "api/assignments/{id:int}/reopen"
+    },
+    {
+      "verb": "DELETE",
+      "url": "/assignments/{}",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 127,
+      "function": "mutationFn",
+      "area": "assignments",
+      "operationId": "Assignment.DeleteAssignment",
+      "route": "api/assignments/{id:int}"
+    },
+    {
+      "verb": "PUT",
+      "url": "/results/{}/feedback",
+      "file": "frontend/src/features/assignments/assignments.api.ts",
+      "line": 138,
+      "function": "mutationFn",
+      "area": "assignments",
+      "operationId": "Result.UpdateFeedback",
+      "route": "api/results/{id:int}/feedback"
+    },
+    {
+      "verb": "POST",
+      "url": "/auth/login",
+      "file": "frontend/src/features/auth-public/auth.api.ts",
+      "line": 56,
+      "function": "loginApi",
+      "area": "auth-public",
+      "operationId": "Account.Login",
+      "route": "api/auth/login"
+    },
+    {
+      "verb": "POST",
+      "url": "/auth/register",
+      "file": "frontend/src/features/auth-public/auth.api.ts",
+      "line": 66,
+      "function": "registerApi",
+      "area": "auth-public",
+      "operationId": "Account.Register",
+      "route": "api/auth/register"
+    },
+    {
+      "verb": "POST",
+      "url": "/auth/complete-managed-upgrade",
+      "file": "frontend/src/features/auth-public/auth.api.ts",
+      "line": 77,
+      "function": "completeManagedUpgradeApi",
+      "area": "auth-public",
+      "operationId": "Account.CompleteManagedUpgrade",
+      "route": "api/auth/complete-managed-upgrade"
+    },
+    {
+      "verb": "PUT",
+      "url": "/auth/me/student-profile",
+      "file": "frontend/src/features/auth-public/auth.api.ts",
+      "line": 82,
+      "function": "updateStudentProfileApi",
+      "area": "auth-public",
+      "operationId": "Account.UpdateStudentProfile",
+      "route": "api/auth/me/student-profile"
+    },
+    {
+      "verb": "GET",
+      "url": "/subjects",
+      "file": "frontend/src/features/auth-public/auth.api.ts",
+      "line": 89,
+      "function": "fetchFeaturedSubjects",
+      "area": "auth-public",
+      "operationId": "Subject.GetSubjects",
+      "route": "api/subjects"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/teacher/dashboard",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 58,
+      "function": "queryFn",
+      "area": "classrooms",
+      "operationId": "Analytics.GetTeacherDashboard",
+      "route": "api/analytics/teacher/dashboard"
+    },
+    {
+      "verb": "GET",
+      "url": "/classrooms/teaching",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 69,
+      "function": "queryFn",
       "area": "classrooms",
       "operationId": "Classroom.GetTeachingClassrooms",
       "route": "api/classrooms/teaching"
     },
     {
       "verb": "GET",
-      "url": "classrooms/enrolled",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 14,
-      "function": null,
+      "url": "/classrooms/enrolled",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 82,
+      "function": "queryFn",
       "area": "classrooms",
       "operationId": "Classroom.GetEnrolledClassrooms",
       "route": "api/classrooms/enrolled"
     },
     {
       "verb": "GET",
-      "url": "classrooms/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 18,
-      "function": null,
+      "url": "/classrooms/{}",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 95,
+      "function": "queryFn",
       "area": "classrooms",
       "operationId": "Classroom.GetClassroomById",
       "route": "api/classrooms/{id:int}"
     },
     {
+      "verb": "GET",
+      "url": "/classrooms/{}/members",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 106,
+      "function": "queryFn",
+      "area": "classrooms",
+      "operationId": "Classroom.GetMembers",
+      "route": "api/classrooms/{id:int}/members"
+    },
+    {
+      "verb": "GET",
+      "url": "/classrooms/{}/groups",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 117,
+      "function": "queryFn",
+      "area": "classrooms",
+      "operationId": "Classroom.GetGroups",
+      "route": "api/classrooms/{id:int}/groups"
+    },
+    {
+      "verb": "GET",
+      "url": "/classrooms/{}/heatmap",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 128,
+      "function": "queryFn",
+      "area": "classrooms",
+      "operationId": "Classroom.GetHeatmap",
+      "route": "api/classrooms/{id:int}/heatmap"
+    },
+    {
       "verb": "POST",
-      "url": "classrooms",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 21,
-      "function": null,
+      "url": "/classrooms",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 138,
+      "function": "mutationFn",
       "area": "classrooms",
       "operationId": "Classroom.CreateClassroom",
       "route": "api/classrooms"
     },
     {
-      "verb": "PUT",
-      "url": "classrooms/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 24,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.UpdateClassroom",
-      "route": "api/classrooms/{id:int}"
-    },
-    {
       "verb": "POST",
-      "url": "classrooms/{}/archive",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 27,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.ArchiveClassroom",
-      "route": "api/classrooms/{id:int}/archive"
-    },
-    {
-      "verb": "POST",
-      "url": "classrooms/{}/reactivate",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 30,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.ReactivateClassroom",
-      "route": "api/classrooms/{id:int}/reactivate"
-    },
-    {
-      "verb": "DELETE",
-      "url": "classrooms/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 33,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.DeleteClassroom",
-      "route": "api/classrooms/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "classrooms/join",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 36,
-      "function": null,
+      "url": "/classrooms/join",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 152,
+      "function": "mutationFn",
       "area": "classrooms",
       "operationId": "Classroom.JoinClassroom",
       "route": "api/classrooms/join"
     },
     {
       "verb": "POST",
-      "url": "classrooms/{}/regenerate-join-code",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 39,
-      "function": null,
+      "url": "/classrooms/{}/regenerate-join-code",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 170,
+      "function": "mutationFn",
       "area": "classrooms",
       "operationId": "Classroom.RegenerateJoinCode",
       "route": "api/classrooms/{id:int}/regenerate-join-code"
     },
     {
-      "verb": "GET",
-      "url": "classrooms/{}/members",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 42,
-      "function": null,
+      "verb": "POST",
+      "url": "/classrooms/{}/archive",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 174,
+      "function": "mutationFn",
       "area": "classrooms",
-      "operationId": "Classroom.GetMembers",
-      "route": "api/classrooms/{id:int}/members"
+      "operationId": "Classroom.ArchiveClassroom",
+      "route": "api/classrooms/{id:int}/archive"
     },
     {
       "verb": "POST",
-      "url": "classrooms/{}/members/{}/approve",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 45,
-      "function": null,
+      "url": "/classrooms/{}/reactivate",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 178,
+      "function": "mutationFn",
+      "area": "classrooms",
+      "operationId": "Classroom.ReactivateClassroom",
+      "route": "api/classrooms/{id:int}/reactivate"
+    },
+    {
+      "verb": "DELETE",
+      "url": "/classrooms/{}",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 182,
+      "function": "mutationFn",
+      "area": "classrooms",
+      "operationId": "Classroom.DeleteClassroom",
+      "route": "api/classrooms/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "/classrooms/{}/members/{}/approve",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 187,
+      "function": "mutationFn",
       "area": "classrooms",
       "operationId": "Classroom.ApproveMember",
       "route": "api/classrooms/{id:int}/members/{studentId:int}/approve"
     },
     {
       "verb": "DELETE",
-      "url": "classrooms/{}/members/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 48,
-      "function": null,
+      "url": "/classrooms/{}/members/{}",
+      "file": "frontend/src/features/classrooms/classrooms.api.ts",
+      "line": 195,
+      "function": "mutationFn",
       "area": "classrooms",
       "operationId": "Classroom.RemoveMember",
       "route": "api/classrooms/{id:int}/members/{studentId:int}"
     },
     {
       "verb": "GET",
-      "url": "classrooms/{}/groups",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 51,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.GetGroups",
-      "route": "api/classrooms/{id:int}/groups"
-    },
-    {
-      "verb": "POST",
-      "url": "classrooms/{}/groups",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 54,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.CreateGroup",
-      "route": "api/classrooms/{id:int}/groups"
-    },
-    {
-      "verb": "PUT",
-      "url": "classrooms/{}/groups/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 57,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.UpdateGroup",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}"
-    },
-    {
-      "verb": "DELETE",
-      "url": "classrooms/{}/groups/{}",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 60,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.DeleteGroup",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}"
-    },
-    {
-      "verb": "PUT",
-      "url": "classrooms/{}/groups/{}/members",
-      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
-      "line": 63,
-      "function": null,
-      "area": "classrooms",
-      "operationId": "Classroom.SetGroupMembers",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members"
-    },
-    {
-      "verb": "GET",
-      "url": "curriculums",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 25,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.GetAllCurriculums",
-      "route": "api/curriculums"
-    },
-    {
-      "verb": "GET",
-      "url": "curriculums/{}/grades",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 32,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.GetGradesByCurriculum",
-      "route": "api/curriculums/{curriculumId:int}/grades"
-    },
-    {
-      "verb": "GET",
-      "url": "topics/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 38,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.GetTopicById",
-      "route": "api/topics/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "topics/custom",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 41,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.CreateCustomTopic",
-      "route": "api/topics/custom"
-    },
-    {
-      "verb": "PUT",
-      "url": "topics/custom/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 44,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.UpdateCustomTopic",
-      "route": "api/topics/custom/{id:int}"
-    },
-    {
-      "verb": "DELETE",
-      "url": "topics/custom/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 47,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.DeleteCustomTopic",
-      "route": "api/topics/custom/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "curriculums/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 52,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.GetCurriculumById",
-      "route": "api/curriculums/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "curriculums",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 58,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.CreateCurriculum",
-      "route": "api/curriculums"
-    },
-    {
-      "verb": "PUT",
-      "url": "curriculums/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 61,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.UpdateCurriculum",
-      "route": "api/curriculums/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "curriculums/{}/toggle-active",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 64,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.ToggleActive",
-      "route": "api/curriculums/{id:int}/toggle-active"
-    },
-    {
-      "verb": "DELETE",
-      "url": "curriculums/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 69,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Curriculum.DeleteCurriculum",
-      "route": "api/curriculums/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "grades/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 74,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Grade.GetGradeById",
-      "route": "api/grades/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "grades",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 80,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Grade.CreateGrade",
-      "route": "api/grades"
-    },
-    {
-      "verb": "PUT",
-      "url": "grades/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 83,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Grade.UpdateGrade",
-      "route": "api/grades/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "grades/{}/toggle-active",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 86,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Grade.ToggleActive",
-      "route": "api/grades/{id:int}/toggle-active"
-    },
-    {
-      "verb": "DELETE",
-      "url": "grades/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 89,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Grade.DeleteGrade",
-      "route": "api/grades/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "subjects",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 93,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.CreateSubject",
-      "route": "api/subjects"
-    },
-    {
-      "verb": "PUT",
-      "url": "subjects/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 98,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.UpdateSubject",
-      "route": "api/subjects/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "subjects/{}/toggle-featured",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 102,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.ToggleFeatured",
-      "route": "api/subjects/{id:int}/toggle-featured"
-    },
-    {
-      "verb": "POST",
-      "url": "subjects/{}/toggle-active",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 106,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.ToggleActive",
-      "route": "api/subjects/{id:int}/toggle-active"
-    },
-    {
-      "verb": "PATCH",
-      "url": "subjects/display-order",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 113,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.ReorderSubjects",
-      "route": "api/subjects/display-order"
-    },
-    {
-      "verb": "DELETE",
-      "url": "subjects/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 117,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Subject.DeleteSubject",
-      "route": "api/subjects/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "topics",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 121,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.CreateOfficialTopic",
-      "route": "api/topics"
-    },
-    {
-      "verb": "PUT",
-      "url": "topics/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 126,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.UpdateOfficialTopic",
-      "route": "api/topics/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "topics/{}/toggle-active",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 130,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.ToggleActive",
-      "route": "api/topics/{id:int}/toggle-active"
-    },
-    {
-      "verb": "DELETE",
-      "url": "topics/{}",
-      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 137,
-      "function": null,
-      "area": "curriculum-management",
-      "operationId": "Topic.DeleteOfficialTopic",
-      "route": "api/topics/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "curriculums",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 26,
-      "function": null,
-      "area": "curriculum",
-      "operationId": "Curriculum.GetAllCurriculums",
-      "route": "api/curriculums"
-    },
-    {
-      "verb": "GET",
-      "url": "curriculums/{}/grades",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 33,
-      "function": null,
-      "area": "curriculum",
-      "operationId": "Curriculum.GetGradesByCurriculum",
-      "route": "api/curriculums/{curriculumId:int}/grades"
-    },
-    {
-      "verb": "GET",
-      "url": "grades/{}/subjects",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 41,
-      "function": null,
-      "area": "curriculum",
-      "operationId": "Grade.GetSubjectsByGrade",
-      "route": "api/grades/{gradeId:int}/subjects"
-    },
-    {
-      "verb": "GET",
-      "url": "subjects",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 60,
-      "function": null,
-      "area": "curriculum",
+      "url": "/subjects",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 30,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "Subject.GetSubjects",
       "route": "api/subjects"
     },
     {
       "verb": "GET",
-      "url": "subjects/{}",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 67,
-      "function": null,
-      "area": "curriculum",
-      "operationId": "Subject.GetSubjectById",
-      "route": "api/subjects/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "subjects/by-slug/{}",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 74,
-      "function": null,
-      "area": "curriculum",
+      "url": "/subjects/by-slug/{}",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 44,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "Subject.GetSubjectBySlug",
       "route": "api/subjects/by-slug/{slug}"
     },
     {
       "verb": "GET",
-      "url": "subjects/{}/topics",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 81,
-      "function": null,
-      "area": "curriculum",
+      "url": "/subjects/{}/topics",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 57,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "Subject.GetTopicsBySubject",
       "route": "api/subjects/{subjectId:int}/topics"
     },
     {
       "verb": "GET",
-      "url": "quizzes/by-subject-slug/{}",
-      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
-      "line": 102,
-      "function": null,
-      "area": "curriculum",
-      "operationId": "Quiz.GetQuizzesBySubjectSlug",
-      "route": "api/quizzes/by-subject-slug/{slug}"
-    },
-    {
-      "verb": "GET",
-      "url": "family/children",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 15,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.GetChildren",
-      "route": "api/family/children"
-    },
-    {
-      "verb": "GET",
-      "url": "family/parents",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 19,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.GetParents",
-      "route": "api/family/parents"
-    },
-    {
-      "verb": "POST",
-      "url": "family/invite-codes",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 23,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.CreateInviteCode",
-      "route": "api/family/invite-codes"
-    },
-    {
-      "verb": "POST",
-      "url": "family/links/accept",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 26,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.AcceptInvite",
-      "route": "api/family/links/accept"
-    },
-    {
-      "verb": "DELETE",
-      "url": "family/links/{}",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 29,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.RevokeLink",
-      "route": "api/family/links/{linkId:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "family/children",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 32,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.CreateManagedChild",
-      "route": "api/family/children"
-    },
-    {
-      "verb": "POST",
-      "url": "family/children/{}/reset-password",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 35,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.ResetManagedChildPassword",
-      "route": "api/family/children/{studentId:int}/reset-password"
-    },
-    {
-      "verb": "POST",
-      "url": "family/children/{}/upgrade",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 38,
-      "function": null,
-      "area": "family",
-      "operationId": "Family.UpgradeManagedChild",
-      "route": "api/family/children/{studentId:int}/upgrade"
-    },
-    {
-      "verb": "POST",
-      "url": "auth/complete-managed-upgrade",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 41,
-      "function": null,
-      "area": "family",
-      "operationId": "Account.CompleteManagedUpgrade",
-      "route": "api/auth/complete-managed-upgrade"
-    },
-    {
-      "verb": "GET",
-      "url": "analytics/children/{}/dashboard",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 49,
-      "function": null,
-      "area": "family",
-      "operationId": "Analytics.GetChildDashboard",
-      "route": "api/analytics/children/{studentId:int}/dashboard"
-    },
-    {
-      "verb": "GET",
-      "url": "analytics/weekly-digests/mine",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 54,
-      "function": null,
-      "area": "family",
-      "operationId": "Analytics.GetMyWeeklyDigests",
-      "route": "api/analytics/weekly-digests/mine"
-    },
-    {
-      "verb": "POST",
-      "url": "analytics/weekly-digests/{}/read",
-      "file": "frontend/src/features/family/api/family.api.ts",
-      "line": 61,
-      "function": null,
-      "area": "family",
-      "operationId": "Analytics.MarkWeeklyDigestAsRead",
-      "route": "api/analytics/weekly-digests/{id:int}/read"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/leaderboard",
-      "file": "frontend/src/features/leaderboards/api/leaderboards.api.ts",
-      "line": 9,
-      "function": null,
-      "area": "leaderboards",
-      "operationId": "QuizLeaderboard.GetLeaderboard",
-      "route": "api/quizzes/{quizId:int}/leaderboard"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/{}/leaderboard/subscription",
-      "file": "frontend/src/features/leaderboards/api/leaderboards.api.ts",
-      "line": 16,
-      "function": null,
-      "area": "leaderboards",
-      "operationId": "QuizLeaderboard.Subscribe",
-      "route": "api/quizzes/{quizId:int}/leaderboard/subscription"
-    },
-    {
-      "verb": "DELETE",
-      "url": "quizzes/{}/leaderboard/subscription",
-      "file": "frontend/src/features/leaderboards/api/leaderboards.api.ts",
-      "line": 20,
-      "function": null,
-      "area": "leaderboards",
-      "operationId": "QuizLeaderboard.Unsubscribe",
-      "route": "api/quizzes/{quizId:int}/leaderboard/subscription"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/mine",
-      "file": "frontend/src/features/library/api/library.api.ts",
-      "line": 28,
-      "function": null,
-      "area": "library",
-      "operationId": "Quiz.GetMyQuizzes",
-      "route": "api/quizzes/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "saved-quizzes",
-      "file": "frontend/src/features/library/api/library.api.ts",
-      "line": 37,
-      "function": null,
-      "area": "library",
-      "operationId": "SavedQuiz.GetSavedQuizzes",
-      "route": "api/saved-quizzes"
-    },
-    {
-      "verb": "POST",
-      "url": "saved-quizzes/{}/toggle",
-      "file": "frontend/src/features/library/api/library.api.ts",
-      "line": 44,
-      "function": null,
-      "area": "library",
-      "operationId": "SavedQuiz.ToggleSaveQuiz",
-      "route": "api/saved-quizzes/{quizId:int}/toggle"
-    },
-    {
-      "verb": "GET",
-      "url": "saved-quizzes/{}/status",
-      "file": "frontend/src/features/library/api/library.api.ts",
-      "line": 51,
-      "function": null,
-      "area": "library",
-      "operationId": "SavedQuiz.GetSavedQuizStatus",
-      "route": "api/saved-quizzes/{quizId:int}/status"
-    },
-    {
-      "verb": "GET",
-      "url": "question-bank",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 10,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "QuestionBank.GetItems",
-      "route": "api/question-bank"
-    },
-    {
-      "verb": "GET",
-      "url": "question-bank/{}",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 16,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "QuestionBank.GetItemById",
-      "route": "api/question-bank/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "question-bank",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 19,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "QuestionBank.CreateItem",
-      "route": "api/question-bank"
-    },
-    {
-      "verb": "PUT",
-      "url": "question-bank/{}",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 22,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "QuestionBank.UpdateItem",
-      "route": "api/question-bank/{id:int}"
-    },
-    {
-      "verb": "DELETE",
-      "url": "question-bank/{}",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 25,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "QuestionBank.DeleteItem",
-      "route": "api/question-bank/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/generate-from-matrix",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 28,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "Quiz.GenerateQuizFromMatrix",
-      "route": "api/quizzes/generate-from-matrix"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/{}/questions/import-from-bank",
-      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
-      "line": 32,
-      "function": null,
-      "area": "question-bank",
-      "operationId": "Quiz.ImportQuestionsFromBank",
-      "route": "api/quizzes/{quizId:int}/questions/import-from-bank"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 24,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.CreateQuizSession",
-      "route": "api/quiz-sessions"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/{}",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 29,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetSessionById",
-      "route": "api/quiz-sessions/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/by-join-code/{}",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 37,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetSessionByJoinCode",
-      "route": "api/quiz-sessions/by-join-code/{joinCode}"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/guest-tokens",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 48,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.CreateGuestSessionToken",
-      "route": "api/quiz-sessions/{id:int}/guest-tokens"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/mine",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 57,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetMyHostedSessions",
-      "route": "api/quiz-sessions/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/{}/questions/{}/answer-key",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
+      "url": "/quizzes",
+      "file": "frontend/src/features/discover/discover.api.ts",
       "line": 69,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetAnswerKey",
-      "route": "api/quiz-sessions/{id:int}/questions/{questionId:int}/answer-key"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/{}/results",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 77,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetSessionResults",
-      "route": "api/quiz-sessions/{id:int}/results"
-    },
-    {
-      "verb": "GET",
-      "url": "quiz-sessions/{}/report",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 85,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.GetSessionReport",
-      "route": "api/quiz-sessions/{id:int}/report"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/join",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 96,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.JoinSession",
-      "route": "api/quiz-sessions/{id:int}/join"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/host-subscription",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 106,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.SubscribeHost",
-      "route": "api/quiz-sessions/{id:int}/host-subscription"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/start",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 113,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.StartSession",
-      "route": "api/quiz-sessions/{id:int}/start"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/advance-question",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 117,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.NextQuestion",
-      "route": "api/quiz-sessions/{id:int}/advance-question"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/end",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 121,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.EndLiveSession",
-      "route": "api/quiz-sessions/{id:int}/end"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/close",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 125,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.CloseSession",
-      "route": "api/quiz-sessions/{id:int}/close"
-    },
-    {
-      "verb": "POST",
-      "url": "quiz-sessions/{}/answers",
-      "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
-      "line": 133,
-      "function": null,
-      "area": "quiz-sessions",
-      "operationId": "QuizSession.SubmitAnswer",
-      "route": "api/quiz-sessions/{id:int}/answers"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/draft",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 22,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.GetQuizForEdit",
-      "route": "api/quizzes/{id:int}/draft"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/drafts",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 27,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.CreateDraft",
-      "route": "api/quizzes/drafts"
-    },
-    {
-      "verb": "PUT",
-      "url": "quizzes/{}/draft",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 35,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.UpdateDraft",
-      "route": "api/quizzes/{id:int}/draft"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/{}/publish",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 44,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.PublishQuiz",
-      "route": "api/quizzes/{id:int}/publish"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/publish-validation",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 53,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.ValidatePublish",
-      "route": "api/quizzes/{id:int}/publish-validation"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/publish-trackings/{}",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 60,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.GetPublishStatus",
-      "route": "api/quizzes/{id:int}/publish-trackings/{trackingId:int}"
-    },
-    {
-      "verb": "POST",
-      "url": null,
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 68,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": null,
-      "dynamic": "QUIZ_ENDPOINTS.discardDraft(id) + qs"
-    },
-    {
-      "verb": "POST",
-      "url": null,
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 74,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": null,
-      "dynamic": "QUIZ_ENDPOINTS.archive(id) + qs"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/{}/reactivate",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 79,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.ReactivateQuiz",
-      "route": "api/quizzes/{id:int}/reactivate"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/{}/duplicate",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 84,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.DuplicateQuiz",
-      "route": "api/quizzes/{id:int}/duplicate"
-    },
-    {
-      "verb": "PATCH",
-      "url": "quizzes/{}/visibility",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 89,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.UpdateQuizVisibility",
-      "route": "api/quizzes/{id:int}/visibility"
-    },
-    {
-      "verb": "DELETE",
-      "url": "quizzes/{}",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 94,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.DeleteQuiz",
-      "route": "api/quizzes/{id:int}"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/thumbnails",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 100,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.UploadQuizThumbnail",
-      "route": "api/quizzes/thumbnails"
-    },
-    {
-      "verb": "DELETE",
-      "url": "quizzes/thumbnails/{}",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 109,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.DestroyQuizThumbnail",
-      "route": "api/quizzes/thumbnails/{publicId}"
-    },
-    {
-      "verb": "POST",
-      "url": "quizzes/question-images",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 115,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.UploadQuestionImage",
-      "route": "api/quizzes/question-images"
-    },
-    {
-      "verb": "DELETE",
-      "url": "quizzes/question-images/{}",
-      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 124,
-      "function": null,
-      "area": "quiz-studio",
-      "operationId": "Quiz.DestroyQuestionImage",
-      "route": "api/quizzes/question-images/{publicId}"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/management",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 19,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Quiz.GetManageQuizzes",
-      "route": "api/quizzes/management"
-    },
-    {
-      "verb": "GET",
-      "url": "results",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 26,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.GetAllResults",
-      "route": "api/results"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 57,
-      "function": null,
-      "area": "quizzes",
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "Quiz.GetAllQuizzes",
       "route": "api/quizzes"
     },
     {
       "verb": "GET",
-      "url": "quizzes/{}",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 65,
-      "function": null,
-      "area": "quizzes",
+      "url": "/quizzes/by-subject-slug/{}",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 90,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "Quiz.GetQuizzesBySubjectSlug",
+      "route": "api/quizzes/by-subject-slug/{slug}"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/{}",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 105,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "Quiz.GetQuizById",
       "route": "api/quizzes/{id:int}"
     },
     {
-      "verb": "POST",
-      "url": "results",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 70,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.SubmitQuiz",
-      "route": "api/results"
+      "verb": "GET",
+      "url": "/quizzes/{}/leaderboard",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 116,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "QuizLeaderboard.GetLeaderboard",
+      "route": "api/quizzes/{quizId:int}/leaderboard"
     },
     {
       "verb": "GET",
-      "url": "results/submissions/{}",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 75,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.GetSubmissionStatus",
-      "route": "api/results/submissions/{clientSubmissionId:guid}"
-    },
-    {
-      "verb": "POST",
-      "url": "results/submissions/{}/abort",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 82,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.AbortSubmission",
-      "route": "api/results/submissions/{clientSubmissionId:guid}/abort"
-    },
-    {
-      "verb": "GET",
-      "url": "results/{}",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 89,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.GetResultById",
-      "route": "api/results/{id:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "results/mine",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 96,
-      "function": null,
-      "area": "quizzes",
-      "operationId": "Result.GetMyResults",
-      "route": "api/results/mine"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/reviews/{}",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 18,
-      "function": null,
-      "area": "reviews",
-      "operationId": "QuizReview.GetReview",
-      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/{}/reviews",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 29,
-      "function": null,
-      "area": "reviews",
+      "url": "/quizzes/{}/reviews",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 129,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "QuizReview.GetReviews",
       "route": "api/quizzes/{quizId:int}/reviews"
     },
     {
       "verb": "GET",
-      "url": "quizzes/{}/reviews/summary",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 36,
-      "function": null,
-      "area": "reviews",
+      "url": "/quizzes/{}/reviews/summary",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 143,
+      "function": "queryFn",
+      "area": "discover",
       "operationId": "QuizReview.GetSummary",
       "route": "api/quizzes/{quizId:int}/reviews/summary"
     },
     {
-      "verb": "POST",
-      "url": "quizzes/{}/reviews",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 43,
-      "function": null,
-      "area": "reviews",
-      "operationId": "QuizReview.Submit",
-      "route": "api/quizzes/{quizId:int}/reviews"
-    },
-    {
-      "verb": "PUT",
-      "url": "quizzes/{}/reviews/{}",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 52,
-      "function": null,
-      "area": "reviews",
-      "operationId": "QuizReview.Update",
-      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}"
-    },
-    {
-      "verb": "DELETE",
-      "url": "quizzes/{}/reviews/{}",
-      "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 60,
-      "function": null,
-      "area": "reviews",
-      "operationId": "QuizReview.Delete",
+      "verb": "GET",
+      "url": "/quizzes/{}/reviews/{}",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 157,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "QuizReview.GetReview",
       "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}"
     },
     {
       "verb": "GET",
-      "url": "auth/me",
-      "file": "frontend/src/shared/auth/session.queries.ts",
+      "url": "/saved-quizzes/{}/status",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 170,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "SavedQuiz.GetSavedQuizStatus",
+      "route": "api/saved-quizzes/{quizId:int}/status"
+    },
+    {
+      "verb": "POST",
+      "url": "/saved-quizzes/{}/toggle",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 180,
+      "function": "mutationFn",
+      "area": "discover",
+      "operationId": "SavedQuiz.ToggleSaveQuiz",
+      "route": "api/saved-quizzes/{quizId:int}/toggle"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/progress/mine",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 195,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "Analytics.GetMyProgress",
+      "route": "api/analytics/progress/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "/assignments/mine",
+      "file": "frontend/src/features/discover/discover.api.ts",
+      "line": 206,
+      "function": "queryFn",
+      "area": "discover",
+      "operationId": "Assignment.GetMyAssignments",
+      "route": "api/assignments/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/{}",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 22,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "Quiz.GetQuizById",
+      "route": "api/quizzes/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "/results",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 32,
+      "function": "mutationFn",
+      "area": "learning",
+      "operationId": "Result.SubmitQuiz",
+      "route": "api/results"
+    },
+    {
+      "verb": "GET",
+      "url": "/results/{}",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 51,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "Result.GetResultById",
+      "route": "api/results/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "/results/mine",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 61,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "Result.GetMyResults",
+      "route": "api/results/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/skill-map/mine",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 73,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "Analytics.GetMySkillMap",
+      "route": "api/analytics/skill-map/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/mistakes/mine",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 83,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "Analytics.GetMyMistakes",
+      "route": "api/analytics/mistakes/mine"
+    },
+    {
+      "verb": "POST",
+      "url": "/analytics/smart-practice",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 94,
+      "function": "mutationFn",
+      "area": "learning",
+      "operationId": "Analytics.CreateSmartPractice",
+      "route": "api/analytics/smart-practice"
+    },
+    {
+      "verb": "GET",
+      "url": "/ai-conversations",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 104,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "AiConversation.List",
+      "route": "api/ai-conversations"
+    },
+    {
+      "verb": "GET",
+      "url": "/ai-conversations/{}",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 117,
+      "function": "queryFn",
+      "area": "learning",
+      "operationId": "AiConversation.GetById",
+      "route": "api/ai-conversations/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "/ai-conversations",
+      "file": "frontend/src/features/learning/learning.api.ts",
+      "line": 133,
+      "function": "mutationFn",
+      "area": "learning",
+      "operationId": "AiConversation.Create",
+      "route": "api/ai-conversations"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/guest-tokens",
+      "file": "frontend/src/features/live-sessions/join-session.page.tsx",
       "line": 41,
+      "function": "handleJoin",
+      "area": "live-sessions",
+      "operationId": "QuizSession.CreateGuestSessionToken",
+      "route": "api/quiz-sessions/{id:int}/guest-tokens"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/join",
+      "file": "frontend/src/features/live-sessions/join-session.page.tsx",
+      "line": 55,
+      "function": "handleJoin",
+      "area": "live-sessions",
+      "operationId": "QuizSession.JoinSession",
+      "route": "api/quiz-sessions/{id:int}/join"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/mine",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 46,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": "Quiz.GetMyQuizzes",
+      "route": "api/quizzes/mine"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 57,
+      "function": "mutationFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.CreateQuizSession",
+      "route": "api/quiz-sessions"
+    },
+    {
+      "verb": "GET",
+      "url": "/quiz-sessions/{}",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 70,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.GetSessionById",
+      "route": "api/quiz-sessions/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/{}",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 82,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": null
+    },
+    {
+      "verb": "GET",
+      "url": "/quiz-sessions/by-join-code/{}",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 101,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.GetSessionByJoinCode",
+      "route": "api/quiz-sessions/by-join-code/{joinCode}"
+    },
+    {
+      "verb": "GET",
+      "url": "/quiz-sessions/{}/report",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 116,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.GetSessionReport",
+      "route": "api/quiz-sessions/{id:int}/report"
+    },
+    {
+      "verb": "GET",
+      "url": "/quiz-sessions/{}/results",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 119,
+      "function": "queryFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.GetSessionResults",
+      "route": "api/quiz-sessions/{id:int}/results"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/start",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 138,
+      "function": "mutationFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.StartSession",
+      "route": "api/quiz-sessions/{id:int}/start"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/advance-question",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 142,
+      "function": "mutationFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.NextQuestion",
+      "route": "api/quiz-sessions/{id:int}/advance-question"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/end",
+      "file": "frontend/src/features/live-sessions/live.api.ts",
+      "line": 146,
+      "function": "mutationFn",
+      "area": "live-sessions",
+      "operationId": "QuizSession.EndLiveSession",
+      "route": "api/quiz-sessions/{id:int}/end"
+    },
+    {
+      "verb": "POST",
+      "url": "/quiz-sessions/{}/answers",
+      "file": "frontend/src/features/live-sessions/participate-session.page.tsx",
+      "line": 48,
+      "function": "handleAnswer",
+      "area": "live-sessions",
+      "operationId": "QuizSession.SubmitAnswer",
+      "route": "api/quiz-sessions/{id:int}/answers"
+    },
+    {
+      "verb": "GET",
+      "url": "/saved-quizzes",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 52,
+      "function": "queryFn",
+      "area": "personal-family",
+      "operationId": "SavedQuiz.GetSavedQuizzes",
+      "route": "api/saved-quizzes"
+    },
+    {
+      "verb": "PUT",
+      "url": "/auth/me",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 64,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Account.UpdateProfile",
+      "route": "api/auth/me"
+    },
+    {
+      "verb": "POST",
+      "url": "/auth/me/change-password",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 79,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Account.ChangePassword",
+      "route": "api/auth/me/change-password"
+    },
+    {
+      "verb": "GET",
+      "url": "/family/children",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 89,
+      "function": "queryFn",
+      "area": "personal-family",
+      "operationId": "Family.GetChildren",
+      "route": "api/family/children"
+    },
+    {
+      "verb": "GET",
+      "url": "/family/parents",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 100,
+      "function": "queryFn",
+      "area": "personal-family",
+      "operationId": "Family.GetParents",
+      "route": "api/family/parents"
+    },
+    {
+      "verb": "POST",
+      "url": "/family/invite-codes",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 109,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.CreateInviteCode",
+      "route": "api/family/invite-codes"
+    },
+    {
+      "verb": "POST",
+      "url": "/family/links/accept",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 119,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.AcceptInvite",
+      "route": "api/family/links/accept"
+    },
+    {
+      "verb": "POST",
+      "url": "/family/children",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 136,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.CreateManagedChild",
+      "route": "api/family/children"
+    },
+    {
+      "verb": "DELETE",
+      "url": "/family/links/{}",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 149,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.RevokeLink",
+      "route": "api/family/links/{linkId:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "/family/children/{}/reset-password",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 161,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.ResetManagedChildPassword",
+      "route": "api/family/children/{studentId:int}/reset-password"
+    },
+    {
+      "verb": "POST",
+      "url": "/family/children/{}/upgrade",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 169,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Family.UpgradeManagedChild",
+      "route": "api/family/children/{studentId:int}/upgrade"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/children/{}/dashboard",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 179,
+      "function": "queryFn",
+      "area": "personal-family",
+      "operationId": "Analytics.GetChildDashboard",
+      "route": "api/analytics/children/{studentId:int}/dashboard"
+    },
+    {
+      "verb": "GET",
+      "url": "/analytics/weekly-digests/mine",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 192,
+      "function": "queryFn",
+      "area": "personal-family",
+      "operationId": "Analytics.GetMyWeeklyDigests",
+      "route": "api/analytics/weekly-digests/mine"
+    },
+    {
+      "verb": "POST",
+      "url": "/analytics/weekly-digests/{}/read",
+      "file": "frontend/src/features/personal-family/personal.api.ts",
+      "line": 205,
+      "function": "mutationFn",
+      "area": "personal-family",
+      "operationId": "Analytics.MarkWeeklyDigestAsRead",
+      "route": "api/analytics/weekly-digests/{id:int}/read"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/mine",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 74,
+      "function": "queryFn",
+      "area": "studio",
+      "operationId": "Quiz.GetMyQuizzes",
+      "route": "api/quizzes/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/{}/draft",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 88,
+      "function": "queryFn",
+      "area": "studio",
+      "operationId": "Quiz.GetQuizForEdit",
+      "route": "api/quizzes/{id:int}/draft"
+    },
+    {
+      "verb": "POST",
+      "url": "/quizzes/drafts",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 98,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "Quiz.CreateDraft",
+      "route": "api/quizzes/drafts"
+    },
+    {
+      "verb": "PUT",
+      "url": "/quizzes/{}/draft",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 125,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "Quiz.UpdateDraft",
+      "route": "api/quizzes/{id:int}/draft"
+    },
+    {
+      "verb": "POST",
+      "url": "/quizzes/{}/publish",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 141,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "Quiz.PublishQuiz",
+      "route": "api/quizzes/{id:int}/publish"
+    },
+    {
+      "verb": "GET",
+      "url": "/quizzes/{}/publish-validation",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 156,
+      "function": "queryFn",
+      "area": "studio",
+      "operationId": "Quiz.ValidatePublish",
+      "route": "api/quizzes/{id:int}/publish-validation"
+    },
+    {
+      "verb": "GET",
+      "url": "/question-bank",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 166,
+      "function": "queryFn",
+      "area": "studio",
+      "operationId": "QuestionBank.GetItems",
+      "route": "api/question-bank"
+    },
+    {
+      "verb": "POST",
+      "url": "/quizzes/{}/questions/import-from-bank",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 178,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "Quiz.ImportQuestionsFromBank",
+      "route": "api/quizzes/{quizId:int}/questions/import-from-bank"
+    },
+    {
+      "verb": "POST",
+      "url": "/question-bank/matrix-availability",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 194,
+      "function": "queryFn",
+      "area": "studio",
+      "operationId": "QuestionBank.GetMatrixAvailability",
+      "route": "api/question-bank/matrix-availability"
+    },
+    {
+      "verb": "POST",
+      "url": "/quizzes/generate-from-matrix",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 213,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "Quiz.GenerateQuizFromMatrix",
+      "route": "api/quizzes/generate-from-matrix"
+    },
+    {
+      "verb": "POST",
+      "url": "/ai-conversations/{}/messages/{}/apply",
+      "file": "frontend/src/features/studio/studio.api.ts",
+      "line": 236,
+      "function": "mutationFn",
+      "area": "studio",
+      "operationId": "AiConversation.ApplyProposal",
+      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/apply"
+    },
+    {
+      "verb": "GET",
+      "url": "/auth/me",
+      "file": "frontend/src/shared/auth/session.queries.ts",
+      "line": 39,
       "function": "fetchCurrentUser",
       "area": "shared",
       "operationId": "Account.GetMe",
       "route": "api/auth/me"
+    },
+    {
+      "verb": "PATCH",
+      "url": "/auth/me/default-persona",
+      "file": "frontend/src/shared/auth/use-session.ts",
+      "line": 57,
+      "function": "switchRole",
+      "area": "shared",
+      "operationId": "Account.SetDefaultPersona",
+      "route": "api/auth/me/default-persona"
     }
   ],
   "uncalled": [
+    {
+      "operationId": "Account.ActivatePersona",
+      "verb": "POST",
+      "route": "api/auth/me/personas",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.DestroyAvatar",
+      "verb": "DELETE",
+      "route": "api/auth/me/avatar",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.UpdateTeacherProfile",
+      "verb": "PUT",
+      "route": "api/auth/me/teacher-profile",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.UploadAvatar",
+      "verb": "POST",
+      "route": "api/auth/me/avatar",
+      "area": "account"
+    },
+    {
+      "operationId": "AiConversation.Archive",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/archive",
+      "area": "unknown"
+    },
+    {
+      "operationId": "AiConversation.DismissProposal",
+      "verb": "POST",
+      "route": "api/ai-conversations/{id:int}/messages/{messageId:int}/dismiss",
+      "area": "unknown"
+    },
+    {
+      "operationId": "AiConversation.Rename",
+      "verb": "PATCH",
+      "route": "api/ai-conversations/{id:int}",
+      "area": "unknown"
+    },
     {
       "operationId": "AiConversation.SendMessage",
       "verb": "POST",
       "route": "api/ai-conversations/{id:int}/messages",
       "area": "unknown"
+    },
+    {
+      "operationId": "Analytics.CheckMistake",
+      "verb": "POST",
+      "route": "api/analytics/mistakes/check",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Arcade.Check",
+      "verb": "POST",
+      "route": "api/arcade/sessions/{id:int}/answers",
+      "area": "arcade"
+    },
+    {
+      "operationId": "Arcade.Finish",
+      "verb": "POST",
+      "route": "api/arcade/sessions/{id:int}/finish",
+      "area": "arcade"
     },
     {
       "operationId": "Arcade.Import",
@@ -1754,10 +1211,148 @@
       "area": "arcade"
     },
     {
-      "operationId": "Quiz.ArchiveQuiz",
+      "operationId": "Arcade.Retry",
       "verb": "POST",
-      "route": "api/quizzes/{id:int}/archive",
-      "area": "quizzes"
+      "route": "api/arcade/sessions/{id:int}/retry",
+      "area": "arcade"
+    },
+    {
+      "operationId": "Assignment.UpdateAssignment",
+      "verb": "PUT",
+      "route": "api/assignments/{id:int}",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Classroom.CreateGroup",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/groups",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.CreateRemedialAssignment",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/remedial-assignments",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.DeleteGroup",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetClassroomAssignments",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/assignments",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetGradebook",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/gradebook",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.SetGroupMembers",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.UpdateClassroom",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.UpdateGroup",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Curriculum.CreateCurriculum",
+      "verb": "POST",
+      "route": "api/curriculums",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.DeleteCurriculum",
+      "verb": "DELETE",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.GetCurriculumById",
+      "verb": "GET",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.ToggleActive",
+      "verb": "POST",
+      "route": "api/curriculums/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.UpdateCurriculum",
+      "verb": "PUT",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.CreateGrade",
+      "verb": "POST",
+      "route": "api/grades",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.DeleteGrade",
+      "verb": "DELETE",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.GetGradeById",
+      "verb": "GET",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.ToggleActive",
+      "verb": "POST",
+      "route": "api/grades/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.UpdateGrade",
+      "verb": "PUT",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "QuestionBank.CreateItem",
+      "verb": "POST",
+      "route": "api/question-bank",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.DeleteItem",
+      "verb": "DELETE",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.GetItemById",
+      "verb": "GET",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.UpdateItem",
+      "verb": "PUT",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
     },
     {
       "operationId": "Quiz.CreateQuiz",
@@ -1766,9 +1361,39 @@
       "area": "quizzes"
     },
     {
+      "operationId": "Quiz.DeleteQuiz",
+      "verb": "DELETE",
+      "route": "api/quizzes/{id:int}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.DestroyQuestionImage",
+      "verb": "DELETE",
+      "route": "api/quizzes/question-images/{publicId}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.DestroyQuizThumbnail",
+      "verb": "DELETE",
+      "route": "api/quizzes/thumbnails/{publicId}",
+      "area": "quizzes"
+    },
+    {
       "operationId": "Quiz.DiscardDraft",
       "verb": "POST",
       "route": "api/quizzes/{id:int}/draft/discard",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.DuplicateQuiz",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/duplicate",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.GetPublishStatus",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/publish-trackings/{trackingId:int}",
       "area": "quizzes"
     },
     {
@@ -1782,10 +1407,184 @@
       "verb": "PUT",
       "route": "api/quizzes/{id:int}",
       "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.UpdateQuizVisibility",
+      "verb": "PATCH",
+      "route": "api/quizzes/{id:int}/visibility",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.UploadQuestionImage",
+      "verb": "POST",
+      "route": "api/quizzes/question-images",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.UploadQuizThumbnail",
+      "verb": "POST",
+      "route": "api/quizzes/thumbnails",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "QuizLeaderboard.Subscribe",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/leaderboard/subscription",
+      "area": "leaderboards"
+    },
+    {
+      "operationId": "QuizLeaderboard.Unsubscribe",
+      "verb": "DELETE",
+      "route": "api/quizzes/{quizId:int}/leaderboard/subscription",
+      "area": "leaderboards"
+    },
+    {
+      "operationId": "QuizReview.Delete",
+      "verb": "DELETE",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "QuizReview.Submit",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/reviews",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "QuizReview.Update",
+      "verb": "PUT",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "QuizSession.CloseSession",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/close",
+      "area": "quiz-sessions"
+    },
+    {
+      "operationId": "QuizSession.GetAnswerKey",
+      "verb": "GET",
+      "route": "api/quiz-sessions/{id:int}/questions/{questionId:int}/answer-key",
+      "area": "quiz-sessions"
+    },
+    {
+      "operationId": "QuizSession.GetMyHostedSessions",
+      "verb": "GET",
+      "route": "api/quiz-sessions/mine",
+      "area": "quiz-sessions"
+    },
+    {
+      "operationId": "QuizSession.SubscribeHost",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/host-subscription",
+      "area": "quiz-sessions"
+    },
+    {
+      "operationId": "Result.AbortSubmission",
+      "verb": "POST",
+      "route": "api/results/submissions/{clientSubmissionId:guid}/abort",
+      "area": "results"
+    },
+    {
+      "operationId": "Result.GetSubmissionStatus",
+      "verb": "GET",
+      "route": "api/results/submissions/{clientSubmissionId:guid}",
+      "area": "results"
+    },
+    {
+      "operationId": "Subject.CreateSubject",
+      "verb": "POST",
+      "route": "api/subjects",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.DeleteSubject",
+      "verb": "DELETE",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.GetSubjectById",
+      "verb": "GET",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ReorderSubjects",
+      "verb": "PATCH",
+      "route": "api/subjects/display-order",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ToggleActive",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ToggleFeatured",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-featured",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.UpdateSubject",
+      "verb": "PUT",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.CreateCustomTopic",
+      "verb": "POST",
+      "route": "api/topics/custom",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.CreateOfficialTopic",
+      "verb": "POST",
+      "route": "api/topics",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.DeleteCustomTopic",
+      "verb": "DELETE",
+      "route": "api/topics/custom/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.DeleteOfficialTopic",
+      "verb": "DELETE",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.GetTopicById",
+      "verb": "GET",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.ToggleActive",
+      "verb": "POST",
+      "route": "api/topics/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.UpdateCustomTopic",
+      "verb": "PUT",
+      "route": "api/topics/custom/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.UpdateOfficialTopic",
+      "verb": "PUT",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
     }
   ],
   "realtime": {
-    "source": "frontend/src/shared/api/realtime/realtime-codes.ts",
+    "source": "frontend/src/shared/realtime/realtime-codes.ts",
     "codes": {
       "SubscribeHub": {
         "code": 0,
@@ -1797,82 +1596,51 @@
       },
       "WsConnected": {
         "code": 2,
-        "files": [
-          "frontend/src/shared/api/realtime/realtime-client.ts"
-        ]
+        "files": []
       },
       "QuizSessionParticipantJoined": {
         "code": 100,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionParticipantLeft": {
         "code": 101,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionStarted": {
         "code": 102,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionQuestionStarted": {
         "code": 103,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionQuestionCompleted": {
         "code": 104,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionScoreUpdated": {
         "code": 105,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionCompleted": {
         "code": 106,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizSessionEnded": {
         "code": 107,
-        "files": [
-          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
-          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
-        ]
+        "files": []
       },
       "QuizLeaderboardUpdated": {
         "code": 200,
-        "files": [
-          "frontend/src/features/leaderboards/hooks/leaderboards.queries.ts"
-        ]
+        "files": []
       },
       "QuizPublishSucceeded": {
         "code": 300,
-        "files": [
-          "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
-        ]
+        "files": []
       },
       "QuizPublishFailed": {
         "code": 301,
-        "files": [
-          "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
-        ]
+        "files": []
       },
       "AssignmentsChanged": {
         "code": 400,

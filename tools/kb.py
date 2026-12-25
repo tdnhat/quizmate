@@ -40,13 +40,13 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 KB = ROOT / "kb"
-CATALOG = KB / "api" / "catalog.json"
-DTOS = KB / "api" / "dtos.json"
-OVERLAY = KB / "api" / "overlay.json"
-DB_CATALOG = KB / "db" / "catalog.json"
-REFERENCES = KB / "areas" / "references.json"
-METRICS = KB / "areas" / "metrics.json"
-INDEX = KB / "index" / "kb-index.json"
+CATALOG = KB / "shared" / "api" / "catalog.json"
+DTOS = KB / "shared" / "api" / "dtos.json"
+OVERLAY = KB / "shared" / "api" / "overlay.json"
+DB_CATALOG = KB / "backend" / "db" / "catalog.json"
+REFERENCES = KB / "backend" / "areas" / "references.json"
+METRICS = KB / "backend" / "areas" / "metrics.json"
+INDEX = KB / "shared" / "index" / "kb-index.json"
 
 AREA_KEYS = (
     "account",
@@ -195,9 +195,12 @@ WORD_LIMITS = {
     "fe-pattern": 400,
 }
 CURATED_DIRS = {
-    "architecture": KB / "architecture",
-    "area": KB / "areas",
-    "pattern": KB / "patterns",
+    "architecture": KB / "backend" / "architecture",
+    "frontend-architecture": KB / "frontend" / "architecture",
+    "shared-architecture": KB / "shared" / "architecture",
+    "shared-pattern": KB / "shared" / "patterns",
+    "area": KB / "backend" / "areas",
+    "pattern": KB / "backend" / "patterns",
     "fe-area": KB / "frontend" / "areas",
     "fe-pattern": KB / "frontend" / "patterns",
 }
@@ -1954,12 +1957,12 @@ def cmd_check(_args) -> int:
         ov = json.loads(read(OVERLAY))
         for oid in ov.get("operations", {}):
             if oid not in op_ids:
-                problems.append(f"kb/api/overlay.json: operation '{oid}' is not in catalog")
+                problems.append(f"kb/shared/api/overlay.json: operation '{oid}' is not in catalog")
         for pref in ov.get("prefixes", {}):
             if not any(r.startswith(pref.strip("/")) for r in routes):
-                problems.append(f"kb/api/overlay.json: prefix '{pref}' matches no catalog route")
+                problems.append(f"kb/shared/api/overlay.json: prefix '{pref}' matches no catalog route")
 
-    for digest in (KB / "digest.md", KB / "frontend" / "digest.md"):
+    for digest in (KB / "backend" / "digest.md", KB / "frontend" / "digest.md"):
         if not digest.exists():
             problems.append(f"{rel(digest)}: missing")
             continue
@@ -1991,7 +1994,8 @@ def cmd_check(_args) -> int:
         for k in REQUIRED_FRONTMATTER[kind]:
             if k not in header:
                 problems.append(f"{r}: header missing '{k}'")
-        expected_dir = CURATED_DIRS[kind]
+        scope = p.parent.parent.name
+        expected_dir = CURATED_DIRS.get(f"{scope}-{kind}", CURATED_DIRS[kind])
         if p.parent != expected_dir:
             problems.append(f"{r}: kind '{kind}' belongs in {rel(expected_dir)}/")
         if kind in ("pattern", "fe-pattern") and header.get("name") != p.stem:
@@ -2048,7 +2052,7 @@ def cmd_check(_args) -> int:
 
     for key in AREA_KEYS:
         if f"area:{key}" not in seen_areas:
-            warnings.append(f"kb/areas/{key}.md: missing")
+            warnings.append(f"kb/backend/areas/{key}.md: missing")
     for key in kbfe.AREA_KEYS:
         if f"fe-area:{key}" not in seen_areas:
             warnings.append(f"kb/frontend/areas/{key}.md: missing")
@@ -2144,6 +2148,10 @@ def find_page(ident: str) -> Path | None:
     if ident.endswith(".md"):
         ident = ident[:-3]
     if "/" in ident:
+        # Keep existing show and exemplar commands usable with pre-split paths.
+        if ident.startswith(("architecture/", "areas/", "patterns/")) or ident == "digest":
+            matches = [KB / scope / f"{ident}.md" for scope in ("backend", "shared", "frontend")]
+            return next((path for path in matches if path.is_file()), None)
         p = KB / f"{ident}.md"
         return p if p.exists() else None
     cands = [p for p in iter_curated() if p.stem == ident]
@@ -2219,7 +2227,7 @@ def cmd_search(args) -> int:
             "dtos",
         )
     if want("pages"):
-        for p in list(iter_curated()) + ([KB / "digest.md"] if (KB / "digest.md").exists() else []):
+        for p in list(iter_curated()) + ([KB / "backend" / "digest.md"] if (KB / "backend" / "digest.md").exists() else []):
             text = read(p)
             if all(w in text.lower() for w in words):
                 header, body, _ = frontmatter(text)
@@ -2314,7 +2322,7 @@ def sections(text: str):
 
 
 def cmd_digest(args) -> int:
-    path = (KB / "frontend" if args.cmd == "fe-digest" else KB) / "digest.md"
+    path = (KB / "frontend" if args.cmd == "fe-digest" else KB / "backend") / "digest.md"
     content = read(path)
     if not args.section and not args.list:
         print(content.rstrip())
@@ -2351,9 +2359,9 @@ def compact_area(page: Path, header: dict, body: str) -> int:
 
 def cmd_area(args) -> int:
     key = args.key
-    page = KB / "areas" / f"{key}.md"
+    page = KB / "backend" / "areas" / f"{key}.md"
     if not page.exists():
-        print(f"no page kb/areas/{key}.md")
+        print(f"no page kb/backend/areas/{key}.md")
         return 1
     header, body, _ = frontmatter(read(page))
     if args.compact:

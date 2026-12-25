@@ -248,6 +248,18 @@ internal sealed class SendAiMessageService : ISendAiMessageService
         List<string> lastErrors = [];
         Exception? failure = null;
 
+        yield return new AiChatStreamEvent(
+            AiChatStreamEventType.ToolCall,
+            UserMessageId: prepared.UserMessageId,
+            ToolName: "inspect_quiz_draft",
+            ToolStatus: "completed");
+
+        yield return new AiChatStreamEvent(
+            AiChatStreamEventType.ToolCall,
+            UserMessageId: prepared.UserMessageId,
+            ToolName: "generate_questions",
+            ToolStatus: "running");
+
         for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
             AiChatStructuredResult<AiProposalPayload> result;
@@ -349,6 +361,11 @@ internal sealed class SendAiMessageService : ISendAiMessageService
             totalOutputTokens,
             cancellationToken);
 
+        yield return new AiChatStreamEvent(
+            AiChatStreamEventType.ToolCall,
+            UserMessageId: prepared.UserMessageId,
+            ToolName: "generate_questions",
+            ToolStatus: "completed");
         yield return new AiChatStreamEvent(AiChatStreamEventType.Delta, Delta: summary);
         yield return new AiChatStreamEvent(
             AiChatStreamEventType.Proposal,

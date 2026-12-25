@@ -1,24 +1,36 @@
-# QuizMate frontend
+# QuizMate Frontend
 
-Start with the [frontend digest](../kb/frontend/digest.md) for layers, feature structure and examples. See [package scripts and dependencies](package.json) and the [UI implementation guide](../kb/architecture/frontend-design-system.md).
+Greenfield React 19 + TypeScript + Vite 6 + Tailwind CSS v4 frontend built on the **Light Cyan** design system (notebook grid, Light Mode Only; Ocean Dark reserved for Arcade Web-Game stages).
 
-## Local configuration
+## Development
 
-Set `VITE_API_URL` in `.env.local` here to the API origin without a path. [env.ts](src/config/env.ts) defaults to `http://localhost:5118` and appends `/api` for HTTP and `/hubs/websocket` for SignalR.
+- **Dev server:** `npm run dev` (serves `http://localhost:3000`)
+- **Lint:** `npm run lint`
+- **Tests:** `npm run test` (Vitest + jsdom)
+- **Tailwind guardrails:** `npm run check:tailwind`
+- **Production build:** `npm run build` (`tsc -b && vite build`)
+- **Preview:** `npm run preview` (serves `http://localhost:3000`)
+- **UI gallery (dev only):** `http://localhost:3000/__ui`
 
-## Scripts
+## Structure
 
-```bash
-npm run dev             # Start local dev server
-npm run build           # Type-check (tsc -b) + Vite production build
-npm run lint            # ESLint + layer boundary rules
-npm run check:tailwind  # Fail on raw palette classes or hex colors in features/layouts
-npm run format          # Format src/ with Prettier
-npm run test            # Run Vitest unit and component tests
-```
+- `src/app/` — providers, `router.tsx`, `home-dispatcher.tsx`, dev-only `ui-gallery.page.tsx`
+- `src/config/` — `env.ts`, `routes.ts`
+- `src/layouts/` — `app-shell.tsx`, `focused-layout.tsx`, `nav-config.ts`
+- `src/shared/` — `api/`, `auth/`, `constants/`, `hooks/`, `lib/`, `realtime/`, `ui/`
+- `src/styles/` — `tokens.css`, `theme.css`, `tailwind.css`
+- `src/features/` — 10 domain modules:
+  - `auth-public` — landing, login, register, onboarding, account upgrade, error pages
+  - `discover` — student home, subjects, quizzes catalogue, quiz detail, reviews
+  - `learning` — quiz runner, solo attempt, results, skill map & mistakes, AI tutor
+  - `arcade` — mini-game lobby, topic stages, session, summary, history, Treasure Island
+  - `personal-family` — library, settings, family linking, parent home
+  - `classrooms` — teacher home, classrooms, detail, mastery heatmap
+  - `assignments` — assignments, timed attempt, submissions, teacher feedback
+  - `live-sessions` — host picker/config/control, join, participate, report
+  - `studio` — studio home, editor & AI assistant panel, question bank, exam matrix
+  - `admin` — KPI dashboard, quiz moderation, platform results, curriculum management
 
-## Verification
+## Knowledge Base
 
-Record [flow and role checks](../docs/verification.md) in the issue or PR.
-
-[Frontend CI](../.github/workflows/frontend.yml) selects test scope by event and handles KB checks separately. Local `npm run check` combines lint, Vitest, Tailwind checks and build. Follow [execution permissions](../AGENTS.md).
+Run `python3 -B tools/kb.py generate` after changing routes, API calls, exports, or realtime codes, then verify with `python3 -B tools/kb.py check` and `python3 -B tools/kb.py check-docs`.

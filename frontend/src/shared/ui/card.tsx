@@ -1,74 +1,69 @@
 import * as React from 'react';
-import { cn } from '@/lib/cn';
+import { cn } from '@/shared/lib/cn';
 
-function Card({
-	className,
-	layout = 'stack',
-	density = 'normal',
-	tone = 'default',
-	...props
-}: React.ComponentProps<'div'> & {
-	density?: 'normal' | 'compact';
-	layout?: 'stack' | 'panel' | 'flush' | 'row';
-	tone?: 'default' | 'highlight';
-}) {
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+	variant?: 'default' | 'interactive' | 'selected' | 'subtle' | 'hero' | 'hero-tinted';
+	padding?: 'none' | 'sm' | 'md' | 'lg';
+}
+
+const cardPaddingMap: Record<NonNullable<CardProps['padding']>, string> = {
+	none: 'p-0',
+	sm: 'p-3.5',
+	md: 'p-4 sm:p-5',
+	lg: 'p-5 sm:p-7',
+};
+
+/** Clean border-subtle surface aligned with Stitch tokens (radius-container/hero + shadow-card). */
+export const Card = React.forwardRef<HTMLDivElement, CardProps>(
+	({ className, variant = 'default', padding, ...props }, ref) => {
+		const isHero = variant === 'hero' || variant === 'hero-tinted';
+		const resolvedPadding = padding ?? (isHero ? 'lg' : 'md');
+		return (
+			<div
+				ref={ref}
+				className={cn(
+					'border transition-all',
+					isHero ? 'rounded-hero' : 'rounded-container',
+					cardPaddingMap[resolvedPadding],
+					variant === 'default' && 'border-border-subtle bg-surface-default shadow-card',
+					variant === 'subtle' && 'border-border-subtle bg-surface-subtle',
+					variant === 'interactive' &&
+						'border-border-subtle bg-surface-default shadow-card hover:border-brand-default hover:shadow-card-hover cursor-pointer',
+					variant === 'selected' &&
+						'border-2 border-brand-default bg-brand-subtle/35 shadow-card',
+					variant === 'hero' && 'border-border-subtle bg-surface-default shadow-card',
+					variant === 'hero-tinted' &&
+						'border-brand-default/20 bg-gradient-to-br from-surface-hero-from via-surface-default to-surface-hero-to shadow-card',
+					className,
+				)}
+				{...props}
+			/>
+		);
+	},
+);
+Card.displayName = 'Card';
+
+export interface KpiCardProps {
+	label: string;
+	value: string | number;
+	delta?: string;
+	hint?: string;
+	icon?: React.ReactNode;
+	className?: string;
+}
+
+export function KpiCard({ label, value, delta, hint, icon, className }: KpiCardProps) {
 	return (
-		<div
-			data-slot="card"
-			className={cn(
-				'flex min-w-0 rounded-container border text-text-default',
-				tone === 'highlight'
-					? 'bg-brand-subtle border-brand-default'
-					: 'bg-surface-default border-border-control',
-				{
-					stack: 'flex-col gap-4 py-6',
-					panel: density === 'compact' ? 'flex-col gap-3 p-6' : 'flex-col gap-4 p-6',
-					flush: 'flex-col overflow-hidden',
-					row: 'items-center gap-3 p-4',
-				}[layout],
-				className,
-			)}
-			{...props}
-		/>
+		<Card className={cn('flex flex-col gap-2 p-5', className)}>
+			<div className="flex items-center justify-between gap-2">
+				<span className="text-xs font-medium text-text-subtle">{label}</span>
+				{icon && <span className="text-brand-strong">{icon}</span>}
+			</div>
+			<div className="flex items-baseline gap-2">
+				<span className="type-numeric text-2xl font-bold text-brand-strong">{value}</span>
+				{delta && <span className="type-numeric text-xs font-semibold text-success-default">{delta}</span>}
+			</div>
+			{hint && <span className="type-caption text-text-muted">{hint}</span>}
+		</Card>
 	);
 }
-
-function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="card-header"
-			className={cn('flex flex-col gap-1.5 px-6', className)}
-			{...props}
-		/>
-	);
-}
-
-function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
-	return <div data-slot="card-title" className={cn('type-h3', className)} {...props} />;
-}
-
-function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="card-description"
-			className={cn('type-small text-text-subtle', className)}
-			{...props}
-		/>
-	);
-}
-
-function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
-	return <div data-slot="card-content" className={cn('px-6', className)} {...props} />;
-}
-
-function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="card-footer"
-			className={cn('flex items-center px-6', className)}
-			{...props}
-		/>
-	);
-}
-
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };

@@ -1,0 +1,3 @@
+interface:
+  display_name: "QuizMate Visual QA"
+  short_description: "Compare rendered QuizMate UI with Stitch frames"

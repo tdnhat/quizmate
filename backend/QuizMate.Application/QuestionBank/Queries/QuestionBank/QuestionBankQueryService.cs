@@ -81,5 +81,54 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Question bank item not found.");
         }
+
+        public async Task<MatrixAvailabilityResponse> GetMatrixAvailabilityAsync(
+            MatrixAvailabilityRequest request,
+            CancellationToken cancellationToken)
+        {
+            var callerId = _currentUser.Id;
+            var isAdmin = _currentUser.IsAdmin;
+            var scope = QuestionBankScopes.Parse(request.Scope, QuestionBankScope.All);
+
+            var query = _questionBankRepo.GetScopedQuery(scope, callerId, isAdmin)
+                .AsNoTracking()
+                .Where(item => item.SubjectId == request.SubjectId && item.TopicId.HasValue);
+
+            if (request.QuestionType.HasValue)
+            {
+                var type = request.QuestionType.Value;
+                query = query.Where(item => item.QuestionType == type);
+            }
+
+            if (request.TopicIds is { Count: > 0 } topicIds)
+            {
+                query = query.Where(item => topicIds.Contains(item.TopicId!.Value));
+            }
+
+            var grouped = await query
+                .GroupBy(item => new { TopicId = item.TopicId!.Value, item.CognitiveLevel })
+                .Select(group => new
+                {
+                    group.Key.TopicId,
+                    group.Key.CognitiveLevel,
+                    Count = group.Count(),
+                })
+                .OrderBy(row => row.TopicId)
+                .ThenBy(row => row.CognitiveLevel)
+                .ToListAsync(cancellationToken);
+
+            var cells = grouped
+                .Select(row => new MatrixAvailabilityCell(
+                    row.TopicId,
+                    row.CognitiveLevel.ToString(),
+                    row.Count))
+                .ToList();
+
+            return new MatrixAvailabilityResponse(
+                request.SubjectId,
+                scope.ToString(),
+                cells,
+                cells.Sum(cell => cell.AvailableCount));
+        }
     }
 }

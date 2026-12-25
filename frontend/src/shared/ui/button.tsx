@@ -1,78 +1,66 @@
-import { buttonVariants } from './button-variants';
 import * as React from 'react';
-import { Button as Control } from '@ui-sdk/react/button';
 import { Slot } from '@radix-ui/react-slot';
-import { type VariantProps } from 'class-variance-authority';
-import { cn } from '@/lib/cn';
-import { Loader2 } from '@/shared/icons';
-import { controlFocus } from './control-styles';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/shared/lib/cn';
 
-// Tiles and swatches supply their own layout and pressed styles.
-export function ActionButton({ className, ...props }: Omit<React.ComponentProps<typeof Control>, 'className'> & {
-	className?: string;
-}) {
-	return <Control type="button" className={cn(controlFocus, className)} {...props} />;
+const buttonVariants = cva(
+	'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring select-none',
+	{
+		variants: {
+			variant: {
+				primary:
+					'bg-brand-default text-on-brand-default shadow-card hover:bg-brand-strong active:bg-brand-strong',
+				secondary:
+					'bg-surface-default text-text-default border border-border-control shadow-card hover:bg-surface-subtle',
+				ghost: 'bg-transparent text-brand-default hover:bg-brand-subtle/70 hover:text-brand-strong',
+				danger:
+					'bg-danger-default text-white shadow-card hover:bg-on-danger-container active:bg-on-danger-container',
+				'danger-outline':
+					'bg-surface-default text-danger-default border border-danger-default/40 hover:bg-danger-container/40',
+				arcade:
+					'bg-arcade-coin text-arcade-stage-deep font-display font-extrabold border-b-4 border-warning-default hover:brightness-105 active:translate-y-0.5 active:border-b-2',
+			},
+			size: {
+				md: 'min-h-[44px] md:min-h-[40px] px-4 py-2 text-sm',
+				lg: 'min-h-[44px] px-5 py-2.5 text-sm font-semibold',
+				sm: 'min-h-[44px] md:min-h-[40px] px-3 py-1.5 text-sm',
+			},
+		},
+		defaultVariants: {
+			variant: 'primary',
+			size: 'md',
+		},
+	},
+);
+
+export interface ButtonProps
+	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+		VariantProps<typeof buttonVariants> {
+	asChild?: boolean;
+	isLoading?: boolean;
 }
 
-function Button({
-	className,
-	variant = 'default',
-	size = 'default',
-	asChild = false,
-	disabled,
-	loading,
-	focusableWhenDisabled,
-	type = 'button',
-	children,
-	'aria-label': ariaLabel,
-	...props
-}: Omit<React.ComponentProps<'button'>, 'onClick'> & {
-	onClick?: React.MouseEventHandler<HTMLElement>;
-} & VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-		loading?: boolean;
-		focusableWhenDisabled?: boolean;
-	}) {
-	if (asChild) {
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+	({ className, variant, size, asChild = false, isLoading = false, children, disabled, ...props }, ref) => {
+		const Comp = asChild ? Slot : 'button';
 		return (
-			<Slot
-				aria-label={ariaLabel}
-				data-slot="button"
+			<Comp
+				ref={ref}
 				className={cn(buttonVariants({ variant, size }), className)}
+				disabled={disabled || isLoading}
 				{...props}
 			>
-				{children}
-			</Slot>
+				{asChild ? (
+					children
+				) : (
+					<>
+						{isLoading && <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />}
+						{children}
+					</>
+				)}
+			</Comp>
 		);
-	}
-
-	return (
-		<Control
-			data-slot="button"
-			type={type}
-			disabled={disabled || loading}
-			focusableWhenDisabled={focusableWhenDisabled}
-			aria-busy={loading || undefined}
-			aria-label={ariaLabel}
-			className={cn(
-				buttonVariants({ variant, size }),
-				loading !== undefined && 'relative',
-				loading !== undefined && size !== 'icon' && 'px-8',
-				loading && 'disabled:opacity-100 aria-disabled:opacity-100 [&>svg:not([data-spinner])]:invisible',
-				className,
-			)}
-			{...props}
-		>
-			{loading && (
-				<Loader2
-					data-spinner=""
-					aria-hidden="true"
-					className={cn('absolute size-4 animate-spin', size !== 'icon' && 'start-2')}
-				/>
-			)}
-			{children}
-		</Control>
-	);
-}
-
-export { Button };
+	},
+);
+Button.displayName = 'Button';

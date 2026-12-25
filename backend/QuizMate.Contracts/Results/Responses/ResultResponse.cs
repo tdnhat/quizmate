@@ -31,6 +31,8 @@ namespace QuizMate.Contracts.Results.Responses
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
+        public string? TeacherFeedback { get; set; }
+        public DateTime? FeedbackUpdatedAt { get; set; }
         public bool ScoreOnly { get; set; }
         public bool AttemptOrderKnown { get; set; }
         public bool AnswersRevealed { get; set; } = true;
@@ -62,6 +64,8 @@ namespace QuizMate.Contracts.Results.Responses
                 PassRate = result.MaxScore > 0 ? (double)(result.Score / result.MaxScore) : 0,
                 AttemptedAt = result.AttemptedAt,
                 TimeTaken = result.TimeTaken,
+                TeacherFeedback = result.TeacherFeedback,
+                FeedbackUpdatedAt = result.FeedbackUpdatedAt,
                 AnswersRevealed = true,
                 ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerResponse
                 {

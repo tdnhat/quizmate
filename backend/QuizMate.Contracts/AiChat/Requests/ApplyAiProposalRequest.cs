@@ -10,4 +10,6 @@ public sealed class ApplyAiProposalRequest
     public uint? ExpectedDraftVersion { get; set; }
 
     public string? Action { get; set; }
+
+    public List<int>? QuestionIndices { get; set; }
 }

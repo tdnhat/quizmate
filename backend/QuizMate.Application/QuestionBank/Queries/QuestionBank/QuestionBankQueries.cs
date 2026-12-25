@@ -36,4 +36,20 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
         public Task<QuestionBankItemResponse> HandleAsync(GetQuestionBankItemByIdQuery query, CancellationToken cancellationToken) =>
             _questionBankQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
+
+    public record GetMatrixAvailabilityQuery(MatrixAvailabilityRequest Request) : IQuery<MatrixAvailabilityResponse>;
+
+    internal sealed class GetMatrixAvailabilityQueryHandler
+        : IQueryHandler<GetMatrixAvailabilityQuery, MatrixAvailabilityResponse>
+    {
+        private readonly IQuestionBankQueryService _questionBankQueryService;
+
+        public GetMatrixAvailabilityQueryHandler(IQuestionBankQueryService questionBankQueryService)
+        {
+            _questionBankQueryService = questionBankQueryService;
+        }
+
+        public Task<MatrixAvailabilityResponse> HandleAsync(GetMatrixAvailabilityQuery query, CancellationToken cancellationToken) =>
+            _questionBankQueryService.GetMatrixAvailabilityAsync(query.Request, cancellationToken);
+    }
 }

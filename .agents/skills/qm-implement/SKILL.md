@@ -20,7 +20,7 @@ Follow [shared rules](../../../AGENTS.md).
 
 ## Locate the change
 
-Before editing, [track the work in Linear](../../../docs/workflow.md#implementation-tracking). Confirm the QUI ID even for a one-line fix.
+Before editing, [track the work in Linear](../../../docs/workflow.md#implementation-tracking). Confirm the [QM child ID](../../../docs/workflow.md#linear-identifiers) and parent epic even for a one-line fix.
 
 1. Map the requested result or reproduction to its owner and consumers. Inspect the nearest maintained example and its checks.
 2. Trace only affected boundaries. For HTTP use `resolve` and `fe-api` in the KB tool to compare the operation and callers. For tooling or docs locate discovery paths, scripts and references.
@@ -30,11 +30,13 @@ Before editing, [track the work in Linear](../../../docs/workflow.md#implementat
 
 | Change | Starting point |
 | --- | --- |
-| .NET operation | [Conventions](../../../kb/architecture/coding-conventions.md), [CQRS](../../../kb/architecture/cqrs.md), [HTTP](../../../kb/architecture/api-endpoints.md) |
-| Data or access | [Persistence](../../../kb/architecture/persistence.md), [Permissions](../../../kb/patterns/permission-check.md), [Transactions](../../../kb/patterns/transaction-boundary.md) |
-| UI or client data | [Design system](../../../kb/architecture/frontend-design-system.md), [Frontend patterns](../../../kb/frontend/patterns/) |
+| .NET operation | [Conventions](../../../kb/backend/architecture/coding-conventions.md), [CQRS](../../../kb/backend/architecture/cqrs.md), [HTTP](../../../kb/backend/architecture/api-endpoints.md) |
+| Data or access | [Persistence](../../../kb/backend/architecture/persistence.md), [Permissions](../../../kb/backend/patterns/permission-check.md), [Transactions](../../../kb/backend/patterns/transaction-boundary.md) |
+| UI or client data | [Design system](../../../kb/frontend/architecture/frontend-design-system.md), [Frontend patterns](../../../kb/frontend/patterns/) |
 | Screen or interaction changes | Apply the [mandatory UI/UX guardrails](../../../docs/design-system/ui-ux-guardrails.md) before choosing controls. For editors, separate checklist results from inline errors and distinguish saved drafts from published versions. Revisit the relevant verification scenarios after editing. |
-| Background or live flow | [Jobs and realtime](../../../kb/architecture/jobs-and-realtime.md) |
+| Background or live flow | [Jobs and realtime](../../../kb/backend/architecture/jobs-and-realtime.md) |
+
+For UI edits follow the [Stitch workflow](../../../docs/workflow.md#ui-design-and-comparison). Reuse the confirmed reference or resolve gaps with qm-design before dependent edits. After editing, pass the rendered route and reference to qm-visual-qa.
 
 ## Make the change
 
@@ -44,4 +46,4 @@ Before editing, [track the work in Linear](../../../docs/workflow.md#implementat
 
 ## Output
 
-Update the issue with progress and handoff evidence. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.
+Update the child with progress and handoff evidence. Complete [self-review](../../../docs/workflow.md#self-review-and-cleanup) and reconcile the epic. Report its ID and status, observable changes, affected contracts, coverage added and outstanding checks.

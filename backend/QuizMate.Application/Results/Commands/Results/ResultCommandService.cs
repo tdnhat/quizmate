@@ -310,5 +310,42 @@ namespace QuizMate.Application.Results.Commands.Results
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }
+
+        public async Task<UpdateResultFeedbackResponse> UpdateFeedbackAsync(
+            int resultId,
+            UpdateResultFeedbackRequest request,
+            CancellationToken cancellationToken)
+        {
+            var result = await _resultRepo.GetQuery(r => r.Id == resultId)
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException($"Result {resultId} was not found.");
+
+            if (!_currentUser.IsAdmin)
+            {
+                var teaches = _currentUser.IsInRole(QuizMate.Domain.Constants.RoleNames.Teacher);
+                if (!teaches || result.Source != ResultSource.Assignment || !result.AssignmentId.HasValue)
+                {
+                    throw new ForbiddenException("Only the classroom teacher or an administrator can add feedback to this submission.");
+                }
+
+                var callerId = _currentUser.Id;
+                var managesAssignment = await _assignmentRepo.GetQuery(a =>
+                        a.Id == result.AssignmentId.Value &&
+                        a.Classroom.TeacherId == callerId &&
+                        a.Classroom.Members.Any(m => m.StudentId == result.UserId && m.Status == ClassroomMemberStatus.Active))
+                    .AnyAsync(cancellationToken);
+
+                if (!managesAssignment)
+                {
+                    throw new ForbiddenException("You do not teach the classroom for this submission.");
+                }
+            }
+
+            var updatedAt = _timeProvider.GetUtcNow().UtcDateTime;
+            result.SetTeacherFeedback(request.Feedback, updatedAt);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return new UpdateResultFeedbackResponse(result.Id, result.TeacherFeedback, result.FeedbackUpdatedAt);
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 One word per idea, the same in code, docs, UI copy and talk. A new term goes here before it goes in code. When two words could name the same thing, the one here wins and the other goes under [Words to avoid](#words-to-avoid).
 
-Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <words>`); this page only fixes the words.
+Backend details live in the [KB](kb/backend/digest.md) (`python3 tools/kb.py search <words>`); this page only fixes the words.
 
 ## People and access
 
@@ -47,7 +47,7 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 
 ## Draft and publish
 
-See [Draft/Publish pattern](kb/patterns/draft-publish.md).
+See [Draft/Publish pattern](kb/shared/patterns/draft-publish.md).
 
 | Term | Meaning |
 |---|---|
@@ -55,7 +55,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | **Draft** | The editable content of an authoring quiz (`SaveDraft`, `PUT {id}/draft`, `QuestionDraft`, `AnswerDraft`). Also the status of a quiz never published (`QuizStatus.Draft`). |
 | **Unpublished changes** | Content differences between a saved draft and its latest publication (`HasUnpublishedChanges`). The flag is false before first publication and when the content matches. |
 | **Draft version** | The row version an edit or publish was based on (`Version`, `xmin`, `expectedDraftVersion`); a stale one answers `409`. |
-| **Publish** | Publish the draft (`POST {id}/publish`). Create a copy on first publication or content changes. Reuse the current copy otherwise. See [inline and queued publishing](kb/patterns/draft-publish.md). |
+| **Publish** | Publish the draft (`POST {id}/publish`). Create a copy on first publication or content changes. Reuse the current copy otherwise. See [inline and queued publishing](kb/shared/patterns/draft-publish.md). |
 | **Publish error** | One reason a draft cannot be published yet (`QuizPublishError`); all of them come back at once (`QuizPublishValidationException`). |
 | **Publish tracking** | The progress record of one publish: `InProgress`, `Succeeded`, `Failed` (`QuizPublishTracking`, `QuizPublishStatus`, `GET {quizId}/status`). |
 | **Published copy** | The frozen quiz row a publish creates (`QuizStatus.PublishedCopy`, `OriginalQuizId`). Never edited, never listed. The authoring quiz points to its latest one (`PublishedId`, navigation `PublishedCopy`). Not a *published quiz*: that is an authoring quiz with status `Published`. |
@@ -125,7 +125,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 
 ## Realtime
 
-See [WebSockets area](kb/areas/websockets.md).
+See [WebSockets area](kb/backend/areas/websockets.md).
 
 | Term | Meaning |
 |---|---|
@@ -139,7 +139,7 @@ See [WebSockets area](kb/areas/websockets.md).
 
 ## V2 domain terms
 
-See the [architecture overview](kb/architecture/overview.md) and [domain model](kb/architecture/domain-model.md).
+See the [architecture overview](kb/backend/architecture/overview.md) and [domain model](kb/backend/architecture/domain-model.md).
 
 ### Curriculum
 
@@ -199,7 +199,7 @@ See the [architecture overview](kb/architecture/overview.md) and [domain model](
 
 ## Backend building blocks
 
-See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/coding-conventions.md).
+See [Backend digest](kb/backend/digest.md) and [Coding conventions](kb/backend/architecture/coding-conventions.md).
 
 | Term | Meaning |
 |---|---|
@@ -236,7 +236,7 @@ See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/codi
 
 ## Naming
 
-How a term becomes a name. Full rules: [Coding conventions](kb/architecture/coding-conventions.md), [HTTP endpoint conventions](kb/architecture/api-endpoints.md).
+How a term becomes a name. Full rules: [Coding conventions](kb/backend/architecture/coding-conventions.md), [HTTP endpoint conventions](kb/backend/architecture/api-endpoints.md).
 
 | Thing | Rule |
 |---|---|

@@ -95,6 +95,26 @@ internal sealed class AiProposalCommandService : IAiProposalCommandService
                 throw new BadRequestException("Proposal contains invalid questions and cannot be applied.");
             }
 
+            if (request.QuestionIndices is { Count: > 0 } selectedIndices)
+            {
+                var orderedUnique = new List<int>(selectedIndices.Count);
+                var seen = new HashSet<int>();
+                foreach (var index in selectedIndices)
+                {
+                    if (index < 0 || index >= validQuestions.Count)
+                    {
+                        throw new BadRequestException($"Question index {index} is out of range for this proposal.");
+                    }
+
+                    if (seen.Add(index))
+                    {
+                        orderedUnique.Add(index);
+                    }
+                }
+
+                validQuestions = orderedUnique.Select(index => validQuestions[index]).ToList();
+            }
+
             var quizId = conversation.QuizId ?? request.QuizId
                 ?? throw new BadRequestException("A target authoring quiz is required to apply this proposal.");
 

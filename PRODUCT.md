@@ -56,7 +56,7 @@ Không gian soạn thảo tập trung cho bài kiểm tra tiếng Việt & STEM 
 
 ## Evidence on Hand
 
-- Đặc tả kỹ thuật và ràng buộc trạng thái: `kb/frontend/areas/quiz-studio.md`.
+- Đặc tả kỹ thuật và ràng buộc trạng thái: `kb/frontend/areas/studio.md`.
 - Ràng buộc UI/UX và kịch bản kiểm chứng: `docs/design-system/ui-ux-guardrails.md`.
 - Mã nguồn feature hiện tại: `frontend/src/features/quiz-studio/` (có sẵn các bản chỉnh sửa chưa commit cần bảo toàn trong giai đoạn chuẩn bị design).
 - Font tiếng Việt & monospace đã được bundle trong `frontend/package.json` (`@fontsource/be-vietnam-pro`, `@fontsource-variable/jetbrains-mono`).

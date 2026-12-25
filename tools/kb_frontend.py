@@ -4,7 +4,7 @@ Imported by `tools/kb.py`; not run on its own. Generates, under `kb/frontend/`:
 
   components.json   every exported component, hook, context and provider, with its importers (dead code has none)
   routes.json       the composed React Router table: path -> element -> file, layouts and auth gate around it
-  api/usage.json    every HTTP call site joined to a backend operationId from kb/api/catalog.json, the operations
+  api/usage.json    every HTTP call site joined to a backend operationId from kb/shared/api/catalog.json, the operations
                     no frontend code calls, and the realtime message codes each file handles
   areas.json        metrics per frontend area (files, lines, hooks, Query use, raw palette classes, dead exports)
 
@@ -35,31 +35,24 @@ ENTRY_FILES = {"main.tsx", "vite-env.d.ts", "test/setup.ts"}
 def is_test(src_rel: str) -> bool:
     return src_rel.endswith((".test.ts", ".test.tsx")) or src_rel.startswith("test/")
 ROUTER_ROOT = "app/router.tsx"
-APP_ROUTES_FILE = "config/app-routes.ts"
+APP_ROUTES_FILE = "config/routes.ts"
 ENDPOINTS_FILE = "config/api-endpoints.ts"
-REALTIME_CODES_FILE = "shared/api/realtime/realtime-codes.ts"
+REALTIME_CODES_FILE = "shared/realtime/realtime-codes.ts"
 EXTS = (".ts", ".tsx")
 
 # Area of a file under frontend/src. A feature folder is its own area; the rest is app-shell or shared.
 # Keys follow the glossary and, where one exists, the backend area of the same name.
 FEATURE_AREAS = (
-    "account",
-    "family",
-    "analytics",
+    "admin",
     "arcade",
     "assignments",
+    "auth-public",
     "classrooms",
-    "curriculum",
-    "curriculum-management",
     "discover",
-    "landing",
-    "leaderboards",
-    "library",
-    "quiz-sessions",
-    "quiz-studio",
-    "question-bank",
-    "quizzes",
-    "reviews",
+    "learning",
+    "live-sessions",
+    "personal-family",
+    "studio",
 )
 AREA_PREFIXES: list[tuple[str, str]] = [(f"features/{k}/", k) for k in FEATURE_AREAS] + [
     ("app/", "app-shell"),

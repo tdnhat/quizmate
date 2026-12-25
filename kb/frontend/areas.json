@@ -3,503 +3,230 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 21,
-        "lines": 2829,
-        "filesOver300": 4,
-        "components": 21,
+        "files": 9,
+        "lines": 1989,
+        "filesOver300": 3,
+        "components": 12,
         "hooks": 1,
-        "useState": 16,
-        "filesWithVietnamese": 7,
-        "silentCatches": 1,
-        "testFiles": 5
+        "providers": 1,
+        "useQuery": 1,
+        "useState": 14,
+        "createContext": 1,
+        "toast": 1,
+        "filesWithVietnamese": 6
       },
       "folders": [
-        "app/app-error-boundary.tsx",
-        "app/app.tsx",
-        "app/detail-feedback.test.tsx",
-        "app/query-client.ts",
-        "app/route-providers.tsx",
+        "app/home-dispatcher.tsx",
+        "app/providers.tsx",
         "app/router.tsx",
-        "app/ui-gallery.page.test.tsx",
         "app/ui-gallery.page.tsx",
-        "app/use-account-updates.test.ts",
-        "app/use-account-updates.ts",
-        "layouts/app-layout",
-        "layouts/auth-layout",
-        "layouts/pages",
-        "layouts/play-layout",
-        "layouts/public-layout",
+        "layouts/app-shell.tsx",
+        "layouts/focused-layout.tsx",
+        "layouts/nav-config.ts",
+        "layouts/topbar-context.tsx",
         "main.tsx"
       ]
     },
     "shared": {
       "metrics": {
-        "files": 144,
-        "lines": 8589,
-        "filesOver300": 1,
-        "components": 150,
-        "hooks": 13,
-        "providers": 1,
-        "useQuery": 2,
-        "useState": 33,
-        "createContext": 4,
-        "httpCallSites": 8,
-        "toast": 4,
-        "paletteClasses": 14,
-        "filesWithVietnamese": 14,
-        "testFiles": 26,
-        "unusedExports": 22,
-        "unreferencedFiles": 8
+        "files": 37,
+        "lines": 2596,
+        "components": 39,
+        "hooks": 4,
+        "useQuery": 1,
+        "useState": 1,
+        "httpCallSites": 2,
+        "filesWithVietnamese": 11,
+        "testFiles": 3,
+        "unusedExports": 2
       },
       "folders": [
-        "config/api-endpoints.ts",
-        "config/app-routes.ts",
         "config/env.ts",
-        "config/feature-flags.ts",
-        "features/ai-chat",
-        "features/ai-chat/api",
-        "features/ai-chat/components",
-        "features/ai-chat/hooks",
-        "features/ai-chat/models",
-        "lib/cn.ts",
-        "lib/entity-id.ts",
-        "lib/format-duration.test.ts",
-        "lib/format.ts",
-        "lib/language.test.ts",
-        "lib/language.ts",
-        "lib/query-string.test.ts",
-        "lib/query-string.ts",
-        "lib/server-date.test.ts",
-        "lib/server-date.ts",
+        "config/routes.ts",
         "shared/api",
         "shared/auth",
-        "shared/brand",
-        "shared/forms",
+        "shared/constants",
         "shared/hooks",
-        "shared/icons",
-        "shared/notify",
-        "shared/question-labels.test.ts",
-        "shared/question-labels.ts",
-        "shared/quiz-studio-source.ts",
-        "shared/selected-child.ts",
-        "shared/theme",
-        "shared/types",
+        "shared/lib",
+        "shared/quiz-access.ts",
+        "shared/realtime",
         "shared/ui",
-        "test/mock-select.tsx",
         "test/setup.ts",
         "vite-env.d.ts"
       ]
     },
-    "account": {
+    "admin": {
       "metrics": {
-        "files": 21,
-        "lines": 2366,
-        "components": 12,
-        "hooks": 10,
-        "useMutation": 8,
-        "useState": 7,
-        "httpCallSites": 11,
-        "filesWithVietnamese": 3,
-        "testFiles": 4
-      },
-      "folders": [
-        "features/account",
-        "features/account/api",
-        "features/account/configurations",
-        "features/account/containers",
-        "features/account/hooks",
-        "features/account/models",
-        "features/account/utils",
-        "features/account/views"
-      ]
-    },
-    "family": {
-      "metrics": {
-        "files": 17,
-        "lines": 1368,
-        "filesOver300": 1,
-        "components": 7,
-        "hooks": 7,
-        "useQuery": 4,
-        "useMutation": 5,
-        "useState": 6,
-        "httpCallSites": 12,
-        "filesWithVietnamese": 3,
-        "testFiles": 3
-      },
-      "folders": [
-        "features/family",
-        "features/family/api",
-        "features/family/configurations",
-        "features/family/containers",
-        "features/family/hooks",
-        "features/family/models",
-        "features/family/views"
-      ]
-    },
-    "analytics": {
-      "metrics": {
-        "files": 24,
-        "lines": 1755,
-        "components": 9,
-        "hooks": 5,
-        "useQuery": 4,
+        "files": 5,
+        "lines": 810,
+        "components": 4,
+        "hooks": 9,
+        "useQuery": 7,
         "useMutation": 3,
-        "useState": 7,
-        "httpCallSites": 7,
-        "filesWithVietnamese": 7,
-        "testFiles": 5
+        "useState": 11,
+        "httpCallSites": 10,
+        "toast": 2,
+        "filesWithVietnamese": 4
       },
       "folders": [
-        "features/analytics",
-        "features/analytics/api",
-        "features/analytics/configurations",
-        "features/analytics/containers",
-        "features/analytics/hooks",
-        "features/analytics/models",
-        "features/analytics/views"
+        "features/admin"
       ]
     },
     "arcade": {
       "metrics": {
-        "files": 49,
-        "lines": 6252,
-        "filesOver300": 2,
-        "components": 31,
-        "hooks": 11,
+        "files": 8,
+        "lines": 757,
+        "components": 6,
+        "hooks": 8,
         "useQuery": 6,
-        "useMutation": 4,
-        "useState": 44,
-        "createContext": 1,
-        "httpCallSites": 11,
-        "filesWithVietnamese": 11,
-        "silentCatches": 5,
-        "testFiles": 12,
-        "unusedExports": 1
+        "useMutation": 2,
+        "useState": 6,
+        "httpCallSites": 9,
+        "toast": 4,
+        "filesWithVietnamese": 8
       },
       "folders": [
-        "features/arcade",
-        "features/arcade/api",
-        "features/arcade/configurations",
-        "features/arcade/containers",
-        "features/arcade/games",
-        "features/arcade/hooks",
-        "features/arcade/models",
-        "features/arcade/pages",
-        "features/arcade/utils",
-        "features/arcade/views"
+        "features/arcade"
       ]
     },
     "assignments": {
       "metrics": {
-        "files": 21,
-        "lines": 2466,
-        "filesOver300": 3,
-        "components": 10,
-        "hooks": 10,
-        "useQuery": 7,
-        "useMutation": 2,
-        "useState": 6,
-        "httpCallSites": 12,
-        "filesWithVietnamese": 5,
-        "testFiles": 7
+        "files": 6,
+        "lines": 940,
+        "components": 5,
+        "hooks": 8,
+        "useQuery": 5,
+        "useMutation": 5,
+        "useState": 9,
+        "httpCallSites": 10,
+        "toast": 3,
+        "filesWithVietnamese": 5
       },
       "folders": [
-        "features/assignments",
-        "features/assignments/api",
-        "features/assignments/configurations",
-        "features/assignments/containers",
-        "features/assignments/hooks",
-        "features/assignments/models",
-        "features/assignments/utils",
-        "features/assignments/views"
+        "features/assignments"
+      ]
+    },
+    "auth-public": {
+      "metrics": {
+        "files": 7,
+        "lines": 1091,
+        "components": 7,
+        "useQuery": 2,
+        "useMutation": 4,
+        "useState": 13,
+        "httpCallSites": 5,
+        "filesWithVietnamese": 6
+      },
+      "folders": [
+        "features/auth-public"
       ]
     },
     "classrooms": {
       "metrics": {
-        "files": 18,
-        "lines": 1709,
-        "filesOver300": 1,
-        "components": 11,
-        "hooks": 11,
-        "useQuery": 4,
-        "useMutation": 2,
-        "useState": 11,
-        "httpCallSites": 18,
-        "filesWithVietnamese": 3,
-        "testFiles": 2,
-        "unusedExports": 1
-      },
-      "folders": [
-        "features/classrooms",
-        "features/classrooms/api",
-        "features/classrooms/configurations",
-        "features/classrooms/containers",
-        "features/classrooms/hooks",
-        "features/classrooms/models",
-        "features/classrooms/views"
-      ]
-    },
-    "curriculum": {
-      "metrics": {
-        "files": 17,
-        "lines": 1834,
-        "filesOver300": 3,
-        "components": 6,
-        "hooks": 9,
-        "useQuery": 8,
-        "useState": 4,
-        "httpCallSites": 8,
-        "filesWithVietnamese": 6,
-        "testFiles": 3
-      },
-      "folders": [
-        "features/curriculum",
-        "features/curriculum/api",
-        "features/curriculum/configurations",
-        "features/curriculum/containers",
-        "features/curriculum/hooks",
-        "features/curriculum/models",
-        "features/curriculum/utils",
-        "features/curriculum/views"
-      ]
-    },
-    "curriculum-management": {
-      "metrics": {
-        "files": 27,
-        "lines": 3275,
-        "filesOver300": 3,
-        "components": 12,
-        "hooks": 18,
-        "useQuery": 6,
+        "files": 5,
+        "lines": 907,
+        "components": 4,
+        "hooks": 10,
+        "useQuery": 7,
         "useMutation": 8,
-        "useState": 7,
-        "httpCallSites": 26,
-        "filesWithVietnamese": 3,
-        "testFiles": 5
+        "useState": 12,
+        "httpCallSites": 15,
+        "toast": 7,
+        "filesWithVietnamese": 4
       },
       "folders": [
-        "features/curriculum-management",
-        "features/curriculum-management/api",
-        "features/curriculum-management/configurations",
-        "features/curriculum-management/containers",
-        "features/curriculum-management/hooks",
-        "features/curriculum-management/mappers",
-        "features/curriculum-management/models",
-        "features/curriculum-management/views"
+        "features/classrooms"
       ]
     },
     "discover": {
       "metrics": {
         "files": 10,
-        "lines": 1679,
-        "filesOver300": 2,
-        "components": 10,
-        "hooks": 3,
-        "useQuery": 3,
-        "useState": 5,
-        "filesWithVietnamese": 6,
-        "testFiles": 3
+        "lines": 1901,
+        "filesOver300": 1,
+        "components": 7,
+        "hooks": 14,
+        "useQuery": 13,
+        "useMutation": 1,
+        "useState": 3,
+        "httpCallSites": 14,
+        "filesWithVietnamese": 8
       },
       "folders": [
         "features/discover",
-        "features/discover/configurations",
-        "features/discover/containers",
-        "features/discover/hooks",
-        "features/discover/views"
+        "features/discover/components"
       ]
     },
-    "landing": {
+    "learning": {
       "metrics": {
-        "files": 10,
-        "lines": 904,
-        "components": 9,
-        "useQuery": 1,
-        "useState": 2,
-        "filesWithVietnamese": 5,
-        "testFiles": 1,
-        "unusedExports": 1,
-        "unreferencedFiles": 1
-      },
-      "folders": [
-        "features/landing",
-        "features/landing/configurations",
-        "features/landing/containers",
-        "features/landing/views"
-      ]
-    },
-    "leaderboards": {
-      "metrics": {
-        "files": 9,
-        "lines": 408,
-        "components": 2,
-        "hooks": 1,
-        "useQuery": 1,
-        "useState": 1,
-        "httpCallSites": 3,
-        "filesWithVietnamese": 1,
-        "testFiles": 2
-      },
-      "folders": [
-        "features/leaderboards",
-        "features/leaderboards/api",
-        "features/leaderboards/configurations",
-        "features/leaderboards/containers",
-        "features/leaderboards/hooks",
-        "features/leaderboards/models",
-        "features/leaderboards/utils",
-        "features/leaderboards/views"
-      ]
-    },
-    "library": {
-      "metrics": {
-        "files": 14,
-        "lines": 1760,
+        "files": 7,
+        "lines": 1703,
         "filesOver300": 1,
-        "components": 8,
-        "hooks": 14,
+        "components": 5,
+        "hooks": 10,
         "useQuery": 7,
-        "useMutation": 7,
-        "useState": 3,
-        "httpCallSites": 4,
-        "filesWithVietnamese": 5,
-        "testFiles": 3
-      },
-      "folders": [
-        "features/library",
-        "features/library/api",
-        "features/library/configurations",
-        "features/library/containers",
-        "features/library/hooks",
-        "features/library/models",
-        "features/library/views"
-      ]
-    },
-    "quiz-sessions": {
-      "metrics": {
-        "files": 30,
-        "lines": 3290,
-        "filesOver300": 2,
-        "components": 17,
-        "hooks": 8,
-        "useQuery": 4,
-        "useMutation": 1,
-        "useState": 34,
-        "httpCallSites": 15,
-        "filesWithVietnamese": 5,
-        "testFiles": 7
-      },
-      "folders": [
-        "features/quiz-sessions",
-        "features/quiz-sessions/api",
-        "features/quiz-sessions/configurations",
-        "features/quiz-sessions/containers",
-        "features/quiz-sessions/hooks",
-        "features/quiz-sessions/models",
-        "features/quiz-sessions/utils",
-        "features/quiz-sessions/views"
-      ]
-    },
-    "quiz-studio": {
-      "metrics": {
-        "files": 59,
-        "lines": 11739,
-        "filesOver300": 7,
-        "components": 34,
-        "hooks": 9,
-        "useQuery": 1,
         "useMutation": 3,
-        "useState": 78,
-        "httpCallSites": 16,
-        "filesWithVietnamese": 25,
-        "testFiles": 15
+        "useState": 13,
+        "httpCallSites": 10,
+        "toast": 1,
+        "filesWithVietnamese": 6
       },
       "folders": [
-        "features/quiz-studio",
-        "features/quiz-studio/api",
-        "features/quiz-studio/configurations",
-        "features/quiz-studio/containers",
-        "features/quiz-studio/hooks",
-        "features/quiz-studio/mappers",
-        "features/quiz-studio/models",
-        "features/quiz-studio/utils",
-        "features/quiz-studio/views"
+        "features/learning",
+        "features/learning/components"
       ]
     },
-    "question-bank": {
+    "live-sessions": {
       "metrics": {
-        "files": 16,
-        "lines": 1914,
-        "filesOver300": 3,
-        "components": 7,
-        "hooks": 5,
-        "useQuery": 2,
-        "useMutation": 5,
-        "useState": 19,
-        "httpCallSites": 7,
-        "filesWithVietnamese": 6,
-        "testFiles": 5
+        "files": 7,
+        "lines": 771,
+        "components": 6,
+        "hooks": 6,
+        "useQuery": 4,
+        "useMutation": 4,
+        "useState": 11,
+        "httpCallSites": 13,
+        "toast": 3,
+        "filesWithVietnamese": 6
       },
       "folders": [
-        "features/question-bank",
-        "features/question-bank/api",
-        "features/question-bank/configurations",
-        "features/question-bank/containers",
-        "features/question-bank/hooks",
-        "features/question-bank/mappers",
-        "features/question-bank/models",
-        "features/question-bank/utils",
-        "features/question-bank/views"
+        "features/live-sessions"
       ]
     },
-    "quizzes": {
+    "personal-family": {
       "metrics": {
-        "files": 50,
-        "lines": 6550,
-        "filesOver300": 4,
-        "components": 30,
+        "files": 5,
+        "lines": 1160,
+        "filesOver300": 1,
+        "components": 4,
+        "hooks": 14,
+        "useQuery": 5,
+        "useMutation": 9,
+        "useState": 23,
+        "httpCallSites": 14,
+        "toast": 13,
+        "filesWithVietnamese": 4
+      },
+      "folders": [
+        "features/personal-family"
+      ]
+    },
+    "studio": {
+      "metrics": {
+        "files": 6,
+        "lines": 1584,
+        "filesOver300": 2,
+        "components": 5,
         "hooks": 11,
         "useQuery": 5,
-        "useMutation": 2,
-        "useState": 29,
-        "httpCallSites": 9,
-        "filesWithVietnamese": 22,
-        "silentCatches": 1,
-        "testFiles": 10
+        "useMutation": 6,
+        "useState": 32,
+        "httpCallSites": 11,
+        "toast": 12,
+        "filesWithVietnamese": 5
       },
       "folders": [
-        "features/quizzes",
-        "features/quizzes/api",
-        "features/quizzes/configurations",
-        "features/quizzes/containers",
-        "features/quizzes/hooks",
-        "features/quizzes/mappers",
-        "features/quizzes/models",
-        "features/quizzes/utils",
-        "features/quizzes/views"
-      ]
-    },
-    "reviews": {
-      "metrics": {
-        "files": 13,
-        "lines": 900,
-        "components": 4,
-        "hooks": 6,
-        "useQuery": 3,
-        "useMutation": 3,
-        "useState": 4,
-        "httpCallSites": 6,
-        "filesWithVietnamese": 2,
-        "testFiles": 1
-      },
-      "folders": [
-        "features/reviews",
-        "features/reviews/api",
-        "features/reviews/configurations",
-        "features/reviews/containers",
-        "features/reviews/hooks",
-        "features/reviews/models",
-        "features/reviews/views"
+        "features/studio",
+        "features/studio/components"
       ]
     }
   }

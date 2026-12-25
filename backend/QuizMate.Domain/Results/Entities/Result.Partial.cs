@@ -97,6 +97,20 @@ namespace QuizMate.Domain.Results.Entities
             return result;
         }
 
+        public const int MaxTeacherFeedbackLength = 2000;
+
+        public void SetTeacherFeedback(string? feedback, DateTime updatedAt)
+        {
+            var normalized = feedback?.Trim();
+            if (normalized is { Length: > MaxTeacherFeedbackLength })
+            {
+                throw new BadRequestException($"Teacher feedback cannot exceed {MaxTeacherFeedbackLength} characters.");
+            }
+
+            TeacherFeedback = string.IsNullOrEmpty(normalized) ? null : normalized;
+            FeedbackUpdatedAt = updatedAt;
+        }
+
         public void MarkAnalyticsProcessed() => AnalyticsProcessed = true;
 
         private void FinalizeTotals(IReadOnlyList<Question> questions, int passingScore)

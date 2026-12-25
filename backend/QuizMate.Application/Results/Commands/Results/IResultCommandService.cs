@@ -9,5 +9,7 @@ namespace QuizMate.Application.Results.Commands.Results
         Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken);
 
         Task<ResultSubmissionStatusResponse> AbortSubmissionAsync(Guid clientSubmissionId, CancellationToken cancellationToken);
+
+        Task<UpdateResultFeedbackResponse> UpdateFeedbackAsync(int resultId, UpdateResultFeedbackRequest request, CancellationToken cancellationToken);
     }
 }

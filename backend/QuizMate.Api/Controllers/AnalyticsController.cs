@@ -64,5 +64,15 @@ namespace QuizMate.Api.Controllers
             await _commandDispatcher.SendAsync(new MarkWeeklyDigestAsReadCommand(id), cancellationToken);
             return NoContent();
         }
+
+        [HttpGet("teacher/dashboard")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<TeacherDashboardResponse> GetTeacherDashboard(CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetTeacherDashboardQuery(), cancellationToken);
+
+        [HttpGet("admin/dashboard")]
+        [Authorize(Roles = RoleNames.Admin)]
+        public Task<AdminDashboardResponse> GetAdminDashboard(CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetAdminDashboardQuery(), cancellationToken);
     }
 }

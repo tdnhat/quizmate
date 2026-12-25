@@ -12,8 +12,11 @@ using QuizMate.Domain.Analytics.Metrics;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
+using QuizMate.Domain.Constants;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Domain.Results.Repositories;
 
@@ -26,8 +29,13 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         private readonly IMistakeEntryRepository _mistakeEntryRepo;
         private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
         private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
+        private readonly IClassroomRepository _classroomRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
         private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IQuizRepository _quizRepo;
+        private readonly ITopicRepository _topicRepo;
+        private readonly IStudentProfileRepository _studentProfileRepo;
+        private readonly ITeacherProfileRepository _teacherProfileRepo;
         private readonly IQuizSessionRepository _quizSessionRepo;
         private readonly IResultRepository _resultRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
@@ -40,8 +48,13 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , IMistakeEntryRepository mistakeEntryRepo
             , IParentWeeklyDigestRepository parentWeeklyDigestRepo
             , IParentStudentLinkRepository parentStudentLinkRepo
+            , IClassroomRepository classroomRepo
             , IClassroomMemberRepository classroomMemberRepo
             , IAssignmentRepository assignmentRepo
+            , IQuizRepository quizRepo
+            , ITopicRepository topicRepo
+            , IStudentProfileRepository studentProfileRepo
+            , ITeacherProfileRepository teacherProfileRepo
             , IQuizSessionRepository quizSessionRepo
             , IResultRepository resultRepo
             , IClassroomPermissionChecker classroomPermissionChecker
@@ -54,8 +67,13 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             _mistakeEntryRepo = mistakeEntryRepo;
             _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
             _parentStudentLinkRepo = parentStudentLinkRepo;
+            _classroomRepo = classroomRepo;
             _classroomMemberRepo = classroomMemberRepo;
             _assignmentRepo = assignmentRepo;
+            _quizRepo = quizRepo;
+            _topicRepo = topicRepo;
+            _studentProfileRepo = studentProfileRepo;
+            _teacherProfileRepo = teacherProfileRepo;
             _quizSessionRepo = quizSessionRepo;
             _resultRepo = resultRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
@@ -417,6 +435,137 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             {
                 throw new UnauthorizedException("Authentication is required.");
             }
+        }
+
+        public async Task<TeacherDashboardResponse> GetTeacherDashboardAsync(CancellationToken cancellationToken)
+        {
+            EnsureAuthenticated();
+            if (!_currentUser.IsAdmin && !_currentUser.IsInRole(RoleNames.Teacher))
+            {
+                throw new ForbiddenException("Only teachers or administrators can access the teacher dashboard.");
+            }
+
+            var teacherId = _currentUser.Id;
+            var now = Now;
+            var sevenDaysAgo = now.AddDays(-7);
+            var fourteenDaysAgo = now.AddDays(-14);
+
+            var activeClassroomIds = await _classroomRepo
+                .GetQuery(c => c.TeacherId == teacherId && !c.IsArchived)
+                .Select(c => c.Id)
+                .ToListAsync(cancellationToken);
+
+            if (activeClassroomIds.Count == 0)
+            {
+                return new TeacherDashboardResponse(0, 0, 0, 0, 0, 0, 0);
+            }
+
+            var membersQuery = _classroomMemberRepo.GetQuery(m => activeClassroomIds.Contains(m.ClassroomId));
+
+            var activeStudentIds = await membersQuery
+                .Where(m => m.Status == ClassroomMemberStatus.Active)
+                .Select(m => m.StudentId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            var pendingJoinRequestsCount = await membersQuery
+                .CountAsync(m => m.Status == ClassroomMemberStatus.Pending, cancellationToken);
+
+            var teacherAssignmentsQuery = _assignmentRepo.GetQuery(a => activeClassroomIds.Contains(a.ClassroomId));
+            var openAssignmentCount = await teacherAssignmentsQuery
+                .CountAsync(a => a.Status == AssignmentStatus.Published && (!a.DueAt.HasValue || a.DueAt.Value >= now), cancellationToken);
+
+            var assignmentIds = await teacherAssignmentsQuery
+                .Select(a => a.Id)
+                .ToListAsync(cancellationToken);
+
+            var weeklySubmissions = 0;
+            var previousWeeklySubmissions = 0;
+            if (assignmentIds.Count > 0)
+            {
+                var assignmentResultsQuery = _resultRepo.GetByAssignmentsQuery(assignmentIds);
+                weeklySubmissions = await assignmentResultsQuery
+                    .CountAsync(r => r.AttemptedAt >= sevenDaysAgo && r.AttemptedAt <= now, cancellationToken);
+                previousWeeklySubmissions = await assignmentResultsQuery
+                    .CountAsync(r => r.AttemptedAt >= fourteenDaysAgo && r.AttemptedAt < sevenDaysAgo, cancellationToken);
+            }
+
+            var deltaPercent = previousWeeklySubmissions == 0
+                ? (weeklySubmissions > 0 ? 100d : 0d)
+                : Math.Round((weeklySubmissions - previousWeeklySubmissions) * 100d / previousWeeklySubmissions, 1);
+
+            var weakTopicsCount = 0;
+            if (activeStudentIds.Count > 0)
+            {
+                weakTopicsCount = await _studentTopicMasteryRepo
+                    .GetQuery(m => activeStudentIds.Contains(m.StudentId))
+                    .GroupBy(m => m.TopicId)
+                    .Select(g => new { Average = g.Average(x => x.MasteryScore) })
+                    .CountAsync(x => x.Average < 50m, cancellationToken);
+            }
+
+            return new TeacherDashboardResponse(
+                activeClassroomIds.Count,
+                activeStudentIds.Count,
+                weeklySubmissions,
+                deltaPercent,
+                openAssignmentCount,
+                pendingJoinRequestsCount,
+                weakTopicsCount);
+        }
+
+        public async Task<AdminDashboardResponse> GetAdminDashboardAsync(CancellationToken cancellationToken)
+        {
+            EnsureAuthenticated();
+            if (!_currentUser.IsAdmin)
+            {
+                throw new ForbiddenException("Only administrators can access the admin dashboard.");
+            }
+
+            var now = Now;
+            var sevenDaysAgo = now.AddDays(-7);
+            var thirtyDaysAgo = now.AddDays(-30);
+
+            var publicQuizzesQuery = _quizRepo.GetQuery(q => q.IsPublic && q.Status == QuizStatus.Published);
+            var publicQuizzesCount = await publicQuizzesQuery.CountAsync(cancellationToken);
+            var publicQuizzesWeeklyDelta = await publicQuizzesQuery
+                .CountAsync(q => q.PublishedOn.HasValue && q.PublishedOn.Value >= sevenDaysAgo, cancellationToken);
+
+            var recentResultsQuery = _resultRepo.GetQuery(r => r.AttemptedAt >= thirtyDaysAgo && r.AttemptedAt <= now);
+            var attemptsLast30Days = await recentResultsQuery.CountAsync(cancellationToken);
+            var passedLast30Days = attemptsLast30Days > 0
+                ? await recentResultsQuery.CountAsync(r => r.IsPassed, cancellationToken)
+                : 0;
+            var passRateLast30Days = attemptsLast30Days > 0
+                ? Math.Round(passedLast30Days * 100d / attemptsLast30Days, 1)
+                : 0d;
+
+            var curriculumTopicsCount = await _topicRepo.GetActiveOfficialQuery().CountAsync(cancellationToken);
+
+            var studentCount = await _studentProfileRepo.GetQuery().CountAsync(cancellationToken);
+            var teacherCount = await _teacherProfileRepo.GetQuery().CountAsync(cancellationToken);
+            var parentCount = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
+                .Select(link => link.ParentId)
+                .Distinct()
+                .CountAsync(cancellationToken);
+
+            var activeUsersByRole = new Dictionary<string, int>
+            {
+                [RoleNames.Student] = studentCount,
+                [RoleNames.Teacher] = teacherCount,
+                [RoleNames.Parent] = parentCount,
+                [RoleNames.Admin] = 1,
+            };
+
+            return new AdminDashboardResponse(
+                publicQuizzesCount,
+                publicQuizzesWeeklyDelta,
+                attemptsLast30Days,
+                passRateLast30Days,
+                activeUsersByRole,
+                curriculumTopicsCount,
+                PendingApprovalCount: 0,
+                ReportedQuizzesCount: 0);
         }
 
         private static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);

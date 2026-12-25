@@ -1,100 +1,115 @@
-@import '@ui-sdk/core/layer.css';
+@import "tailwindcss";
 
-@layer theme, base, components, utilities;
-@import '@fontsource-variable/plus-jakarta-sans/index.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css' layer(utilities);
-@import 'tw-animate-css';
-@import './tokens.css';
-@import './theme.css';
+@theme {
+	/* Brand */
+	--color-brand-strong: var(--brand-strong);
+	--color-brand-default: var(--brand-default);
+	--color-brand-subtle: var(--brand-subtle);
+	--color-on-brand-strong: var(--on-brand-strong);
+	--color-on-brand-default: var(--on-brand-default);
+	--color-on-brand-subtle: var(--on-brand-subtle);
+	--color-focus-ring: var(--focus-ring);
 
-@layer base {
-	* {
-		@apply border-border outline-ring/50;
-	}
-	body {
-		@apply bg-background text-foreground;
-		font: var(--type-body);
-	}
+	/* Neutrals */
+	--color-background-default: var(--background-default);
+	--color-surface-default: var(--surface-default);
+	--color-surface-subtle: var(--surface-subtle);
+	--color-surface-muted: var(--surface-muted);
+	--color-surface-hero-from: var(--surface-hero-from);
+	--color-surface-hero-to: var(--surface-hero-to);
+	--color-text-default: var(--text-default);
+	--color-text-subtle: var(--text-subtle);
+	--color-text-muted: var(--text-muted);
+	--color-border-control: var(--border-control);
+	--color-border-subtle: var(--border-subtle);
 
-	/* Match the activation target, including controls rendered in portals. */
-	:where(
-		a[href], button, summary, select, label[for],
-		input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
-		label:has(input:is([type="checkbox"], [type="radio"], [type="file"]):enabled),
-		[role="button"], [role="link"], [role="tab"], [role="switch"],
-		[role="checkbox"], [role="radio"], [role="option"], [role="menuitem"],
-		[role="menuitemcheckbox"], [role="menuitemradio"], [role="combobox"]:not(input)
-	):not(:disabled, [aria-disabled="true"], [data-disabled], [aria-busy="true"]) {
-		cursor: pointer;
-	}
+	/* Semantic */
+	--color-success-default: var(--success-default);
+	--color-success-container: var(--success-container);
+	--color-on-success-container: var(--on-success-container);
+	--color-warning-default: var(--warning-default);
+	--color-warning-container: var(--warning-container);
+	--color-on-warning-container: var(--on-warning-container);
+	--color-danger-default: var(--danger-default);
+	--color-danger-container: var(--danger-container);
+	--color-on-danger-container: var(--on-danger-container);
+	--color-danger-foreground: var(--danger-foreground);
 
-	input[type="file"]:enabled::file-selector-button {
-		cursor: pointer;
-	}
+	/* Grid */
+	--color-grid-minor: var(--grid-minor);
+	--color-grid-major: var(--grid-major);
 
-	:is(button, input, select, [role], a):is(:disabled, [aria-disabled="true"], [data-disabled]),
-	:is(button, input, select, textarea):disabled + label[for],
-	label:has(input:disabled) {
-		cursor: not-allowed;
-	}
+	/* Arcade */
+	--color-arcade-stage-deep: var(--arcade-stage-deep);
+	--color-arcade-stage-mid: var(--arcade-stage-mid);
+	--color-arcade-nav-bg: var(--arcade-nav-bg);
+	--color-arcade-glow: var(--arcade-glow);
+	--color-arcade-star: var(--arcade-star);
+	--color-arcade-coin: var(--arcade-coin);
+	--color-arcade-heart: var(--arcade-heart);
 
-	:where(h1, h2, h3, h4, p, li, dt, dd, th, td, legend) {
-		overflow-wrap: anywhere;
-	}
+	/* Typography */
+	--font-display: var(--font-display);
+	--font-sans: var(--font-sans);
+	--font-mono: var(--font-mono);
 
-	:where(fieldset, main, section, article) {
-		min-inline-size: 0;
-	}
+	/* Typography scale matching Stitch tailwind.config.js */
+	--text-type-display: 2.75rem;
+	--text-type-display--line-height: 3.25rem;
+	--text-type-display--letter-spacing: -0.75px;
+	--text-type-display--font-weight: 800;
+
+	--text-type-h1: 2rem;
+	--text-type-h1--line-height: 2.5rem;
+	--text-type-h1--letter-spacing: -0.4px;
+	--text-type-h1--font-weight: 700;
+
+	--text-type-h2: 1.375rem;
+	--text-type-h2--line-height: 1.875rem;
+	--text-type-h2--letter-spacing: -0.2px;
+	--text-type-h2--font-weight: 700;
+
+	--text-type-h3: 1.125rem;
+	--text-type-h3--line-height: 1.625rem;
+	--text-type-h3--letter-spacing: 0px;
+	--text-type-h3--font-weight: 700;
+
+	--text-type-question: 1.25rem;
+	--text-type-question--line-height: 1.875rem;
+	--text-type-question--letter-spacing: -0.1px;
+	--text-type-question--font-weight: 700;
+
+	--text-type-body: 0.9375rem;
+	--text-type-body--line-height: 1.5rem;
+	--text-type-body--font-weight: 400;
+
+	--text-type-small: 0.8125rem;
+	--text-type-small--line-height: 1.25rem;
+	--text-type-small--font-weight: 400;
+
+	--text-type-caption: 0.75rem;
+	--text-type-caption--line-height: 1rem;
+	--text-type-caption--letter-spacing: 0.15px;
+	--text-type-caption--font-weight: 600;
+
+	--text-type-numeric: 0.9375rem;
+	--text-type-numeric--line-height: 1.25rem;
+	--text-type-numeric--letter-spacing: 0.25px;
+	--text-type-numeric--font-weight: 600;
+
+	/* Radius */
+	--radius-sm: var(--radius-sm);
+	--radius-control: var(--radius-control);
+	--radius-md: var(--radius-md);
+	--radius-overlay: var(--radius-overlay);
+	--radius-lg: var(--radius-lg);
+	--radius-container: var(--radius-container);
+	--radius-xl: var(--radius-xl);
+	--radius-hero: var(--radius-hero);
+
+	/* Shadow */
+	--shadow-card: var(--shadow-card);
+	--shadow-card-hover: var(--shadow-card-hover);
+	--shadow-hero: var(--shadow-hero);
+	--shadow-overlay: var(--shadow-overlay);
 }
-
-:root:has(#main-content) {
-	scroll-padding-top: 4.5rem;
-}
-
-:where([role="region"], [data-slot="table-row"]):focus-visible {
-	--focus-offset: -2px;
-}
-
-@media (max-width: 767px) {
-	:root:has(#main-content) {
-		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
-	}
-}
-
-:root:has(.host-lobby-actions) {
-	scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
-}
-
-:root {
-	font-family: var(--font-family-sans);
-}
-
-:focus-visible {
-	outline: var(--focus-width) solid var(--focus-ring);
-	outline-offset: var(--focus-offset);
-	--tw-ring-shadow: 0 0 transparent;
-	--tw-ring-offset-shadow: 0 0 transparent;
-}
-
-@media (forced-colors: active) {
-	:focus-visible {
-		outline-color: Highlight;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	*, *::before, *::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
-		scroll-behavior: auto !important;
-	}
-}
-
-:root {
-	color-scheme: light;
-}
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

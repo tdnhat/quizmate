@@ -4,7 +4,7 @@ Date: 2026-12-10
 
 Status: Accepted (2026-12-10). Reference snapshot audited: commit `e2097e095704`.
 
-> Historical UI choice. The Astryx adoption steps below have been superseded by the [current UI implementation](../../kb/architecture/frontend-design-system.md). The feature boundaries and visual identity guidance still apply.
+> Historical UI choice. The Astryx adoption steps below have been superseded by the [current UI implementation](../../kb/frontend/architecture/frontend-design-system.md). The feature boundaries and visual identity guidance still apply.
 
 ## Context
 
@@ -20,7 +20,7 @@ An internal design system and frontend foundation already runs in production in 
 4. **Replace** the shadcn/ui component layer with Astryx after upgrading to React 19, the signal stores with TanStack Query plus reducers, RxJS interceptors with axios interceptors, the refresh-token flow with nothing (V2 has no refresh token), and desktop-only layouts with responsive ones (participants join from phones).
 5. **Exclude** tenant, subscription, Custom App v1/v2, Module Federation, AG Grid and DevExtreme-theme concerns.
 6. **Naming.** This repository is public: the reference repository is not named, no reference source is quoted and no reference value is listed.
-7. **Keep QuizMate's visual identity.** Use existing screens as the visual baseline, map QuizMate's semantic tokens to the Astryx theme and review component-level differences before rollout. See the [Astryx development workflow](../../kb/architecture/frontend-design-system.md).
+7. **Keep QuizMate's visual identity.** Use existing screens as the visual baseline, map QuizMate's semantic tokens to the Astryx theme and review component-level differences before rollout. See the [Astryx development workflow](../../kb/frontend/architecture/frontend-design-system.md).
 
 ## Consequences
 

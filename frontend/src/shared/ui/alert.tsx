@@ -1,57 +1,66 @@
 import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@/lib/cn';
+import { AlertCircle, CheckCircle2, Info, TriangleAlert } from 'lucide-react';
+import { cn } from '@/shared/lib/cn';
+import type { BadgeTone } from '@/shared/constants/enums';
 
-const alertVariants = cva(
-	'embedded-alert relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4',
-	{
-		variants: {
-			variant: {
-				default: 'bg-background text-foreground',
-				destructive:
-					'border-danger-default bg-danger-subtle text-danger-default [&>svg]:text-danger-default',
-			},
-		},
-		defaultVariants: {
-			variant: 'default',
-		},
+export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
+	tone?: Exclude<BadgeTone, 'neutral'>;
+	title?: string;
+	action?: React.ReactNode;
+}
+
+const alertConfig: Record<
+	Exclude<BadgeTone, 'neutral'>,
+	{ icon: typeof Info; border: string; iconColor: string; titleColor: string }
+> = {
+	info: {
+		icon: Info,
+		border: 'border-brand-default/35',
+		iconColor: 'text-brand-default',
+		titleColor: 'text-on-brand-subtle',
 	},
-);
+	success: {
+		icon: CheckCircle2,
+		border: 'border-success-default/35',
+		iconColor: 'text-success-default',
+		titleColor: 'text-on-success-container',
+	},
+	warning: {
+		icon: TriangleAlert,
+		border: 'border-warning-default/35',
+		iconColor: 'text-warning-default',
+		titleColor: 'text-on-warning-container',
+	},
+	danger: {
+		icon: AlertCircle,
+		border: 'border-danger-default/40',
+		iconColor: 'text-danger-foreground',
+		titleColor: 'text-danger-foreground',
+	},
+};
 
-const AlertTitle = React.forwardRef<
-	HTMLParagraphElement,
-	React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-	<p
-		ref={ref}
-		className={cn('mb-1 font-medium leading-snug tracking-tight', className)}
-		{...props}
-	/>
-));
-AlertTitle.displayName = 'AlertTitle';
+export function Alert({ tone = 'info', title, action, children, className, ...props }: AlertProps) {
+	const cfg = alertConfig[tone];
+	const Icon = cfg.icon;
 
-const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-	({ className, ...props }, ref) => (
-		<div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...props} />
-	),
-);
-AlertDescription.displayName = 'AlertDescription';
-
-const Alert = React.forwardRef<
-	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
->(({ className, variant = 'default', children, ...props }, ref) => {
 	return (
 		<div
-			ref={ref}
-			role="alert"
-			className={cn(alertVariants({ variant }), className)}
+			role={tone === 'danger' ? 'alert' : 'status'}
+			className={cn(
+				'flex flex-col gap-3 rounded-control border bg-surface-default p-4 sm:flex-row sm:items-start sm:justify-between',
+				cfg.border,
+				className,
+			)}
 			{...props}
 		>
-			{children}
+			<div className="flex items-start gap-3 min-w-0">
+				<Icon className={cn('mt-0.5 size-5 shrink-0', cfg.iconColor)} aria-hidden="true" />
+				<div className="min-w-0 space-y-1">
+					{title && <p className={cn('text-sm font-semibold', cfg.titleColor)}>{title}</p>}
+					<div className="text-sm text-text-subtle">{children}</div>
+				</div>
+			</div>
+			{action && <div className="shrink-0">{action}</div>}
 		</div>
 	);
-});
-Alert.displayName = 'Alert';
-
-export { Alert, AlertTitle, AlertDescription };
+}

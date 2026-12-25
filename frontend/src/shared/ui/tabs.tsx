@@ -1,56 +1,42 @@
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 import type { ReactNode } from 'react';
-import { Tabs as Root, TabsList, TabsTab } from '@ui-sdk/react/tabs';
-import { cn } from '@/lib/cn';
-
-export { TabsPanel } from '@ui-sdk/react/tabs';
-
-export const tabListStyles =
-	'view-tabs flex min-w-0 max-w-full items-stretch gap-1 overflow-x-auto border-b border-border-default';
-
-export const tabStyles =
-	'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-text-subtle transition-colors hover:text-text-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring';
 
 interface TabsProps<T extends string> {
-	listClassName?: string;
-	label: string;
-	items: readonly { value: T; label: string; disabled?: boolean }[];
 	value: T;
 	onValueChange: (value: T) => void;
 	children: ReactNode;
+	className?: string;
 }
 
-export function Tabs<T extends string>({
-	listClassName,
-	label,
-	items,
-	value,
-	onValueChange,
-	children,
-}: TabsProps<T>) {
+export function Tabs<T extends string>({ value, onValueChange, ...props }: TabsProps<T>) {
 	return (
-		<Root
-			className="min-w-0 space-y-4"
+		<TabsPrimitive.Root
 			value={value}
-			onValueChange={(next) => {
-				if (next !== null) onValueChange(next);
-			}}
-		>
-			<TabsList aria-label={label} className={cn(tabListStyles, listClassName)}>
-				{items.map((item) => (
-					<TabsTab
-						key={item.value}
-						value={item.value}
-						disabled={item.disabled}
-						className={cn(
-							tabStyles,
-							'cursor-pointer data-selected:border-brand-default data-selected:text-brand-default data-disabled:cursor-not-allowed data-disabled:opacity-50',
-						)}
-					>
-						{item.label}
-					</TabsTab>
-				))}
-			</TabsList>
-			{children}
-		</Root>
+			onValueChange={(next) => onValueChange(next as T)}
+			{...props}
+		/>
 	);
 }
+
+interface TabListProps {
+	label: string;
+	items: ReadonlyArray<{ id: string; label: ReactNode }>;
+}
+
+export function TabList({ label, items }: TabListProps) {
+	return (
+		<TabsPrimitive.List className="flex flex-wrap gap-x-1 gap-y-0.5" aria-label={label}>
+			{items.map((item) => (
+				<TabsPrimitive.Trigger
+					key={item.id}
+					value={item.id}
+					className="min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-xs font-medium text-text-subtle transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring data-[state=active]:border-brand-default data-[state=active]:font-semibold data-[state=active]:text-brand-strong sm:px-4 sm:text-sm"
+				>
+					{item.label}
+				</TabsPrimitive.Trigger>
+			))}
+		</TabsPrimitive.List>
+	);
+}
+
+export const TabPanel = TabsPrimitive.Content;
