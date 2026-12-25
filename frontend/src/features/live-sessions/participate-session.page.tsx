@@ -57,7 +57,7 @@ export default function ParticipateSessionPage() {
 	};
 
 	return (
-		<div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background-default px-4 py-8 max-sm:bg-arcade-stage-deep">
+		<div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8 max-sm:bg-arcade-stage-deep">
 			{!question ? (
 				<Card className="w-full max-w-2xl space-y-2 p-10 text-center">
 					<h1 className="type-h2 text-text-default">{session.quizTitle ?? 'Phòng thi Live'}</h1>
@@ -83,8 +83,7 @@ export default function ParticipateSessionPage() {
 									'flex min-h-[60px] items-center gap-3 rounded-control border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer',
 									selectedAnswerId === opt.id
 										? 'border-brand-default bg-brand-subtle text-on-brand-subtle ring-2 ring-brand-default'
-										: 'border-border-control bg-surface-default text-text-default hover:bg-surface-subtle max-lg:text-white',
-									selectedAnswerId !== opt.id && ['max-lg:bg-rose-700', 'max-lg:bg-sky-700', 'max-lg:bg-amber-700', 'max-lg:bg-emerald-700'][index % 4],
+										: 'border-border-control bg-surface-default text-text-default hover:border-brand-default hover:bg-surface-subtle max-sm:border-arcade-glow/30 max-sm:bg-arcade-stage-mid max-sm:text-white max-sm:hover:border-arcade-glow',
 								)}
 							>
 								<span className="grid size-8 shrink-0 place-items-center rounded-full border border-current">{String.fromCharCode(65 + index)}</span>

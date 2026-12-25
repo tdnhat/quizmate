@@ -20,6 +20,8 @@
 	--surface-default: #ffffff;
 	--surface-subtle: #f1f4f6;
 	--surface-muted: #e6e8eb;
+	--surface-hero-from: #edf9fe;
+	--surface-hero-to: #e3f4fa;
 	--text-default: #181c1e;
 	--text-subtle: #3f484c;
 	--text-muted: #6f787d;
@@ -55,11 +57,17 @@
 	--radius-sm: 8px;
 	--radius-control: 12px;
 	--radius-md: 16px;
+	--radius-overlay: 16px;
 	--radius-lg: 20px;
+	--radius-container: 20px;
 	--radius-xl: 24px;
+	--radius-hero: 24px;
 
 	/* Elevation & Overlay */
-	--shadow-overlay: 0 12px 32px -8px rgba(24, 28, 30, 0.14);
+	--shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+	--shadow-card-hover: 0 12px 24px -6px rgba(14, 116, 144, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+	--shadow-hero: 0 20px 40px -12px rgba(0, 90, 113, 0.12);
+	--shadow-overlay: 0 16px 36px -6px rgba(15, 23, 42, 0.14);
 	--scrim: rgba(24, 28, 30, 0.35);
 
 	/* Layout Dimensions */

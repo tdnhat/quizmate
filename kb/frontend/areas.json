@@ -3,14 +3,17 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 8,
-        "lines": 1776,
+        "files": 9,
+        "lines": 1989,
         "filesOver300": 3,
-        "components": 6,
+        "components": 12,
+        "hooks": 1,
+        "providers": 1,
         "useQuery": 1,
-        "useState": 13,
+        "useState": 14,
+        "createContext": 1,
         "toast": 1,
-        "filesWithVietnamese": 5
+        "filesWithVietnamese": 6
       },
       "folders": [
         "app/home-dispatcher.tsx",
@@ -20,19 +23,19 @@
         "layouts/app-shell.tsx",
         "layouts/focused-layout.tsx",
         "layouts/nav-config.ts",
+        "layouts/topbar-context.tsx",
         "main.tsx"
       ]
     },
     "shared": {
       "metrics": {
-        "files": 36,
-        "lines": 2376,
-        "components": 37,
+        "files": 37,
+        "lines": 2596,
+        "components": 39,
         "hooks": 4,
         "useQuery": 1,
         "useState": 1,
         "httpCallSites": 2,
-        "hexClasses": 2,
         "filesWithVietnamese": 11,
         "testFiles": 3,
         "unusedExports": 2
@@ -72,7 +75,7 @@
     "arcade": {
       "metrics": {
         "files": 8,
-        "lines": 755,
+        "lines": 757,
         "components": 6,
         "hooks": 8,
         "useQuery": 6,
@@ -80,7 +83,6 @@
         "useState": 6,
         "httpCallSites": 9,
         "toast": 4,
-        "paletteClasses": 1,
         "filesWithVietnamese": 8
       },
       "folders": [
@@ -90,7 +92,7 @@
     "assignments": {
       "metrics": {
         "files": 6,
-        "lines": 828,
+        "lines": 940,
         "components": 5,
         "hooks": 8,
         "useQuery": 5,
@@ -122,7 +124,7 @@
     "classrooms": {
       "metrics": {
         "files": 5,
-        "lines": 880,
+        "lines": 907,
         "components": 4,
         "hooks": 10,
         "useQuery": 7,
@@ -139,7 +141,8 @@
     "discover": {
       "metrics": {
         "files": 10,
-        "lines": 1301,
+        "lines": 1901,
+        "filesOver300": 1,
         "components": 7,
         "hooks": 14,
         "useQuery": 13,
@@ -156,13 +159,13 @@
     "learning": {
       "metrics": {
         "files": 7,
-        "lines": 1509,
+        "lines": 1703,
         "filesOver300": 1,
         "components": 5,
         "hooks": 10,
         "useQuery": 7,
         "useMutation": 3,
-        "useState": 12,
+        "useState": 13,
         "httpCallSites": 10,
         "toast": 1,
         "filesWithVietnamese": 6
@@ -175,7 +178,7 @@
     "live-sessions": {
       "metrics": {
         "files": 7,
-        "lines": 770,
+        "lines": 771,
         "components": 6,
         "hooks": 6,
         "useQuery": 4,
@@ -183,7 +186,6 @@
         "useState": 11,
         "httpCallSites": 13,
         "toast": 3,
-        "paletteClasses": 4,
         "filesWithVietnamese": 6
       },
       "folders": [
@@ -193,7 +195,7 @@
     "personal-family": {
       "metrics": {
         "files": 5,
-        "lines": 1136,
+        "lines": 1160,
         "filesOver300": 1,
         "components": 4,
         "hooks": 14,
@@ -211,7 +213,7 @@
     "studio": {
       "metrics": {
         "files": 6,
-        "lines": 1572,
+        "lines": 1584,
         "filesOver300": 2,
         "components": 5,
         "hooks": 11,

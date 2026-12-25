@@ -2,27 +2,44 @@ import * as React from 'react';
 import { cn } from '@/shared/lib/cn';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-	variant?: 'default' | 'interactive' | 'selected' | 'subtle';
+	variant?: 'default' | 'interactive' | 'selected' | 'subtle' | 'hero' | 'hero-tinted';
+	padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
-/** CR-13: Clean border-subtle surface with no decorative stripes and no resting shadow. */
+const cardPaddingMap: Record<NonNullable<CardProps['padding']>, string> = {
+	none: 'p-0',
+	sm: 'p-3.5',
+	md: 'p-4 sm:p-5',
+	lg: 'p-5 sm:p-7',
+};
+
+/** Clean border-subtle surface aligned with Stitch tokens (radius-container/hero + shadow-card). */
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-	({ className, variant = 'default', ...props }, ref) => (
-		<div
-			ref={ref}
-			className={cn(
-				'rounded-md border p-4 transition-colors',
-				variant === 'default' && 'border-border-subtle bg-surface-default',
-				variant === 'subtle' && 'border-border-subtle bg-surface-subtle',
-				variant === 'interactive' &&
-					'border-border-subtle bg-surface-default hover:border-brand-default/50 cursor-pointer',
-				variant === 'selected' &&
-					'border-brand-default bg-brand-subtle/40 ring-1 ring-brand-default/25',
-				className,
-			)}
-			{...props}
-		/>
-	),
+	({ className, variant = 'default', padding, ...props }, ref) => {
+		const isHero = variant === 'hero' || variant === 'hero-tinted';
+		const resolvedPadding = padding ?? (isHero ? 'lg' : 'md');
+		return (
+			<div
+				ref={ref}
+				className={cn(
+					'border transition-all',
+					isHero ? 'rounded-hero' : 'rounded-container',
+					cardPaddingMap[resolvedPadding],
+					variant === 'default' && 'border-border-subtle bg-surface-default shadow-card',
+					variant === 'subtle' && 'border-border-subtle bg-surface-subtle',
+					variant === 'interactive' &&
+						'border-border-subtle bg-surface-default shadow-card hover:border-brand-default hover:shadow-card-hover cursor-pointer',
+					variant === 'selected' &&
+						'border-2 border-brand-default bg-brand-subtle/35 shadow-card',
+					variant === 'hero' && 'border-border-subtle bg-surface-default shadow-card',
+					variant === 'hero-tinted' &&
+						'border-brand-default/20 bg-gradient-to-br from-surface-hero-from via-surface-default to-surface-hero-to shadow-card',
+					className,
+				)}
+				{...props}
+			/>
+		);
+	},
 );
 Card.displayName = 'Card';
 

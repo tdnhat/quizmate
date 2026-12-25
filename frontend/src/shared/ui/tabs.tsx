@@ -25,12 +25,12 @@ interface TabListProps {
 
 export function TabList({ label, items }: TabListProps) {
 	return (
-		<TabsPrimitive.List className="flex gap-1 overflow-x-auto" aria-label={label}>
+		<TabsPrimitive.List className="flex flex-wrap gap-x-1 gap-y-0.5" aria-label={label}>
 			{items.map((item) => (
 				<TabsPrimitive.Trigger
 					key={item.id}
 					value={item.id}
-					className="min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-4 text-sm font-medium text-text-subtle transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring data-[state=active]:border-brand-default data-[state=active]:font-semibold data-[state=active]:text-brand-strong"
+					className="min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-xs font-medium text-text-subtle transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring data-[state=active]:border-brand-default data-[state=active]:font-semibold data-[state=active]:text-brand-strong sm:px-4 sm:text-sm"
 				>
 					{item.label}
 				</TabsPrimitive.Trigger>

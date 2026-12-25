@@ -3,6 +3,7 @@ import { FolderKanban, Layers, PenSquare, Plus, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useSubjectsQuery } from '@/features/discover/discover.api';
 import { QUIZ_STATUS_META, getEnumMeta } from '@/shared/constants/enums';
 import { formatLocalDateTime } from '@/shared/lib/format';
@@ -58,6 +59,7 @@ export default function StudioHomePage() {
 
 	return (
 		<div className="space-y-6">
+			<PageTopbar items={[{ label: 'Tổng quan', to: APP_ROUTES.home }, { label: 'Studio & Bộ đề' }]} />
 			<PageHeader
 				title="Studio & Bộ đề"
 				description="Khởi tạo bộ đề mới bằng Trợ lý AI, soạn thủ công, chọn từ Ngân hàng hoặc từ Ma trận đề"

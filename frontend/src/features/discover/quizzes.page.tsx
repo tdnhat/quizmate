@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import {
 	Button,
 	Dialog,
@@ -75,44 +77,73 @@ export default function QuizzesPage() {
 
 	return (
 		<div className="space-y-5">
+			<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Tất cả bộ đề' }]} />
 			<PageHeader
 				title="Khám phá bộ đề"
 				description={data ? data.totalCount + ' bộ đề phù hợp' : 'Tìm kiếm, lọc theo môn học và mức độ khó phù hợp'}
 			/>
 
 			<ListToolbar
+				framed
 				search={q}
 				onSearchChange={(val) => updateParams({ q: val || undefined })}
-				searchPlaceholder="Tìm tên bộ đề, chủ đề..."
+				searchPlaceholder="Tìm theo tên bộ đề, từ khóa..."
 				activeFilterCount={activeChips.length}
 				onFilterClick={() => setFilterOpen(true)}
+				filterButtonClassName="md:hidden"
 				filterChips={activeChips}
 				onClearAll={() => setSearchParams({}, { replace: true })}
 				rightSlot={
-					<Select
-						aria-label="Sắp xếp"
-						value={sortBy}
-						onChange={(e) => updateParams({ sortBy: e.target.value || undefined })}
-						className="w-44"
-					>
-						<option value="">Mới nhất</option>
-						<option value="popular">Nhiều lượt làm</option>
-						<option value="rating">Đánh giá cao</option>
-					</Select>
+					<>
+						<Select
+							aria-label="Môn học"
+							value={subjectId ? String(subjectId) : ''}
+							onChange={(e) => updateParams({ subjectId: e.target.value || undefined })}
+							className="hidden w-44 md:block"
+						>
+							<option value="">Tất cả môn</option>
+							{(subjects?.items ?? []).map((subject) => (
+								<option key={subject.id} value={subject.id}>
+									{subject.name}
+								</option>
+							))}
+						</Select>
+						<Select
+							aria-label="Mức độ"
+							value={difficulty}
+							onChange={(e) => updateParams({ difficulty: e.target.value || undefined })}
+							className="hidden w-36 md:block"
+						>
+							<option value="">Mọi độ khó</option>
+							<option value="Beginner">Cơ bản</option>
+							<option value="Intermediate">Trung bình</option>
+							<option value="Advanced">Nâng cao</option>
+						</Select>
+						<Select
+							aria-label="Sắp xếp"
+							value={sortBy}
+							onChange={(e) => updateParams({ sortBy: e.target.value || undefined })}
+							className="w-40"
+						>
+							<option value="">Mới nhất</option>
+							<option value="popular">Phổ biến nhất</option>
+							<option value="rating">Đánh giá cao</option>
+						</Select>
+					</>
 				}
 			/>
 
 			{isLoading ? (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{Array.from({ length: 8 }).map((_, idx) => (
-						<Skeleton key={idx} className="h-60 w-full" />
+				<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+					{Array.from({ length: 6 }).map((_, idx) => (
+						<Skeleton key={idx} className="h-64 w-full rounded-container" />
 					))}
 				</div>
 			) : isError ? (
 				<LoadError kind="network" onRetry={() => void refetch()} />
 			) : data && data.items.length > 0 ? (
 				<>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 						{data.items.map((quiz) => (
 							<QuizCard key={quiz.id} quiz={quiz} />
 						))}

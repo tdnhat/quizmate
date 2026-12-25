@@ -1,6 +1,7 @@
 import { Radio } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/shared/ui';
 import { useMyQuizzesForHostQuery } from './live.api';
 
@@ -9,6 +10,7 @@ export default function HostPickerPage() {
 
 	return (
 		<div className="space-y-6">
+			<PageTopbar items={[{ label: 'Tổng quan', to: APP_ROUTES.home }, { label: 'Phòng thi Live' }]} />
 			<PageHeader
 				title="Phòng thi Live"
 				description="Chọn một bộ đề để tạo Mã tham gia và mời Người tham gia theo thời gian thực"

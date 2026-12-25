@@ -1,13 +1,26 @@
 import * as React from 'react';
 import { useSubjectsQuery } from '@/features/discover/discover.api';
 import toast from 'react-hot-toast';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, TrendingUp, TriangleAlert } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { ATTEMPT_SOURCE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatDuration, formatLocalDateTime, formatPercent } from '@/shared/lib/format';
-import { cn } from '@/shared/lib/cn';
-import { Tabs, TabList, TabPanel, Button, Card, EmptyState, PageHeader, Select, Skeleton, StatusBadge } from '@/shared/ui';
+import {
+	Tabs,
+	TabList,
+	TabPanel,
+	Button,
+	Card,
+	EmptyState,
+	PageHeader,
+	ProgressBar,
+	ProgressRing,
+	Select,
+	Skeleton,
+	StatusBadge,
+} from '@/shared/ui';
 import {
 	useCreateSmartPracticeMutation,
 	useMistakesQuery,
@@ -43,6 +56,7 @@ export default function LearningPage() {
 
 	return (
 		<Tabs<LearningTab> value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+			<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Kỹ năng & Câu sai' }]} />
 			<PageHeader
 				title="Bản đồ kỹ năng & Sổ tay câu sai"
 				description="Theo dõi độ thành thạo theo chủ đề, ôn lại câu hay sai và xem lịch sử làm bài"
@@ -80,62 +94,101 @@ export default function LearningPage() {
 
 			<TabPanel value="skills">
 				{skillLoading ? (
-					<Skeleton className="h-64 w-full" />
+					<Skeleton className="h-64 w-full rounded-hero" />
 				) : skillMap && skillMap.items.length > 0 ? (
-					<div className="space-y-4">
-						<div className="grid gap-3 lg:grid-cols-3">
-							<Card className="flex flex-col-reverse justify-center gap-3 p-5 sm:flex-row sm:items-center">
-							<div>
-								<p className="text-sm font-semibold text-text-default">Độ thành thạo chung</p>
-								<p className="type-caption text-text-muted">Tính trên toàn bộ chủ đề bạn đã luyện tập</p>
-							</div>
-							<span className="type-numeric text-3xl font-bold text-brand-strong">
-								{formatPercent(skillMap.overallMastery)}
-							</span>
+					<div className="space-y-5">
+						<div className="grid gap-5 lg:grid-cols-3">
+							<Card variant="hero-tinted" className="flex items-center gap-5 p-6">
+								<ProgressRing
+									size="sm"
+									value={skillMap.overallMastery}
+									max={100}
+									centerValue={formatPercent(skillMap.overallMastery)}
+									centerLabel="Tổng hợp"
+									ariaLabel={`Độ thành thạo chung ${formatPercent(skillMap.overallMastery)}`}
+								/>
+								<div className="min-w-0">
+									<h2 className="type-h3 text-text-default">Độ thành thạo chung</h2>
+									<p className="mt-1 type-caption font-normal text-text-subtle">
+										Tổng hợp từ {skillMap.items.length} chủ đề đã luyện tập.
+									</p>
+								</div>
 							</Card>
-							{[
-								{ title: 'Điểm mạnh', topics: ranked.filter((item) => item.masteryScore >= 80).slice(0, 3) },
-								{ title: 'Cần cải thiện', topics: ranked.filter((item) => item.masteryScore < 80).reverse().slice(0, 3) },
-							].map(({ title, topics }) => (
-								<Card key={title} className="space-y-2 p-5">
-									<h2 className="type-h3">{title}</h2>
-									{topics.length === 0 && <p className="type-caption text-text-muted">Chưa có chủ đề</p>}
-									{topics.map((item) => (
-										<div key={item.topicId} className="flex justify-between gap-2 text-sm">
-											<span className="truncate">{item.topicName}</span>
-											<strong className={item.masteryScore >= 80 ? 'text-success-default' : 'text-danger-foreground'}>{formatPercent(item.masteryScore)}</strong>
-										</div>
-									))}
-								</Card>
-							))}
+							<Card variant="hero" className="space-y-3 p-6">
+								<p className="flex items-center gap-1.5 type-caption text-success-default">
+									<TrendingUp className="size-4" aria-hidden="true" />
+									Điểm mạnh
+								</p>
+								{ranked.filter((item) => item.masteryScore >= 80).length === 0 ? (
+									<p className="type-caption font-normal text-text-muted">Chưa có chủ đề đạt từ 80%</p>
+								) : (
+									<div className="space-y-2 text-type-small">
+										{ranked
+											.filter((item) => item.masteryScore >= 80)
+											.slice(0, 3)
+											.map((item) => (
+												<div key={item.topicId} className="flex items-center justify-between gap-2">
+													<span className="truncate text-text-default">{item.topicName}</span>
+													<strong className="shrink-0 type-numeric text-success-default">
+														{formatPercent(item.masteryScore)}
+													</strong>
+												</div>
+											))}
+									</div>
+								)}
+							</Card>
+							<Card variant="hero" className="space-y-3 p-6">
+								<p className="flex items-center gap-1.5 type-caption text-warning-default">
+									<TriangleAlert className="size-4" aria-hidden="true" />
+									Cần ưu tiên ôn tập
+								</p>
+								{ranked.filter((item) => item.masteryScore < 80).length === 0 ? (
+									<p className="type-caption font-normal text-text-muted">Bạn đang giữ vững phong độ tốt!</p>
+								) : (
+									<div className="space-y-2 text-type-small">
+										{ranked
+											.filter((item) => item.masteryScore < 80)
+											.reverse()
+											.slice(0, 3)
+											.map((item) => (
+												<div key={item.topicId} className="flex items-center justify-between gap-2">
+													<span className="truncate text-text-default">{item.topicName}</span>
+													<strong
+														className={
+															item.masteryScore < 50
+																? 'shrink-0 type-numeric text-danger-default'
+																: 'shrink-0 type-numeric text-warning-default'
+														}
+													>
+														{formatPercent(item.masteryScore)}
+													</strong>
+												</div>
+											))}
+									</div>
+								)}
+							</Card>
 						</div>
-						<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 							{skillMap.items.map((item) => (
-								<Card key={item.topicId} className="space-y-2 p-4">
+								<Card key={item.topicId} className="space-y-2.5 p-5">
 									<div className="flex items-start justify-between gap-2">
 										<div className="min-w-0">
-											<p className="truncate font-semibold text-sm text-text-default">{item.topicName}</p>
+											<p className="truncate text-sm font-semibold text-text-default">{item.topicName}</p>
 											{item.subjectName && (
-												<p className="type-caption text-text-muted">{item.subjectName}</p>
+												<p className="type-caption font-normal text-text-muted">{item.subjectName}</p>
 											)}
 										</div>
 										<span className="type-numeric text-sm font-bold text-brand-strong">
 											{formatPercent(item.masteryScore)}
 										</span>
 									</div>
-									<div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-										<div
-											className={cn(
-												'h-full rounded-full transition-all',
-												item.masteryScore >= 80
-													? 'bg-success-default'
-													: item.masteryScore < 50
-														? 'bg-warning-default'
-														: 'bg-brand-default',
-											)}
-											style={{ width: `${Math.min(100, Math.max(0, item.masteryScore))}%` }}
-										/>
-									</div>
+									<ProgressBar
+										value={item.masteryScore}
+										max={100}
+										size="md"
+										tone={item.masteryScore >= 80 ? 'success' : item.masteryScore < 50 ? 'warning' : 'brand'}
+										ariaLabel={`Độ thành thạo ${item.topicName}`}
+									/>
 								</Card>
 							))}
 						</div>
@@ -151,30 +204,44 @@ export default function LearningPage() {
 
 			<TabPanel value="mistakes">
 				{mistakesLoading ? (
-					<Skeleton className="h-56 w-full" />
+					<Skeleton className="h-56 w-full rounded-hero" />
 				) : mistakes && mistakes.items.length > 0 ? (
-					<div className="space-y-3">
-						{mistakes.items.map((item) => (
-							<Card key={item.id} className="space-y-2 p-4">
-								<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-									<span>{item.subjectName ?? 'Tổng hợp'}{item.topicName ? ` · ${item.topicName}` : ''}</span>
-									<StatusBadge label={`Sai ${item.incorrectCount} lần`} tone="warning" />
-								</div>
-								<p className="text-sm font-medium text-text-default">{item.questionText}</p>
-								<div className="flex items-center justify-between pt-1">
-									<span className="type-caption text-text-muted">
-										Lần gần nhất: {formatLocalDateTime(item.lastMissedAt)}
-									</span>
+					<Card variant="hero" padding="none" className="overflow-hidden">
+						<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 py-4">
+							<p className="type-caption font-normal text-text-muted">
+								Các câu bạn từng trả lời chưa đúng được lưu lại để ôn tập trọng tâm.
+							</p>
+							<StatusBadge label={`${mistakes.items.length} câu cần ôn`} tone="warning" />
+						</div>
+						<div className="divide-y divide-border-subtle">
+							{mistakes.items.map((item) => (
+								<article key={item.id} className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start">
+									<div className="min-w-0 space-y-1.5">
+										<div className="flex flex-wrap items-center gap-2">
+											<span className="rounded-full bg-brand-subtle px-2.5 py-0.5 text-[11px] font-semibold text-on-brand-subtle">
+												{item.subjectName ?? 'Tổng hợp'}
+												{item.topicName ? ` · ${item.topicName}` : ''}
+											</span>
+											<span className="type-numeric text-[11px] font-semibold text-danger-default">
+												Sai {item.incorrectCount} lần
+											</span>
+										</div>
+										<p className="type-h3 text-text-default">{item.questionText}</p>
+										<p className="type-caption font-normal text-text-muted">
+											Lần gần nhất: {formatLocalDateTime(item.lastMissedAt)}
+										</p>
+									</div>
 									<Link
 										to={`${APP_ROUTES.aiTutor}?mistakeEntryId=${item.id}`}
-										className="text-xs font-semibold text-brand-strong hover:underline"
+										className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control bg-brand-subtle px-3.5 text-type-caption text-on-brand-subtle transition-colors hover:bg-brand-default hover:text-white"
 									>
-										Nhờ Gia sư AI giải thích
+										<Sparkles className="size-3.5" aria-hidden="true" />
+										Hỏi Gia sư AI
 									</Link>
-								</div>
-							</Card>
-						))}
-					</div>
+								</article>
+							))}
+						</div>
+					</Card>
 				) : (
 					<EmptyState
 						variant="no-data"
@@ -186,18 +253,18 @@ export default function LearningPage() {
 
 			<TabPanel value="history">
 				{historyLoading ? (
-					<Skeleton className="h-56 w-full" />
+					<Skeleton className="h-56 w-full rounded-hero" />
 				) : history && history.items.length > 0 ? (
-					<Card className="divide-y divide-border-subtle p-0 overflow-hidden">
+					<Card variant="hero" padding="none" className="divide-y divide-border-subtle overflow-hidden">
 						{history.items.map((item) => (
 							<Link
 								key={item.id}
 								to={APP_ROUTES.quizResults(item.quizId, item.id)}
-								className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-surface-subtle/60 transition-colors"
+								className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-surface-subtle/60 transition-colors"
 							>
 								<div className="min-w-0">
-									<p className="truncate font-semibold text-sm text-text-default">{item.quizTitle}</p>
-									<p className="type-caption text-text-muted">
+									<p className="truncate text-sm font-semibold text-text-default">{item.quizTitle}</p>
+									<p className="type-caption font-normal text-text-muted">
 										{getEnumLabel(ATTEMPT_SOURCE_LABELS, item.source)} · {formatLocalDateTime(item.attemptedAt)} · {formatDuration(item.timeTaken)}
 									</p>
 								</div>

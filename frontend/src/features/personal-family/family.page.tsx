@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { KeyRound, Link2, Trash2, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { isApiError } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { formatJoinCode, formatLocalDateTime } from '@/shared/lib/format';
@@ -117,7 +119,10 @@ export default function FamilyPage() {
 	};
 
 	return (
-		<div className="space-y-6">
+		<div className={isParent ? 'space-y-6' : 'mx-auto max-w-4xl space-y-6'}>
+			{!isParent && (
+				<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Gia đình & Phụ huynh' }]} />
+			)}
 			<PageHeader
 				title={isParent ? 'Liên kết gia đình' : 'Gia đình & Phụ huynh'}
 				description={
@@ -252,19 +257,27 @@ export default function FamilyPage() {
 					</Dialog>
 
 					{parentsLoading ? (
-						<Skeleton className="h-32 w-full" />
+						<Skeleton className="h-32 w-full rounded-hero" />
 					) : parents.length > 0 ? (
 						<div className="space-y-3">
 							{parents.map((parent) => (
-								<Card key={parent.linkId} className="flex flex-wrap items-center justify-between gap-3 p-4">
-									<div>
-										<p className="font-semibold text-text-default">{parent.displayName}</p>
-										<p className="type-caption text-text-muted">
-											{parent.email ?? 'Phụ huynh'} · Liên kết {formatLocalDateTime(parent.linkedAt)}
-										</p>
+								<Card key={parent.linkId} variant="hero" className="flex flex-wrap items-center justify-between gap-4 p-6">
+									<div className="flex min-w-0 items-center gap-4">
+										<span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-subtle font-display text-sm font-bold text-brand-strong">
+											PH
+										</span>
+										<div className="min-w-0 space-y-1">
+											<div className="flex flex-wrap items-center gap-2">
+												<h2 className="type-h3 truncate text-text-default">{parent.displayName}</h2>
+												<StatusBadge label="Đang liên kết" tone="success" />
+											</div>
+											<p className="type-caption font-normal text-text-muted">
+												{parent.email ?? 'Phụ huynh'} · Liên kết {formatLocalDateTime(parent.linkedAt)}
+											</p>
+										</div>
 									</div>
 									<Button
-										variant="danger"
+										variant="danger-outline"
 										size="sm"
 										onClick={() => setRevokeTarget({ linkId: parent.linkId, name: parent.displayName })}
 									>

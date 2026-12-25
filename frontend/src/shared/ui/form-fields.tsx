@@ -100,7 +100,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 			aria-invalid={error || undefined}
 			className={cn(
 				controlBase,
-				'min-h-[44px] py-2 cursor-pointer',
+				'select-chevron min-h-[44px] py-2 pr-10 cursor-pointer whitespace-nowrap',
 				error ? 'border-danger-default' : 'border-border-control hover:border-text-muted',
 				className,
 			)}

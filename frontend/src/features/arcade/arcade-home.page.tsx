@@ -1,6 +1,7 @@
 import { Coins, Compass, Flame, Gamepad2, Star, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { Button } from '@/shared/ui';
 import { useArcadeHistoryQuery, useArcadeTopicsQuery } from './arcade-adapter';
 
@@ -13,9 +14,10 @@ export default function ArcadeHomePage() {
 	const corrected = history.reduce((sum, item) => sum + item.corrected, 0);
 
 	return (
-		<div className="-mx-4 -my-5 space-y-6 bg-arcade-stage-deep px-4 py-6 text-white md:mx-0 md:my-0 md:rounded-xl md:p-7 lg:bg-transparent lg:p-0 lg:text-text-default">
+		<div className="space-y-6 rounded-hero bg-arcade-stage-deep p-5 text-white shadow-card md:p-7 lg:bg-transparent lg:p-0 lg:text-text-default lg:shadow-none">
+			<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Arcade' }]} />
 			{/* Player Profile Hero */}
-			<div className="arcade-stage grid gap-5 rounded-xl border border-arcade-glow/25 p-5 sm:grid-cols-3 sm:p-7">
+			<div className="arcade-stage grid gap-5 rounded-hero border border-arcade-glow/25 p-5 shadow-card sm:grid-cols-3 sm:p-7">
 				<div className="space-y-3 sm:col-span-2">
 					<span className="inline-flex items-center gap-1.5 rounded-full bg-arcade-glow/20 px-3 py-1 text-xs font-bold text-arcade-glow">
 						<Gamepad2 className="size-3.5" aria-hidden="true" />
@@ -60,9 +62,9 @@ export default function ArcadeHomePage() {
 							<Link
 								key={game.id}
 								to={APP_ROUTES.arcadeTopic(topicId)}
-								className="group overflow-hidden rounded-md border border-arcade-glow/20 bg-white/5 transition-colors hover:border-arcade-glow/60 lg:border-border-subtle lg:bg-surface-default lg:hover:border-brand-default"
+								className="group overflow-hidden rounded-container border border-arcade-glow/20 bg-white/5 shadow-card transition-all hover:border-arcade-glow/60 lg:border-border-subtle lg:bg-surface-default lg:hover:border-brand-default lg:hover:shadow-card-hover"
 							>
-								<div className={index % 2 === 0 ? 'space-y-2 bg-linear-to-br from-arcade-stage-deep to-brand-strong p-5' : 'space-y-2 bg-linear-to-br from-arcade-stage-mid to-emerald-800 p-5'}>
+								<div className={index % 2 === 0 ? 'space-y-2 bg-linear-to-br from-arcade-stage-deep to-brand-strong p-5' : 'space-y-2 bg-linear-to-br from-arcade-stage-mid to-brand-default p-5'}>
 								<div className="flex items-center justify-between">
 									<span className="rounded-full bg-arcade-glow/15 px-2.5 py-0.5 text-[11px] font-bold text-arcade-glow">
 										{game.grade}
@@ -83,13 +85,13 @@ export default function ArcadeHomePage() {
 			</section>
 
 			{/* Recent sessions */}
-			<section className="rounded-xl border border-white/15 bg-white/5 p-5 lg:border-border-subtle lg:bg-surface-default">
+			<section className="rounded-container border border-white/15 bg-white/5 p-5 shadow-card lg:border-border-subtle lg:bg-surface-default">
 				<div className="flex items-center gap-2">
 					<Trophy className="size-5 text-arcade-star" aria-hidden="true" />
 					<h2 className="type-h3 text-white lg:text-text-default">Các lượt chơi gần đây</h2>
 				</div>
 				{history.length > 0 ? (
-					<div className="mt-3 divide-y divide-white/10">
+					<div className="mt-3 divide-y divide-white/10 lg:divide-border-subtle">
 						{history.slice(0, 5).map((item, idx) => (
 							<div key={item.id} className="flex items-center justify-between py-2.5 text-sm">
 								<span className="text-white/90 lg:text-text-default">

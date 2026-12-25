@@ -127,8 +127,8 @@ export default function StudioEditorPage() {
 	return (
 		<div className="flex h-dvh flex-col">
 			{/* Top Studio Bar */}
-			<header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-surface-default px-3 md:h-16 md:px-5">
-				<div className="flex items-center gap-2 min-w-0">
+			<header className="sticky top-0 z-30 flex shrink-0 flex-col gap-2 border-b border-border-subtle bg-surface-default px-3 py-2.5 sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:py-0 md:px-5">
+				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<Link
 						to={APP_ROUTES.studio}
 						className="inline-flex size-10 shrink-0 items-center justify-center rounded-control text-text-subtle hover:bg-surface-subtle"
@@ -143,13 +143,19 @@ export default function StudioEditorPage() {
 							setIsDirty(true);
 						}}
 						aria-label="Tiêu đề bộ đề"
-						className="max-w-[240px] border-transparent font-display font-bold hover:border-border-control md:max-w-[360px]"
+						className="min-w-0 flex-1 border-transparent font-display font-bold hover:border-border-control sm:max-w-[260px] md:max-w-[360px]"
 					/>
-					<span className="hidden type-caption text-text-muted lg:inline">
-						{isDirty ? 'Chưa lưu' : `Đã lưu bản nháp · ${questions.length} câu`}
+					<span className="shrink-0 whitespace-nowrap type-caption text-text-muted">
+						{isDirty ? (
+							'Chưa lưu'
+						) : (
+							<>
+								Đã lưu<span className="hidden lg:inline"> bản nháp</span> · {questions.length} câu
+							</>
+						)}
 					</span>
 				</div>
-				<div className="flex items-center gap-1.5 sm:gap-2">
+				<div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
 					<Button variant="secondary" size="sm" onClick={() => setAiOpen((prev) => !prev)}>
 						<Sparkles className="size-4" aria-hidden="true" />
 						<span className="hidden sm:inline">Trợ lý AI</span>

@@ -4,6 +4,7 @@ import type { QuizSummaryItem } from '@/features/discover/discover.types';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { QuizCard } from '@/features/discover/components/quiz-card';
 import { useMyResultsQuery } from '@/features/learning/learning.api';
 import { ATTEMPT_SOURCE_LABELS, getEnumLabel } from '@/shared/constants/enums';
@@ -20,6 +21,7 @@ export default function LibraryPage() {
 
 	return (
 		<Tabs<LibraryTab> value={tab} onValueChange={setTab} className="space-y-6">
+			<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Thư viện cá nhân' }]} />
 			<PageHeader
 				title="Thư viện cá nhân"
 				description="Bộ đề bạn đã lưu và các lượt làm bài gần đây"
@@ -27,8 +29,8 @@ export default function LibraryPage() {
 					<TabList
 						label="Thư viện"
 						items={[
-							{ id: 'saved', label: 'Đã lưu' },
-							{ id: 'history', label: 'Lịch sử làm bài' },
+							{ id: 'saved', label: `Đã lưu (${saved?.items.length ?? 0})` },
+							{ id: 'history', label: `Lịch sử làm bài (${history?.items.length ?? 0})` },
 						]}
 					/>
 				}
@@ -36,12 +38,12 @@ export default function LibraryPage() {
 
 			<TabPanel value="saved">
 				{savedLoading ? (
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						<Skeleton className="h-56 w-full" />
-						<Skeleton className="h-56 w-full" />
+					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+						<Skeleton className="h-64 w-full rounded-container" />
+						<Skeleton className="h-64 w-full rounded-container" />
 					</div>
 				) : saved && saved.items.length > 0 ? (
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 						{saved.items.map((quiz) => (
 							<SavedQuiz key={quiz.id} quiz={quiz} />
 						))}
@@ -62,18 +64,18 @@ export default function LibraryPage() {
 
 			<TabPanel value="history">
 				{historyLoading ? (
-					<Skeleton className="h-48 w-full" />
+					<Skeleton className="h-48 w-full rounded-hero" />
 				) : history && history.items.length > 0 ? (
-					<Card className="divide-y divide-border-subtle p-0 overflow-hidden">
+					<Card variant="hero" padding="none" className="divide-y divide-border-subtle overflow-hidden">
 						{history.items.map((item) => (
 							<Link
 								key={item.id}
 								to={APP_ROUTES.quizResults(item.quizId, item.id)}
-								className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-surface-subtle/60"
+								className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-surface-subtle/60 transition-colors"
 							>
 								<div className="min-w-0">
 									<p className="truncate text-sm font-semibold text-text-default">{item.quizTitle}</p>
-									<p className="type-caption text-text-muted">
+									<p className="type-caption font-normal text-text-muted">
 										{getEnumLabel(ATTEMPT_SOURCE_LABELS, item.source)} · {formatLocalDateTime(item.attemptedAt)} · {formatDuration(item.timeTaken)}
 									</p>
 								</div>
@@ -101,24 +103,26 @@ export default function LibraryPage() {
 function SavedQuiz({ quiz }: { quiz: QuizSummaryItem }) {
 	const toggle = useToggleSavedQuizMutation(String(quiz.id));
 	return (
-		<article className="flex flex-col gap-2">
-			<div className="flex-1">
-				<QuizCard compact quiz={quiz} />
-			</div>
-			<div className="flex gap-2">
-				<Button asChild className="flex-1">
-					<Link to={APP_ROUTES.quizTake(quiz.id)}>Làm bài</Link>
-				</Button>
-				<Button
-					variant="secondary"
-					disabled={toggle.isPending}
-					onClick={() => toggle.mutate(undefined, {
-						onError: () => toast.error('Không thể bỏ lưu bộ đề. Vui lòng thử lại.'),
-					})}
-				>
-					Bỏ lưu
-				</Button>
-			</div>
-		</article>
+		<QuizCard
+			compact
+			quiz={quiz}
+			footerActions={
+				<>
+					<Button asChild size="sm" className="flex-1">
+						<Link to={APP_ROUTES.quizTake(quiz.id)}>Làm bài</Link>
+					</Button>
+					<Button
+						variant="secondary"
+						size="sm"
+						disabled={toggle.isPending}
+						onClick={() => toggle.mutate(undefined, {
+							onError: () => toast.error('Không thể bỏ lưu bộ đề. Vui lòng thử lại.'),
+						})}
+					>
+						Bỏ lưu
+					</Button>
+				</>
+			}
+		/>
 	);
 }

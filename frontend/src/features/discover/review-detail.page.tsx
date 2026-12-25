@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { formatLocalDateTime } from '@/shared/lib/format';
 import { Button, Card, LoadError, PageHeader, Skeleton } from '@/shared/ui';
 import { useQuizReviewDetailQuery, useQuizReviewSummaryQuery } from './discover.api';
@@ -20,6 +21,13 @@ export default function ReviewDetailPage() {
 
 	return (
 		<div className="space-y-5">
+			<PageTopbar
+				items={[
+					{ label: 'Bộ đề', to: APP_ROUTES.quizzesAll },
+					{ label: 'Chi tiết bộ đề', to: APP_ROUTES.quizDetail(quizId) },
+					{ label: 'Đánh giá' },
+				]}
+			/>
 			<PageHeader
 				title="Đánh giá & phản hồi"
 				breadcrumbs={[

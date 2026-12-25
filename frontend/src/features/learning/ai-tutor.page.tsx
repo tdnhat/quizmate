@@ -92,7 +92,7 @@ export default function AiTutorPage() {
 	};
 
 	return (
-		<div className="flex h-dvh flex-col bg-background-default">
+		<div className="flex h-dvh flex-col">
 			{/* Focused Header */}
 			<header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default px-4 md:h-16 md:px-6">
 				<div className="flex items-center gap-3 min-w-0">
@@ -186,10 +186,10 @@ export default function AiTutorPage() {
 							>
 								<div
 									className={cn(
-										'max-w-[85%] rounded-md px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap',
+										'max-w-[85%] rounded-container px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap',
 										msg.role === 'User'
 											? 'bg-brand-default text-white'
-											: 'border border-border-subtle bg-surface-default text-text-default',
+											: 'border border-border-subtle bg-surface-default text-text-default shadow-card',
 									)}
 								>
 									{msg.content}
@@ -199,7 +199,7 @@ export default function AiTutorPage() {
 
 						{streamingText && (
 							<div className="flex justify-start">
-								<div className="max-w-[85%] rounded-md border border-border-subtle bg-surface-default px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-text-default">
+								<div className="max-w-[85%] rounded-container border border-border-subtle bg-surface-default px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-text-default shadow-card">
 									{streamingText}
 								</div>
 							</div>
@@ -212,7 +212,7 @@ export default function AiTutorPage() {
 							e.preventDefault();
 							void handleSend();
 						}}
-						className="flex items-center gap-2 rounded-md border border-border-subtle bg-surface-default p-3"
+						className="flex items-center gap-2 rounded-container border border-border-subtle bg-surface-default p-3 shadow-card"
 					>
 						<label htmlFor="tutor-input" className="sr-only">
 							Câu hỏi gửi Gia sư AI

@@ -15,6 +15,8 @@
 	--color-surface-default: var(--surface-default);
 	--color-surface-subtle: var(--surface-subtle);
 	--color-surface-muted: var(--surface-muted);
+	--color-surface-hero-from: var(--surface-hero-from);
+	--color-surface-hero-to: var(--surface-hero-to);
 	--color-text-default: var(--text-default);
 	--color-text-subtle: var(--text-subtle);
 	--color-text-muted: var(--text-muted);
@@ -51,13 +53,63 @@
 	--font-sans: var(--font-sans);
 	--font-mono: var(--font-mono);
 
+	/* Typography scale matching Stitch tailwind.config.js */
+	--text-type-display: 2.75rem;
+	--text-type-display--line-height: 3.25rem;
+	--text-type-display--letter-spacing: -0.75px;
+	--text-type-display--font-weight: 800;
+
+	--text-type-h1: 2rem;
+	--text-type-h1--line-height: 2.5rem;
+	--text-type-h1--letter-spacing: -0.4px;
+	--text-type-h1--font-weight: 700;
+
+	--text-type-h2: 1.375rem;
+	--text-type-h2--line-height: 1.875rem;
+	--text-type-h2--letter-spacing: -0.2px;
+	--text-type-h2--font-weight: 700;
+
+	--text-type-h3: 1.125rem;
+	--text-type-h3--line-height: 1.625rem;
+	--text-type-h3--letter-spacing: 0px;
+	--text-type-h3--font-weight: 700;
+
+	--text-type-question: 1.25rem;
+	--text-type-question--line-height: 1.875rem;
+	--text-type-question--letter-spacing: -0.1px;
+	--text-type-question--font-weight: 700;
+
+	--text-type-body: 0.9375rem;
+	--text-type-body--line-height: 1.5rem;
+	--text-type-body--font-weight: 400;
+
+	--text-type-small: 0.8125rem;
+	--text-type-small--line-height: 1.25rem;
+	--text-type-small--font-weight: 400;
+
+	--text-type-caption: 0.75rem;
+	--text-type-caption--line-height: 1rem;
+	--text-type-caption--letter-spacing: 0.15px;
+	--text-type-caption--font-weight: 600;
+
+	--text-type-numeric: 0.9375rem;
+	--text-type-numeric--line-height: 1.25rem;
+	--text-type-numeric--letter-spacing: 0.25px;
+	--text-type-numeric--font-weight: 600;
+
 	/* Radius */
 	--radius-sm: var(--radius-sm);
 	--radius-control: var(--radius-control);
 	--radius-md: var(--radius-md);
+	--radius-overlay: var(--radius-overlay);
 	--radius-lg: var(--radius-lg);
+	--radius-container: var(--radius-container);
 	--radius-xl: var(--radius-xl);
+	--radius-hero: var(--radius-hero);
 
 	/* Shadow */
+	--shadow-card: var(--shadow-card);
+	--shadow-card-hover: var(--shadow-card-hover);
+	--shadow-hero: var(--shadow-hero);
 	--shadow-overlay: var(--shadow-overlay);
 }

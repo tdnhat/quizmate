@@ -3,6 +3,7 @@ import { Lock, Play, Trash2, Unlock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useSession } from '@/shared/auth/use-session';
 import { ASSIGNMENT_MODE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatLocalDateTime } from '@/shared/lib/format';
@@ -39,10 +40,66 @@ export default function AssignmentDetailPage() {
 	}
 
 	const isClosed = assignment.status === 'Closed';
+	const isStudent = activeRole === 'Student';
+
+	if (isStudent) {
+		return (
+			<div className="mx-auto max-w-4xl space-y-6">
+				<PageTopbar items={[{ label: 'Bài tập của tôi', to: APP_ROUTES.assignments }, { label: assignment.title }]} />
+				<nav aria-label="Đường dẫn" className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted md:hidden">
+					<Link to={APP_ROUTES.assignments} className="hover:text-brand-strong transition-colors">
+						Bài tập của tôi
+					</Link>
+					<span aria-hidden="true">›</span>
+					<span className="truncate font-medium text-text-subtle">{assignment.title}</span>
+				</nav>
+				<Card variant="hero" className="space-y-5">
+					<div className="flex flex-wrap items-center gap-2">
+						{assignment.classroomName && <StatusBadge tone="info" label={assignment.classroomName} />}
+						<StatusBadge label={`Chế độ ${getEnumLabel(ASSIGNMENT_MODE_LABELS, assignment.mode, 'Luyện tập')}`} tone="neutral" />
+						<StatusBadge label={isClosed ? 'Đã đóng' : 'Đang mở'} tone={isClosed ? 'neutral' : 'success'} />
+					</div>
+					<h1 className="type-h1 break-words text-text-default">{assignment.title}</h1>
+					{assignment.instructions && (
+						<p className="text-type-body text-text-subtle">{assignment.instructions}</p>
+					)}
+					<div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">
+						<div className="rounded-control bg-surface-subtle p-3.5">
+							<p className="type-caption font-normal text-text-muted">Hạn nộp</p>
+							<p className="mt-1 type-numeric text-sm font-semibold text-text-default">
+								{assignment.dueAt ? formatLocalDateTime(assignment.dueAt) : 'Không giới hạn'}
+							</p>
+						</div>
+						<div className="rounded-control bg-surface-subtle p-3.5">
+							<p className="type-caption font-normal text-text-muted">Số lượt làm tối đa</p>
+							<p className="mt-1 type-numeric text-sm font-semibold text-text-default">
+								{assignment.maxAttempts ?? 'Không giới hạn'}
+							</p>
+						</div>
+						<div className="col-span-2 rounded-control bg-surface-subtle p-3.5 sm:col-span-1">
+							<p className="type-caption font-normal text-text-muted">Trạng thái</p>
+							<p className="mt-1 text-sm font-semibold text-text-default">
+								{isClosed ? 'Đã kết thúc' : 'Sẵn sàng làm bài'}
+							</p>
+						</div>
+					</div>
+					{!isClosed && (
+						<div className="flex justify-end pt-2">
+							<Button asChild variant="primary" size="lg">
+								<Link to={APP_ROUTES.takeAssignment(assignment.id)}>
+									<Play className="size-4" aria-hidden="true" />
+									<span>Bắt đầu làm bài</span>
+								</Link>
+							</Button>
+						</div>
+					)}
+				</Card>
+			</div>
+		);
+	}
 
 	return (
-		<div className={activeRole === 'Student' ? 'space-y-6 rounded-md border border-border-subtle bg-surface-default p-5 sm:p-8' : 'space-y-6'}>
-			{activeRole === 'Student' && assignment.classroomName && <StatusBadge tone="info" label={assignment.classroomName} />}
+		<div className="space-y-6">
 			<PageHeader
 				title={assignment.title}
 				description={assignment.instructions ?? undefined}
@@ -81,7 +138,7 @@ export default function AssignmentDetailPage() {
 				}
 			/>
 
-			<Card className={activeRole === 'Student' ? 'grid grid-cols-2 gap-4 bg-surface-subtle p-4 sm:grid-cols-4' : 'flex flex-wrap items-center gap-6 p-5'}>
+			<Card className="flex flex-wrap items-center gap-6 p-5">
 				<div>
 					<p className="type-caption text-text-muted">Chế độ</p>
 					<StatusBadge label={getEnumLabel(ASSIGNMENT_MODE_LABELS, assignment.mode, 'Luyện tập')} tone="info" />

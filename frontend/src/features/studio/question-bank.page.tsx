@@ -2,6 +2,7 @@ import * as React from 'react';
 import { CheckSquare, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COGNITIVE_LEVEL_LABELS, QUESTION_TYPE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatPercent } from '@/shared/lib/format';
@@ -42,6 +43,7 @@ export default function QuestionBankPage() {
 
 	return (
 		<div className="space-y-5">
+			<PageTopbar items={[{ label: 'Studio & Bộ đề', to: APP_ROUTES.studio }, { label: 'Ngân hàng câu hỏi' }]} />
 			<PageHeader
 				title="Ngân hàng câu hỏi"
 				description="Tra cứu, xem tỉ lệ đúng và chọn hàng loạt câu hỏi để chèn vào bộ đề"

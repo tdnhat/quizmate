@@ -42,7 +42,7 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
 			<DialogPrimitive.Content
 				ref={ref}
 				className={cn(
-					'fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-[20px] border border-border-subtle bg-surface-default shadow-overlay focus:outline-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-md',
+					'fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-[20px] border border-border-subtle bg-surface-default shadow-overlay focus:outline-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-hero',
 					dialogSizeMap[size],
 					className,
 				)}

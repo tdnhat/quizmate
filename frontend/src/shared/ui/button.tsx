@@ -10,14 +10,16 @@ const buttonVariants = cva(
 		variants: {
 			variant: {
 				primary:
-					'bg-brand-default text-on-brand-default hover:bg-brand-strong active:bg-brand-strong',
+					'bg-brand-default text-on-brand-default shadow-card hover:bg-brand-strong active:bg-brand-strong',
 				secondary:
-					'bg-surface-default text-text-default border border-border-control hover:bg-surface-subtle',
+					'bg-surface-default text-text-default border border-border-control shadow-card hover:bg-surface-subtle',
 				ghost: 'bg-transparent text-brand-default hover:bg-brand-subtle/70 hover:text-brand-strong',
 				danger:
-					'bg-danger-default text-white hover:bg-on-danger-container active:bg-on-danger-container',
+					'bg-danger-default text-white shadow-card hover:bg-on-danger-container active:bg-on-danger-container',
+				'danger-outline':
+					'bg-surface-default text-danger-default border border-danger-default/40 hover:bg-danger-container/40',
 				arcade:
-					'bg-arcade-star text-[#072A36] font-bold border-b-4 border-[#B45309] hover:brightness-105 active:translate-y-0.5 active:border-b-2',
+					'bg-arcade-coin text-arcade-stage-deep font-display font-extrabold border-b-4 border-warning-default hover:brightness-105 active:translate-y-0.5 active:border-b-2',
 			},
 			size: {
 				md: 'min-h-[44px] md:min-h-[40px] px-4 py-2 text-sm',

@@ -4,7 +4,7 @@ import { PRACTICE_DRAFT_KEY } from '@/shared/auth/token-storage';
 import { QUESTION_TYPE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { cn } from '@/shared/lib/cn';
 import { formatDuration } from '@/shared/lib/format';
-import { Alert, Button, Card, ConfirmDialog, Input, Select } from '@/shared/ui';
+import { Alert, Button, Card, ConfirmDialog, Input, ProgressBar, Select } from '@/shared/ui';
 import type {
 	DraftAnswerEntry,
 	SubmitResultPayload,
@@ -173,106 +173,148 @@ export function QuizRunner({
 	};
 
 	return (
-		<div className="flex min-h-dvh flex-col bg-background-default">
+		<div className="flex min-h-dvh flex-col">
 			<header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-default/95 backdrop-blur">
-				<div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-3 px-4 md:h-16">
-					<Button
-						type="button"
-						onClick={onBack}
-						variant="ghost"
-						size="sm"
-						aria-label={backLabel}
-						className="gap-1.5 px-0 text-text-subtle hover:text-text-default"
-					>
-						<ArrowLeft className="size-4" aria-hidden="true" />
-						<span className="hidden sm:inline">{backLabel}</span>
-					</Button>
-					<p className="truncate font-display text-sm font-bold text-text-default md:text-base">
-						{quiz.title}
-					</p>
-					<span
-						className={cn(
-							'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 type-numeric text-xs font-bold',
-							remainingSeconds !== null && remainingSeconds <= 60
-								? 'border-danger-default/40 bg-danger-container text-on-danger-container'
-								: 'border-brand-default/30 bg-brand-subtle text-on-brand-subtle',
-						)}
-					>
-						<Clock className="size-3.5" aria-hidden="true" />
-						{remainingSeconds !== null
-							? formatDuration(remainingSeconds)
-							: formatDuration(elapsedSeconds)}
-					</span>
+				<div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-3 px-4 md:px-6">
+					<div className="flex min-w-0 items-center gap-3">
+						<Button
+							type="button"
+							onClick={onBack}
+							variant="secondary"
+							size="sm"
+							aria-label={backLabel}
+							className="shrink-0 gap-1.5"
+						>
+							<ArrowLeft className="size-4" aria-hidden="true" />
+							<span className="hidden sm:inline">{backLabel}</span>
+						</Button>
+						<div className="hidden h-6 w-px bg-border-subtle sm:block" aria-hidden="true" />
+						<div className="min-w-0">
+							<div className="flex items-center gap-2">
+								{quiz.subjectName && (
+									<span className="hidden rounded-full bg-brand-subtle px-2 py-0.5 text-[11px] font-semibold text-on-brand-subtle sm:inline-flex">
+										{quiz.subjectName}
+									</span>
+								)}
+								<p className="truncate font-display text-sm font-bold text-text-default md:text-base">
+									{quiz.title}
+								</p>
+							</div>
+							<p className="hidden truncate type-numeric text-[11px] text-text-muted sm:block">
+								Đã trả lời <span className="font-semibold text-brand-strong">{answeredCount}/{quiz.questions.length}</span> câu · Đã lưu tạm trên thiết bị
+							</p>
+						</div>
+					</div>
+					<div className="flex shrink-0 items-center gap-2.5">
+						<span
+							className={cn(
+								'inline-flex h-10 items-center gap-1.5 rounded-control border px-3 type-numeric text-xs font-bold sm:text-sm',
+								remainingSeconds !== null && remainingSeconds <= 60
+									? 'border-danger-default/40 bg-danger-container text-on-danger-container'
+									: 'border-brand-default/25 bg-brand-subtle/70 text-brand-strong',
+							)}
+						>
+							<Clock className="size-4" aria-hidden="true" />
+							{remainingSeconds !== null
+								? formatDuration(remainingSeconds)
+								: formatDuration(elapsedSeconds)}
+						</span>
+						<Button variant="primary" size="sm" onClick={handleSubmitClick} isLoading={isSubmitting}>
+							<Send className="size-4" aria-hidden="true" />
+							<span className="hidden sm:inline">Nộp bài</span>
+						</Button>
+					</div>
 				</div>
+				<ProgressBar
+					value={answeredCount}
+					max={quiz.questions.length}
+					tone="gradient"
+					rounded={false}
+					ariaLabel="Tiến độ làm bài"
+				/>
 			</header>
 
-			<main className="mx-auto w-full grid max-w-[1320px] flex-1 content-start items-start gap-5 px-4 py-6 pb-24 md:px-6 lg:grid-cols-3 lg:gap-6">
+			<main className="mx-auto grid w-full max-w-[1320px] flex-1 content-start items-start gap-6 px-4 py-6 pb-24 md:px-6 lg:grid-cols-12">
 				{submitError && (
-					<Alert className="lg:col-span-3" tone="danger" title="Chưa nộp được bài">
+					<Alert className="lg:col-span-12" tone="danger" title="Chưa nộp được bài">
 						{submitError}
 					</Alert>
 				)}
 
-				<aside className="min-w-0 space-y-3 lg:sticky lg:top-24 lg:order-last lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:rounded-md lg:border lg:border-border-subtle lg:bg-surface-default lg:p-5">
-					<h2 className="type-h3 hidden lg:block">Danh sách câu hỏi</h2>
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span className="type-caption text-text-subtle">
-							Đã trả lời <strong className="type-numeric text-text-default">{answeredCount}/{quiz.questions.length}</strong> câu
-						</span>
-						<span className="type-caption text-text-muted">Đã lưu tạm trên thiết bị</span>
-					</div>
-					<div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
-						{quiz.questions.map((q, idx) => {
-							const done = isAnswered(q, answers[q.id]);
-							const active = idx === currentIndex;
-							return (
-								<button
-									key={q.id}
-									aria-current={active ? "step" : undefined}
-									aria-label={"Câu " + (idx + 1) + (done ? ", đã trả lời" : "")}
-									type="button"
-									onClick={() => setCurrentIndex(idx)}
-									className={cn(
-										'flex h-10 w-10 shrink-0 lg:w-full items-center justify-center rounded-control border type-numeric text-sm font-semibold transition-colors cursor-pointer',
-										active
-											? 'border-brand-default bg-brand-default text-white'
-											: done
-												? 'border-brand-default/40 bg-brand-subtle text-on-brand-subtle'
-												: 'border-border-control bg-surface-default text-text-subtle hover:bg-surface-subtle',
-									)}
-								>
-									{idx + 1}
-								</button>
-							);
-						})}
-					</div>
-					<progress aria-label="Tiến độ làm bài" className="block h-1.5 w-full accent-brand-default" value={answeredCount} max={quiz.questions.length} />
-				</aside>
-				<div className="min-w-0 space-y-5 lg:col-span-2">
-					<Card className="space-y-5 p-5 md:p-7">
-						<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-							<span className="type-numeric rounded-full bg-brand-subtle px-2.5 py-1 font-semibold text-on-brand-subtle">
-								Câu {currentIndex + 1} / {quiz.questions.length}
-							</span>
-							<span className="font-medium text-text-muted">
-								{getEnumLabel(QUESTION_TYPE_LABELS, question.questionType)} · {question.points} điểm
+				<aside className="min-w-0 lg:sticky lg:top-24 lg:order-last lg:col-span-4">
+					<Card variant="hero" className="space-y-4 p-5">
+						<div className="flex items-center justify-between gap-2">
+							<h2 className="type-h3 text-text-default">Danh sách câu hỏi</h2>
+							<span className="type-caption type-numeric text-brand-strong">
+								{answeredCount}/{quiz.questions.length} đã làm
 							</span>
 						</div>
+						<div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
+							{quiz.questions.map((q, idx) => {
+								const done = isAnswered(q, answers[q.id]);
+								const active = idx === currentIndex;
+								return (
+									<button
+										key={q.id}
+										aria-current={active ? 'step' : undefined}
+										aria-label={`Câu ${idx + 1}${done ? ', đã trả lời' : ''}`}
+										type="button"
+										onClick={() => setCurrentIndex(idx)}
+										className={cn(
+											'flex h-10 w-10 shrink-0 items-center justify-center rounded-control border type-numeric text-xs font-semibold transition-all cursor-pointer lg:w-full',
+											active
+												? 'border-brand-default bg-brand-subtle text-on-brand-subtle ring-2 ring-brand-default'
+												: done
+													? 'border-brand-default bg-brand-default text-white'
+													: 'border-border-subtle bg-surface-subtle text-text-subtle hover:bg-surface-muted',
+										)}
+									>
+										{String(idx + 1).padStart(2, '0')}
+									</button>
+								);
+							})}
+						</div>
+						<div className="hidden flex-wrap items-center gap-4 border-t border-border-subtle pt-3 text-[11px] text-text-subtle lg:flex">
+							<span className="flex items-center gap-1.5">
+								<span className="size-3 rounded bg-brand-default" aria-hidden="true" />
+								Đã làm ({answeredCount})
+							</span>
+							<span className="flex items-center gap-1.5">
+								<span className="size-3 rounded border border-border-subtle bg-surface-subtle" aria-hidden="true" />
+								Chưa làm ({unansweredCount})
+							</span>
+						</div>
+					</Card>
+				</aside>
 
-						<h1 className="type-question text-text-default">{question.text}</h1>
+				<div className="min-w-0 space-y-5 lg:col-span-8">
+					<Card variant="hero" className="space-y-6 p-5 md:p-7">
+						<div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+							<div className="flex flex-wrap items-center gap-2">
+								<span className="type-numeric rounded-full bg-brand-subtle px-2.5 py-1 text-on-brand-subtle">
+									Câu {String(currentIndex + 1).padStart(2, '0')} / {quiz.questions.length}
+								</span>
+								<span className="rounded-full bg-surface-subtle px-2.5 py-1 text-text-subtle">
+									{getEnumLabel(QUESTION_TYPE_LABELS, question.questionType)}
+								</span>
+							</div>
+							<span className="type-numeric text-text-muted">{question.points} điểm</span>
+						</div>
+
+						<h1 className="type-question leading-relaxed text-text-default">{question.text}</h1>
 
 						{(question.questionType === 'SingleChoice' || question.questionType === 'TrueFalse') && (
-							<div className="space-y-2.5" role="radiogroup" aria-label={`Đáp án câu ${currentIndex + 1}`}>
+							<div className="space-y-3" role="radiogroup" aria-label={`Đáp án câu ${currentIndex + 1}`}>
 								{question.answers.map((opt, idx) => {
 									const selected = currentEntry.answerId === opt.id;
 									return (
 										<label
 											key={opt.id}
 											className={cn(
-												'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-control border px-4 py-3 transition-colors',
+												'flex min-h-[56px] cursor-pointer items-center gap-4 rounded-container border-2 p-4 transition-all',
 												selected
-													? 'border-brand-default bg-brand-subtle/60 ring-1 ring-brand-default/25'
-													: 'border-border-control bg-surface-default hover:bg-surface-subtle',
+													? 'border-brand-default bg-brand-subtle/35 shadow-card'
+													: 'border-border-subtle bg-surface-default hover:border-brand-default/50',
 											)}
 										>
 											<input
@@ -280,12 +322,29 @@ export function QuizRunner({
 												name={`q-${question.id}`}
 												checked={selected}
 												onChange={() => updateAnswer(question.id, { answerId: opt.id })}
-												className="size-4 accent-brand-default"
+												className="sr-only"
 											/>
-											<span className="type-numeric text-xs font-bold text-text-muted">
-												{String.fromCharCode(65 + idx)}.
+											<span
+												className={cn(
+													'flex size-8 shrink-0 items-center justify-center rounded-full type-caption type-numeric transition-colors',
+													selected
+														? 'bg-brand-default text-white'
+														: 'bg-surface-subtle text-text-subtle',
+												)}
+											>
+												{String.fromCharCode(65 + idx)}
 											</span>
-											<span className="text-sm font-medium text-text-default">{opt.text}</span>
+											<span
+												className={cn(
+													'min-w-0 flex-1 text-type-body',
+													selected ? 'font-semibold text-on-brand-subtle' : 'text-text-default',
+												)}
+											>
+												{opt.text}
+											</span>
+											{selected && (
+												<CheckCircle2 className="size-5 shrink-0 text-brand-default" aria-hidden="true" />
+											)}
 										</label>
 									);
 								})}
@@ -293,8 +352,8 @@ export function QuizRunner({
 						)}
 
 						{question.questionType === 'MultipleChoice' && (
-							<div className="space-y-2.5">
-								<p className="type-caption text-text-muted">Chọn một hoặc nhiều đáp án đúng</p>
+							<div className="space-y-3">
+								<p className="type-caption font-normal text-text-muted">Chọn một hoặc nhiều đáp án đúng</p>
 								{question.answers.map((opt) => {
 									const selectedIds = currentEntry.selectedAnswerIds ?? [];
 									const checked = selectedIds.includes(opt.id);
@@ -302,10 +361,10 @@ export function QuizRunner({
 										<label
 											key={opt.id}
 											className={cn(
-												'flex min-h-[52px] cursor-pointer items-center gap-3 rounded-control border px-4 py-3 transition-colors',
+												'flex min-h-[56px] cursor-pointer items-center gap-4 rounded-container border-2 p-4 transition-all',
 												checked
-													? 'border-brand-default bg-brand-subtle/60 ring-1 ring-brand-default/25'
-													: 'border-border-control bg-surface-default hover:bg-surface-subtle',
+													? 'border-brand-default bg-brand-subtle/35 shadow-card'
+													: 'border-border-subtle bg-surface-default hover:border-brand-default/50',
 											)}
 										>
 											<input
@@ -319,7 +378,14 @@ export function QuizRunner({
 												}}
 												className="size-4 accent-brand-default"
 											/>
-											<span className="text-sm font-medium text-text-default">{opt.text}</span>
+											<span
+												className={cn(
+													'min-w-0 flex-1 text-type-body',
+													checked ? 'font-semibold text-on-brand-subtle' : 'text-text-default',
+												)}
+											>
+												{opt.text}
+											</span>
 										</label>
 									);
 								})}
@@ -342,7 +408,7 @@ export function QuizRunner({
 									const matched = currentPairs.find((p) => p.answerId === opt.id)?.matchedText ?? '';
 									return (
 										<div key={opt.id} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2">
-											<div className="rounded-control border border-border-subtle bg-surface-subtle px-3.5 py-2.5 text-sm font-medium text-text-default">
+											<div className="rounded-container border border-border-subtle bg-surface-subtle px-4 py-3 text-sm font-medium text-text-default">
 												{opt.text}
 											</div>
 											<Select
@@ -370,23 +436,23 @@ export function QuizRunner({
 						)}
 
 						{question.questionType === 'Ordering' && (
-							<div className="space-y-2">
-								<p className="type-caption text-text-muted">Dùng nút di chuyển để sắp xếp đúng thứ tự</p>
+							<div className="space-y-2.5">
+								<p className="type-caption font-normal text-text-muted">Dùng nút di chuyển để sắp xếp đúng thứ tự</p>
 								{orderedIds.map((id, idx) => {
 									const opt = question.answers.find((a) => a.id === id);
 									if (!opt) return null;
 									return (
 										<div
 											key={id}
-											className="flex items-center justify-between gap-3 rounded-control border border-border-control bg-surface-default px-3.5 py-2.5"
+											className="flex items-center justify-between gap-3 rounded-container border border-border-subtle bg-surface-default px-4 py-3 shadow-card"
 										>
-											<div className="flex items-center gap-3 min-w-0">
-												<span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-subtle type-numeric text-xs font-bold text-on-brand-subtle">
+											<div className="flex min-w-0 items-center gap-3">
+												<span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-subtle type-numeric text-xs font-bold text-brand-strong">
 													{idx + 1}
 												</span>
 												<span className="text-sm font-medium text-text-default">{opt.text}</span>
 											</div>
-											<div className="flex items-center gap-1 shrink-0">
+											<div className="flex shrink-0 items-center gap-1">
 												<Button
 													variant="ghost"
 													size="sm"
@@ -411,32 +477,35 @@ export function QuizRunner({
 								})}
 							</div>
 						)}
-					</Card>
 
-					<div className="flex flex-wrap items-center justify-between gap-3">
-						<Button
-							variant="secondary"
-							disabled={currentIndex === 0}
-							onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-						>
-							Câu trước
-						</Button>
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
+							<Button
+								variant="secondary"
+								size="lg"
+								disabled={currentIndex === 0}
+								onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+							>
+								Câu trước
+							</Button>
+							<span className="hidden type-caption type-numeric font-normal text-text-muted sm:inline">
+								{question.points} điểm · Tự động lưu
+							</span>
 							{currentIndex < quiz.questions.length - 1 ? (
 								<Button
 									variant="primary"
+									size="lg"
 									onClick={() => setCurrentIndex((prev) => Math.min(quiz.questions.length - 1, prev + 1))}
 								>
 									Câu tiếp theo
 								</Button>
 							) : (
-								<Button variant="primary" onClick={handleSubmitClick} isLoading={isSubmitting}>
+								<Button variant="primary" size="lg" onClick={handleSubmitClick} isLoading={isSubmitting}>
 									<Send className="size-4" aria-hidden="true" />
 									<span>Nộp bài</span>
 								</Button>
 							)}
 						</div>
-					</div>
+					</Card>
 					{currentIndex < quiz.questions.length - 1 && answeredCount === quiz.questions.length && (
 						<div className="flex justify-end">
 							<Button variant="secondary" onClick={handleSubmitClick} isLoading={isSubmitting}>

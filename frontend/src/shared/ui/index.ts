@@ -10,6 +10,7 @@ export * from './form-controls';
 export * from './form-fields';
 export * from './icon-button';
 export * from './page-header';
+export * from './progress';
 export * from './status-badge';
 export * from './system-states';
 export * from './tabs';

@@ -12,6 +12,10 @@ export interface SubjectItem {
 	slug: string;
 	description?: string | null;
 	gradeName?: string | null;
+	curriculumId?: number;
+	educationStage?: string | null;
+	topicCount?: number;
+	publicQuizCount?: number | null;
 	quizCount?: number;
 }
 
@@ -72,7 +76,7 @@ export interface QuizDetailItem {
 	subjectSlug?: string;
 	questionCount: number;
 	accessBlock?: string | null;
-	questions: QuizQuestionPreview[];
+	questions?: QuizQuestionPreview[] | null;
 }
 
 export interface QuizLeaderboardEntry {

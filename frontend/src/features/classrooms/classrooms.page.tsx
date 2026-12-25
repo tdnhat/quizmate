@@ -3,6 +3,7 @@ import { Plus, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { isApiError } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { formatJoinCode } from '@/shared/lib/format';
@@ -91,6 +92,7 @@ export default function ClassroomsPage() {
 
 	return (
 		<div className="space-y-6">
+			<PageTopbar items={[{ label: 'Tổng quan', to: APP_ROUTES.home }, { label: 'Lớp học' }]} />
 			<PageHeader
 				title="Lớp học"
 				description={isTeacher ? 'Quản lý danh sách lớp, thành viên và bài tập' : 'Các lớp học bạn đang tham gia'}
@@ -123,7 +125,7 @@ export default function ClassroomsPage() {
 								<div className="flex items-start justify-between gap-2">
 									<h2 className="type-h3 truncate text-text-default">{cls.name}</h2>
 									<StatusBadge
-										label={cls.isArchived ? 'Đã lưu trữ' : 'Đang học'}
+										label={cls.isArchived ? 'Đã lưu trữ' : 'Đang hoạt động'}
 										tone={cls.isArchived ? 'neutral' : 'success'}
 									/>
 								</div>
@@ -174,7 +176,7 @@ export default function ClassroomsPage() {
 					<form id="create-classroom-form" onSubmit={handleCreate} className="space-y-4">
 						{createError && <Alert tone="danger">{createError}</Alert>}
 						<FieldWrapper id="cls-name" label="Tên lớp học" required>
-							<Input id="cls-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Toán 8A1" />
+							<Input autoFocus id="cls-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Toán 8A1" />
 						</FieldWrapper>
 						<FieldWrapper id="cls-desc" label="Mô tả">
 							<Textarea id="cls-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ghi chú ngắn gọn về lớp học" />

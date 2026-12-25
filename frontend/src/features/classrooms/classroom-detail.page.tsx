@@ -3,6 +3,7 @@ import { Archive, Check, Flame, RefreshCw, Trash2, UserMinus } from 'lucide-reac
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useSession } from '@/shared/auth/use-session';
 import { CLASS_MEMBER_STATUS_META, getEnumMeta } from '@/shared/constants/enums';
 import { formatJoinCode } from '@/shared/lib/format';
@@ -50,13 +51,17 @@ export default function ClassroomDetailPage() {
 
 	return (
 		<Tabs<ClassTab> value={tab} onValueChange={setTab} className="space-y-6">
+			<PageTopbar items={[{ label: 'Lớp học', to: APP_ROUTES.classrooms }, { label: classroom.name }]} />
+			<nav aria-label="Đường dẫn" className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted md:hidden">
+				<Link to={APP_ROUTES.classrooms} className="hover:text-brand-strong transition-colors">
+					Lớp học
+				</Link>
+				<span aria-hidden="true">›</span>
+				<span className="truncate font-medium text-text-subtle">{classroom.name}</span>
+			</nav>
 			<PageHeader
 				title={classroom.name}
 				description={classroom.description ?? undefined}
-				breadcrumbs={[
-					{ label: 'Lớp học', to: APP_ROUTES.classrooms },
-					{ label: classroom.name },
-				]}
 				actions={
 					isTeacher ? (
 						<>

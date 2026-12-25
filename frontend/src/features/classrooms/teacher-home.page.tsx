@@ -1,6 +1,7 @@
 import { AlertTriangle, BookOpen, ClipboardList, PenSquare, Radio, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useSession } from '@/shared/auth/use-session';
 import { formatJoinCode } from '@/shared/lib/format';
 import { Alert, Button, Card, EmptyState, KpiCard, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
@@ -19,6 +20,7 @@ export default function TeacherHomePage() {
 
 	return (
 		<div className="space-y-6">
+			<PageTopbar items={[{ label: 'Tổng quan' }]} />
 			<PageHeader
 				title={`Chào ${user?.displayName ?? 'thầy/cô'}`}
 				description="Tổng quan lớp học, bài tập đang mở và các chủ đề cần củng cố"
@@ -108,7 +110,7 @@ export default function TeacherHomePage() {
 									<div className="flex items-start justify-between gap-2">
 										<h3 className="type-h3 truncate text-text-default">{cls.name}</h3>
 										<StatusBadge
-											label={cls.isArchived ? 'Đã lưu trữ' : 'Đang học'}
+											label={cls.isArchived ? 'Đã lưu trữ' : 'Đang hoạt động'}
 											tone={cls.isArchived ? 'neutral' : 'success'}
 										/>
 									</div>

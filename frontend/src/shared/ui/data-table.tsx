@@ -92,9 +92,11 @@ export interface ListToolbarProps {
 	searchPlaceholder?: string;
 	activeFilterCount?: number;
 	onFilterClick?: () => void;
+	filterButtonClassName?: string;
 	filterChips?: Array<{ key: string; label: string; onRemove: () => void }>;
 	onClearAll?: () => void;
 	rightSlot?: React.ReactNode;
+	framed?: boolean;
 	className?: string;
 }
 
@@ -105,14 +107,22 @@ export function ListToolbar({
 	searchPlaceholder = 'Tìm kiếm...',
 	activeFilterCount = 0,
 	onFilterClick,
+	filterButtonClassName,
 	filterChips = [],
 	onClearAll,
 	rightSlot,
+	framed = false,
 	className,
 }: ListToolbarProps) {
 	return (
-		<div className={cn('flex flex-col gap-2.5', className)}>
-			<div className="flex flex-wrap items-center justify-between gap-2">
+		<div
+			className={cn(
+				'flex flex-col gap-3',
+				framed && 'rounded-container border border-border-subtle bg-surface-default p-4 shadow-card',
+				className,
+			)}
+		>
+			<div className="flex flex-wrap items-center justify-between gap-2.5">
 				<div className="relative min-w-[200px] flex-1 max-w-sm">
 					<Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
 					<input
@@ -135,7 +145,7 @@ export function ListToolbar({
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
 					{onFilterClick && (
-						<Button variant="secondary" onClick={onFilterClick}>
+						<Button variant="secondary" onClick={onFilterClick} className={filterButtonClassName}>
 							<SlidersHorizontal className="size-4" aria-hidden="true" />
 							<span>Bộ lọc</span>
 							{activeFilterCount > 0 && (
@@ -184,6 +194,18 @@ export interface PaginationProps {
 	onPageSizeChange?: (nextSize: number) => void;
 }
 
+function getPageNumbers(current: number, total: number): Array<number | 'ellipsis'> {
+	if (total <= 5) return Array.from({ length: total }, (_, idx) => idx + 1);
+	const pages: Array<number | 'ellipsis'> = [1];
+	const start = Math.max(2, current - 1);
+	const end = Math.min(total - 1, current + 1);
+	if (start > 2) pages.push('ellipsis');
+	for (let p = start; p <= end; p += 1) pages.push(p);
+	if (end < total - 1) pages.push('ellipsis');
+	pages.push(total);
+	return pages;
+}
+
 export function Pagination({
 	page,
 	pageSize,
@@ -192,9 +214,10 @@ export function Pagination({
 	onPageSizeChange,
 }: PaginationProps) {
 	const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+	const pageItems = getPageNumbers(page, totalPages);
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm text-text-subtle">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<span className="type-numeric">
 					Trang {page} / {totalPages} ({totalItems} mục)
 				</span>
@@ -211,7 +234,7 @@ export function Pagination({
 					</select>
 				)}
 			</div>
-			<div className="flex items-center gap-1">
+			<div className="flex flex-wrap items-center gap-1.5">
 				<IconButton
 					label="Trang trước"
 					variant="secondary"
@@ -221,6 +244,30 @@ export function Pagination({
 				>
 					<ChevronLeft className="size-4" />
 				</IconButton>
+				<div className="hidden items-center gap-1.5 sm:flex" aria-label="Danh sách trang">
+					{pageItems.map((item, idx) =>
+						item === 'ellipsis' ? (
+							<span key={`e-${idx}`} className="px-1 text-text-muted" aria-hidden="true">
+								…
+							</span>
+						) : (
+							<button
+								key={item}
+								type="button"
+								aria-current={item === page ? 'page' : undefined}
+								onClick={() => onPageChange(item)}
+								className={cn(
+									'flex size-9 items-center justify-center rounded-control type-numeric text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+									item === page
+										? 'bg-brand-default text-on-brand-default shadow-card'
+										: 'border border-border-control bg-surface-default text-text-default hover:bg-surface-subtle',
+								)}
+							>
+								{item}
+							</button>
+						),
+					)}
+				</div>
 				<IconButton
 					label="Trang sau"
 					variant="secondary"

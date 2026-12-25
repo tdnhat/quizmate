@@ -4,9 +4,25 @@ import { useMyStudioQuizzesQuery } from '@/features/studio/studio.api';
 import { ClipboardList } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { ASSIGNMENT_MODE_LABELS, getEnumLabel } from '@/shared/constants/enums';
 import { formatLocalDateTime } from '@/shared/lib/format';
-import { FilterChip, Alert, Button, Dialog, DialogContent, FieldWrapper, Input, Select, Card, EmptyState, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
+import {
+	Alert,
+	Button,
+	Card,
+	Dialog,
+	DialogContent,
+	EmptyState,
+	FieldWrapper,
+	Input,
+	PageHeader,
+	Select,
+	Skeleton,
+	StatusBadge,
+	TabList,
+	Tabs,
+} from '@/shared/ui';
 import { useAssignmentsQuery, useCreateClassPractice } from './assignments.api';
 
 function ClassPractice({ classroomId }: { classroomId: string }) {
@@ -60,17 +76,35 @@ export default function AssignmentsPage() {
 	const { classroomId } = useParams();
 	const { data, isLoading } = useAssignmentsQuery(classroomId);
 	const mine = activeRole === 'Student' && !classroomId;
-	const [filter, setFilter] = useState('all');
+	const [filter, setFilter] = useState<'open' | 'closed' | 'all'>('open');
 	const items = data?.items ?? [];
-	const filters = [
-		{ id: 'all', label: 'Tất cả', rows: items },
-		{ id: 'open', label: 'Đang mở', rows: items.filter((item) => item.status !== 'Closed') },
-		{ id: 'closed', label: 'Đã đóng', rows: items.filter((item) => item.status === 'Closed') },
-	];
-	const visible = mine ? filters.find((entry) => entry.id === filter)?.rows ?? items : items;
+	const openItems = items.filter((item) => item.status !== 'Closed');
+	const closedItems = items.filter((item) => item.status === 'Closed');
+	const visible = mine
+		? filter === 'open'
+			? openItems
+			: filter === 'closed'
+				? closedItems
+				: items
+		: items;
 
 	return (
-		<div className="space-y-6">
+		<div className={mine ? 'mx-auto max-w-[1060px] space-y-6' : 'space-y-6'}>
+			{mine ? (
+				<PageTopbar items={[{ label: 'Trang chủ', to: APP_ROUTES.home }, { label: 'Bài tập của tôi' }]} />
+			) : (
+				<PageTopbar
+					items={
+						classroomId
+							? [
+									{ label: 'Lớp học', to: APP_ROUTES.classrooms },
+									{ label: 'Chi tiết lớp', to: APP_ROUTES.classroom(classroomId) },
+									{ label: 'Bài tập' },
+								]
+							: [{ label: 'Tổng quan', to: APP_ROUTES.home }, { label: 'Bài tập' }]
+					}
+				/>
+			)}
 			<PageHeader
 				title={classroomId ? 'Bài tập theo lớp' : mine ? 'Bài tập của tôi' : 'Bài tập'}
 				description="Theo dõi hạn nộp và trạng thái bài tập lớp"
@@ -84,56 +118,77 @@ export default function AssignmentsPage() {
 							]
 						: undefined
 				}
+				tabs={
+					mine && !isLoading ? (
+						<Tabs<'open' | 'closed' | 'all'> value={filter} onValueChange={setFilter}>
+							<TabList
+								label="Lọc bài tập"
+								items={[
+									{ id: 'open', label: `Đang mở (${openItems.length})` },
+									{ id: 'closed', label: `Đã đóng (${closedItems.length})` },
+									{ id: 'all', label: `Tất cả (${items.length})` },
+								]}
+							/>
+						</Tabs>
+					) : undefined
+				}
 			/>
 
-			{mine && !isLoading && (
-				<div className="flex gap-2 overflow-x-auto pb-1">
-					{filters.map((entry) => (
-						<FilterChip key={entry.id} selected={entry.id === filter} onClick={() => setFilter(entry.id)}>
-							{entry.label} ({entry.rows.length})
-						</FilterChip>
-					))}
-				</div>
-			)}
 			{isLoading ? (
 				<div className="space-y-3">
-					<Skeleton className="h-24 w-full" />
-					<Skeleton className="h-24 w-full" />
+					<Skeleton className="h-24 w-full rounded-hero" />
+					<Skeleton className="h-24 w-full rounded-hero" />
 				</div>
 			) : visible.length > 0 ? (
-				<div className="space-y-3">
+				<div className="space-y-4">
 					{visible.map((item) => (
-						<Link key={item.id} to={APP_ROUTES.assignment(item.id)} className="block">
-							<Card variant="interactive" className="flex flex-wrap items-center justify-between gap-3 p-4">
-								<div className="flex items-start gap-3 min-w-0">
-									<div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-brand-subtle text-brand-strong">
-										<ClipboardList className="size-5" aria-hidden="true" />
-									</div>
-									<div className="min-w-0">
-										<p className="truncate font-semibold text-text-default">{item.title}</p>
-										<p className="type-caption text-text-muted">
-											{item.classroomName ? `${item.classroomName} · ` : ''}
-											Hạn nộp: {item.dueAt ? formatLocalDateTime(item.dueAt) : 'Không giới hạn'}
-										</p>
-									</div>
+						<Card
+							key={item.id}
+							variant="hero"
+							className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6"
+						>
+							<div className="flex min-w-0 items-start gap-3.5">
+								<div className="flex size-11 shrink-0 items-center justify-center rounded-control bg-brand-subtle text-brand-strong">
+									<ClipboardList className="size-5" aria-hidden="true" />
 								</div>
-								<div className="flex flex-wrap items-center gap-2">
-									<StatusBadge label={getEnumLabel(ASSIGNMENT_MODE_LABELS, item.mode, 'Luyện tập')} tone="info" />
-									<StatusBadge
-										label={item.status === 'Closed' ? 'Đã đóng' : 'Đang mở'}
-										tone={item.status === 'Closed' ? 'neutral' : 'success'}
-									/>
-									{mine && <span className="rounded-control bg-brand-default px-4 py-2 text-sm font-semibold text-on-brand-default">{item.status === 'Closed' ? 'Xem chi tiết' : 'Mở bài tập'}</span>}
+								<div className="min-w-0 space-y-1.5">
+									<div className="flex flex-wrap items-center gap-2">
+										<StatusBadge
+											label={item.status === 'Closed' ? 'Đã đóng' : 'Đang mở'}
+											tone={item.status === 'Closed' ? 'neutral' : 'success'}
+										/>
+										<StatusBadge
+											label={`Chế độ ${getEnumLabel(ASSIGNMENT_MODE_LABELS, item.mode, 'Luyện tập')}`}
+											tone="info"
+										/>
+									</div>
+									<h2 className="type-h3 break-words text-text-default">{item.title}</h2>
+									<p className="type-small text-text-subtle">
+										{item.classroomName ? `${item.classroomName} · ` : ''}
+										Hạn nộp: {item.dueAt ? formatLocalDateTime(item.dueAt) : 'Không giới hạn'}
+									</p>
 								</div>
-							</Card>
-						</Link>
+							</div>
+							<Button asChild variant={item.status === 'Closed' ? 'secondary' : 'primary'}>
+								<Link to={APP_ROUTES.assignment(item.id)}>
+									{mine ? (item.status === 'Closed' ? 'Xem chi tiết' : 'Mở bài tập') : 'Xem bài tập'}
+								</Link>
+							</Button>
+						</Card>
 					))}
 				</div>
 			) : (
 				<EmptyState
-					variant="no-data"
+					variant={mine && filter !== 'all' ? 'no-results' : 'no-data'}
 					title={mine && filter !== 'all' ? 'Không có bài tập trong nhóm này' : 'Chưa có bài tập nào'}
 					description="Bài tập mới giao trong lớp học sẽ hiển thị tại đây."
+					action={
+						mine && filter !== 'all' ? (
+							<Button variant="secondary" onClick={() => setFilter('all')}>
+								Xem tất cả bài tập
+							</Button>
+						) : undefined
+					}
 				/>
 			)}
 		</div>

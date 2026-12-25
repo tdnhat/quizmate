@@ -3,6 +3,7 @@ import { Sparkles, TriangleAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/routes';
+import { PageTopbar } from '@/layouts/app-shell';
 import { useSubjectsQuery, useSubjectTopicsQuery } from '@/features/discover/discover.api';
 import { isApiError } from '@/shared/api/api-error';
 import { Button, Card, EmptyState, FieldWrapper, Input, PageHeader, Select } from '@/shared/ui';
@@ -59,6 +60,7 @@ export default function ExamMatrixPage() {
 
 	return (
 		<div className="space-y-6">
+			<PageTopbar items={[{ label: 'Studio & Bộ đề', to: APP_ROUTES.studio }, { label: 'Ma trận đề thi' }]} />
 			<PageHeader
 				title="Ma trận đề thi"
 				description="Phân bổ câu hỏi theo từng chủ đề và mức độ nhận thức dựa trên tồn kho Ngân hàng thực tế"
